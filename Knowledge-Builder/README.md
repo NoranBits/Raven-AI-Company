@@ -56,3 +56,6 @@ See [Builder-Prompt.md](Builder-Prompt.md) for a copy-ready design-stage prompt.
 
 ## 8. Version-aware documentation layer
 Detect the actual language, toolchain, dependency/engine versions from manifests, config or observed runtime. Connect each relevant pseudocode and knowledge node to matching primary documentation via exact URL/anchor, version and a short paraphrase of semantics. Preserve the difference between source behavior, documented expected behavior and runtime evidence. See [Documentation-Binding.md](Documentation-Binding.md). No blanket import of full manuals.
+
+## 9. Question trees
+[Question-Trees.md](Question-Trees.md) defines a reusable understanding question tree at each hierarchy level, and a goal-driven investigation tree that expands only where evidence is missing. Store concise answers, provenance, scope, question status and version; bound expansion and stop at sufficient evidence or a blocker. Reuse answered questions if their source revision remains valid. No private reasoning traces or automatic execution.
