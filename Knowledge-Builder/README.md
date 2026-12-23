@@ -62,3 +62,6 @@ Detect the actual language, toolchain, dependency/engine versions from manifests
 
 ## 10. Acquisition adapters and RAG
 [Acquisition-and-RAG.md](Acquisition-and-RAG.md) compares local-first acquisition (including Crawl4AI), PMB memory, exact/lexical/vector/graph/hierarchy index methods and evidence-bound RAG. Candidate implementations are optional; avoid redundant stores and measure resource use on the pilot.
+
+## 11. Builder experiment and visual rules
+[Builder-Experiment.md](Builder-Experiment.md) records selected pinned Crawl4AI source observations and the future builder's structured record export/validation/import contract. The two illustrative PDF guides are [Hybrid memory and RAG](01-Hibrid-memoria-es-RAG.pdf) and [Crawler and builder integration](02-Crawler-es-Builder-integracio.pdf). No complete upstream pseudocode or real database import has been produced.
