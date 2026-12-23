@@ -1,0 +1,14 @@
+{
+  "status": "ILLUSTRATIVE_NOT_EXECUTED",
+  "goal": "Improve turn responsiveness with heavy armor without foot sliding or breaking multiplayer authority.",
+  "budget": {"metric": "illustrative_units_not_tokens", "total": 100, "ceo": 20, "branch_a": 30, "branch_b": 30, "reserve": 20, "actual_usage": "UNKNOWN"},
+  "limits_proposed": {"active_child_branches": 2, "delegation_depth": 2},
+  "nodes": [
+    {"id":"RAV-DEMO","parent":null,"lead":"Copilot or owner-assigned Codex","device":"available verified environment","goal":"Route and reconcile","state":"PLANNED","dependencies":[],"proof":"task plan and evidence map"},
+    {"id":"RAV-DEMO-A","parent":"RAV-DEMO","lead":"assigned C++ reviewer","device":"PC or laptop with verified matching checkout","goal":"Trace input, load, CMC and predicted trajectory","dependencies":[],"skill":"raven-trajectory-audit","scope":"read-only named movement source/symbols","proof":"exact paths, symbols, revision and first discrepancy","state":"PLANNED"},
+    {"id":"RAV-DEMO-B","parent":"RAV-DEMO","lead":"Ludus","device":"desktop PC with matching UE build if approved","goal":"Identify active AnimBP and trajectory/Chooser binding","dependencies":[],"skill":"raven-editor-qa","scope":"read-only named Editor state, only if gate approved","proof":"actual map/pawn/build/AnimBP identity","state":"PLANNED"},
+    {"id":"RAV-DEMO-C","parent":"RAV-DEMO","lead":"CEO","dependencies":["RAV-DEMO-A","RAV-DEMO-B"],"goal":"Reconcile source versus runtime; present smallest change and test plan","proof":"verified discrepancy, proposed exact edit paths, approval gate","state":"PLANNED"}
+  ],
+  "stop": ["budget anomaly","no new evidence","revision or asset mismatch","missing authorization or ownership","target unavailable"],
+  "no_actions_authorized": ["agent launch","edits","build","Editor control","save","PIE","OBS","multiplayer","paid call","push"]
+}

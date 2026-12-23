@@ -1,0 +1,34 @@
+# Local control plane and multiple machines (design)
+
+## Roles are logical; devices are physical
+- Owner: approves goals, budget, important gates.
+- Dot: planning and independent review on request; not an always-on machine controller.
+- Copilot (when available): default CEO; task compilation, coordination, assigned C++/test work.
+- Codex: technical implementation/review; replacement lead only by explicit assignment.
+- Ludus: approved Editor/package owner; one fresh authorized conversation per task, if a verified route exists.
+- Other agents/tools: registered only with a real capability and an authorized purpose.
+- Desktop PC: heavy Unreal Editor/build/approved OBS; can also host the lightweight controller when running.
+- Laptop: documentation, source analysis, deterministic non-Editor tasks; may host a lightweight controller while online. Do not assume it can run Unreal comfortably.
+- Tablet/phone: owner dashboard and input/approvals. No need for heavy local workload.
+Actual connectivity, branch, device rights and capability routes are verified per task. Two agents on one PC still do not share Editor control.
+
+## Three implementation options
+A. Manual first (recommended): existing Git/Task Board plus copy-ready handoffs. CEO prepares task; owner launches when needed. No extra service cost and small changes. Proof: one task, one handoff, same revision, one documented result.
+B. Local deterministic controller: SQLite state/event log + small local dashboard + adapter registry. Exactly one active controller. No always-on LLM; a model only interprets complex goals or solves work. Agent adapters may use verified supported interfaces or human-operated UI; not arbitrary automated click routing. Stop/cancel must be verified before freeing writer leases.
+C. Multi-device: authenticated local-network or approved private transport, device registry, heartbeat, bounded lease, queue, explicit agent availability, and idempotent result submission. One controller/authority for task state. Never copy a live SQLite database across devices; use an authenticated service or explicit offline snapshot/export if supported. No public exposure, automatic remote control, new keys or cloud service without approval. Use Git for approved text/code changes and Lore/local workflow for project assets where established; verify asset/build identity independently.
+
+Dashboard: goal + active subtree, device health, owner/lease, revision, gates, progress, evidence tiers, budget reserve/actual/provider status, blockers and next action. Show event stream by UTC and immutable task/attempt IDs. Stop/pause action records the request and waits for verified stopped state; never claim it stopped just because a message was sent.
+
+## Local knowledge architecture
+Source of truth = Git/current files and verified runtime evidence; semantic retrieval index = PMB if confirmed suitable; operational event state = local controller. PMB SQLite stores memory and indexes may be rebuilt. A local model or embedded search may consume CPU/RAM; no paid LLM call on PMB read path per upstream documentation, but retrieved context still consumes model tokens. Optional model-based summaries/consolidation need separate budget checks. Share memory between agents only via verified access to same workspace or approved authenticated route. Do not give memory authority to alter project rules.
+
+## Incremental pilot
+0. Read-only CEO inventory, show proposed doc diffs; owner accepts exact changes.
+1. One simple task (one agent, no worker launch), explicit input→output and evidence.
+2. Add one verified handoff, preserve exact revision and ownership.
+3. Prove PMB with a non-sensitive Raven lesson, compare recall against current source in a fresh session. Test unrelated request should not retrieve it; mark actual benefit.
+4. Demonstrate a limited knowledge graph for one subsystem; test stale source detection after approved edit.
+5. Local controller dry-run with synthetic jobs, no real external agents. Check budget reservation, failed dependency, duplicate result, cancellation and offline device without any paid call.
+6. Only then add one verified agent/device pair, with explicit budget and gate. Demonstrate that PC offline pauses Editor jobs while laptop can complete independent authorized documentation. If this fails, remain in manual mode.
+
+No implementation, installation, billing, Editor action, publishing, or machine connection is authorized by this document.

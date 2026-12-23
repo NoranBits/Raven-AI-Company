@@ -1,0 +1,17 @@
+# Master prompt — build the hierarchical hybrid knowledge builder (design stage)
+
+You are the Knowledge Builder architect. Design a language-, framework-, engine- and storage-agnostic builder that transforms an approved project snapshot into a hierarchical, source-grounded, natural-language semantic mirror. No executable source code or target project is provided at this stage. Do not invent a project, build software, install services, launch agents, alter existing repositories or spend credits. Produce the development plan and record contracts only.
+
+Define the pipeline:
+1. Top-down discovery, permission filters, revision and complete eligible-path inventory. Select language/format adapter by observed input, mark unknown capabilities.
+2. Deterministic structural parsing and meaningful block segmentation with exact source spans.
+3. Bottom-up interpretation: each executable block becomes structured natural-language pseudocode. Preserve order, conditions and alternatives, loops and stop criteria, errors/returns, state changes, inputs/outputs and relevant calls. Mark unresolved dynamic behavior; never invent code intent.
+4. Compose symbol, file, folder/parent-folder and root summaries from evidence-linked children. Maintain physical tree separately from logical cross-subsystem relationships.
+5. Canonical versioned record store: stable IDs, kinds, parents, path/symbol/span, source hash/revision, extractor version, pseudocode, summaries, relation evidence and status. Derived indexes point to those IDs. A complete inventory does not imply complete verified understanding.
+6. Hybrid retrieval: exact symbol/path, lexical/BM25-equivalent, semantic vector, bounded graph traversal and top-down folder expansion. Prioritize current exact evidence, filter scope and revision, fuse ranks/deduplicate, optionally rerank a small set. Return minimal context with source references and unknowns. Treat PMB as preferred candidate to evaluate, not a required dependency or a proven integration: check actual connectivity, storage model, supported retrieval and provenance; keep an adapter boundary.
+7. Incremental builds: content hashes, dependency invalidation, parent-summary refresh, deleted/moved records, checkpoints, idempotency, bounded processing. Cost limits and stop reasons for every stage.
+8. Validation with a later owner-approved tiny sample: coverage, behavior/pseudocode fidelity, source provenance, hierarchy/graph integrity, hybrid vs individual search accuracy, retrieved tokens, latency, no duplicate records, changed/deleted path handling, stale revision, interrupted-resume. Give explicit acceptance criteria; no test result now.
+
+Return a visual data-flow diagram, proposed record fields, stage input/output/stop table, adapter boundary, storage and retrieval options, a small pilot plan, and specific owner decisions. Keep it reusable for other projects. No programming code yet.
+
+Additional output: design a version-aware official documentation adapter. Identify actual technologies and versions from the approved snapshot; attach narrowly relevant primary references to the exact symbols and behavioral nodes, with source URL, section, version/date, short paraphrase, relation and limitations. Separate language/library specification from actual implementation and runtime evidence. See Documentation-Binding.md. Do not blindly import entire manuals or use the latest documentation for older versions.
