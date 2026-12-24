@@ -1,5 +1,5 @@
-Required Notice: Copyright (c) 2026 NoranBits (Raven AI Company).
+Copyright (c) 2026 NoranBits (Raven AI Company).
 
-Raven's own software and original materials are offered under the PolyForm Shield License 1.0.0 where the copyright owner holds the applicable rights. See LICENSE for the exact license text and THIRD_PARTY_NOTICES.md for scope and exclusions.
+Raven's own eligible material: Business Source License 1.1, with the Change Date and Change License specified in LICENSE. Separate Pseudo Atlas and third-party components retain their own license terms.
 
-Separately licensed upstream code, reference submodules, dependencies and Pseudo Atlas are excluded from this grant. Third-party notices and rights remain intact. NoranBits is the project attribution; confirm the legal rights-holder details before public or commercial distribution.
+See THIRD_PARTY_NOTICES.md. Rights validly granted under earlier licenses remain governed by their original terms. No publication authorization.

@@ -12,6 +12,6 @@ The listed submodules are reference-only. Original license and copyright notices
 
 | Component | Pinned license |
 |---|---|
-| Pseudo Atlas | [Proprietary](https://github.com/NoranBits/Pseudo-Atlas/blob/26786f9b8709cccca29efa6384098d55c6ad1698/LICENSE) · [MIT parser notices](https://github.com/NoranBits/Pseudo-Atlas/blob/26786f9b8709cccca29efa6384098d55c6ad1698/THIRD_PARTY_NOTICES.md) |
+| Pseudo Atlas | [BUSL-1.1](https://github.com/NoranBits/Pseudo-Atlas/blob/4efa859534c998af26b2dc3fca9512a9462ee52b/LICENSE) · [MIT parser notices](https://github.com/NoranBits/Pseudo-Atlas/blob/4efa859534c998af26b2dc3fca9512a9462ee52b/THIRD_PARTY_NOTICES.md) |
 
 [Release strategy](Architecture/IP-and-Release-Strategy.md)

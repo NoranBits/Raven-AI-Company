@@ -1,6 +1,6 @@
 # Raven AI Company — intellectual property and release strategy
 
-**PRIVATE RELEASE STRATEGY — LICENSE CHOICES RECORDED; NOT PUBLICATION APPROVAL.** Raven has selected [PolyForm Shield 1.0.0](../LICENSE) for eligible own material; Pseudo Atlas retains its separate proprietary rights notice. The owner expressly prefers a copyright/licensing strategy rather than patent protection. Do not file a patent or trademark, incur fees, publish source, or change repository visibility on the basis of this document.
+**PRIVATE RELEASE STRATEGY — LICENSE CHOICES RECORDED; NOT PUBLICATION APPROVAL.** Raven and Pseudo Atlas each use [BUSL-1.1](../LICENSE) for eligible own material, with separate grants and four-year Apache-2.0 conversion. The owner expressly prefers a copyright/licensing strategy rather than patent protection. Do not file a patent or trademark, incur fees, publish source, or change repository visibility on the basis of this document.
 
 ## Product identity and differentiating combination
 
@@ -16,20 +16,16 @@ These are product differentiators, not verified claims of legal novelty or exclu
 
 ## Selected licensing model (public release still requires approval)
 
-**PolyForm Shield 1.0.0 for Raven-owned rights**, with separately negotiated commercial licensing for otherwise prohibited competing uses, is the selected source-available model for eligible Raven-owned material. It permits non-competing commercial and noncommercial use, modification and distribution subject to the actual terms. A company can use Raven in its project workflow, e.g. for creating a game; it may not use covered Raven code for a product competing with the software or the licensor's relevant product. It is not OSI-approved open source, does not require disclosure of all non-competing private modifications, and does not bar independent invention. Competition scope/enforceability and the exact combined distribution should receive IP counsel review. The [root license](../LICENSE) contains the actual terms; this document does not broaden them.
+**BUSL-1.1 for each separately owned module.** The current Raven and Pseudo Atlas editions use distinct non-competing production-use grants and change to Apache-2.0 on 2030-12-24 or the applicable earlier fourth anniversary of first publicly available distribution. Each future version must specify its own immutable Change Date. Non-production use and redistribution are governed by the unmodified BSL terms; competing production use requires a distinct commercial license. Earlier valid license grants remain effective. No release or patent filing is authorized.
 
-- [PolyForm Shield exact terms](https://polyformproject.org/licenses/shield/1.0.0).
-- [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0.html) remains an excellent upstream permissive license but permits competing closed forks of covered Raven code.
-- [AGPL-3.0](https://opensource.org/license/agpl-3-0) requires corresponding source in specified distribution/network situations, but does not prohibit compliant competing offerings; the planned embedded BSL engine may be incompatible in one combined distribution. Do not impose AGPL on that engine.
-- [Business Source License 1.1](https://mariadb.com/bsl11/) allows customized additional production grants, with eventual change to an open-source license no later than its four-year limit. That eventual release of each version is a poor match if the owner seeks persistent competition protection.
-- Where actual rights are not established, default to no grant and keep the material private. A commercial exception requires rights-holder approval and a written agreement; do not promise relicensing of third-party code.
+[MariaDB BSL 1.1](https://mariadb.com/bsl11/) · [Raven LICENSE](../LICENSE) · [Pseudo Atlas LICENSE](https://github.com/NoranBits/Pseudo-Atlas/blob/4efa859534c998af26b2dc3fca9512a9462ee52b/LICENSE).
 
 ## Component boundaries and disclosure
 
 | Material | Treatment |
 |---|---|
-| Raven-authored Control Core, Memory Engine policy, task/budget/grant contracts, original docs and derived Atlas views | Shield only for rights the owner can grant; identify ownership, human contribution and copied material before release. |
-| Pseudo Atlas | Separate private proprietary repository, all rights reserved; no automatic public license or sublicense. Pin exact approved version and require a separate access/distribution agreement for third parties. |
+| Raven-authored Control Core, Memory Engine policy, task/budget/grant contracts, original docs and derived Atlas views | BUSL-1.1 only for rights the owner can grant; identify ownership, human contribution and copied material before release. |
+| Pseudo Atlas | Separate private repository with its own BUSL-1.1 grant and Apache-2.0 Change Date. Pin exact version; public release and access remain separately approved. |
 | PMB / Crawl4AI | Existing Apache-2.0 at pinned revisions; preserve copyright, license, modifications and applicable notices. No retroactive restrictions of upstream rights. |
 | SurrealDB | Pinned BUSL-1.1 engine with exact Additional Use Grant; separately verify SDK and native embedded artifact/version. Preserve engine license, do not claim it as Raven or imply publication authorizes a database service. |
 | Parser grammars, fonts, media, code examples and transitive dependencies | File/package-level license, provenance and release obligations; unknowns block redistribution. |
@@ -39,7 +35,7 @@ Raven's own license must not terminate rights that downstream users already have
 
 ## Safe release sequence
 
-Raven and Pseudo Atlas remain private. Public Raven alone cannot recursively clone the private Pseudo Atlas pin; do not promise a complete public installation without an owner-approved proprietary access arrangement or compatible independently licensed alternative.
+Raven and Pseudo Atlas remain private. Public Raven alone cannot recursively clone the private Pseudo Atlas pin; do not promise a complete public installation without an owner-approved access or distribution arrangement or compatible independently licensed alternative.
 
 1. Keep the primary repository private. Select exactly which first-release files, source revision and separate repository pins may become visible; do not publish personal/private host material, secrets, logs, local state, internal notes, or private historical commits.
 2. Confirm rights holder(s), human-authored and third-party material, actual bundled packages and notices. If collaborators contribute future code, obtain appropriate written rights before offering alternative commercial licenses; a contribution's original license is not an automatic right to relicense.

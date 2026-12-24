@@ -2,7 +2,7 @@
   "schema_version": 1,
   "status": "REFERENCE_INVENTORY_NOT_INSTALLED_SBOM",
   "project": "Raven Memory Engine",
-  "own_license": "LicenseRef-PolyForm-Shield-1.0.0",
+  "own_license": "BUSL-1.1",
   "rules": {
     "require_exact_source_license": true,
     "track_modifications": true,
@@ -46,10 +46,14 @@
     {
       "name": "Raven Memory Engine",
       "source": "NoranBits/Raven-AI-Company",
-      "license": "LicenseRef-PolyForm-Shield-1.0.0",
+      "license": "BUSL-1.1",
       "kind": "OWN_IMPLEMENTATION",
       "status": "DESIGN_ONLY_OWNER_LICENSE_SELECTED_NOT_RELEASED",
-      "license_source": "../LICENSE"
+      "license_source": "../LICENSE",
+      "change_date": "2030-12-24",
+      "change_license": "Apache-2.0"
     }
-  ]
+  ],
+  "own_change_date": "2030-12-24",
+  "own_change_license": "Apache-2.0"
 }

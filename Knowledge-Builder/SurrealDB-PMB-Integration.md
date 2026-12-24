@@ -10,7 +10,7 @@ The goal is not to port all of PMB as two parallel systems. Create an independen
 
 | Source / role | License status | Usage |
 |---|---|---|
-| Own Raven Memory Engine policy, adapter, IR, queue, context builder, schema | [PolyForm Shield 1.0.0](../LICENSE), private; see [scope](../THIRD_PARTY_NOTICES.md) | Own development and rights; dependency license is not automatically inherited by independent code. |
+| Own Raven Memory Engine policy, adapter, IR, queue, context builder, schema | [BUSL-1.1](../LICENSE), private; see [scope](../THIRD_PARTY_NOTICES.md) | Own development and rights; dependency license is not automatically inherited by independent code. |
 | PMB source `0254fa12b6c0` | [Apache-2.0](https://github.com/NoranBits/pmb/blob/0254fa12b6c0918649743cebd7d1e629bcdf86f9/LICENSE) | Reuse only with itemized source/license review; retain original copyright/notices, license, change markings and applicable NOTICE; separately assess transitive dependencies and model licenses. |
 | SurrealDB engine `1b73f91bc12f` | [BSL-1.1 + specific Additional Use Grant](https://github.com/NoranBits/surrealdb/blob/1b73f91bc12f462ba6eb9cd792d3e8f3336fb619/LICENSE) | Separate existing dependency, preserve complete original license; external database-service restriction. Verify exact selected SDK/embedded engine artifact and license separately. |
 | Python SDK, embedding models, parser/runtime libraries | No version selected or installed | Verify exact artifact, LICENSE and transitive dependencies. |
