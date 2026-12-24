@@ -38,7 +38,7 @@ def main():
             rel=p.relative_to(ROOT).as_posix()
             if p.is_file() and p.suffix.lower() in ['.md','.json','.pdf','.svg'] and not any(rel.startswith('References/'+s+'/') for s in ['Crawl4AI','PMB','Pseudo-Atlas']):
                 paths.append(rel)
-    paths += [p for p in ['README.md','AGENTS.md','DESIGN-HANDOFF.md','CONTINUE.md','LICENSE','NOTICE','LICENSING.md','THIRD_PARTY_NOTICES','Documentation/README.md'] if (ROOT/p).is_file()]
+    paths += [p for p in ['README.md','AGENTS.md','DESIGN-HANDOFF.md','CONTINUE.md','LICENSE','NOTICE','THIRD_PARTY_NOTICES','Documentation/README.md'] if (ROOT/p).is_file()]
     paths += [p.relative_to(ROOT).as_posix() for p in (ROOT/'.raven').glob('*') if p.is_file() and p.suffix in ('.md','.json')]
     if (ROOT/'START.md').is_file(): paths.append('START.md')
     paths=sorted(set(paths))

@@ -14,12 +14,8 @@ SurrealDB — BUSL-1.1 + Additional Use Grant
 https://github.com/NoranBits/surrealdb
 License in References/SurrealDB/LICENSE
 
-Separate first-party module:
-
-Pseudo Atlas — BUSL-1.1
-https://github.com/NoranBits/Pseudo-Atlas
-License in References/Pseudo-Atlas/LICENSE
-Parser notices in References/Pseudo-Atlas/THIRD_PARTY_NOTICES
+Transitive parser notices (via separately licensed Pseudo Atlas):
+References/Pseudo-Atlas/THIRD_PARTY_NOTICES
 
 Exact dependency pins: References/README.md and Git submodule links.
 Redistributed components require their original notices and an artifact-specific inventory.

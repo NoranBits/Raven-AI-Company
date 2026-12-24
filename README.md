@@ -69,6 +69,6 @@ Owner-approved read-only inventory → small source sample → pseudocode and hi
 
 ## License
 
-Raven AI Company: [Business Source License 1.1](LICENSE). Pseudo Atlas: [Business Source License 1.1](https://github.com/NoranBits/Pseudo-Atlas/blob/main/LICENSE). Separate [Apache-2.0 change licenses](LICENSING.md).
+Raven AI Company: [Business Source License 1.1](LICENSE). Pseudo Atlas: [Business Source License 1.1](https://github.com/NoranBits/Pseudo-Atlas/blob/main/LICENSE).
 
-[NOTICE](NOTICE) · [Third-party notices](THIRD_PARTY_NOTICES) · [Licensing scope](LICENSING.md) · [License policy](Architecture/License-Tier-and-Gate.md) · [License tier list](Architecture/License-Tier-List.pdf)
+[Third-party notices](THIRD_PARTY_NOTICES) · [License policy](Architecture/License-Tier-and-Gate.md) · [License tier list](Architecture/License-Tier-List.pdf)

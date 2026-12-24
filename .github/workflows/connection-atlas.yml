@@ -13,7 +13,6 @@ on:
       - 'CONTINUE.md'
       - 'LICENSE'
       - 'NOTICE'
-      - 'LICENSING.md'
       - 'THIRD_PARTY_NOTICES'
       - 'LICENSES/RELEASES.json'
       - '.raven/**'
