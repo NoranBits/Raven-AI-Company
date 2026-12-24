@@ -158,8 +158,10 @@ Acceptance (read against actual evidence):
 - [ ] one changed source invalidates only affected nodes
 - [ ] source spans and documentation anchors verified
 - [ ] no original source modifications or duplicate store
+- [ ] extract real comments including unmarked author notes, keep source spans and scope; never infer author intent from code alone, treat string literal decoys as strings
+- [ ] resolve explicit references or mark unresolved; keep structural pseudocode and blind input independent of comments and AI interpretations
 
-Contracts and templates: [Knowledge-Builder/Deterministic-Linguistic-Converter.md](../Knowledge-Builder/Deterministic-Linguistic-Converter.md), [Knowledge-Builder/Documentation-Binding.md](../Knowledge-Builder/Documentation-Binding.md), [Architecture/Builder-Operating-Contract.md](Builder-Operating-Contract.md), [References/README.md](../References/README.md)
+Contracts and templates: [Knowledge-Builder/Deterministic-Linguistic-Converter.md](../Knowledge-Builder/Deterministic-Linguistic-Converter.md), [Knowledge-Builder/Documentation-Binding.md](../Knowledge-Builder/Documentation-Binding.md), [Architecture/Builder-Operating-Contract.md](Builder-Operating-Contract.md), [References/README.md](../References/README.md), [Knowledge-Builder/Record-Contract.md](../Knowledge-Builder/Record-Contract.md)
 
 Modules: [Pseudo Atlas / code interpretation](#module-pseudo), [File, folder and project builder](#module-rollup), [Documentation builder / crawler](#module-acquire)
 
@@ -238,6 +240,7 @@ Acceptance (read against actual evidence):
 - [ ] restart/resume with unchanged hashes and correct invalidation
 - [ ] deterministic regression; no manufactured success
 - [ ] report blocked capabilities and exact tested revision
+- [ ] after G2/G3 verification, retrieve exact scoped author-comment evidence and resolved references through existing memory/search; invalidate on source revision change; optional measured vector indexing, no second store
 
 Contracts and templates: [Architecture/Implementation-Runbook.md](Implementation-Runbook.md), [Architecture/Builder-Operating-Contract.md](Builder-Operating-Contract.md), [Architecture/Module-Boundary-Review.md](Module-Boundary-Review.md), [Architecture/Generation-State-and-Handoff.md](Generation-State-and-Handoff.md), [Organization/contracts/Module-Status.json](../Organization/contracts/Module-Status.json)
 

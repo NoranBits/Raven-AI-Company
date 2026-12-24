@@ -279,7 +279,8 @@
         "Knowledge-Builder/Deterministic-Linguistic-Converter.md",
         "Knowledge-Builder/Documentation-Binding.md",
         "Architecture/Builder-Operating-Contract.md",
-        "References/README.md"
+        "References/README.md",
+        "Knowledge-Builder/Record-Contract.md"
       ],
       "inputs": [
         "authorized source snapshot",
@@ -293,6 +294,7 @@
       "generate": [
         "source inventory and coverage",
         "versioned language adapters/dictionaries",
+        "Python-orchestrated syntax-aware comment extraction and separate source-intent metadata export",
         "if needed, bounded dictionary onboarding and blind reconstruction",
         "symbol/dependency resolution",
         "bottom-up file/folder summaries",
@@ -305,7 +307,9 @@
         "held-out reconstruction and behavior check for claimed fidelity",
         "one changed source invalidates only affected nodes",
         "source spans and documentation anchors verified",
-        "no original source modifications or duplicate store"
+        "no original source modifications or duplicate store",
+        "extract real comments including unmarked author notes, keep source spans and scope; never infer author intent from code alone, treat string literal decoys as strings",
+        "resolve explicit references or mark unresolved; keep structural pseudocode and blind input independent of comments and AI interpretations"
       ],
       "example_tests": [
         "acquire.version_bound_doc",
@@ -456,7 +460,8 @@
         "all permissions and actual costs reconciled",
         "restart/resume with unchanged hashes and correct invalidation",
         "deterministic regression; no manufactured success",
-        "report blocked capabilities and exact tested revision"
+        "report blocked capabilities and exact tested revision",
+        "after G2/G3 verification, retrieve exact scoped author-comment evidence and resolved references through existing memory/search; invalidate on source revision change; optional measured vector indexing, no second store"
       ],
       "example_tests": [
         "runtime.checkpoint_resume",

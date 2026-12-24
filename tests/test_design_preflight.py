@@ -3,6 +3,8 @@
 The adapter below is a test-only mapping; it is not a production import port.
 """
 import hashlib
+import io
+import tokenize
 import pathlib
 import sys
 import os
@@ -70,6 +72,26 @@ class AtlasHandoff(unittest.TestCase):
         for bad,raw in ((p,self.raw+b"\n"),(dict(p,status="PARSE_ERROR"),self.raw),(dict(p,revision="wrong"),self.raw)):
             with self.assertRaises(ValueError):
                 file_specimen(bad,raw,project="fixture",workspace="local",revision="r1",path=self.path)
+
+class CommentExtractionSpecimen(unittest.TestCase):
+    def test_python_comment_tokens_not_strings(self):
+        # Isolated standard-library specimen; no production Pseudo Atlas adapter.
+        text = '# WHY: preserve original intent\nvalue = "# WHY: decoy"\né = 1  # REF: budget-ledger\n# unmarked author note\n'
+        lines = text.splitlines()
+        comments = []
+        for token in tokenize.generate_tokens(io.StringIO(text).readline):
+            if token.type != tokenize.COMMENT:
+                continue
+            row, col = token.start
+            end_row, end_col = token.end
+            # The shared record uses UTF-8 byte columns, unlike tokenize.
+            span = (row, len(lines[row-1][:col].encode()), end_row,
+                    len(lines[end_row-1][:end_col].encode()))
+            comments.append((token.string, span))
+        self.assertEqual([x[0] for x in comments],
+                         ['# WHY: preserve original intent', '# REF: budget-ledger', '# unmarked author note'])
+        self.assertEqual(comments[1][1][1], len('é = 1  '.encode()))
+        self.assertNotIn('# WHY: decoy', [x[0] for x in comments])
 
 class MockAgentHostHandoff(unittest.TestCase):
     def test_narrow_scope_and_exact_request_receipt(self):

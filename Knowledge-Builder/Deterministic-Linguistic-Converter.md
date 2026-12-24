@@ -37,6 +37,10 @@
 
 This example is intentionally compact and not the full versioned record envelope; the real converter attaches full block spans, stable IDs/hashes and status, parser version, visibility and scope. The separately pinned [Pseudo Atlas module](../References/Pseudo-Atlas) now implements deterministic Python, C++ and TypeScript/TSX linguistic pseudocode via 55 categorized English templates and separate language dictionaries. See [current isolated evidence](../CONTINUE.md) and [pinned module](../References/README.md#pseudo-atlas--own-raven-module). Unknowns remain explicit. Full cross-file semantic resolution, incremental rollup and Memory Engine import are not yet implemented. See [module boundary review](../Architecture/Module-Boundary-Review.md) and [record contract](Record-Contract.md).
 
+## Source comments and documented intent
+
+During G4, the existing Python orchestration calls the appropriate syntax-aware adapter (Python AST plus tokenizer, Tree-sitter comment nodes for supported languages). Export source comments in a separate metadata field linked by actual span and immutable source version; keep structural instructions separate. The [canonical comment and intent contract](Record-Contract.md#searchable-code-comments) defines source attribution, references, uncertainty, downstream search and blind-evaluator separation. Do not invent a separate cross-language parser or require a database during local extraction. G6 verifies search integration only after G2/G3; no live integration is claimed here.
+
 ## Linguistic fidelity: blind reconstruction
 
 [Language onboarding and blind reconstruction](../References/Pseudo-Atlas/docs/LANGUAGE-ONBOARDING-AND-BLIND-VALIDATION.md) is the AI-neutral workflow for new languages and dictionary validation. The reconstruction AI sees only pseudocode and approved interfaces, not the original source or native tree. An independent evaluator compares compilation and held-out behavior on both variants. Diagnose failures, add evidence-backed rules, repeat within budget; ask the owner only for unresolved decisions. This is a specified quality gate, not yet a completed benchmark.
