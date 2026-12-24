@@ -1,8 +1,8 @@
 # Raven AI Company — Architekturális térkép
 
-[↑ Fő README](../README.md) · [HTML vizuális térkép v2 (offline, letölthető)](Raven-AI-Company-Architecture.html)
+[↑ Fő README](../README.md) · [Docusaurus vizuális nézet](../Documentation/README.md)
 
-Design-only snapshot. **Markdown is the AI-readable design contract; HTML is the visual projection.** No deployment or authorization.
+Design-only snapshot. **Markdown is the AI-readable design contract; Docusaurus is the primary visual projection.** No deployment or authorization.
 
 ## 01 · Szervezeti hierarchia
 
@@ -79,8 +79,8 @@ The full graph is represented by typed links in each module and the following ed
 ## Kutatási alternatívák
 [Alternatívák rétegenként](Research-Alternatives.md) — vektorindex, tartós agent-memory, CoALA/NPC-memory elvek, graph/RAG, forrásbuilder és futási ciklus. Nem telepítési lista; csak mért hiány esetén választunk másik komponenst.
 
-## Offline source view (v2)
-The HTML includes a static snapshot of all 48 MD/JSON sources and five PDFs from revision 07b9cbb34eeb794d183df00b84957813bdce053c. All 61 module source links enter internal document pages; original GitHub links remain optional. It can be opened locally without GitHub login. The MD/JSON files in the repository remain authoritative; regenerate the HTML snapshot on documentation changes, never edit captured text as separate truth. 939 internal anchors checked, script syntax checked; actual mobile preview not verified here. No network service or publication.
+## Historical offline source view (v2)
+The HTML includes a static snapshot of all 48 MD/JSON sources and five PDFs from revision 07b9cbb34eeb794d183df00b84957813bdce053c. All 61 module source links enter internal document pages; original GitHub links remain optional. It can be opened locally without GitHub login. The MD/JSON files in the repository remain authoritative; regenerate the Docusaurus view on documentation changes, never edit captured text as separate truth. 939 internal anchors checked, script syntax checked; the original HTML mobile preview was not verified. The historical HTML is in Archive/Visual. No network service or publication.
 
 ## Helyi adatbázismotorok (bővíthető referencialista)
 [AI-memória és többmodelles adatbázismotorok](Database-Engine-Catalog.md) — PGlite, SurrealDB, HelixDB, LatticeDB, LadybugDB, ArcadeDB és további jelöltek; licencek, helyi működés, kockázatok. Referencia, nem telepítési vagy fork lista.

@@ -1,5 +1,5 @@
 # 06 · Döntési ciklus / CoALA
-[↑ Architecture index](../README.md) · [Fő README](../../README.md) · [Human HTML view](../Raven-AI-Company-Architecture.html)
+[↑ Architecture index](../README.md) · [Fő README](../../README.md) · [Docusaurus visual view](../../Documentation/README.md)
 
 **DESIGN ONLY / NOT RUNNING.** A feladat ne legyen kontrollálatlan loop.
 

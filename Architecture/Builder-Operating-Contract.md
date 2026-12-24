@@ -1,5 +1,5 @@
 # Builder operating contract — human and AI views
-[↑ Architecture index](README.md) · [Human HTML](Raven-AI-Company-Architecture.html) · [Design handoff](../DESIGN-HANDOFF.md)
+[↑ Architecture index](README.md) · [Docusaurus visual view](../Documentation/README.md) · [Design handoff](../DESIGN-HANDOFF.md)
 
 **Design only. No installation, dispatch or changes to the game.** Human HTML is a statically readable, interactive visualization; the MD is the AI-readable design. The machine-readable architecture map is a design inventory, not live truth. Actual operational memory would be populated by the future builder, not by manually embedding these documents or treating them as current source evidence.
 

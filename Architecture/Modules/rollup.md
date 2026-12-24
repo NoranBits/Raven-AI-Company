@@ -1,5 +1,5 @@
 # 11 · Fájl-, mappa- és projektbuilder
-[↑ Architecture index](../README.md) · [Fő README](../../README.md) · [Human HTML view](../Raven-AI-Company-Architecture.html)
+[↑ Architecture index](../README.md) · [Fő README](../../README.md) · [Docusaurus visual view](../../Documentation/README.md)
 
 **DESIGN ONLY / NOT RUNNING.** Összegzés az összegzésre, alulról fölfelé.
 

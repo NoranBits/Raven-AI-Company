@@ -1,5 +1,5 @@
 # 07 · Keret és eszközjog
-[↑ Architecture index](../README.md) · [Fő README](../../README.md) · [Human HTML view](../Raven-AI-Company-Architecture.html)
+[↑ Architecture index](../README.md) · [Fő README](../../README.md) · [Docusaurus visual view](../../Documentation/README.md)
 
 **DESIGN ONLY / NOT RUNNING.** A keret öröklődik; nem sokszorozódik.
 

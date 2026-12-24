@@ -1,5 +1,5 @@
 # 17 · Vektorindex / alternatív adatbázis
-[↑ Architecture index](../README.md) · [Fő README](../../README.md) · [Human HTML view](../Raven-AI-Company-Architecture.html)
+[↑ Architecture index](../README.md) · [Fő README](../../README.md) · [Docusaurus visual view](../../Documentation/README.md)
 
 **DESIGN ONLY / NOT RUNNING.** Egy index elég, amíg a mérés mást nem mutat.
 

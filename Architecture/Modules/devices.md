@@ -1,5 +1,5 @@
 # 08 · Futtató gépek és platformok
-[↑ Architecture index](../README.md) · [Fő README](../../README.md) · [Human HTML view](../Raven-AI-Company-Architecture.html)
+[↑ Architecture index](../README.md) · [Fő README](../../README.md) · [Docusaurus visual view](../../Documentation/README.md)
 
 **DESIGN ONLY / NOT RUNNING.** A számítógép futtató csomópont, nem szervezeti rang.
 
