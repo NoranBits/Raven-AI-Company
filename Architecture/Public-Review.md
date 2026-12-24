@@ -114,7 +114,7 @@ Files and pins: 150 · flagged checks: 0 · exact byte-duplicate groups: 0.
 | `LICENSES/Apache-2.0.txt` | Versioned source / contract | `2825300b20d7` | SCANNED |
 | `LICENSES/DejaVu-Font-Notice.txt` | Versioned source / contract | `63e323ba817f` | SCANNED |
 | `LICENSES/README.md` | Versioned source / contract | `f94ee487d7e7` | SCANNED |
-| `LICENSES/RELEASES.json` | Versioned source / contract | `3f50caa4d39b` | SCANNED |
+| `LICENSES/RELEASES.json` | Versioned source / contract | `6d8a67b2db1e` | SCANNED |
 | `LICENSES/register_edition.py` | Versioned source / contract | `9ad8872fc06d` | SCANNED |
 | `LICENSES/test_transition.py` | Versioned source / contract | `3fc127f628f9` | SCANNED |
 | `LICENSES/transition.py` | Versioned source / contract | `59cf2f1b8555` | SCANNED |

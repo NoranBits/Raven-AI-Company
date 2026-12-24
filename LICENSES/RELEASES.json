@@ -6,6 +6,12 @@
       "source_commit": "7bc049fb9617f877f4efa3c793b7936b4c533302",
       "change_date": "2030-12-24",
       "change_license": "Apache-2.0"
+    },
+    {
+      "edition": "v0.1.0-alpha.1",
+      "source_commit": "9d121533ce38ad15d22dd537acb22241c4748530",
+      "change_date": "2030-12-24",
+      "change_license": "Apache-2.0"
     }
   ]
 }
