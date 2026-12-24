@@ -695,6 +695,84 @@
       "acquire",
       "forrásfeltétel",
       "Csak engedélyezett felhasználás"
+    ],
+    [
+      "boards",
+      "owner",
+      "döntés / küldetés állapota",
+      "Bizonyítékok, nyitott döntések és elért cél vissza a tulajdonosnak"
+    ],
+    [
+      "ceo",
+      "boards",
+      "igazolt összegzés",
+      "Hatókörhöz kötött eredmény és döntési kérdés vissza a testületnek"
+    ],
+    [
+      "workshop",
+      "ceo",
+      "feladatállapot / bizonyíték",
+      "Feladateredmény, konfliktus és ellenőrzőpont a koordinátornak"
+    ],
+    [
+      "agent",
+      "workshop",
+      "eredmény / ellenőrzőpont",
+      "Hatókörhöz kötött eredmény, hiba, fogyasztás és bizonyíték"
+    ],
+    [
+      "agent",
+      "devices",
+      "képesség / foglalás kérése",
+      "Csak szükséges ellenőrzött eszköz és kizárólagos erőforrás; hiánynál tiltás"
+    ],
+    [
+      "proof",
+      "runtime",
+      "ellenőrzési visszajelzés",
+      "Elfogadás vagy hiba alapján lezárás, korlátos javítás vagy megállás"
+    ],
+    [
+      "budget",
+      "owner",
+      "elszámolás / döntés",
+      "Igazolt gyökérkeret, ismeretlen fogyasztás és valódi keretdöntés"
+    ],
+    [
+      "workshop",
+      "queue",
+      "engedélyezett sorba állítás",
+      "Hatókör, erőforrás, revízió, foglalás és egyedi kérésazonosító írás előtt"
+    ],
+    [
+      "memory",
+      "queue",
+      "mentési nyugta / konfliktus",
+      "Tartós mentés és visszaolvasás vagy konfliktus; igazolás nélkül nincs feloldás"
+    ],
+    [
+      "budget",
+      "queue",
+      "foglalási döntés",
+      "Engedély vagy tiltás és fennmaradó foglalás ütemezés előtt"
+    ],
+    [
+      "adapter",
+      "license",
+      "komponens-ellenőrzés kérése",
+      "Pontos függőség, forrásverzió, licenc és tervezett használat beépítés előtt"
+    ],
+    [
+      "acquire",
+      "license",
+      "forráshasználat ellenőrzése",
+      "Külső anyag beépítésekor felhasználási és terjesztési feltételek ellenőrzése"
+    ],
+    [
+      "context",
+      "agent",
+      "szűkített kontextuscsomag",
+      "Szükséges mezők, forrásbizonyíték, ismeretlenek és tokenbecslés"
     ]
   ]
 }

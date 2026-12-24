@@ -17,6 +17,10 @@ Strategic board: goals, priorities, resources. Technical board: dependencies, te
 - ← Incoming [Organization builder](structure.md): **new scope / board** — Optional return to same organizational pattern
 - ← Incoming [Budget and tool authority](budget.md): **reservation** — Budget downward, verified remainder upward
 
+- Outgoing → [Owner](owner.md): **decision / mission status** — Evidence, unresolved decisions and achieved goal return to the human owner
+
+- ← Incoming [CEO / local coordinator](ceo.md): **verified summary** — Scoped result and conflict/decision request return to the board
+
 ## Runtime question graph (contract, not implementation)
 1. Is current, scoped input complete? (Goal, verified summaries, remaining budget) If no, exact targeted question; retrieve current canonical record before new model call.
 2. Is an approved deterministic procedure sufficient? If not, choose smallest authorized additional retrieval/reasoning/action with named evidence gap and reserved budget.

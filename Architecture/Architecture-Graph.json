@@ -548,6 +548,48 @@
       "acquire",
       "docs adapter",
       "Optional Crawl4AI HTTP alternative"
+    ],
+    [
+      "boards",
+      "owner",
+      "decision / mission status",
+      "Evidence, unresolved decisions and achieved goal return to the human owner"
+    ],
+    [
+      "ceo",
+      "boards",
+      "verified summary",
+      "Scoped result and conflict/decision request return to the board"
+    ],
+    [
+      "workshop",
+      "ceo",
+      "task status / evidence",
+      "Return task outcomes, conflicts and checkpoint references to coordinator"
+    ],
+    [
+      "agent",
+      "workshop",
+      "result / checkpoint",
+      "Submit scoped result, failure, actual usage and evidence without duplicating memory"
+    ],
+    [
+      "agent",
+      "devices",
+      "capability / lease request",
+      "Request only needed verified device, tool and exclusive resource; deny if unavailable"
+    ],
+    [
+      "proof",
+      "runtime",
+      "verification feedback",
+      "Observed acceptance or failure determines finish, bounded correction or stop"
+    ],
+    [
+      "budget",
+      "owner",
+      "accounting / decision",
+      "Return verified root balance, unknown usage and any genuine budget decision"
     ]
   ]
 }

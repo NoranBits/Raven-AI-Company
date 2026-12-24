@@ -21,6 +21,10 @@ Each task receives a generated [least-privilege capability grant](../Capability-
 - ← Incoming [Execution devices and platforms](devices.md): **execution capability** — Verified platform and session only
 - Outgoing → [Pseudo Atlas / pseudocode builder](pseudo.md): **source discovery** — Assigned builder worker
 
+- Outgoing → [Workshop / shared backbone](workshop.md): **result / checkpoint** — Submit scoped result, failure, actual usage and evidence without duplicating memory
+
+- Outgoing → [Execution devices and platforms](devices.md): **capability / lease request** — Request only needed verified device, tool and exclusive resource; deny if unavailable
+
 ## Runtime question graph (contract, not implementation)
 1. Is current, scoped input complete? (Goal, scope, concrete acceptance, budget) If no, exact targeted question; retrieve current canonical record before new model call.
 2. Is an approved deterministic procedure sufficient? If not, choose smallest authorized additional retrieval/reasoning/action with named evidence gap and reserved budget.

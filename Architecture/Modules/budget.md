@@ -17,6 +17,8 @@ The parent reserves its own cost and reserve before allocating to children. Toke
 - Outgoing → [Agent / worker unit](agent.md): **before action** — Budget and permission gate; not a new quota
 - ← Incoming [Evidence, QA and pilot](proof.md): **reconciliation** — Verified consumption, released remainder
 
+- Outgoing → [Owner](owner.md): **accounting / decision** — Return verified root balance, unknown usage and any genuine budget decision
+
 ## Runtime question graph (contract, not implementation)
 1. Is current, scoped input complete? (Owner maximum, measured/known usage) If no, exact targeted question; retrieve current canonical record before new model call.
 2. Is an approved deterministic procedure sufficient? If not, choose smallest authorized additional retrieval/reasoning/action with named evidence gap and reserved budget.

@@ -17,6 +17,10 @@ Task state, results, evidence, decisions and budget live in one canonical record
 - ← Incoming [Hybrid RAG / graph / search](retrieval.md): **evidence packet** — Compact scoped knowledge only
 - Outgoing → [Raven Memory Engine](memory.md): **state / result** — Shared canonical backbone, bidirectional
 
+- Outgoing → [CEO / local coordinator](ceo.md): **task status / evidence** — Return task outcomes, conflicts and checkpoint references to coordinator
+
+- ← Incoming [Agent / worker unit](agent.md): **result / checkpoint** — Submit scoped result, failure, actual usage and evidence without duplicating memory
+
 ## Runtime question graph (contract, not implementation)
 1. Is current, scoped input complete? (Task ID, revision, state, evidence) If no, exact targeted question; retrieve current canonical record before new model call.
 2. Is an approved deterministic procedure sufficient? If not, choose smallest authorized additional retrieval/reasoning/action with named evidence gap and reserved budget.

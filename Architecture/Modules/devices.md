@@ -4,7 +4,7 @@
 **DESIGN ONLY / NOT RUNNING.** A computer is an execution node, not an organizational rank.
 
 ## Responsibility
-Laptop and desktop share tasks and memory through a verified capability registry. Sharing a device grants no automatic access. Copilot and Codex are proposed coding roles, Ludus an Editor specialist; actual access requires verification.
+Any authorized physical or virtual execution environment can register verified capabilities and accept scoped leases. Sharing a device grants no automatic access. Roles are agent/provider-neutral; actual tool, read/write, shell/CLI and exclusive resource access requires verification.
 
 ## Inputs and outputs
 - Input: Actor, device, revision, tool and credit status
@@ -13,6 +13,8 @@ Laptop and desktop share tasks and memory through a verified capability registry
 
 ## Connections
 - Outgoing → [Agent / worker unit](agent.md): **execution capability** — Verified platform and session only
+
+- ← Incoming [Agent / worker unit](agent.md): **capability / lease request** — Request only needed verified device, tool and exclusive resource; deny if unavailable
 
 ## Runtime question graph (contract, not implementation)
 1. Is current, scoped input complete? (Actor, device, revision, tool and credit status) If no, exact targeted question; retrieve current canonical record before new model call.

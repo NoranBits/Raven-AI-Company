@@ -16,6 +16,8 @@ Observe → targeted recall → propose → evaluate → choose → authorized a
 - Outgoing → [Hybrid RAG / graph / search](retrieval.md): **targeted recall** — Only when information gap warrants it
 - Outgoing → [Evidence, QA and pilot](proof.md): **operation result** — Verifiable feedback and stop reason
 
+- ← Incoming [Evidence, QA and pilot](proof.md): **verification feedback** — Observed acceptance or failure determines finish, bounded correction or stop
+
 ## Runtime question graph (contract, not implementation)
 1. Is current, scoped input complete? (Current state, question tree, authorized actions) If no, exact targeted question; retrieve current canonical record before new model call.
 2. Is an approved deterministic procedure sufficient? If not, choose smallest authorized additional retrieval/reasoning/action with named evidence gap and reserved budget.

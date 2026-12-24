@@ -6,8 +6,8 @@ Private, project-agnostic design repository. Raven's first potential host is the
 [![Raven AI Company – top-down architecture map](Architecture/Raven-Map.svg)](Architecture/README.md)
 
 ### 🧭 Visual and AI views
-- **[Docusaurus · primary local visual documentation](Documentation/README.md)** · 21 modules, 45 connections, searchable local sources; Markdown/JSON remains authoritative.
-- **[AI-readable architecture index (MD)](Architecture/README.md)** · 17 modules, 33 connections, incoming/outgoing references, examples, question graph, risks and gaps.
+- **[Docusaurus · primary local visual documentation](Documentation/README.md)** · 21 visual nodes, 58 connections, searchable local sources; Markdown/JSON remains authoritative.
+- **[AI-readable architecture index (MD)](Architecture/README.md)** · 17 modules, 40 connections, incoming/outgoing references, examples, question graph, risks and gaps.
 - **[Builder operating contract](Architecture/Builder-Operating-Contract.md)** · organizational and knowledge-builder pipelines, adapters, RAG, import and validation.
 - **[Canonical design handoff](DESIGN-HANDOFF.md)** · complete history, agreed principles and open questions.
 

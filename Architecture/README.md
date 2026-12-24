@@ -73,6 +73,16 @@ The full graph is represented by typed links in each module and the following ed
 | [Vector index / alternative database](Modules/vector.md) | [Hybrid RAG / graph / search](Modules/retrieval.md) | nearby record ID | Semantic search, scope and current version |
 | [Adapter builder / integration](Modules/adapter.md) | [Documentation builder / crawler](Modules/acquire.md) | docs adapter | Optional Crawl4AI HTTP alternative |
 
+| [Strategic and technical boards](Modules/boards.md) | [Owner](Modules/owner.md) | decision / mission status | Evidence, unresolved decisions and achieved goal return to the human owner |
+| [CEO / local coordinator](Modules/ceo.md) | [Strategic and technical boards](Modules/boards.md) | verified summary | Scoped result and conflict/decision request return to the board |
+| [Workshop / shared backbone](Modules/workshop.md) | [CEO / local coordinator](Modules/ceo.md) | task status / evidence | Return task outcomes, conflicts and checkpoint references to coordinator |
+| [Agent / worker unit](Modules/agent.md) | [Workshop / shared backbone](Modules/workshop.md) | result / checkpoint | Submit scoped result, failure, actual usage and evidence without duplicating memory |
+| [Agent / worker unit](Modules/agent.md) | [Execution devices and platforms](Modules/devices.md) | capability / lease request | Request only needed verified device, tool and exclusive resource; deny if unavailable |
+| [Evidence, QA and pilot](Modules/proof.md) | [Decision cycle / CoALA](Modules/runtime.md) | verification feedback | Observed acceptance or failure determines finish, bounded correction or stop |
+| [Budget and tool authority](Modules/budget.md) | [Owner](Modules/owner.md) | accounting / decision | Return verified root balance, unknown usage and any genuine budget decision |
+
+[Directed feedback audit](Connection-Audit.md) distinguishes actual feedback relationships from descriptive cross-cutting annotations. Directed arrows express design, not proof of running infrastructure.
+
 ## Builder bootstrap
 [Builder operating contract](Builder-Operating-Contract.md) · [session decisions](../DESIGN-HANDOFF.md)
 

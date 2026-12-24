@@ -698,6 +698,84 @@
       "acquire",
       "source conditions",
       "Authorized use only"
+    ],
+    [
+      "boards",
+      "owner",
+      "decision / mission status",
+      "Evidence, unresolved decisions and achieved goal return to the human owner"
+    ],
+    [
+      "ceo",
+      "boards",
+      "verified summary",
+      "Scoped result and conflict/decision request return to the board"
+    ],
+    [
+      "workshop",
+      "ceo",
+      "task status / evidence",
+      "Return task outcomes, conflicts and checkpoint references to coordinator"
+    ],
+    [
+      "agent",
+      "workshop",
+      "result / checkpoint",
+      "Submit scoped result, failure, actual usage and evidence without duplicating memory"
+    ],
+    [
+      "agent",
+      "devices",
+      "capability / lease request",
+      "Request only needed verified device, tool and exclusive resource; deny if unavailable"
+    ],
+    [
+      "proof",
+      "runtime",
+      "verification feedback",
+      "Observed acceptance or failure determines finish, bounded correction or stop"
+    ],
+    [
+      "budget",
+      "owner",
+      "accounting / decision",
+      "Return verified root balance, unknown usage and any genuine budget decision"
+    ],
+    [
+      "workshop",
+      "queue",
+      "authorized enqueue",
+      "Submit scoped task/resource/revision, reservation and idempotency key before mutation"
+    ],
+    [
+      "memory",
+      "queue",
+      "commit / conflict receipt",
+      "Return durable commit/readback or conflict; no lease release on unverified write"
+    ],
+    [
+      "budget",
+      "queue",
+      "reservation decision",
+      "Return allow/deny and remaining hold before scheduling; resolve usage once"
+    ],
+    [
+      "adapter",
+      "license",
+      "component review request",
+      "Submit exact dependency/source pin, license and intended use before adoption"
+    ],
+    [
+      "acquire",
+      "license",
+      "source-use review",
+      "Request review of reuse/redistribution terms when incorporating external material"
+    ],
+    [
+      "context",
+      "agent",
+      "scoped context packet",
+      "Return minimal relevant fields, source evidence, unknowns and token size estimate"
     ]
   ]
 }

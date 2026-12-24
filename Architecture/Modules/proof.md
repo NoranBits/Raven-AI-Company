@@ -17,6 +17,8 @@ Separate source, build, runtime and device evidence. Pilot: small folder, condit
 - Outgoing → [CEO / local coordinator](ceo.md): **acceptance / blocker** — Summary and reference
 - Outgoing → [Budget and tool authority](budget.md): **reconciliation** — Verified consumption, released remainder
 
+- Outgoing → [Decision cycle / CoALA](runtime.md): **verification feedback** — Observed acceptance or failure determines finish, bounded correction or stop
+
 ## Runtime question graph (contract, not implementation)
 1. Is current, scoped input complete? (Artifact, task acceptance, revision, test conditions) If no, exact targeted question; retrieve current canonical record before new model call.
 2. Is an approved deterministic procedure sufficient? If not, choose smallest authorized additional retrieval/reasoning/action with named evidence gap and reserved budget.
