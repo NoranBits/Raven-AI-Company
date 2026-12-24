@@ -1,0 +1,6 @@
+node_modules/
+build/
+.docusaurus/
+generated/
+static/generated/
+src/data/search-index.json

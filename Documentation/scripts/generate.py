@@ -1,0 +1,105 @@
+"""Generate disposable Docusaurus views of the repository's existing sources."""
+import argparse, json, pathlib, re, shutil, posixpath
+from urllib.parse import unquote
+ROOT=pathlib.Path(__file__).resolve().parents[2]
+SITE=ROOT/'Documentation'
+OUT=SITE/'generated/docs'
+ASSETS=SITE/'static/generated'
+MAP=json.loads((SITE/'src/data/architecture-map.json').read_text(encoding='utf-8'))
+def path_id(p):
+    return 'source-'+re.sub(r'[^a-z0-9]+','-',p.lower()).strip('-')
+def route(p):
+    return '/docs/source/'+path_id(p)+'/'
+def safe_title(s): return json.dumps(s,ensure_ascii=False)
+def write(path,s):
+    p=OUT/path
+    p.parent.mkdir(parents=True,exist_ok=True)
+    p.write_text(s,encoding='utf-8')
+def title_for(p,s):
+    if p.endswith('.md'):
+        m=re.search(r'^#\s+(.+)$',s,re.M)
+        if m: return m.group(1).strip()
+    return pathlib.PurePosixPath(p).name
+def front(title,slug,pos=100):
+    return f'---\ntitle: {safe_title(title)}\nslug: "{slug}"\nsidebar_position: {pos}\n---\n\n'
+def main():
+    parser=argparse.ArgumentParser()
+    parser.add_argument('--check',action='store_true')
+    args=parser.parse_args()
+    paths=[]
+    for base in ['Architecture','Knowledge-Builder','Organization','References']:
+        for p in (ROOT/base).rglob('*'):
+            rel=p.relative_to(ROOT).as_posix()
+            if p.is_file() and p.suffix.lower() in ['.md','.json','.pdf','.svg'] and not any(rel.startswith('References/'+s+'/') for s in ['Crawl4AI','PMB','Pseudo-Atlas']):
+                paths.append(rel)
+    paths+=['README.md','AGENTS.md','DESIGN-HANDOFF.md','Documentation/README.md']
+    paths=sorted(set(paths))
+    assert len({path_id(p) for p in paths})==len(paths)
+    if OUT.exists(): shutil.rmtree(OUT)
+    if ASSETS.exists(): shutil.rmtree(ASSETS)
+    OUT.mkdir(parents=True)
+    ASSETS.mkdir(parents=True)
+    lookup=set(paths)
+    def link(p): return '/generated/'+p if p.endswith(('.pdf','.svg')) else route(p)
+    def rewrite(text,path):
+        def sub(m):
+            target=m.group(1)
+            if target.startswith('#') or re.match(r'^[a-zA-Z][a-zA-Z0-9+.-]*:',target) or target.startswith('//'):
+                prefix='https://github.com/NoranBits/Raven-AI-Company/blob/main/'
+                if not target.startswith(prefix): return m.group(0)
+                rel=target[len(prefix):]
+            else: rel=posixpath.normpath(posixpath.join(posixpath.dirname(path),unquote(target.split('#')[0])))
+            if rel.endswith('.html') and rel.startswith('Architecture/'): dest='/'
+            elif rel in lookup: dest=link(rel)
+            else:
+                # Not part of documentation (e.g. submodule or archive); explicit original repo fallback.
+                dest='https://github.com/NoranBits/Raven-AI-Company/blob/main/'+rel
+            return ']('+dest+')'
+        return re.sub(r'\]\(([^\s()]+)\)', sub, text)
+    index=[]
+    grouped={}
+    for p in paths:
+        f=ROOT/p
+        if p.endswith(('.pdf','.svg')):
+            dest=ASSETS/p
+            dest.parent.mkdir(parents=True,exist_ok=True)
+            shutil.copyfile(f,dest)
+            title=f.stem
+            body=''
+        else:
+            body=f.read_text(encoding='utf-8')
+            title=title_for(p,body)
+            if p.endswith('.json'):
+                body='\x60\x60\x60json\n'+body+'\n\x60\x60\x60\n'
+            else: body=rewrite(body,p)
+            # Original source text stays in repo; local reader gets generated projection.
+            write(pathlib.Path('source')/(path_id(p)+'.md'),front(title,'/source/'+path_id(p))+'**Eredeti fájl:** \x60'+p+'\x60\n\n'+body)
+        grouped.setdefault(p.split('/')[0] if '/' in p else 'Projekt',[]).append((title,p))
+        index.append({'title':title,'path':p,'url':link(p),'body':body})
+    lines=['A meglévő Markdown/JSON források változatlanok. Ez a könyvtár a helyi, automatikusan generált olvasói nézet.']
+    for group, items in grouped.items():
+        lines.append('## '+group)
+        lines.extend(f'- [{t}]({link(p)}) — \x60{p}\x60' for t,p in items)
+    write(pathlib.Path('sources.md'),front('Forráskönyvtár','/sources',1)+'\n\n'.join(lines))
+    ids={a[0] for a in MAP['data']}
+    assert len(ids)==len(MAP['data'])
+    assert all(a in ids and b in ids for a,b,*_ in MAP['edges'])
+    for a in MAP['data']:
+        i,n,t,c,icon,short,desc,example,inp,out,ctx,risk,unknown,refs=a
+        parts=[short,'## Működés',desc,'## Példa',example,'## Bemenet',inp,'## Kimenet',out,'## Agent kontextusa',ctx,'## Kockázat és védelem',risk.replace('|','\n\n'),'## Nyitott kérdés',unknown,'## Kapcsolatok']
+        for src,dst,label,detail in MAP['edges']:
+            if src==i or dst==i:
+                other=dst if src==i else src
+                name=next(x[2] for x in MAP['data'] if x[0]==other)
+                parts.append(f'- {"→" if src==i else "←"} [{name}](/docs/modules/{other}/) · {label}: {detail}')
+        parts.append('## AI-források')
+        for p in ([f'Architecture/Modules/{i}.md'] if f'Architecture/Modules/{i}.md' in lookup else [])+refs:
+            if p not in lookup:
+                parts.append(f'- \x60{p}\x60 (nem található a helyi checkoutban)')
+            else: parts.append(f'- [{p}]({link(p)})')
+        write(pathlib.Path('modules')/(i+'.md'),front(n+' · '+t,'/modules/'+i,int(n))+'\n\n'.join(parts))
+    write(pathlib.Path('modules/_category_.json'),json.dumps({'label':'21 modul','position':2},ensure_ascii=False))
+    write(pathlib.Path('source/_category_.json'),json.dumps({'label':'Kanonikus források','position':3},ensure_ascii=False))
+    (SITE/'src/data/search-index.json').write_text(json.dumps(index,ensure_ascii=False),encoding='utf-8')
+    print(f'{len(ids)} modules, {len(MAP["edges"])} connections, {len(paths)} original source files')
+if __name__=='__main__': main()

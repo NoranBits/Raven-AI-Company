@@ -6,7 +6,8 @@ Privát, projektfüggetlen design repó. Raven az első lehetséges felhasznál�
 [![Raven AI Company – top-down térkép](Architecture/Raven-Map.svg)](Architecture/README.md)
 
 ### 🧭 Vizuális és AI-nézet
-- **[Kattintható HTML térkép · v2 offline](Architecture/Raven-AI-Company-Architecture.html)** · letöltve böngészőben nyitható meg; az AI-források és PDF-ek beépített offline részoldalak (a GitHub fájlnézete nem futtatja a HTML-t).
+- **[Docusaurus · elsődleges helyi vizuális dokumentáció](Documentation/README.md)** · 21 modul, 45 kapcsolat, kereshető helyi forráskönyvtár; az eredeti Markdown/JSON marad.
+- **[Korábbi HTML térkép · v2 archív offline nézet](Architecture/Raven-AI-Company-Architecture.html)** · letöltve böngészőben nyitható meg; az AI-források és PDF-ek beépített offline részoldalak (a GitHub fájlnézete nem futtatja a HTML-t).
 - **[AI-nak szóló architektúra index (MD)](Architecture/README.md)** · 17 modul, 33 kapcsolat, bejövő/kimenő hivatkozások, példa, kérdésgráf, kockázat és hiány.
 - **[Builder működési szerződés](Architecture/Builder-Operating-Contract.md)** · a szervezeti és tudásépítő létrák, adapter, RAG, import és validáció.
 - **[Kanonikus tervezési összefoglaló](DESIGN-HANDOFF.md)** · teljes előzmény, elfogadott elvek, nyitott kérdések.
