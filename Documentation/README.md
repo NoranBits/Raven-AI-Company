@@ -24,3 +24,6 @@ The `build` folder is a standalone static edition. Serve without Node/npm from `
 - Generated output is ignored in Git and rebuilt from sources; historical Hungarian HTML/PDFs are preserved in Archive.
 
 [Docusaurus documentation](https://docusaurus.io/docs)
+
+## Offline Connection Atlas
+[Download the generated connection audit snapshot and diagrams](Visual/README.md). Select nodes to explore references and backlinks; the snapshot is distinct from live runtime status.
