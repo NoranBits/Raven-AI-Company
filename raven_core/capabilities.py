@@ -102,3 +102,105 @@ class CapabilityGrant:
             return isinstance(target,(list,tuple)) and tuple(target) in self.argv
         if operation=="network":return target in self.network
         return False
+
+
+@dataclass(frozen=True)
+class ProbeCase:
+    """Independent expected decision, supplied by approved acceptance fixtures."""
+    case_id: str
+    device: str
+    operation: str
+    target: object
+    expected: str  # ALLOWED or DENIED
+
+    def __post_init__(self):
+        if self.expected not in {"ALLOWED","DENIED"}:
+            raise ValueError("Invalid acceptance expectation")
+
+
+def retest(grant, cases, attempt, *, evidence_tier="HOST_ADAPTER"):
+    """Probe the actual boundary; a separate fixture defines what should happen.
+
+    Caller supplies an authorized, harmless host probe that returns an observed
+    outcome and evidence reference. Never probe actual secrets or production data.
+    """
+    from datetime import datetime, timezone
+    from time import perf_counter_ns
+    rows=[]
+    for case in cases:
+        start=perf_counter_ns()
+        try:
+            observed=attempt(grant,case)
+            actual=observed.get("outcome")
+            evidence=observed.get("evidence_ref")
+        except Exception as exc:
+            actual="BLOCKED"
+            evidence=None
+        valid=actual in {"ALLOWED","DENIED"} and bool(evidence)
+        rows.append({"case_id":case.case_id,"expected":case.expected,
+                     "actual":actual if valid else "BLOCKED",
+                     "status":("PASS" if valid and actual==case.expected else
+                               "FAIL" if valid else "BLOCKED"),
+                     "evidence_ref":evidence,"duration_ns":perf_counter_ns()-start})
+    statuses={x["status"] for x in rows}
+    return {"grant_id":grant.grant_id,"evidence_tier":evidence_tier,
+            "timestamp_utc":datetime.now(timezone.utc).isoformat(),
+            "status":"FAIL" if "FAIL" in statuses else "BLOCKED" if "BLOCKED" in statuses
+                     or not rows else "PASS_TESTED_CASES","cases":rows}
+
+
+class LocalFileBoundary:
+    """Trusted POSIX file broker, limited to read and exclusive create.
+
+    No arbitrary process execution. Caller must exclusively route file actions
+    here within an isolated host; this is not a OS process sandbox.
+    Deny symlinks, hard-linked files and nonregular targets; fail closed on
+    platforms without the required descriptor-based primitives.
+    """
+    def __init__(self, root):
+        import os
+        from pathlib import Path
+        self.root=Path(root)
+        if not self.root.is_absolute() or self.root.resolve()!=self.root or not self.root.is_dir():
+            raise ValueError("Trusted root must be an existing resolved absolute directory")
+        if not hasattr(os,"O_NOFOLLOW") or not hasattr(os,"O_DIRECTORY") or os.open not in os.supports_dir_fd:
+            raise NotImplementedError("Descriptor-based no-follow boundary unavailable")
+
+    def _open(self, grant, device, operation, target, data=None):
+        import os
+        import stat
+        if not grant.allows(device=device,operation=operation,target=target):
+            raise PermissionError("Denied by grant")
+        path=_path(target)
+        if not path.parts or path==PurePosixPath("."):
+            raise PermissionError("Regular file required")
+        fd=os.open(self.root,os.O_RDONLY|os.O_DIRECTORY|os.O_NOFOLLOW)
+        try:
+            for part in path.parts[:-1]:
+                child=os.open(part,os.O_RDONLY|os.O_DIRECTORY|os.O_NOFOLLOW,dir_fd=fd)
+                os.close(fd);fd=child
+            flags=os.O_RDONLY|os.O_NONBLOCK if operation=="read" else os.O_WRONLY|os.O_CREAT|os.O_EXCL
+            file_fd=os.open(path.parts[-1],flags|os.O_NOFOLLOW,0o600,dir_fd=fd)
+            try:
+                meta=os.fstat(file_fd)
+                if not stat.S_ISREG(meta.st_mode) or meta.st_nlink!=1:
+                    raise PermissionError("Only singly linked regular files are permitted")
+                if operation=="read":
+                    with os.fdopen(file_fd,"rb",closefd=False) as stream:
+                        out=stream.read(1024*1024+1)
+                    if len(out)>1024*1024: raise ValueError("Fixture exceeds read limit")
+                    return out
+                with os.fdopen(file_fd,"wb",closefd=False) as stream:
+                    stream.write(data)
+            finally:
+                os.close(file_fd)
+        finally:
+            os.close(fd)
+
+    def read(self,grant,device,target):
+        return self._open(grant,device,"read",target)
+
+    def create(self,grant,device,target,data):
+        if not isinstance(data,bytes) or len(data)>1024*1024:
+            raise ValueError("Bounded bytes required")
+        self._open(grant,device,"write",target,data)
