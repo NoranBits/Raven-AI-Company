@@ -172,6 +172,16 @@
         "proof"
       ],
       "definition": "Knowledge-Builder/Record-Contract.md#searchable-code-comments"
+    },
+    {
+      "id": "pseudo-maintenance",
+      "term": "Pseudo Atlas maintenance responsibility",
+      "modules": [
+        "pseudo",
+        "runtime",
+        "memory"
+      ],
+      "definition": "Architecture/Generation-State-and-Handoff.md#reusable-pseudo-atlas-maintenance-knowledge"
     }
   ]
 }

@@ -197,7 +197,8 @@
         "atomic records/head/edges/outbox and idempotency",
         "record readback and backup/export",
         "bounded write queue",
-        "idempotent bootstrap evidence import and verified canonical cutover"
+        "idempotent bootstrap evidence import and verified canonical cutover",
+        "index pinned maintenance procedures and provisional issue/evidence records in the same canonical store"
       ],
       "acceptance": [
         "exact engine and SDK license/capability verified",
@@ -207,7 +208,8 @@
         "replay idempotent",
         "single canonical store; no dual write",
         "separate-process reopen and concurrent expected-version writes against actual selected local engine/SDK",
-        "exact event IDs and evidence survive interrupted import and restart; no new root budget or duplicate state"
+        "exact event IDs and evidence survive interrupted import and restart; no new root budget or duplicate state",
+        "maintenance procedure versions and exact source references recover after G2 replay; no duplicate maintenance database"
       ],
       "example_tests": [
         "workshop.shared_view",
@@ -280,7 +282,8 @@
         "Knowledge-Builder/Documentation-Binding.md",
         "Architecture/Builder-Operating-Contract.md",
         "References/README.md",
-        "Knowledge-Builder/Record-Contract.md"
+        "Knowledge-Builder/Record-Contract.md",
+        "Architecture/Generation-State-and-Handoff.md"
       ],
       "inputs": [
         "authorized source snapshot",
@@ -299,7 +302,8 @@
         "symbol/dependency resolution",
         "bottom-up file/folder summaries",
         "incremental invalidation and canonical export",
-        "bounded official docs acquisition"
+        "bounded official docs acquisition",
+        "demand-driven maintenance issue and lesson records linked to the pinned procedure, deferred gaps and accepted dictionary revision"
       ],
       "acceptance": [
         "known language converts without extra model calls",
@@ -461,7 +465,8 @@
         "restart/resume with unchanged hashes and correct invalidation",
         "deterministic regression; no manufactured success",
         "report blocked capabilities and exact tested revision",
-        "after G2/G3 verification, retrieve exact scoped author-comment evidence and resolved references through existing memory/search; invalidate on source revision change; optional measured vector indexing, no second store"
+        "after G2/G3 verification, retrieve exact scoped author-comment evidence and resolved references through existing memory/search; invalidate on source revision change; optional measured vector indexing, no second store",
+        "resume a maintenance issue with the same scope, checkpoint, prior attempts and budget; reuse accepted rules, not a new unbounded learning loop"
       ],
       "example_tests": [
         "runtime.checkpoint_resume",
@@ -475,7 +480,8 @@
         "proof.running_not_verified",
         "proof.verified_not_running",
         "proof.dependency_changed",
-        "proof.unreviewed_dependency_blocked"
+        "proof.unreviewed_dependency_blocked",
+        "runtime.resume_pseudo_maintenance"
       ],
       "display_title": "Integrated Raven"
     },

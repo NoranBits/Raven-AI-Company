@@ -1350,6 +1350,32 @@
       "test_method": "Generate an isolated syntax-aware extraction check; verify spans, source revision, target resolution and exclusion of string literals. Repeat with supported language-native delimiters. Actual indexing needs verified G2 and retrieval.",
       "failure_action": "Preserve failing sample and evidence, block dependent gate, correct minimal implementation and rerun relevant regression suite.",
       "positive_feedback": "PASS only if observed result matches all independent expected fields and evidence is present; expected rejection is also positive feedback."
+    },
+    {
+      "id": "runtime.resume_pseudo_maintenance",
+      "module": "Architecture/Modules/runtime.md",
+      "class": "positive",
+      "input": {
+        "issue_id": "fixture-comment-attachment",
+        "procedure_version": "p1",
+        "prior_attempts": 2,
+        "candidate_fingerprint": "candidate-a",
+        "state": "DEFERRED",
+        "new_evidence": false,
+        "remaining_budget": 120
+      },
+      "expected": {
+        "issue_id": "fixture-comment-attachment",
+        "state": "DEFERRED",
+        "prior_attempts": 2,
+        "remaining_budget": 120,
+        "new_dispatches": 0,
+        "new_root_budgets": 0
+      },
+      "evidence_status": "SPEC_ONLY_NOT_EXECUTED",
+      "test_method": "Generate isolated persistence/replay test with verified G2 state; after a new session, reopen the same issue and preserve prior attempts, procedure revision, scope and remaining budget. Do not retry unchanged deferred work.",
+      "failure_action": "Preserve failing sample and evidence, block dependent gate, correct minimal implementation and rerun relevant regression suite.",
+      "positive_feedback": "PASS only if observed result matches all independent expected fields and evidence is present; expected rejection is also positive feedback."
     }
   ]
 }

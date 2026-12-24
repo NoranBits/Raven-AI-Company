@@ -30,6 +30,7 @@ Reusable prompt: [Quality Check](../Organization/prompts/05-Quality-Check.md). O
 | Host attachment | [Definition](Project-Entrypoint-Template.md) | [Adapter builder / integration](#module-adapter), [Execution devices and platforms](#module-devices), [Ultimate authority](#module-owner) |
 | Generated code and comments | [Definition](../AGENTS.md#generated-code-and-comments) | [Agent / worker unit](#module-agent), [Evidence, QA and pilot](#module-proof) |
 | Searchable comment markers | [Definition](../Knowledge-Builder/Record-Contract.md#searchable-code-comments) | [Agent / worker unit](#module-agent), [Pseudo Atlas / code interpretation](#module-pseudo), [Hybrid RAG / graph / search](#module-retrieval), [Evidence, QA and pilot](#module-proof) |
+| Pseudo Atlas maintenance responsibility | [Definition](Generation-State-and-Handoff.md#reusable-pseudo-atlas-maintenance-knowledge) | [Pseudo Atlas / code interpretation](#module-pseudo), [Decision cycle / CoALA](#module-runtime), [Raven Memory Engine](#module-memory) |
 
 ## Generation gates
 
@@ -108,6 +109,7 @@ Acceptance (read against actual evidence):
 - [ ] single canonical store; no dual write
 - [ ] separate-process reopen and concurrent expected-version writes against actual selected local engine/SDK
 - [ ] exact event IDs and evidence survive interrupted import and restart; no new root budget or duplicate state
+- [ ] maintenance procedure versions and exact source references recover after G2 replay; no duplicate maintenance database
 
 Contracts and templates: [Knowledge-Builder/SurrealDB-PMB-Integration.md](../Knowledge-Builder/SurrealDB-PMB-Integration.md), [Knowledge-Builder/Memory-Component-Provenance.json](../Knowledge-Builder/Memory-Component-Provenance.json), [Architecture/License-Tier-and-Gate.md](License-Tier-and-Gate.md), [Architecture/Generation-State-and-Handoff.md](Generation-State-and-Handoff.md)
 
@@ -161,7 +163,7 @@ Acceptance (read against actual evidence):
 - [ ] extract real comments including unmarked author notes, keep source spans and scope; never infer author intent from code alone, treat string literal decoys as strings
 - [ ] resolve explicit references or mark unresolved; keep structural pseudocode and blind input independent of comments and AI interpretations
 
-Contracts and templates: [Knowledge-Builder/Deterministic-Linguistic-Converter.md](../Knowledge-Builder/Deterministic-Linguistic-Converter.md), [Knowledge-Builder/Documentation-Binding.md](../Knowledge-Builder/Documentation-Binding.md), [Architecture/Builder-Operating-Contract.md](Builder-Operating-Contract.md), [References/README.md](../References/README.md), [Knowledge-Builder/Record-Contract.md](../Knowledge-Builder/Record-Contract.md)
+Contracts and templates: [Knowledge-Builder/Deterministic-Linguistic-Converter.md](../Knowledge-Builder/Deterministic-Linguistic-Converter.md), [Knowledge-Builder/Documentation-Binding.md](../Knowledge-Builder/Documentation-Binding.md), [Architecture/Builder-Operating-Contract.md](Builder-Operating-Contract.md), [References/README.md](../References/README.md), [Knowledge-Builder/Record-Contract.md](../Knowledge-Builder/Record-Contract.md), [Architecture/Generation-State-and-Handoff.md](Generation-State-and-Handoff.md)
 
 Modules: [Pseudo Atlas / code interpretation](#module-pseudo), [File, folder and project builder](#module-rollup), [Documentation builder / crawler](#module-acquire)
 
@@ -241,6 +243,7 @@ Acceptance (read against actual evidence):
 - [ ] deterministic regression; no manufactured success
 - [ ] report blocked capabilities and exact tested revision
 - [ ] after G2/G3 verification, retrieve exact scoped author-comment evidence and resolved references through existing memory/search; invalidate on source revision change; optional measured vector indexing, no second store
+- [ ] resume a maintenance issue with the same scope, checkpoint, prior attempts and budget; reuse accepted rules, not a new unbounded learning loop
 
 Contracts and templates: [Architecture/Implementation-Runbook.md](Implementation-Runbook.md), [Architecture/Builder-Operating-Contract.md](Builder-Operating-Contract.md), [Architecture/Module-Boundary-Review.md](Module-Boundary-Review.md), [Architecture/Generation-State-and-Handoff.md](Generation-State-and-Handoff.md), [Organization/contracts/Module-Status.json](../Organization/contracts/Module-Status.json)
 
@@ -260,6 +263,7 @@ Example IDs (expected results in the [fixture catalog](Regression-Fixtures.json)
 - `proof.verified_not_running`
 - `proof.dependency_changed`
 - `proof.unreviewed_dependency_blocked`
+- `runtime.resume_pseudo_maintenance`
 
 ### Gate g7-attach
 
@@ -376,9 +380,9 @@ Outputs: One verified step or stop
 
 Gate checks: [Control Core & budgets](#gate-g5-control), [Integrated Raven](#gate-g6-integrate)
 
-Relevant definitions: [Task DAG](../Organization/contracts/Task-and-Memory.md#task-dag), [Decision cycle](../Organization/CoALA-Integration.md), [Checkpoint / resume](Generation-State-and-Handoff.md#resume-and-regression), [Module status / evidence](../Organization/contracts/Task-and-Memory.md#module-status-and-evidence-projection)
+Relevant definitions: [Task DAG](../Organization/contracts/Task-and-Memory.md#task-dag), [Decision cycle](../Organization/CoALA-Integration.md), [Checkpoint / resume](Generation-State-and-Handoff.md#resume-and-regression), [Module status / evidence](../Organization/contracts/Task-and-Memory.md#module-status-and-evidence-projection), [Pseudo Atlas maintenance responsibility](Generation-State-and-Handoff.md#reusable-pseudo-atlas-maintenance-knowledge)
 
-Example IDs: `runtime.checkpoint_resume`, `runtime.repeat_stop`, `runtime.resume_verified_generation`
+Example IDs: `runtime.checkpoint_resume`, `runtime.repeat_stop`, `runtime.resume_verified_generation`, `runtime.resume_pseudo_maintenance`
 
 Related sources: [Organization/CoALA-Integration.md](../Organization/CoALA-Integration.md), [Organization/Runtime-Reference-Principles.md](../Organization/Runtime-Reference-Principles.md), [Knowledge-Builder/Question-Trees.md](../Knowledge-Builder/Question-Trees.md)
 
@@ -440,7 +444,7 @@ Outputs: Structured pseudocode record, evidence, status
 
 Gate checks: [Pseudo Atlas & knowledge](#gate-g4-atlas)
 
-Relevant definitions: [Canonical record](../Knowledge-Builder/Record-Contract.md), [Source fidelity / blind reconstruction](Regression-Fixtures.md), [Searchable comment markers](../Knowledge-Builder/Record-Contract.md#searchable-code-comments)
+Relevant definitions: [Canonical record](../Knowledge-Builder/Record-Contract.md), [Source fidelity / blind reconstruction](Regression-Fixtures.md), [Searchable comment markers](../Knowledge-Builder/Record-Contract.md#searchable-code-comments), [Pseudo Atlas maintenance responsibility](Generation-State-and-Handoff.md#reusable-pseudo-atlas-maintenance-knowledge)
 
 Example IDs: `pseudo.reconstruct_condition`, `pseudo.unknown_construct`, `pseudo.canonical_import_identity`, `pseudo.comment_marker_extraction`
 
@@ -488,7 +492,7 @@ Outputs: Persistent record, index status, reference
 
 Gate checks: [Canonical records](#gate-g1-shared), [Memory Engine](#gate-g2-memory)
 
-Relevant definitions: [Checkpoint / resume](Generation-State-and-Handoff.md#resume-and-regression), [Canonical record](../Knowledge-Builder/Record-Contract.md), [Memory cutover](Generation-State-and-Handoff.md#g2-verified-transition-to-the-sole-canonical-memory)
+Relevant definitions: [Checkpoint / resume](Generation-State-and-Handoff.md#resume-and-regression), [Canonical record](../Knowledge-Builder/Record-Contract.md), [Memory cutover](Generation-State-and-Handoff.md#g2-verified-transition-to-the-sole-canonical-memory), [Pseudo Atlas maintenance responsibility](Generation-State-and-Handoff.md#reusable-pseudo-atlas-maintenance-knowledge)
 
 Example IDs: `memory.persist_reopen`, `memory.stale_write`, `memory.atomic_abort`, `memory.process_restart`, `memory.concurrent_version_write`, `memory.bootstrap_cutover_replay`
 
