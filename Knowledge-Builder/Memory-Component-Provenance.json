@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "status": "REFERENCE_INVENTORY_NOT_INSTALLED_SBOM",
+  "project": "Raven Memory Engine",
+  "own_license": "NOT_SELECTED",
+  "rules": {
+    "require_exact_source_license": true,
+    "track_modifications": true,
+    "require_notice_review": true,
+    "block_unknown_distribution": true,
+    "separate_core_engine_and_sdk": true,
+    "produce_release_sbom": true
+  },
+  "components": [
+    {
+      "name": "PMB",
+      "source": "https://github.com/NoranBits/pmb",
+      "revision": "0254fa12b6c0918649743cebd7d1e629bcdf86f9",
+      "license": "Apache-2.0",
+      "license_source": "https://github.com/NoranBits/pmb/blob/0254fa12b6c0918649743cebd7d1e629bcdf86f9/LICENSE",
+      "kind": "REFERENCE_ONLY",
+      "actual_files_reused": [],
+      "status": "CANDIDATE_COMPONENTS_NOT_SELECTED"
+    },
+    {
+      "name": "SurrealDB engine",
+      "source": "https://github.com/NoranBits/surrealdb",
+      "revision": "1b73f91bc12f462ba6eb9cd792d3e8f3336fb619",
+      "license": "BUSL-1.1",
+      "license_source": "https://github.com/NoranBits/surrealdb/blob/1b73f91bc12f462ba6eb9cd792d3e8f3336fb619/LICENSE",
+      "additional_use_grant": "Read exact pinned LICENSE; Database Service restricted; not OSI-approved open source",
+      "kind": "REFERENCE_ONLY",
+      "target_kind": "DEPENDENCY",
+      "actual_files_reused": [],
+      "status": "SOURCE_PIN_ONLY"
+    },
+    {
+      "name": "SurrealDB Python SDK and embedded engine package",
+      "source": "https://surrealdb.com/docs/reference/python/installation",
+      "revision": null,
+      "license": "NOASSERTION",
+      "kind": "REFERENCE_ONLY",
+      "target_kind": "DEPENDENCY",
+      "status": "ARTIFACT_VERSION_AND_LICENSE_NOT_VERIFIED"
+    },
+    {
+      "name": "Raven Memory Engine",
+      "source": "NoranBits/Raven-AI-Company",
+      "license": "NOASSERTION",
+      "kind": "OWN_IMPLEMENTATION",
+      "status": "DESIGN_ONLY_OWNER_LICENSE_NOT_SELECTED"
+    }
+  ]
+}
