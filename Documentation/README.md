@@ -21,9 +21,12 @@ The `build` folder is a standalone static edition. Serve without Node/npm from `
 - Original Markdown/JSON, SVGs and English visual PDFs are taken from the local checkout. Source library and search work locally.
 - [Module onboarding](../Architecture/Module-Onboarding.md): the canonical graph and visual-only extras define topology once; the optional translation overlay contains display text only. `architecture-map.json` and `architecture-map.hu.json` are generated, never edited by hand. Docusaurus and the Connection Atlas use the same generator. Counts are calculated from the data.
 - English is the canonical documentation and default interface. Alternative display layers are non-authoritative.
-- Disposable build output is ignored in Git. Committed generated views are replaced in place; Git history preserves prior revisions without new archive copies. Existing historical HTML/PDFs remain in Archive.
+- Disposable build output is ignored in Git. Committed generated views are replaced in place; Git history preserves prior revisions without new archive copies. Historical private HTML/PDFs are not included in this release.
 
 [Docusaurus documentation](https://docusaurus.io/docs)
+
+## Evidence progress
+Run `python Documentation/scripts/generate_progress_matrix.py` from the repository root to regenerate the [module and gate matrix](../Architecture/Progress-Matrix.md) and progress diagram. No model or runtime is required.
 
 ## Offline Connection Atlas
 [Download the generated connection audit snapshot and diagrams](Visual/README.md). Select nodes to explore references and backlinks; the snapshot is distinct from live runtime status.

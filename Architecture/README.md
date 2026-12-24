@@ -92,8 +92,8 @@ Design-only snapshot. **Markdown is the AI-readable design contract; Docusaurus 
 ## Research alternatives
 [Alternatives by layer](Research-Alternatives.md) — vector index, persistent agent memory, CoALA/NPC-memory principles, graph/RAG, source builder and runtime cycle. Not an installation list; replace components only for a measured gap.
 
-## Historical offline source view (v2)
-The HTML includes a static snapshot of all 48 MD/JSON sources and five PDFs from revision 07b9cbb34eeb794d183df00b84957813bdce053c. All 61 module source links enter internal document pages; original GitHub links remain optional. It can be opened locally without GitHub login. The MD/JSON files in the repository remain authoritative; regenerate the Docusaurus view on documentation changes, never edit captured text as separate truth. 939 internal anchors checked, script syntax checked; the original HTML mobile preview was not verified. The historical HTML is in Archive/Visual. No network service or publication.
+## Offline visual source view
+See the [generated Connection Atlas](../Documentation/Visual/README.md) and [progress matrix](Progress-Matrix.md). Historical private visual exports are excluded from this release.
 
 ## Local database engines (extensible reference list)
 [AI memory and multimodel database engines](Database-Engine-Catalog.md) — PGlite, SurrealDB, HelixDB, LatticeDB, LadybugDB, ArcadeDB and other candidates; licenses, local execution, risks. Reference, not an installation or fork list.

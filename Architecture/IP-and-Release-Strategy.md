@@ -1,6 +1,6 @@
 # Raven AI Company — intellectual property and release strategy
 
-**PRIVATE RELEASE STRATEGY — LICENSE CHOICES RECORDED; NOT PUBLICATION APPROVAL.** Raven and Pseudo Atlas each use [BUSL-1.1](../LICENSE) for eligible own material, with separate grants and four-year Apache-2.0 conversion. The owner expressly prefers a copyright/licensing strategy rather than patent protection. Do not file a patent or trademark, incur fees, publish source, or change repository visibility on the basis of this document.
+**RELEASE POLICY — LICENSE CHOICES RECORDED; NOT PUBLICATION APPROVAL.** Raven and Pseudo Atlas each use [BUSL-1.1](../LICENSE) for eligible own material, with separate grants and four-year Apache-2.0 conversion. The owner expressly prefers a copyright/licensing strategy rather than patent protection. Do not file a patent or trademark, incur fees, publish source, or change repository visibility on the basis of this document.
 
 ## Product identity and differentiating combination
 
@@ -18,14 +18,14 @@ These are product differentiators, not verified claims of legal novelty or exclu
 
 **BUSL-1.1 for each separately owned module.** The current Raven and Pseudo Atlas editions use distinct non-competing production-use grants and change to Apache-2.0 on 2030-12-24 or the applicable earlier fourth anniversary of first publicly available distribution. Each future version must specify its own immutable Change Date. Use the [version-specific release preparation and automatic transition workflow](../LICENSES/README.md). Non-production use and redistribution are governed by the unmodified BSL terms; competing production use requires a distinct commercial license. Earlier valid license grants remain effective. No release or patent filing is authorized.
 
-[MariaDB BSL 1.1](https://mariadb.com/bsl11/) · [Raven LICENSE](../LICENSE) · [Pseudo Atlas LICENSE](https://github.com/NoranBits/Pseudo-Atlas/blob/d4d2b68c1cb11cc148a68b1c760551661dc2fb89/LICENSE).
+[MariaDB BSL 1.1](https://mariadb.com/bsl11/) · [Raven LICENSE](../LICENSE) · [Pseudo Atlas LICENSE](https://github.com/NoranBits/Pseudo-Atlas/blob/7f4dd29730a9a06b094765748c401f114e9e806a/LICENSE).
 
 ## Component boundaries and disclosure
 
 | Material | Treatment |
 |---|---|
 | Raven-authored Control Core, Memory Engine policy, task/budget/grant contracts, original docs and derived Atlas views | BUSL-1.1 only for rights the owner can grant; identify ownership, human contribution and copied material before release. |
-| Pseudo Atlas | Separate private repository with its own BUSL-1.1 grant and Apache-2.0 Change Date. Pin exact version; public release and access remain separately approved. |
+| Pseudo Atlas | Separate repository with its own BUSL-1.1 grant and Apache-2.0 Change Date. Pin exact version; public release and access remain separately approved. |
 | PMB / Crawl4AI | Existing Apache-2.0 at pinned revisions; preserve copyright, license, modifications and applicable notices. No retroactive restrictions of upstream rights. |
 | SurrealDB | Pinned BUSL-1.1 engine with exact Additional Use Grant; separately verify SDK and native embedded artifact/version. Preserve engine license, do not claim it as Raven or imply publication authorizes a database service. |
 | Parser grammars, fonts, media, code examples and transitive dependencies | File/package-level license, provenance and release obligations; unknowns block redistribution. |
@@ -35,7 +35,7 @@ Raven's own license must not terminate rights that downstream users already have
 
 ## Safe release sequence
 
-Raven and Pseudo Atlas remain private. Public Raven alone cannot recursively clone the private Pseudo Atlas pin; do not promise a complete public installation without an owner-approved access or distribution arrangement or compatible independently licensed alternative.
+Both modules have independent release snapshots and licenses. Public Raven alone cannot recursively clone a Pseudo Atlas pin that is not publicly accessible; verify availability before publication and never promise an installed runtime.
 
 1. Keep the primary repository private. Select exactly which first-release files, source revision and separate repository pins may become visible; do not publish personal/private host material, secrets, logs, local state, internal notes, or private historical commits.
 2. Confirm rights holder(s), human-authored and third-party material, actual bundled packages and notices. If collaborators contribute future code, obtain appropriate written rights before offering alternative commercial licenses; a contribution's original license is not an automatic right to relicense.

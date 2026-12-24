@@ -25,6 +25,6 @@ The [quality reference](Quality-Guide.md) is a derived view of the existing gate
 
 ## Coverage check
 
-The generation plan has eight dependency gates covering all 17 architecture modules. At creation, all 43 unique referenced repository paths were verified to exist and the dependency graph was acyclic. This is a static completeness check of the generation inventory, not proof that the generated code or live integration works. The existing isolated implementation is the baseline; do not replace current evidence with design claims.
+The generation plan has eight dependency gates covering all 17 architecture modules. The current static generator verifies module and gate coverage, references and the acyclic dependency graph. This is a static completeness check of the generation inventory, not proof that the generated code or live integration works. The existing isolated implementation is the baseline; do not replace current evidence with design claims.
 
 [Current checkpoint](../CONTINUE.md) · [Gated implementation runbook](Implementation-Runbook.md) · [machine-readable plan](../.raven/generation-plan.json).

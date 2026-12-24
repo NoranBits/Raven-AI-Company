@@ -37,7 +37,7 @@ flowchart TD
 - **Raven Control Core:** authorized scope, task, agent ID, token budget, queue, lease, conflict and acceptance. Local deterministic program, not LLM.
 - **PMB-inspired Memory Engine:** record/remember, prepare, recall, categories, validity periods, lessons, state, RRF and context builder. Keep PMB rules only if they meet Raven contracts. Never merge source-derived code records by semantic similarity.
 - **SurrealDB adapter:** one canonical datastore with records, versions, graph relations, outbox, status and rebuildable FTS/vector indexes. Records, indexes and edges use the same version identity.
-- **Pseudo Atlas:** deterministic structural JSON IR, source map, dependencies; crawler provides separate documentation records. Do not remap everything for every question.
+- **Pseudo Atlas:** deterministic structural JSON IR, source map and local pseudocode; Raven builds cross-file dependencies, rollups and separate documentation records through authorized adapters. Do not remap everything for every question.
 - **One active backend per project.** No simultaneous mandatory SQLite, LanceDB, SurrealDB and PGlite. No dual writes, competing truth or duplicate BSL engine.
 
 ## 2. Existing PMB integration points — reuse / alternative port reference

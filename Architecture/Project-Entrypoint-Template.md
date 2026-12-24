@@ -25,12 +25,12 @@ Optional `.raven/project.json` (example values; validate locally and confirm sco
 }
 ```
 
-Empty roots/capabilities and unknown budgets mean discovery or explicit scope required, not unlimited access. Do not ingest project secrets, third-party vendor working trees or build outputs by default. Local run telemetry lives under ignored `.raven/runs`; canonical records in `.raven/state/memory` using the selected project-local database. Bootstrap begins from [START.md](../START.md) after explicit activation. Source discovery recognizes file types, manifests and language grammars; Pseudo Atlas converters and documentation adapters are selected from versioned capability registry, with unsupported formats explicitly reported. This template is not yet attached to CreatRPGPT or any other repository.
+Empty roots/capabilities and unknown budgets mean discovery or explicit scope required, not unlimited access. Do not ingest project secrets, third-party vendor working trees or build outputs by default. Local run telemetry lives under ignored `.raven/runs`; canonical records in `.raven/state/memory` using the selected project-local database. Bootstrap begins from [START.md](../START.md) after explicit activation. Source discovery recognizes file types, manifests and language grammars; Pseudo Atlas converters and documentation adapters are selected from versioned capability registry, with unsupported formats explicitly reported. This template is not yet attached to the host project or any other repository.
 
 
 ## Install the complete package from Git (host repository root)
 
-Only proceed when the owner explicitly requests package installation. The entire Raven AI Company repository is a single pinned submodule at `.raven/`, including nested references. This is a local, project-independent package, not a hosted service. Example commands (private repo requires access):
+Only proceed when the owner explicitly requests package installation. The entire Raven AI Company repository is a single pinned submodule at `.raven/`, including nested references. This is a local, project-independent package, not a hosted service. Example commands (verify access to the exact release and nested pins):
 
 ```sh
 git submodule add https://github.com/NoranBits/Raven-AI-Company.git .raven

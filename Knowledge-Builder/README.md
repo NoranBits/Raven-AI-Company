@@ -70,7 +70,7 @@ Detect the actual language, toolchain, dependency/engine versions from manifests
 [Memory-Formats-and-Categories.md](Memory-Formats-and-Categories.md) assigns Markdown, validated structured JSON/JSONL, transactional records and HTML views to distinct information types. SurrealDB is the selected storage design with PMB-inspired memory policy and hybrid retrieval; no redundant independent truth.
 
 ## 13. Deterministic JSON intermediate representation
-[Linguistic converter](Deterministic-Linguistic-Converter.md) — language-specific parser, unified structured JSON IR, generated Markdown, optional vector index; local Python/C++/TypeScript/TSX converter and separate dictionary/controller implemented and tested in isolation; full memory integration remains open.
+[Linguistic converter](Deterministic-Linguistic-Converter.md) — language-specific parser and unified structured JSON IR; Raven owns hierarchical summaries, optional vector indexing and documentation coordination; local Python/C++/TypeScript/TSX converter and separate dictionary/controller implemented and tested in isolation; full memory integration remains open.
 
 
 ## PMB–SurrealDB integration

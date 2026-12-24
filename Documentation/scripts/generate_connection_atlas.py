@@ -27,7 +27,7 @@ def load_git(root):
             repos[config.get(section,"path")]=url.split("https://github.com/",1)[1].removesuffix(".git")
     docs={}
     for mode,kind,sha,path in rows:
-        if kind!="blob" or path.startswith(("Archive/","Documentation/Visual/","Documentation/src/data/")) or path.endswith((".hu.json","package-lock.json")):continue
+        if kind!="blob" or path=="Architecture/Public-Review.md" or path.startswith(("Archive/","Documentation/Visual/","Documentation/src/data/")) or path.endswith((".hu.json","package-lock.json")):continue
         if path.endswith((".md",".json")) or path in ("LICENSE","NOTICE","THIRD_PARTY_NOTICES"):
             docs[path]=projected[path] if path in projected else read(path)
     return {"revision":revision,"docs":docs,"graph":graph,"plan":json.loads(read(".raven/generation-plan.json")),"sourcePaths":[x[3] for x in rows],"pins":[{"path":path,"sha":sha,"repo":repos.get(path,"")} for mode,kind,sha,path in rows if mode=="160000"]}

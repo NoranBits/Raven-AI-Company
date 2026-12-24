@@ -41,11 +41,12 @@ def main():
     for base in ['Architecture','Knowledge-Builder','Organization','References']:
         for p in ((ROOT/base).glob('*') if base == 'References' else (ROOT/base).rglob('*')):
             rel=p.relative_to(ROOT).as_posix()
-            if p.is_file() and p.suffix.lower() in ['.md','.json','.pdf','.svg'] and not any(rel.startswith('References/'+s+'/') for s in ['Crawl4AI','PMB','Pseudo-Atlas']):
+            if p.is_file() and p.suffix.lower() in ['.md','.json','.pdf','.svg','.png'] and not any(rel.startswith('References/'+s+'/') for s in ['Crawl4AI','PMB','Pseudo-Atlas']):
                 paths.append(rel)
     paths += [p for p in ['README.md','AGENTS.md','DESIGN-HANDOFF.md','CONTINUE.md','LICENSE','NOTICE','THIRD_PARTY_NOTICES','Documentation/README.md'] if (ROOT/p).is_file()]
     paths += [p.relative_to(ROOT).as_posix() for p in (ROOT/'.raven').glob('*') if p.is_file() and p.suffix in ('.md','.json')]
     if (ROOT/'START.md').is_file(): paths.append('START.md')
+    if (ROOT/'Documentation/Visual/Raven-Progress.svg').is_file(): paths.append('Documentation/Visual/Raven-Progress.svg')
     paths=sorted(set(paths))
     assert len({path_id(p) for p in paths})==len(paths)
     if OUT.exists(): shutil.rmtree(OUT)
@@ -75,7 +76,7 @@ def main():
     except (OSError,configparser.Error):
         pass
     lookup=set(paths)
-    def link(p): return '/generated/'+p if p.endswith(('.pdf','.svg')) else route(p)
+    def link(p): return '/generated/'+p if pathlib.Path(p).suffix.lower() in ('.pdf','.svg','.png') else route(p)
     def rewrite(text,path):
         def sub(m):
             target=m.group(1)
@@ -105,7 +106,7 @@ def main():
     grouped={}
     for p in paths:
         f=ROOT/p
-        if p.endswith(('.pdf','.svg')):
+        if pathlib.Path(p).suffix.lower() in ('.pdf','.svg','.png'):
             dest=ASSETS/p
             dest.parent.mkdir(parents=True,exist_ok=True)
             shutil.copyfile(f,dest)
@@ -136,6 +137,8 @@ def main():
     for a in MAP['data']:
         i,n,t,c,icon,short,desc,example,inp,out,ctx,risk,unknown,refs=a
         parts=[short,'## Behavior',desc,'## Example',example,'## Input',inp,'## Output',out,'## Agent context',ctx,'## Risk and mitigation',risk.replace('|','\n\n'),'## Open question',unknown,'## Connections']
+        if i=='pseudo' and 'Architecture/Modules/pseudo-atlas-banner.png' in lookup:
+            parts.insert(0,'![Pseudo Atlas – source code, made readable]('+link('Architecture/Modules/pseudo-atlas-banner.png')+')')
         for src,dst,label,detail in MAP['edges']:
             if src==i or dst==i:
                 other=dst if src==i else src

@@ -1,6 +1,6 @@
 # Module boundary review — Raven AI Company
 
-2026-12-24. Owner request: reassess the entire architecture before dividing repositories. Source revision reviewed: f95ed6095263b5ee1c38fa48d259af322b612e69. Reviewed 51 MD/JSON text files, responsibilities, input/output relations and primary contracts of 17 modules. Five PDFs and HTML were visual historical projections, not separate canonical designs or running implementation. No new repo/fork, installation, dispatch or execution at that checkpoint. **Historical boundary review, updated current selection and roles; isolated shared implementation exists, full runtime not yet proven.**
+**Current development-alpha boundary review.** Three code boundaries, 17 logical modules, shared contracts and one planned canonical memory. Isolated helpers exist; full runtime is not proven. The earlier review history remains private.
 
 ## Decision: modular, not a distributed monolith
 
@@ -27,7 +27,7 @@ flowchart TD
 | Boundary | Responsibility | Existing modules | Git decision |
 |---|---|---|---|
 | Raven AI Company / control core | Recursive owner, board, CEO, workshop, worker; goal/task DAG; CoALA loop; deterministic budget/lease/queue; policy, capability/device/agent adapters, QA/evidence gates | 01–09, 15–16 | Main repository. Roles are instances of one configurable runtime template, not separate engines or repos. |
-| Linguistic Pseudocode Builder / Knowledge pipeline | Snapshot → inventory → syntax tree → block pseudocode → symbol/file/folder/project rollup → dependency graph → documentation binding. Language adapters, versions, coverage, checkpoint, export. | 10–12, source side of 16 | Own private repository as a standalone component (now Pseudo Atlas). Pseudocode and folder builder are packages/stages sharing coverage/ID/invalidation contracts; do not split repositories. Crawl4AI reference/adapter, not mandatory separate researcher repo. |
+| Linguistic Pseudocode Builder / Knowledge pipeline | Snapshot → inventory → syntax tree → block pseudocode → symbol/file/folder/project rollup → dependency graph → documentation binding. Language adapters, versions, coverage, checkpoint, export. | 10–12, source side of 16 | Pseudo Atlas is an independently versioned source converter (module 10). Raven owns hierarchy and documentation coordination (11–12), using its output through shared contracts. Crawl4AI is an optional reference/adapter, not a separate researcher service. |
 | Memory & Retrieval | Canonical record API, exact/lexical/vector/graph/hierarchy, versioned facts, scope, provenance, context budget, verified import and readback; storage adapters | 13–14, 17, storage side of 16 | Independent package first, separate repo only if the API is independently usable and tested. No separate RAG/vector repo or physical database per agent. |
 | Shared contracts | Project + scope + immutable version, logical ID, parent/relationship IDs, task/result/evidence, permission, budget/usage; schema version, compatibility suite | Record-Contract, Task-and-Memory, Control-Plane, Builder-Operating-Contract | One versioned shared contract/schema package, one owner, not three hand-copied schemas. Initially retained in Raven, versioned export/fixture for builder. |
 
@@ -47,8 +47,8 @@ Control core input: approved goal, task DAG, targeted context packet, registered
 
 ## Implementation and documentation consequences
 
-Build the full intended module structure, contracts and adapter entrypoints together; activate capabilities incrementally, but diagrams alone confer no authority. First separately developed component is the builder (source records and summaries). Integration tests: cross-repo schema compatibility, immutable IDs, revision consistency, same-record conflict, stale detection, idempotent replay, cache/index readback, coverage, measured retrieval, queue/budget constraints. Main repo owns end-to-end contract and architecture. Historical HTML snapshot archived; generated visual views only on deliberate release.
+Build the full intended module structure, contracts and adapter entrypoints together; activate capabilities incrementally, but diagrams alone confer no authority. First separately developed component is the builder (source records and summaries). Integration tests: cross-repo schema compatibility, immutable IDs, revision consistency, same-record conflict, stale detection, idempotent replay, cache/index readback, coverage, measured retrieval, queue/budget constraints. Main repo owns end-to-end contract and architecture. Generated views are non-authoritative and derived from current contracts.
 
-Older docs describe PMB SQLite/LanceDB and subsequent PGlite target; latest owner selection is SurrealDB behind the own Raven Memory Engine. Treat earlier decisions as history, not mandatory parallel stores. The original boundary review did not choose another engine, change a submodule pin or move files.
+Current selected storage design is local SurrealDB behind the Raven Memory Engine. PMB supplies audited component patterns; earlier storage alternatives are not active backends.
 
 **Sources:** [Builder operating contract](Builder-Operating-Contract.md), [architecture modules](README.md), [control plane](../Organization/contracts/Control-Plane.md), [task/memory contract](../Organization/contracts/Task-and-Memory.md), [record contract](../Knowledge-Builder/Record-Contract.md), [hierarchical builder](../Knowledge-Builder/README.md), [engine catalog](Database-Engine-Catalog.md).

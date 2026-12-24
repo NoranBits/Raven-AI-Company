@@ -19,3 +19,9 @@ References/Pseudo-Atlas/THIRD_PARTY_NOTICES
 
 Exact dependency pins: References/README.md and Git submodule links.
 Redistributed components require their original notices and an artifact-specific inventory.
+
+Embedded font subsets in visual PDFs:
+DejaVu Sans / DejaVu Sans Bold — Bitstream Vera notice with public-domain DejaVu changes.
+See LICENSES/DejaVu-Font-Notice.txt.
+
+Documentation dependencies are not bundled; manifests pin independently licensed packages.

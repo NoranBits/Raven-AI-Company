@@ -38,7 +38,7 @@ def eligible(entry,today):
     return today >= validate_entry(entry)
 class Api:
     def __init__(self,repo,token):
-        if not re.fullmatch(r"NoranBits/(Raven-AI-Company|Pseudo-Atlas)",repo):
+        if not re.fullmatch(r"NoranBits/Raven-AI-Company",repo):
             raise ValueError("Unexpected repository")
         self.base="https://api.github.com/repos/"+repo
         self.token=token

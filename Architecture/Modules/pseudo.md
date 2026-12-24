@@ -1,7 +1,9 @@
 # 10 · Pseudo Atlas / pseudocode builder
 [↑ Architecture index](../README.md) · [Root README](../../README.md) · [Docusaurus visual view](../../Documentation/README.md)
 
-**ISOLATED CONVERTER TESTED / RAVEN RUNTIME NOT RUNNING.** The lowest-level knowledge builder derives structured linguistic pseudocode from syntax. Python AST and Tree-sitter C++/TypeScript/TSX use a shared English dictionary with 55 categorized templates and separate language dictionaries; see [current isolated evidence](../../CONTINUE.md). The bounded onboarding controller is implemented with host callbacks; the source-order comment projection and stable self-inventory questions are isolated-tested. Live blind reconstruction is not run. Unknowns remain explicit; deeper semantics require evidence.
+![Pseudo Atlas – source code, made readable](pseudo-atlas-banner.png)
+
+**ISOLATED CONVERTER TESTED / RAVEN RUNTIME NOT RUNNING.** The lowest-level knowledge builder derives structured linguistic pseudocode from syntax. Python AST and Tree-sitter C++/TypeScript/TSX use a shared English dictionary with categorized operation templates and separate language dictionaries; see [current isolated evidence](../../CONTINUE.md). The bounded onboarding controller is implemented with host callbacks; the source-order comment projection and stable self-inventory questions are isolated-tested. Live blind reconstruction is not run. Unknowns remain explicit; deeper semantics require evidence.
 
 ## Responsibility
 Capture a fixed snapshot, then parse each file and symbol (e.g. Tree-sitter or language parser). Block pseudocode preserves order, conditions, branches, loops, early exits, error states, side effects and source spans. It does not generate executable game code.

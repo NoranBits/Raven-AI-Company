@@ -1,6 +1,6 @@
 # .raven — portable host-project package
 
-Raven is designed to be embeddable in any project like a project-local package, not tied to CreatRPGPT. The package is a **design/bootstrap contract** today, not an installed runtime. Keep host data and database local, separate from the shared Raven source.
+Raven is designed to be embeddable in any project like a project-local package, not tied to the host project. The package is a **design/bootstrap contract** today, not an installed runtime. Keep host data and database local, separate from the shared Raven source.
 
 - [Root START.md](../START.md) — the one activation prompt an AI reads when the owner launches Raven.
 - [bootstrap.json](bootstrap.json) — stage dependency graph, local state paths, termination rules and measurement requirements, machine-readable.

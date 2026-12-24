@@ -220,7 +220,7 @@
       "source": [
         "Pseudo Atlas / code interpretation",
         "Local parser → structured JSON, source map, pseudocode.",
-        "Python AST and Tree-sitter C++/TypeScript/TSX converters use a shared categorized English pseudocode dictionary (55 templates) and separate language dictionaries with source bindings. See CONTINUE.md for current isolated test evidence. Source → syntax IR → JSON → natural-language pseudocode; unknown syntax is flagged, original source untouched. Private pinned References submodule; semantic inference and Raven runtime integration remain open.",
+        "Python AST and Tree-sitter C++/TypeScript/TSX converters use a shared categorized English pseudocode dictionary and separate language dictionaries with source bindings. See CONTINUE.md for current isolated test evidence. Source → syntax IR → JSON → natural-language pseudocode; unknown syntax is flagged, original source untouched. Private pinned References submodule; semantic inference and Raven runtime integration remain open.",
         "Example: read weight; if missing, flag it or use a fallback; follow actual code conditions. Do not invent a Raven formula.",
         "Source snapshot, blocks, language, parser, exact span",
         "Structured pseudocode record, evidence, status",
@@ -285,7 +285,7 @@
         "Dokumentációs rekord: URL, fejezet, dátum, hash, korlát",
         "Dokumentáció-worker publikus olvasás; nem küld privát projektet crawler szolgáltatásnak",
         "Eltérő verzió, végtelen bejárás, hibás cache, prompt injection.|Allowlist, limit, exact verzió, forráshash, stop tiltásnál; óvatos rövid kivonat.",
-        "Crawl4AI forrása a fork Git-hivatkozásában rögzítve; a régi forrásvizsgálat másik snapshotra vonatkozik. Teljes builder-integráció nem futott."
+        "A Crawl4AI verziója rögzítve; a régi forrásvizsgálat másik snapshotra vonatkozik. Teljes builder-integráció nem futott."
       ]
     },
     "memory": {
