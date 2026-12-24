@@ -32,7 +32,7 @@
     {
       "id": "C",
       "name": "Source-available / custom",
-      "examples": "BSL-1.1 · Elastic-2.0 · SSPL-1.0 · egyedi EULA",
+      "examples": "BSL-1.1 · Elastic-2.0 · SSPL-1.0 · PolyForm Shield · custom EULA",
       "summary": "Review intended use, version, service and redistribution rights."
     },
     {
@@ -279,6 +279,26 @@
       "default_gate": "REVIEW",
       "source": "https://spdx.org/licenses/Unlicense.html",
       "obligations_summary": "Public-domain dedication and fallback license; verify applicable legal regime and third-party rights."
+    },
+    {
+      "spdx_id": "LicenseRef-PolyForm-Shield-1.0.0",
+      "tier": "C",
+      "local_use": "conditional_noncompeting",
+      "modify": "conditional_noncompeting",
+      "distribution": "conditional_noncompeting_with_notices",
+      "obligations_summary": "Noncompeting purpose; preserve license and required notices; no inferred access to separate proprietary components.",
+      "source": "https://polyformproject.org/licenses/shield/1.0.0",
+      "default_gate": "REVIEW"
+    },
+    {
+      "spdx_id": "LicenseRef-Pseudo-Atlas-Proprietary",
+      "tier": "D",
+      "local_use": "owner_or_separately_authorized",
+      "modify": "owner_or_separately_authorized",
+      "distribution": "no_general_grant",
+      "obligations_summary": "Private proprietary code; third-party access and distribution require explicit separate rights; preserve independently licensed MIT parsers.",
+      "source": "https://github.com/NoranBits/Pseudo-Atlas/blob/26786f9b8709cccca29efa6384098d55c6ad1698/LICENSE",
+      "default_gate": "BLOCKED"
     }
   ],
   "assets": [
@@ -350,5 +370,11 @@
     "new service type",
     "license or scope change"
   ],
-  "no_automatic_approval": true
+  "no_automatic_approval": true,
+  "own_license_scope": {
+    "raven": "LicenseRef-PolyForm-Shield-1.0.0",
+    "pseudo_atlas": "LicenseRef-Pseudo-Atlas-Proprietary",
+    "status": "PRIVATE_SELECTED_NOT_PUBLICATION_APPROVAL",
+    "compatibility_review": "THIRD_PARTY_NOTICES.md"
+  }
 }

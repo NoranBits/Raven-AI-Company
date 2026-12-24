@@ -1,14 +1,16 @@
-# Raven licenckapu — third-party integration governance
+# Raven license gate — third-party integration governance
 
 2026-12-24. Owner requested a tierlist and automatic license-checking layer before incorporating external material. **Design contract and machine-readable policy only, not deployed legal automation.** The list is deliberately extensible; not a claim that every SPDX license was exhaustively reviewed. For each actual candidate, read exact version's full license(s), not GitHub tag alone. The tier labels rate friction for Raven's own local use and future distribution; none is a judgment of fairness or quality.
 
 [Human PDF tierlist](License-Tier-List.pdf) · [machine policy](License-Policy.json) · [SPDX license list](https://spdx.org/licenses/) · [Architecture](README.md)
 
+Raven's own eligible material uses [PolyForm Shield 1.0.0](../LICENSE), while Pseudo Atlas is separate proprietary code. See [license scope and compatibility](../THIRD_PARTY_NOTICES.md). Neither choice changes third-party terms or authorizes publication.
+
 ## Tiers
 - **S — Permissive foundation**: MIT · BSD-2/3 · ISC · Apache-2.0 · PostgreSQL · Zlib. Generally permits use, modification and distribution. Preserve license, copyright and applicable NOTICE/conditions.
 - **A — Conditional copyleft**: MPL-2.0 · LGPL-2.1/3 · EPL-2.0. Modification and distribution of covered components impose conditions; linking model matters.
 - **B — Stronger copyleft**: GPL-2.0/3.0 · AGPL-3.0 · EUPL-1.2. Source and license conditions may apply to distributed covered combined works. AGPL includes network-use requirements.
-- **C — Source-available / custom**: BSL-1.1 · Elastic-2.0 · SSPL-1.0 · custom EULA. Review intended use, version, service and redistribution rights.
+- **C — Source-available / custom**: BSL-1.1 · Elastic-2.0 · SSPL-1.0 · PolyForm Shield · custom EULA. Review intended use, version, service and redistribution rights.
 - **D — No verified permission**: NOASSERTION · no license · prohibited use. Public GitHub visibility does not grant permission. Block before integration.
 
 ## Reference matrix (software)

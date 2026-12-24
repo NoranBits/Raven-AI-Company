@@ -2,7 +2,7 @@
   "schema_version": 1,
   "status": "REFERENCE_INVENTORY_NOT_INSTALLED_SBOM",
   "project": "Raven Memory Engine",
-  "own_license": "NOT_SELECTED",
+  "own_license": "LicenseRef-PolyForm-Shield-1.0.0",
   "rules": {
     "require_exact_source_license": true,
     "track_modifications": true,
@@ -46,9 +46,10 @@
     {
       "name": "Raven Memory Engine",
       "source": "NoranBits/Raven-AI-Company",
-      "license": "NOASSERTION",
+      "license": "LicenseRef-PolyForm-Shield-1.0.0",
       "kind": "OWN_IMPLEMENTATION",
-      "status": "DESIGN_ONLY_OWNER_LICENSE_NOT_SELECTED"
+      "status": "DESIGN_ONLY_OWNER_LICENSE_SELECTED_NOT_RELEASED",
+      "license_source": "../LICENSE"
     }
   ]
 }

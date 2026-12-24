@@ -1,6 +1,8 @@
 # Raven AI Company
 
-**Interactive recursive AI-system design — from goal to verified outcome.**  
+**Interactive recursive AI-system design — from goal to verified outcome.**
+
+Raven's own eligible material: [PolyForm Shield 1.0.0](LICENSE). Pseudo Atlas remains proprietary and separately private; third-party source retains original licenses. [Required notice](NOTICE) · [License scope and third-party notices](THIRD_PARTY_NOTICES.md). License selection is not authorization to publish.  
 Private, project-agnostic design repository. Raven's first potential host is the game project. No installed or running architecture yet.
 
 [![Raven AI Company – top-down architecture map](Architecture/Raven-Map.svg)](Architecture/README.md)
@@ -23,7 +25,7 @@ Private, project-agnostic design repository. Raven's first potential host is the
 ### Explore a subsystem
 | Organization | Control | Builder | Knowledge |
 |---|---|---|---|
-| [Owner](Architecture/Modules/owner.md) | [CoALA / cycle](Architecture/Modules/runtime.md) | [Organization builder](Architecture/Modules/structure.md) | [PMB / memory](Architecture/Modules/memory.md) |
+| [Owner](Architecture/Modules/owner.md) | [CoALA / cycle](Architecture/Modules/runtime.md) | [Organization builder](Architecture/Modules/structure.md) | [Raven Memory Engine](Architecture/Modules/memory.md) |
 | [Boards](Architecture/Modules/boards.md) | [Budget and tool authority](Architecture/Modules/budget.md) | [Pseudocode](Architecture/Modules/pseudo.md) | [Hybrid RAG](Architecture/Modules/retrieval.md) |
 | [CEO](Architecture/Modules/ceo.md) | [Execution devices](Architecture/Modules/devices.md) | [Folder rollup](Architecture/Modules/rollup.md) | [Vector index](Architecture/Modules/vector.md) |
 | [Workshop](Architecture/Modules/workshop.md) | [Evidence and QA](Architecture/Modules/proof.md) | [Documentation and crawler](Architecture/Modules/acquire.md) | [Categories and formats](Knowledge-Builder/Memory-Formats-and-Categories.md) |
@@ -47,10 +49,10 @@ Private design repository for a project-agnostic, recursive AI organization and 
 - [Question trees](Knowledge-Builder/Question-Trees.md)
 
 ## Status
-Design only. No code, background agents, software, infrastructure or integrations were installed or dispatched. Do not treat this repository as permission to operate on other repos or devices. No Raven source code or secrets are included. The organization and builder can be adopted independently.
+Generation-ready design and isolated tested code. Full live runtime and host integration are not verified; no background agents or infrastructure have been deployed. Do not treat this repository as permission to operate on other repos or devices. No Raven source code or secrets are included. The organization and builder can be adopted independently.
 
 ### Next milestone
-Owner-approved read-only inventory → small source sample → pseudocode and hierarchy validation → compare hybrid retrieval → optional PMB verification. Scale incrementally only when useful.
+Owner-approved read-only inventory → small source sample → pseudocode and hierarchy validation → compare hybrid retrieval → selected SurrealDB integration and audited PMB component review. Scale incrementally only when useful.
 
 ## Current design handoff (read first for continuation)
 - [Consolidated design handoff](DESIGN-HANDOFF.md) — owner decisions, recursive topology, multi-device collaboration, builder, candidate skills, safeguards, pilot and open questions.
@@ -64,7 +66,7 @@ Owner-approved read-only inventory → small source sample → pseudocode and hi
 
 - [Pseudo Atlas](References/Pseudo-Atlas) — own private deterministic language converter submodule (Python, C++ and TypeScript/TSX; shared and per-language natural-language pseudocode dictionaries, bounded onboarding controller, JSON and source map; 28 local tests passed; full Raven integration not yet implemented).
 
-## Licenckapu
+## License gate
 [License tier list (English visual PDF)](Architecture/License-Tier-List.pdf) · [AI review contract](Architecture/License-Tier-and-Gate.md) · [Machine-readable policy](Architecture/License-Policy.json).
 
 ## Usage and adaptive budget
