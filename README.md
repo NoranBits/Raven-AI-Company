@@ -11,6 +11,10 @@ Privát, projektfüggetlen design repó. Raven az első lehetséges felhasznál�
 - **[Builder működési szerződés](Architecture/Builder-Operating-Contract.md)** · a szervezeti és tudásépítő létrák, adapter, RAG, import és validáció.
 - **[Kanonikus tervezési összefoglaló](DESIGN-HANDOFF.md)** · teljes előzmény, elfogadott elvek, nyitott kérdések.
 
+### Megvalósítás Copilottal
+- [Mérésvezérelt implementációs szerződés](Architecture/Implementation-Runbook.md) — modulonkénti megvalósítás, időbélyeg, mérés, teszt és checkpoint.
+- [Projektfüggetlen belépési sablon](Architecture/Project-Entrypoint-Template.md) — későbbi befogadó projekthez, konkrét jóváhagyással.
+
 ### Lépj be egy részegységbe
 | Szervezet | Kontroll | Builder | Tudás |
 |---|---|---|---|

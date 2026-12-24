@@ -1,6 +1,6 @@
 # PMB × SurrealDB — Raven helyi memória-adapter
 
-**Állapot: elfogadott integrációs irány, tervezési szerződés.** A tulajdonos kéri a PMB agentmemória-logikájának és a SurrealDB többmodelles adatbázismotorjának összeillesztését. SurrealDB az elsőként vizsgálandó egységes hibrid háttér; PGlite és PMB eredeti SQLite + LanceDB háttér megmarad cserélhető alternatívaként. Nem bizonyított sebességelőny, nem végrehajtott migráció, nem működő adapter.
+**Állapot: elfogadott integrációs irány, tervezési szerződés.** A tulajdonos kéri a PMB agentmemória-logikájának és a SurrealDB többmodelles adatbázismotorjának összeillesztését. A tulajdonos a SurrealDB-t választotta az önálló Raven Memory Engine elsődleges helyi hibrid adatbázisának. PGlite és PMB eredeti SQLite + LanceDB kutatási alternatívák, nem kötelező implementációk. A választás nem igazolt futási teljesítmény. Nem bizonyított sebességelőny, nem végrehajtott migráció, nem működő adapter.
 
 ## 0. Új tulajdonosi pontosítás: egy saját Raven Memory Engine
 
@@ -105,3 +105,6 @@ A [Python embedded SDK](https://surrealdb.com/docs/reference/python/concepts/emb
 - Csak teljes parity/teszt és tulajdonosi jóváhagyás után aktív háttércsere; egyedi export, visszaolvasás manifest, rollback az eredeti sértetlen példányra. Nincs automatikus adatmigráció és nincs tesztelt sebességígéret.
 
 Kapcsolódó: [Record Contract](Record-Contract.md), [PMB Backend Adapter](PMB-Backend-Adapter.md), [database catalog](../Architecture/Database-Engine-Catalog.md), [Temporal Memory](Temporal-Agent-Memory-Pattern.md), [Reference pins](../References/README.md).
+
+
+[Copilot megvalósítási és mérési szerződés](../Architecture/Implementation-Runbook.md).
