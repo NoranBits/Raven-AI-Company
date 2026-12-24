@@ -193,6 +193,16 @@
         "proof"
       ],
       "definition": "Organization/contracts/Control-Plane.md#progress-and-resource-guard"
+    },
+    {
+      "id": "central-budget-estimator",
+      "term": "Central budget estimator / model comparison",
+      "modules": [
+        "budget",
+        "ceo",
+        "proof"
+      ],
+      "definition": "Architecture/Usage-Telemetry-and-Adaptive-Budget.md#central-budget-estimator-and-model-comparison"
     }
   ]
 }

@@ -382,7 +382,8 @@
         "canonical per-task/resource reservation snapshots, idempotent usage reconciliation and scoped root/subtree/agent queries",
         "canonical evidence-backed task and module status transitions and dependency invalidation",
         "central event-based progress, heartbeat, authority and usage-rate guard with verified stop receipt",
-        "local event-driven incident notification using durable outbox and verified Agent Host acknowledgment; deduplicate signals and detect missing progress via bounded timers"
+        "local event-driven incident notification using durable outbox and verified Agent Host acknowledgment; deduplicate signals and detect missing progress via bounded timers",
+        "central measured budget estimator and task-class model comparison derived from canonical usage and verified outcomes"
       ],
       "acceptance": [
         "any eligible agent can fill any role; no mandatory vendor",
@@ -394,7 +395,8 @@
         "actual telemetry or explicit unknown, no extra LLM calls for logging",
         "every task/resource snapshot conserves allocation; nested settlement and unknown holds tested; query totals do not double count",
         "distinguish live heartbeat from meaningful progress; stop repeated or stalled work, revoked authority, hard cap and anomalous metered rate; retain lease/reservation until confirmed stop",
-        "deliver one targeted incident after durable commit; deduplicate, replay missed alerts after reconnect, never depend on an embedded SDK supporting LIVE SELECT or on AI polling"
+        "deliver one targeted incident after durable commit; deduplicate, replay missed alerts after reconnect, never depend on an embedded SDK supporting LIVE SELECT or on AI polling",
+        "use comparable accepted samples and conservative estimates to allocate within the same root cap; do not merge incompatible resource units or treat estimates as actual usage"
       ],
       "example_tests": [
         "owner.specify_goal",
@@ -430,7 +432,8 @@
         "owner.authority_revoked_or_widened",
         "runtime.heartbeat_without_progress",
         "budget.usage_rate_guard",
-        "runtime.notification_replay"
+        "runtime.notification_replay",
+        "budget.central_estimator"
       ],
       "display_title": "Control Core & budgets"
     },

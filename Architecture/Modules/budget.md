@@ -31,6 +31,7 @@ The parent reserves its own cost and reserve before allocating to children. Toke
 From 1,000 units: 100 strategy, 80 technical coordination, 100 CEO, 120 reserve, 3×200 workers. No child receives a fresh 1,000. Illustrative only.
 
 ## Failure handling
+Use the [central estimator and model comparison](../Usage-Telemetry-and-Adaptive-Budget.md#central-budget-estimator-and-model-comparison) from measured usage and verified outcomes; no separate agent budgets or estimation services beyond inherited reservations.
 - Risk: Unknown provider usage, double reservation, operation still stopping.
 - Mitigation: Conservative cap, UNKNOWN status, unique reservation ID, release only after verified stop.
 - OPEN / missing evidence: Local normalized usage and summary fixtures pass (8 tests); live provider hooks, actual calibration and transactional reservation/settlement remain unverified.

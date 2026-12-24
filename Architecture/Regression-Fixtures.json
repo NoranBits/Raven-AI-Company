@@ -1446,6 +1446,37 @@
       "test_method": "Simulate an incident committed to the outbox, a lost notification and repeated delivery; resume from durable cursor. Verify exactly one accepted incident and retained leases/holds until verified stop. With actual selected SDK/host, test local notification and reconnection behavior.",
       "failure_action": "Preserve failing sample and evidence, block dependent gate, correct minimal implementation and rerun relevant regression suite.",
       "positive_feedback": "PASS only if observed result matches all independent expected fields and evidence is present; expected rejection is also positive feedback."
+    },
+    {
+      "id": "budget.central_estimator",
+      "module": "Architecture/Modules/budget.md",
+      "class": "positive",
+      "input": {
+        "task_class": "source-index-fixture",
+        "root_available": 10000,
+        "comparable_accepted_samples": [
+          800,
+          1000,
+          1200
+        ],
+        "unit": "token",
+        "configured_minimum_samples": 3,
+        "incompatible_credit_sample": 30,
+        "unknown_usage_sample": null,
+        "protected_reserve": 2000
+      },
+      "expected": {
+        "accepted_comparable_samples": 3,
+        "median_tokens": 1000,
+        "minimum_protected_reserve": 2000,
+        "estimated_allocation_not_actual_charge": true,
+        "second_budget_created": false,
+        "incompatible_credit_added_to_token_total": false
+      },
+      "evidence_status": "SPEC_ONLY_NOT_EXECUTED",
+      "test_method": "Generate a deterministic aggregate and allocation fixture with same accepted task class and compatible units. Reject incomplete/incomparable observations from allocation calibration; keep the hard parent cap and protected reserve. Reconcile actual usage separately.",
+      "failure_action": "Preserve failing sample and evidence, block dependent gate, correct minimal implementation and rerun relevant regression suite.",
+      "positive_feedback": "PASS only if observed result matches all independent expected fields and evidence is present; expected rejection is also positive feedback."
     }
   ]
 }
