@@ -27,7 +27,7 @@ Current checkpoint and next dependency gate: [CONTINUE.md](../CONTINUE.md).
 | G6 | End-to-end walk-through from project discovery → task → retrieval → controlled write → evidence → owner report; local visualization. | One complete reproducible run with version pins, measurement profile, artifact hashes, failures and explicit limitations. |
 | G7 | Add approved project integration (e.g. cleaned CreatRPGPT): read-only discovery first, propose adapter/configuration, test independently, obtain owner acceptance. | No surprise target repo changes, no game/Editor/build activity unless expressly authorized. |
 
-Gates are dependency checks, not a rigid waterfall. If evidence disproves a design, stop the dependent path, retain the evidence, propose smallest reversible correction; change only affected contracts and rerun their dependent tests. No huge one-shot code generation. Human decision when architecture, scope, cost, data or acceptance changes. If a question has an answer in the project/read-only sources, find it before asking.
+Gates are dependency checks, not a rigid waterfall. If evidence disproves a design, stop the dependent path, retain the evidence, propose smallest reversible correction; change only affected contracts and rerun their dependent tests. No huge one-shot code generation. Use [least-privilege capability grants](Capability-Grants.md) for each task; scope is inherited and narrowed, roles are not entitlements. Four local policy-helper tests pass; actual host/sandbox enforcement requires integration evidence. Human decision when architecture, scope, cost, data or acceptance changes. If a question has an answer in the project/read-only sources, find it before asking.
 
 ### G4 language onboarding and fidelity gate
 

@@ -8,6 +8,9 @@
 - Tablet/phone: owner dashboard and input/approvals. No need for heavy local workload.
 Actual connectivity, branch, device rights and capability routes are verified per task. Two agents on one PC still do not share Editor control.
 
+## Per-task capability grant
+[Least-privilege grant contract](../../Architecture/Capability-Grants.md): assign only required devices, file-read and file-write roots, exact tools and CLI argv, network destinations, task/project/revision and parent grant. Child grants cannot widen scope. Pure grant generation/narrowing is tested; actual host enforcement and leases remain implementation gates.
+
 ## Three implementation options
 A. Manual first (recommended): existing Git/Task Board plus copy-ready handoffs. CEO prepares task; owner launches when needed. No extra service cost and small changes. Proof: one task, one handoff, same revision, one documented result.
 B. Local deterministic controller: own Raven Memory Engine / selected SurrealDB transactional state and event records + small local dashboard + adapter registry. Exactly one active controller. No always-on LLM; a model only interprets complex goals or solves work. Agent adapters may use verified supported interfaces or human-operated UI; not arbitrary automated click routing. Stop/cancel must be verified before freeing writer leases.

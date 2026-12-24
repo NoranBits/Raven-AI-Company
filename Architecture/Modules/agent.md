@@ -6,6 +6,8 @@
 ## Responsibility
 Input, model, instruction, skill, tool/MCP, memory, controlled cycle, output and evidence. Higher-level agents coordinate; leaf workers use tools. The builder creates another logical unit from the same contract only when needed.
 
+Each task receives a generated [least-privilege capability grant](../Capability-Grants.md). Read/write roots, devices, tool IDs, exact CLI argument vectors and permitted destinations are distinct. No role grants privileges; narrow inherited scopes, default deny. The pure policy helper is tested, actual enforcement remains open.
+
 ## Inputs and outputs
 - Input: Goal, scope, concrete acceptance, budget
 - Output: Result, evidence, status, unknowns
