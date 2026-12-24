@@ -61,6 +61,14 @@
         "exact source and dependency versions",
         "register only confirmed host capabilities",
         "no unapproved installs, requests or execution"
+      ],
+      "example_tests": [
+        "owner.specify_goal",
+        "owner.missing_scope",
+        "devices.select_capability",
+        "devices.offline_lease",
+        "adapter.verify_registration",
+        "adapter.missing_license"
       ]
     },
     {
@@ -99,6 +107,15 @@
         "reject mismatched revision/scope and tampered record",
         "child grant cannot widen",
         "positive and negative capability retest"
+      ],
+      "example_tests": [
+        "agent.narrow_grant",
+        "agent.deny_widening",
+        "proof.matching_revision",
+        "proof.wrong_revision",
+        "memory.persist_reopen",
+        "memory.stale_write",
+        "memory.atomic_abort"
       ]
     },
     {
@@ -136,6 +153,13 @@
         "cross-scope denial",
         "replay idempotent",
         "single canonical store; no dual write"
+      ],
+      "example_tests": [
+        "workshop.shared_view",
+        "workshop.lease_conflict",
+        "memory.persist_reopen",
+        "memory.stale_write",
+        "memory.atomic_abort"
       ]
     },
     {
@@ -173,6 +197,12 @@
         "no duplicate exact record-version",
         "measure comparable recall/precision latency and tokens",
         "derived indexes rebuild; no new canonical store"
+      ],
+      "example_tests": [
+        "retrieval.exact_fusion",
+        "retrieval.stale_scope_filter",
+        "vector.dimension_match",
+        "vector.dimension_mismatch"
       ]
     },
     {
@@ -217,6 +247,14 @@
         "one changed source invalidates only affected nodes",
         "source spans and documentation anchors verified",
         "no original source modifications or duplicate store"
+      ],
+      "example_tests": [
+        "acquire.version_bound_doc",
+        "acquire.mismatched_doc",
+        "pseudo.reconstruct_condition",
+        "pseudo.unknown_construct",
+        "rollup.incremental_change",
+        "rollup.unresolved_edge"
       ]
     },
     {
@@ -273,6 +311,31 @@
         "parent/child budget never multiplied",
         "cancel/retry/idempotency and offline host",
         "actual telemetry or explicit unknown, no extra LLM calls for logging"
+      ],
+      "example_tests": [
+        "owner.specify_goal",
+        "owner.missing_scope",
+        "agent.narrow_grant",
+        "agent.deny_widening",
+        "boards.no_board_needed",
+        "boards.conflict",
+        "budget.conserve",
+        "budget.deny_overallocation",
+        "budget.settle_once",
+        "ceo.decompose",
+        "ceo.cycle",
+        "devices.select_capability",
+        "devices.offline_lease",
+        "structure.minimal_roles",
+        "structure.depth_stop",
+        "runtime.checkpoint_resume",
+        "runtime.repeat_stop",
+        "workshop.shared_view",
+        "workshop.lease_conflict",
+        "proof.matching_revision",
+        "proof.wrong_revision",
+        "adapter.verify_registration",
+        "adapter.missing_license"
       ]
     },
     {
@@ -310,6 +373,14 @@
         "restart/resume with unchanged hashes and correct invalidation",
         "deterministic regression; no manufactured success",
         "report blocked capabilities and exact tested revision"
+      ],
+      "example_tests": [
+        "runtime.checkpoint_resume",
+        "runtime.repeat_stop",
+        "workshop.shared_view",
+        "workshop.lease_conflict",
+        "proof.matching_revision",
+        "proof.wrong_revision"
       ]
     },
     {
@@ -342,7 +413,14 @@
         "no surprise host code edits or paid calls",
         "one project-local memory store",
         "host-specific actual evidence before declaring usable"
+      ],
+      "example_tests": [
+        "devices.select_capability",
+        "devices.offline_lease",
+        "adapter.verify_registration",
+        "adapter.missing_license"
       ]
     }
-  ]
+  ],
+  "fixture_catalog": "Architecture/Regression-Fixtures.json"
 }

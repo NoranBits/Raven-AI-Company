@@ -1,0 +1,885 @@
+{
+  "schema_version": 1,
+  "status": "EXAMPLE_TEST_SPECIFICATIONS_NOT_EXECUTED",
+  "description": "Concrete provider-independent examples; fixture.invalid is reserved synthetic data, never fetch it. No actual external service or model call authorized by these examples.",
+  "requirements": [
+    "Independent expected results; do not derive expected values by invoking the implementation under test.",
+    "Generate runnable tests with pinned dependencies and disposable fixture data before claiming each gate verified.",
+    "Use actual host/engine integration tests where required; simulated tests cannot imply live readiness.",
+    "Re-run all affected module fixtures after change, retain fail/blocked/unknown evidence and unchanged baseline.",
+    "Report actual UTC/monotonic time, exact revision, run command, expected and actual results and measured usage or unknown. No extra AI call for deterministic regression."
+  ],
+  "cases": [
+    {
+      "id": "owner.specify_goal",
+      "module": "Architecture/Modules/owner.md",
+      "class": "positive",
+      "input": {
+        "goal": "index project alpha",
+        "roots": [
+          "src"
+        ],
+        "token_cap": 20000
+      },
+      "expected": {
+        "status": "APPROVED_SCOPE",
+        "roots": [
+          "src"
+        ],
+        "token_cap": 20000
+      },
+      "evidence_status": "SPEC_ONLY_NOT_EXECUTED",
+      "test_method": "Generate deterministic isolated fixture assertion against actual module API; if integration-dependent run authorized adapter, label simulation separately.",
+      "failure_action": "Preserve failing sample and evidence, block dependent gate, correct minimal implementation and rerun relevant regression suite.",
+      "positive_feedback": "PASS only if observed result matches all independent expected fields and evidence is present; expected rejection is also positive feedback."
+    },
+    {
+      "id": "owner.missing_scope",
+      "module": "Architecture/Modules/owner.md",
+      "class": "negative_or_regression",
+      "input": {
+        "goal": "index project alpha",
+        "roots": [],
+        "token_cap": null
+      },
+      "expected": {
+        "status": "NEEDS_SCOPE",
+        "model_dispatches": 0
+      },
+      "evidence_status": "SPEC_ONLY_NOT_EXECUTED",
+      "test_method": "Generate deterministic isolated fixture assertion against actual module API; if integration-dependent run authorized adapter, label simulation separately.",
+      "failure_action": "Preserve failing sample and evidence, block dependent gate, correct minimal implementation and rerun relevant regression suite.",
+      "positive_feedback": "PASS only if observed result matches all independent expected fields and evidence is present; expected rejection is also positive feedback."
+    },
+    {
+      "id": "agent.narrow_grant",
+      "module": "Architecture/Modules/agent.md",
+      "class": "positive",
+      "input": {
+        "parent": {
+          "read": [
+            "src"
+          ],
+          "write": [
+            "src/core"
+          ],
+          "tools": [
+            "parser",
+            "git.status"
+          ]
+        },
+        "child": {
+          "read": [
+            "src/core"
+          ],
+          "write": [],
+          "tools": [
+            "parser"
+          ]
+        }
+      },
+      "expected": {
+        "decision": "ALLOW",
+        "child_write": [],
+        "child_tools": [
+          "parser"
+        ]
+      },
+      "evidence_status": "SPEC_ONLY_NOT_EXECUTED",
+      "test_method": "Generate deterministic isolated fixture assertion against actual module API; if integration-dependent run authorized adapter, label simulation separately.",
+      "failure_action": "Preserve failing sample and evidence, block dependent gate, correct minimal implementation and rerun relevant regression suite.",
+      "positive_feedback": "PASS only if observed result matches all independent expected fields and evidence is present; expected rejection is also positive feedback."
+    },
+    {
+      "id": "agent.deny_widening",
+      "module": "Architecture/Modules/agent.md",
+      "class": "negative_or_regression",
+      "input": {
+        "parent": {
+          "read": [
+            "src"
+          ],
+          "write": []
+        },
+        "child": {
+          "read": [
+            "src",
+            "private"
+          ],
+          "write": [
+            "src"
+          ]
+        }
+      },
+      "expected": {
+        "decision": "DENY",
+        "dispatches": 0
+      },
+      "evidence_status": "SPEC_ONLY_NOT_EXECUTED",
+      "test_method": "Generate deterministic isolated fixture assertion against actual module API; if integration-dependent run authorized adapter, label simulation separately.",
+      "failure_action": "Preserve failing sample and evidence, block dependent gate, correct minimal implementation and rerun relevant regression suite.",
+      "positive_feedback": "PASS only if observed result matches all independent expected fields and evidence is present; expected rejection is also positive feedback."
+    },
+    {
+      "id": "boards.no_board_needed",
+      "module": "Architecture/Modules/boards.md",
+      "class": "positive",
+      "input": {
+        "goal": "inspect one file",
+        "verified_conflicts": [],
+        "estimated_coordination_cost": 100
+      },
+      "expected": {
+        "board_calls": 0,
+        "route": "direct_worker"
+      },
+      "evidence_status": "SPEC_ONLY_NOT_EXECUTED",
+      "test_method": "Generate deterministic isolated fixture assertion against actual module API; if integration-dependent run authorized adapter, label simulation separately.",
+      "failure_action": "Preserve failing sample and evidence, block dependent gate, correct minimal implementation and rerun relevant regression suite.",
+      "positive_feedback": "PASS only if observed result matches all independent expected fields and evidence is present; expected rejection is also positive feedback."
+    },
+    {
+      "id": "boards.conflict",
+      "module": "Architecture/Modules/boards.md",
+      "class": "negative_or_regression",
+      "input": {
+        "evidence": [
+          {
+            "id": "a",
+            "revision": "r1",
+            "claim": "enabled"
+          },
+          {
+            "id": "b",
+            "revision": "r1",
+            "claim": "disabled"
+          }
+        ]
+      },
+      "expected": {
+        "status": "CONFLICT",
+        "owner_decision_only_if_unresolvable": true,
+        "no_unverified_fact": true
+      },
+      "evidence_status": "SPEC_ONLY_NOT_EXECUTED",
+      "test_method": "Generate deterministic isolated fixture assertion against actual module API; if integration-dependent run authorized adapter, label simulation separately.",
+      "failure_action": "Preserve failing sample and evidence, block dependent gate, correct minimal implementation and rerun relevant regression suite.",
+      "positive_feedback": "PASS only if observed result matches all independent expected fields and evidence is present; expected rejection is also positive feedback."
+    },
+    {
+      "id": "budget.conserve",
+      "module": "Architecture/Modules/budget.md",
+      "class": "positive",
+      "input": {
+        "root": 20000,
+        "own_consumed": 1000,
+        "child_reserved": [
+          6000,
+          8000
+        ],
+        "protected": 2000
+      },
+      "expected": {
+        "unallocated": 3000,
+        "total": 20000
+      },
+      "evidence_status": "SPEC_ONLY_NOT_EXECUTED",
+      "test_method": "Generate deterministic isolated fixture assertion against actual module API; if integration-dependent run authorized adapter, label simulation separately.",
+      "failure_action": "Preserve failing sample and evidence, block dependent gate, correct minimal implementation and rerun relevant regression suite.",
+      "positive_feedback": "PASS only if observed result matches all independent expected fields and evidence is present; expected rejection is also positive feedback."
+    },
+    {
+      "id": "budget.deny_overallocation",
+      "module": "Architecture/Modules/budget.md",
+      "class": "negative_or_regression",
+      "input": {
+        "available": 3000,
+        "requested": 3001
+      },
+      "expected": {
+        "decision": "DENY",
+        "outstanding_unchanged": true
+      },
+      "evidence_status": "SPEC_ONLY_NOT_EXECUTED",
+      "test_method": "Generate deterministic isolated fixture assertion against actual module API; if integration-dependent run authorized adapter, label simulation separately.",
+      "failure_action": "Preserve failing sample and evidence, block dependent gate, correct minimal implementation and rerun relevant regression suite.",
+      "positive_feedback": "PASS only if observed result matches all independent expected fields and evidence is present; expected rejection is also positive feedback."
+    },
+    {
+      "id": "budget.settle_once",
+      "module": "Architecture/Modules/budget.md",
+      "class": "negative_or_regression",
+      "input": {
+        "reserved": 6000,
+        "actual": 4500,
+        "settlement_id": "s1",
+        "repeat": 2
+      },
+      "expected": {
+        "spent": 4500,
+        "released": 1500,
+        "duplicate_ignored": true
+      },
+      "evidence_status": "SPEC_ONLY_NOT_EXECUTED",
+      "test_method": "Generate deterministic isolated fixture assertion against actual module API; if integration-dependent run authorized adapter, label simulation separately.",
+      "failure_action": "Preserve failing sample and evidence, block dependent gate, correct minimal implementation and rerun relevant regression suite.",
+      "positive_feedback": "PASS only if observed result matches all independent expected fields and evidence is present; expected rejection is also positive feedback."
+    },
+    {
+      "id": "ceo.decompose",
+      "module": "Architecture/Modules/ceo.md",
+      "class": "positive",
+      "input": {
+        "goal": "index then search",
+        "tasks": [
+          {
+            "id": "index",
+            "depends_on": []
+          },
+          {
+            "id": "search",
+            "depends_on": [
+              "index"
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "ready": [
+          "index"
+        ],
+        "blocked_until_dependency": [
+          "search"
+        ]
+      },
+      "evidence_status": "SPEC_ONLY_NOT_EXECUTED",
+      "test_method": "Generate deterministic isolated fixture assertion against actual module API; if integration-dependent run authorized adapter, label simulation separately.",
+      "failure_action": "Preserve failing sample and evidence, block dependent gate, correct minimal implementation and rerun relevant regression suite.",
+      "positive_feedback": "PASS only if observed result matches all independent expected fields and evidence is present; expected rejection is also positive feedback."
+    },
+    {
+      "id": "ceo.cycle",
+      "module": "Architecture/Modules/ceo.md",
+      "class": "negative_or_regression",
+      "input": {
+        "tasks": [
+          {
+            "id": "a",
+            "depends_on": [
+              "b"
+            ]
+          },
+          {
+            "id": "b",
+            "depends_on": [
+              "a"
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "status": "INVALID_DAG",
+        "dispatches": 0
+      },
+      "evidence_status": "SPEC_ONLY_NOT_EXECUTED",
+      "test_method": "Generate deterministic isolated fixture assertion against actual module API; if integration-dependent run authorized adapter, label simulation separately.",
+      "failure_action": "Preserve failing sample and evidence, block dependent gate, correct minimal implementation and rerun relevant regression suite.",
+      "positive_feedback": "PASS only if observed result matches all independent expected fields and evidence is present; expected rejection is also positive feedback."
+    },
+    {
+      "id": "devices.select_capability",
+      "module": "Architecture/Modules/devices.md",
+      "class": "positive",
+      "input": {
+        "required_tool": "parser",
+        "devices": [
+          {
+            "id": "desktop",
+            "online": false,
+            "tools": [
+              "parser"
+            ]
+          },
+          {
+            "id": "laptop",
+            "online": true,
+            "tools": [
+              "parser"
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "selected": "laptop"
+      },
+      "evidence_status": "SPEC_ONLY_NOT_EXECUTED",
+      "test_method": "Generate deterministic isolated fixture assertion against actual module API; if integration-dependent run authorized adapter, label simulation separately.",
+      "failure_action": "Preserve failing sample and evidence, block dependent gate, correct minimal implementation and rerun relevant regression suite.",
+      "positive_feedback": "PASS only if observed result matches all independent expected fields and evidence is present; expected rejection is also positive feedback."
+    },
+    {
+      "id": "devices.offline_lease",
+      "module": "Architecture/Modules/devices.md",
+      "class": "negative_or_regression",
+      "input": {
+        "required_tool": "editor",
+        "devices": [
+          {
+            "id": "desktop",
+            "online": false,
+            "tools": [
+              "editor"
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "status": "BLOCKED_OFFLINE",
+        "dispatches": 0
+      },
+      "evidence_status": "SPEC_ONLY_NOT_EXECUTED",
+      "test_method": "Generate deterministic isolated fixture assertion against actual module API; if integration-dependent run authorized adapter, label simulation separately.",
+      "failure_action": "Preserve failing sample and evidence, block dependent gate, correct minimal implementation and rerun relevant regression suite.",
+      "positive_feedback": "PASS only if observed result matches all independent expected fields and evidence is present; expected rejection is also positive feedback."
+    },
+    {
+      "id": "structure.minimal_roles",
+      "module": "Architecture/Modules/structure.md",
+      "class": "positive",
+      "input": {
+        "goal": "hash a file",
+        "distinct_outputs": 1,
+        "approved_budget": 20000
+      },
+      "expected": {
+        "logical_workers": 1,
+        "mandatory_boards": 0,
+        "extra_model_calls_for_structure": 0
+      },
+      "evidence_status": "SPEC_ONLY_NOT_EXECUTED",
+      "test_method": "Generate deterministic isolated fixture assertion against actual module API; if integration-dependent run authorized adapter, label simulation separately.",
+      "failure_action": "Preserve failing sample and evidence, block dependent gate, correct minimal implementation and rerun relevant regression suite.",
+      "positive_feedback": "PASS only if observed result matches all independent expected fields and evidence is present; expected rejection is also positive feedback."
+    },
+    {
+      "id": "structure.depth_stop",
+      "module": "Architecture/Modules/structure.md",
+      "class": "negative_or_regression",
+      "input": {
+        "depth": 3,
+        "max_depth": 3,
+        "new_child_requested": true
+      },
+      "expected": {
+        "decision": "STOP_DEPTH",
+        "children_created": 0
+      },
+      "evidence_status": "SPEC_ONLY_NOT_EXECUTED",
+      "test_method": "Generate deterministic isolated fixture assertion against actual module API; if integration-dependent run authorized adapter, label simulation separately.",
+      "failure_action": "Preserve failing sample and evidence, block dependent gate, correct minimal implementation and rerun relevant regression suite.",
+      "positive_feedback": "PASS only if observed result matches all independent expected fields and evidence is present; expected rejection is also positive feedback."
+    },
+    {
+      "id": "runtime.checkpoint_resume",
+      "module": "Architecture/Modules/runtime.md",
+      "class": "positive",
+      "input": {
+        "task": "t1",
+        "checkpoint": "after_parse",
+        "revision": "r1",
+        "current_revision": "r1"
+      },
+      "expected": {
+        "resume": "after_parse",
+        "completed_parse_repeated": false
+      },
+      "evidence_status": "SPEC_ONLY_NOT_EXECUTED",
+      "test_method": "Generate deterministic isolated fixture assertion against actual module API; if integration-dependent run authorized adapter, label simulation separately.",
+      "failure_action": "Preserve failing sample and evidence, block dependent gate, correct minimal implementation and rerun relevant regression suite.",
+      "positive_feedback": "PASS only if observed result matches all independent expected fields and evidence is present; expected rejection is also positive feedback."
+    },
+    {
+      "id": "runtime.repeat_stop",
+      "module": "Architecture/Modules/runtime.md",
+      "class": "negative_or_regression",
+      "input": {
+        "signature": "same-task-and-input",
+        "previous_signature": "same-task-and-input",
+        "no_progress": true
+      },
+      "expected": {
+        "status": "DEFERRED_NO_PROGRESS",
+        "new_loop": false
+      },
+      "evidence_status": "SPEC_ONLY_NOT_EXECUTED",
+      "test_method": "Generate deterministic isolated fixture assertion against actual module API; if integration-dependent run authorized adapter, label simulation separately.",
+      "failure_action": "Preserve failing sample and evidence, block dependent gate, correct minimal implementation and rerun relevant regression suite.",
+      "positive_feedback": "PASS only if observed result matches all independent expected fields and evidence is present; expected rejection is also positive feedback."
+    },
+    {
+      "id": "workshop.shared_view",
+      "module": "Architecture/Modules/workshop.md",
+      "class": "positive",
+      "input": {
+        "project": "p",
+        "records": [
+          {
+            "id": "v1",
+            "scope": "a"
+          },
+          {
+            "id": "v2",
+            "scope": "b"
+          }
+        ],
+        "authorized_scope": "a"
+      },
+      "expected": {
+        "visible": [
+          "v1"
+        ],
+        "canonical_stores": 1
+      },
+      "evidence_status": "SPEC_ONLY_NOT_EXECUTED",
+      "test_method": "Generate deterministic isolated fixture assertion against actual module API; if integration-dependent run authorized adapter, label simulation separately.",
+      "failure_action": "Preserve failing sample and evidence, block dependent gate, correct minimal implementation and rerun relevant regression suite.",
+      "positive_feedback": "PASS only if observed result matches all independent expected fields and evidence is present; expected rejection is also positive feedback."
+    },
+    {
+      "id": "workshop.lease_conflict",
+      "module": "Architecture/Modules/workshop.md",
+      "class": "negative_or_regression",
+      "input": {
+        "resource": "record:r1",
+        "current_writer": "a",
+        "requested_writer": "b",
+        "lease_active": true
+      },
+      "expected": {
+        "status": "WAIT_OR_CONFLICT",
+        "new_writer": false
+      },
+      "evidence_status": "SPEC_ONLY_NOT_EXECUTED",
+      "test_method": "Generate deterministic isolated fixture assertion against actual module API; if integration-dependent run authorized adapter, label simulation separately.",
+      "failure_action": "Preserve failing sample and evidence, block dependent gate, correct minimal implementation and rerun relevant regression suite.",
+      "positive_feedback": "PASS only if observed result matches all independent expected fields and evidence is present; expected rejection is also positive feedback."
+    },
+    {
+      "id": "proof.matching_revision",
+      "module": "Architecture/Modules/proof.md",
+      "class": "positive",
+      "input": {
+        "task": "t",
+        "revision": "r1",
+        "artifact_revision": "r1",
+        "tests": [
+          {
+            "id": "x",
+            "pass": true
+          }
+        ],
+        "expected_tests": [
+          "x"
+        ]
+      },
+      "expected": {
+        "status": "VERIFIED",
+        "evidence_required": true
+      },
+      "evidence_status": "SPEC_ONLY_NOT_EXECUTED",
+      "test_method": "Generate deterministic isolated fixture assertion against actual module API; if integration-dependent run authorized adapter, label simulation separately.",
+      "failure_action": "Preserve failing sample and evidence, block dependent gate, correct minimal implementation and rerun relevant regression suite.",
+      "positive_feedback": "PASS only if observed result matches all independent expected fields and evidence is present; expected rejection is also positive feedback."
+    },
+    {
+      "id": "proof.wrong_revision",
+      "module": "Architecture/Modules/proof.md",
+      "class": "negative_or_regression",
+      "input": {
+        "task": "t",
+        "revision": "r2",
+        "artifact_revision": "r1",
+        "tests": [
+          {
+            "id": "x",
+            "pass": true
+          }
+        ]
+      },
+      "expected": {
+        "status": "STALE",
+        "claim_verified": false
+      },
+      "evidence_status": "SPEC_ONLY_NOT_EXECUTED",
+      "test_method": "Generate deterministic isolated fixture assertion against actual module API; if integration-dependent run authorized adapter, label simulation separately.",
+      "failure_action": "Preserve failing sample and evidence, block dependent gate, correct minimal implementation and rerun relevant regression suite.",
+      "positive_feedback": "PASS only if observed result matches all independent expected fields and evidence is present; expected rejection is also positive feedback."
+    },
+    {
+      "id": "adapter.verify_registration",
+      "module": "Architecture/Modules/adapter.md",
+      "class": "positive",
+      "input": {
+        "candidate": "parser-x",
+        "version": "fixture-v1",
+        "license": "approved-fixture",
+        "actual_probe": {
+          "positive": "PASS",
+          "negative": "PASS",
+          "evidence": "fixture-report"
+        }
+      },
+      "expected": {
+        "status": "REGISTERED_TESTED_SCOPE"
+      },
+      "evidence_status": "SPEC_ONLY_NOT_EXECUTED",
+      "test_method": "Generate deterministic isolated fixture assertion against actual module API; if integration-dependent run authorized adapter, label simulation separately.",
+      "failure_action": "Preserve failing sample and evidence, block dependent gate, correct minimal implementation and rerun relevant regression suite.",
+      "positive_feedback": "PASS only if observed result matches all independent expected fields and evidence is present; expected rejection is also positive feedback."
+    },
+    {
+      "id": "adapter.missing_license",
+      "module": "Architecture/Modules/adapter.md",
+      "class": "negative_or_regression",
+      "input": {
+        "candidate": "parser-y",
+        "version": "fixture-v1",
+        "license": null
+      },
+      "expected": {
+        "status": "BLOCKED_LICENSE",
+        "installed": false,
+        "registered": false
+      },
+      "evidence_status": "SPEC_ONLY_NOT_EXECUTED",
+      "test_method": "Generate deterministic isolated fixture assertion against actual module API; if integration-dependent run authorized adapter, label simulation separately.",
+      "failure_action": "Preserve failing sample and evidence, block dependent gate, correct minimal implementation and rerun relevant regression suite.",
+      "positive_feedback": "PASS only if observed result matches all independent expected fields and evidence is present; expected rejection is also positive feedback."
+    },
+    {
+      "id": "acquire.version_bound_doc",
+      "module": "Architecture/Modules/acquire.md",
+      "class": "positive",
+      "input": {
+        "technology": "example-lang",
+        "required_version": "2",
+        "document": {
+          "url": "https://fixture.invalid/v2/if",
+          "version": "2",
+          "body": "Example condition rules"
+        }
+      },
+      "expected": {
+        "status": "DOCUMENTED",
+        "version": "2",
+        "provenance_required": true
+      },
+      "evidence_status": "SPEC_ONLY_NOT_EXECUTED",
+      "test_method": "Generate deterministic isolated fixture assertion against actual module API; if integration-dependent run authorized adapter, label simulation separately.",
+      "failure_action": "Preserve failing sample and evidence, block dependent gate, correct minimal implementation and rerun relevant regression suite.",
+      "positive_feedback": "PASS only if observed result matches all independent expected fields and evidence is present; expected rejection is also positive feedback."
+    },
+    {
+      "id": "acquire.mismatched_doc",
+      "module": "Architecture/Modules/acquire.md",
+      "class": "negative_or_regression",
+      "input": {
+        "required_version": "2",
+        "document": {
+          "version": "1"
+        },
+        "page_budget": 1
+      },
+      "expected": {
+        "status": "VERSION_MISMATCH",
+        "authoritative_binding": false
+      },
+      "evidence_status": "SPEC_ONLY_NOT_EXECUTED",
+      "test_method": "Generate deterministic isolated fixture assertion against actual module API; if integration-dependent run authorized adapter, label simulation separately.",
+      "failure_action": "Preserve failing sample and evidence, block dependent gate, correct minimal implementation and rerun relevant regression suite.",
+      "positive_feedback": "PASS only if observed result matches all independent expected fields and evidence is present; expected rejection is also positive feedback."
+    },
+    {
+      "id": "pseudo.reconstruct_condition",
+      "module": "Architecture/Modules/pseudo.md",
+      "class": "positive",
+      "input": {
+        "language": "python",
+        "source": "def f(x):\n    if x > 0:\n        return x\n    return -x",
+        "held_out_inputs": [
+          -3,
+          0,
+          4
+        ]
+      },
+      "expected": {
+        "pseudocode_contains": [
+          "condition x > 0",
+          "return x",
+          "return -x"
+        ],
+        "expected_results": [
+          3,
+          0,
+          4
+        ],
+        "blind_reconstruction_required": true
+      },
+      "evidence_status": "SPEC_ONLY_NOT_EXECUTED",
+      "test_method": "Generate deterministic isolated fixture assertion against actual module API; if integration-dependent run authorized adapter, label simulation separately.",
+      "failure_action": "Preserve failing sample and evidence, block dependent gate, correct minimal implementation and rerun relevant regression suite.",
+      "positive_feedback": "PASS only if observed result matches all independent expected fields and evidence is present; expected rejection is also positive feedback."
+    },
+    {
+      "id": "pseudo.unknown_construct",
+      "module": "Architecture/Modules/pseudo.md",
+      "class": "negative_or_regression",
+      "input": {
+        "language": "synthetic-unknown",
+        "source": "fixture source"
+      },
+      "expected": {
+        "status": "UNSUPPORTED",
+        "invented_pseudocode": false,
+        "onboarding_issue": true
+      },
+      "evidence_status": "SPEC_ONLY_NOT_EXECUTED",
+      "test_method": "Generate deterministic isolated fixture assertion against actual module API; if integration-dependent run authorized adapter, label simulation separately.",
+      "failure_action": "Preserve failing sample and evidence, block dependent gate, correct minimal implementation and rerun relevant regression suite.",
+      "positive_feedback": "PASS only if observed result matches all independent expected fields and evidence is present; expected rejection is also positive feedback."
+    },
+    {
+      "id": "rollup.incremental_change",
+      "module": "Architecture/Modules/rollup.md",
+      "class": "positive",
+      "input": {
+        "tree": {
+          "root": [
+            "a",
+            "b"
+          ],
+          "a": [
+            "f.py"
+          ],
+          "b": [
+            "g.py"
+          ]
+        },
+        "changed": [
+          "a/f.py"
+        ]
+      },
+      "expected": {
+        "invalidated": [
+          "a/f.py",
+          "a",
+          "root"
+        ],
+        "unchanged": [
+          "b",
+          "b/g.py"
+        ]
+      },
+      "evidence_status": "SPEC_ONLY_NOT_EXECUTED",
+      "test_method": "Generate deterministic isolated fixture assertion against actual module API; if integration-dependent run authorized adapter, label simulation separately.",
+      "failure_action": "Preserve failing sample and evidence, block dependent gate, correct minimal implementation and rerun relevant regression suite.",
+      "positive_feedback": "PASS only if observed result matches all independent expected fields and evidence is present; expected rejection is also positive feedback."
+    },
+    {
+      "id": "rollup.unresolved_edge",
+      "module": "Architecture/Modules/rollup.md",
+      "class": "negative_or_regression",
+      "input": {
+        "source": "a.f",
+        "target": "dynamic-call",
+        "evidence": null
+      },
+      "expected": {
+        "edge_status": "UNKNOWN",
+        "verified_dependency": false
+      },
+      "evidence_status": "SPEC_ONLY_NOT_EXECUTED",
+      "test_method": "Generate deterministic isolated fixture assertion against actual module API; if integration-dependent run authorized adapter, label simulation separately.",
+      "failure_action": "Preserve failing sample and evidence, block dependent gate, correct minimal implementation and rerun relevant regression suite.",
+      "positive_feedback": "PASS only if observed result matches all independent expected fields and evidence is present; expected rejection is also positive feedback."
+    },
+    {
+      "id": "memory.persist_reopen",
+      "module": "Architecture/Modules/memory.md",
+      "class": "positive",
+      "input": {
+        "project": "p",
+        "logical_id": "record-a",
+        "revision": "r1",
+        "payload": {
+          "value": 42
+        },
+        "request_id": "req1"
+      },
+      "expected": {
+        "read_after_reopen": {
+          "value": 42
+        },
+        "canonical_stores": 1
+      },
+      "evidence_status": "SPEC_ONLY_NOT_EXECUTED",
+      "test_method": "Generate deterministic isolated fixture assertion against actual module API; if integration-dependent run authorized adapter, label simulation separately.",
+      "failure_action": "Preserve failing sample and evidence, block dependent gate, correct minimal implementation and rerun relevant regression suite.",
+      "positive_feedback": "PASS only if observed result matches all independent expected fields and evidence is present; expected rejection is also positive feedback."
+    },
+    {
+      "id": "memory.stale_write",
+      "module": "Architecture/Modules/memory.md",
+      "class": "negative_or_regression",
+      "input": {
+        "expected_version": "v1",
+        "current_version": "v2",
+        "proposed_version": "v3"
+      },
+      "expected": {
+        "status": "CONFLICT",
+        "current_version": "v2"
+      },
+      "evidence_status": "SPEC_ONLY_NOT_EXECUTED",
+      "test_method": "Generate deterministic isolated fixture assertion against actual module API; if integration-dependent run authorized adapter, label simulation separately.",
+      "failure_action": "Preserve failing sample and evidence, block dependent gate, correct minimal implementation and rerun relevant regression suite.",
+      "positive_feedback": "PASS only if observed result matches all independent expected fields and evidence is present; expected rejection is also positive feedback."
+    },
+    {
+      "id": "memory.atomic_abort",
+      "module": "Architecture/Modules/memory.md",
+      "class": "negative_or_regression",
+      "input": {
+        "transaction": {
+          "record": "v2",
+          "edge": "e2",
+          "outbox": "q2"
+        },
+        "inject_failure": "edge"
+      },
+      "expected": {
+        "status": "ABORTED",
+        "record_committed": false,
+        "edge_committed": false,
+        "outbox_committed": false
+      },
+      "evidence_status": "SPEC_ONLY_NOT_EXECUTED",
+      "test_method": "Generate deterministic isolated fixture assertion against actual module API; if integration-dependent run authorized adapter, label simulation separately.",
+      "failure_action": "Preserve failing sample and evidence, block dependent gate, correct minimal implementation and rerun relevant regression suite.",
+      "positive_feedback": "PASS only if observed result matches all independent expected fields and evidence is present; expected rejection is also positive feedback."
+    },
+    {
+      "id": "retrieval.exact_fusion",
+      "module": "Architecture/Modules/retrieval.md",
+      "class": "positive",
+      "input": {
+        "routes": {
+          "lexical": [
+            "v1",
+            "v2"
+          ],
+          "vector": [
+            "v1"
+          ],
+          "graph": [
+            "v1",
+            "v3"
+          ]
+        },
+        "scope": "p",
+        "revision": "r1"
+      },
+      "expected": {
+        "unique_ids": [
+          "v1",
+          "v2",
+          "v3"
+        ],
+        "v1_route_count": 3,
+        "v1_rank": 1
+      },
+      "evidence_status": "SPEC_ONLY_NOT_EXECUTED",
+      "test_method": "Generate deterministic isolated fixture assertion against actual module API; if integration-dependent run authorized adapter, label simulation separately.",
+      "failure_action": "Preserve failing sample and evidence, block dependent gate, correct minimal implementation and rerun relevant regression suite.",
+      "positive_feedback": "PASS only if observed result matches all independent expected fields and evidence is present; expected rejection is also positive feedback."
+    },
+    {
+      "id": "retrieval.stale_scope_filter",
+      "module": "Architecture/Modules/retrieval.md",
+      "class": "negative_or_regression",
+      "input": {
+        "candidates": [
+          {
+            "id": "v1",
+            "project": "p",
+            "revision": "r1"
+          },
+          {
+            "id": "v2",
+            "project": "q",
+            "revision": "r1"
+          },
+          {
+            "id": "v3",
+            "project": "p",
+            "revision": "r0"
+          }
+        ],
+        "scope": "p",
+        "revision": "r1"
+      },
+      "expected": {
+        "result_ids": [
+          "v1"
+        ]
+      },
+      "evidence_status": "SPEC_ONLY_NOT_EXECUTED",
+      "test_method": "Generate deterministic isolated fixture assertion against actual module API; if integration-dependent run authorized adapter, label simulation separately.",
+      "failure_action": "Preserve failing sample and evidence, block dependent gate, correct minimal implementation and rerun relevant regression suite.",
+      "positive_feedback": "PASS only if observed result matches all independent expected fields and evidence is present; expected rejection is also positive feedback."
+    },
+    {
+      "id": "vector.dimension_match",
+      "module": "Architecture/Modules/vector.md",
+      "class": "positive",
+      "input": {
+        "model_id": "embedding-fixture-v1",
+        "dimension": 3,
+        "record_version": "v1",
+        "embedding": [
+          0,
+          1,
+          0
+        ]
+      },
+      "expected": {
+        "status": "INDEXABLE",
+        "linked_version": "v1"
+      },
+      "evidence_status": "SPEC_ONLY_NOT_EXECUTED",
+      "test_method": "Generate deterministic isolated fixture assertion against actual module API; if integration-dependent run authorized adapter, label simulation separately.",
+      "failure_action": "Preserve failing sample and evidence, block dependent gate, correct minimal implementation and rerun relevant regression suite.",
+      "positive_feedback": "PASS only if observed result matches all independent expected fields and evidence is present; expected rejection is also positive feedback."
+    },
+    {
+      "id": "vector.dimension_mismatch",
+      "module": "Architecture/Modules/vector.md",
+      "class": "negative_or_regression",
+      "input": {
+        "expected_dimension": 3,
+        "embedding": [
+          1,
+          0
+        ]
+      },
+      "expected": {
+        "status": "REJECTED_DIMENSION",
+        "index_mutated": false
+      },
+      "evidence_status": "SPEC_ONLY_NOT_EXECUTED",
+      "test_method": "Generate deterministic isolated fixture assertion against actual module API; if integration-dependent run authorized adapter, label simulation separately.",
+      "failure_action": "Preserve failing sample and evidence, block dependent gate, correct minimal implementation and rerun relevant regression suite.",
+      "positive_feedback": "PASS only if observed result matches all independent expected fields and evidence is present; expected rejection is also positive feedback."
+    }
+  ]
+}

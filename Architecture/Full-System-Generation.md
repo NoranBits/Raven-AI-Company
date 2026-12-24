@@ -17,6 +17,10 @@ The current deliverable is generation readiness, not a running deployment. The o
 Build the complete Raven AI Company from this pinned repository. Read START.md, .raven/generation-plan.json and CONTINUE.md. MODE=BUILD_RAVEN. Verify the current checkout, scope, capabilities and my provided budget, then generate and test every ready dependency gate, reusing tested modules. Proceed automatically within the approved implementation and test scope; only ask me for a real decision or missing permission. Measure actual usage, verify each gate, correct failures within bounded retries, preserve evidence, and continue independent paths. Keep all agent/model roles capability-based and provider-neutral. Report precisely what is running, tested, blocked or incomplete. Do not attach or modify an external project unless I separately authorize ACTIVATE_HOST.
 ```
 
+## Examples and positive feedback
+
+Use [example regression fixtures](Regression-Fixtures.md) and their [JSON catalogue](Regression-Fixtures.json) to generate runnable tests per module. Positive feedback means independent expected behavior matches observed behavior with evidence, including expected denial. Examples are not proof of execution.
+
 ## Coverage check
 
 The generation plan has eight dependency gates covering all 17 architecture modules. At creation, all 43 unique referenced repository paths were verified to exist and the dependency graph was acyclic. This is a static completeness check of the generation inventory, not proof that the generated code or live integration works. The existing isolated implementation is the baseline; do not replace current evidence with design claims.
