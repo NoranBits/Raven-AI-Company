@@ -1,5 +1,5 @@
 # Hierarchical Hybrid Knowledge Builder (HHKB) – v0.1
-**Design only. Project-, engine-, programming-language- and storage-vendor-agnostic. No executable implementation.**
+**Design contract. Project-, engine-, programming-language- and storage-vendor-agnostic interfaces. Pseudo Atlas has isolated tested converters; complete Knowledge Builder and Memory Engine integration are not running.**
 
 Goal: turn an existing project into a versioned, human-readable map of HOW it works. Keep the traversable folder/file/symbol/block hierarchy and precise source references. Every executable branch or loop receives descriptive pseudocode; every containing level has a short summary. Build bottom-up understanding after top-down discovery. Use one canonical knowledge record with multiple search representations.
 
@@ -40,8 +40,8 @@ Return a compact context packet: matching summaries, selected pseudocode, eviden
 Store canonical metadata locally (relational/document store or equivalent); an optional separate graph engine is unnecessary for the pilot if adjacency relations can be queried. Keep derived vector, lexical and symbol indexes rebuildable. Preserve authorized human-readable exports/versioned summaries. Each record has stable ID, kind, parent ID, language/format, path/symbol/span, source hash/revision, extractor/model version, status, purpose, pseudocode, relationships, provenance and timestamps. Do not store API keys or raw private data.
 On a new snapshot compare hashes; rebuild changed/deleted/moved records, invalidate relevant parent summaries and affected graph neighbors, preserve unaffected records, track outdated status until reverified. A model-generated explanation is a derived representation, not replacement code. Record incremental checkpoints so interrupted scans resume at the next unfinished record, not from scratch.
 
-## 6. PMB candidate (optional but preferred to evaluate)
-[PMB upstream](https://github.com/oleksiijko/pmb) describes SQLite as local durable memory, rebuildable vector indexes, hybrid BM25 + vector + graph retrieval, rank fusion, project indexing and MCP. Evaluate whether it accepts structured pseudocode/summary records, stable IDs, hierarchy and exact revision provenance without duplicates. Verify actual local connection and scoped persistence. If its data model does not cover the builder's canonical hierarchy, retain the hierarchy in the builder's own record store and feed/search selected knowledge through PMB. Do not duplicate every index just because it is available. The read path does not require an LLM call according to the project, but consuming retrieved data and generating summaries can use model tokens; optional consolidation has its own cost. Do not install or activate until approved.
+## 6. Raven Memory Engine (selected local backend: SurrealDB)
+[Current integration design](SurrealDB-PMB-Integration.md): one canonical project-local SurrealDB datastore with Raven's own record/version, graph and retrieval policy. [PMB upstream](https://github.com/oleksiijko/pmb) provides reference algorithms and reusable components, not an automatically installed parallel memory system. PGlite and PMB SQLite/LanceDB remain alternatives only. Verify engine/SDK license, exact identity, scope, persistence, hybrid retrieval and performance before claiming runtime readiness. See [memory reference comparison](Memory-Fork-Comparison.md).
 
 ## 7. Validation before scale
 A tiny, owner-supplied sample (one folder, a few files, at least one branch, loop and inter-file dependency) is enough. Here no actual project/source is supplied. Therefore all example concepts are hypothetical; no run exists.
@@ -67,10 +67,10 @@ Detect the actual language, toolchain, dependency/engine versions from manifests
 [Builder-Experiment.md](Builder-Experiment.md) records selected pinned Crawl4AI source observations and the future builder's structured record export/validation/import contract. The two illustrative PDF guides are [Hybrid memory and RAG](Hybrid-Memory-and-RAG.pdf) and [Crawler and builder integration](Crawler-and-Builder-Integration.pdf). No complete upstream pseudocode or real database import has been produced.
 
 ## 12. Canonical memory categories and interchange formats
-[Memory-Formats-and-Categories.md](Memory-Formats-and-Categories.md) assigns Markdown, validated structured JSON/JSONL, transactional records and HTML views to distinct information types. PMB and hybrid retrieval remain a candidate architecture; no redundant independent truth.
+[Memory-Formats-and-Categories.md](Memory-Formats-and-Categories.md) assigns Markdown, validated structured JSON/JSONL, transactional records and HTML views to distinct information types. SurrealDB is the selected storage design with PMB-inspired memory policy and hybrid retrieval; no redundant independent truth.
 
 ## 13. Deterministic JSON intermediate representation
-[Linguistic converter](Deterministic-Linguistic-Converter.md) — language-specific parser, unified structured JSON IR, generated Markdown, optional vector index; real PMB example, not implementation.
+[Linguistic converter](Deterministic-Linguistic-Converter.md) — language-specific parser, unified structured JSON IR, generated Markdown, optional vector index; local Python/C++/TypeScript/TSX converter and separate dictionary/controller implemented and tested in isolation; full memory integration remains open.
 
 
 ## PMB–SurrealDB integration
