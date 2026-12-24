@@ -75,3 +75,6 @@ The full graph is represented by typed links in each module and the following ed
 
 ## Builder bootstrap
 [Builder operating contract](Builder-Operating-Contract.md) · [session decisions](../DESIGN-HANDOFF.md)
+
+## Kutatási alternatívák
+[Alternatívák rétegenként](Research-Alternatives.md) — vektorindex, tartós agent-memory, CoALA/NPC-memory elvek, graph/RAG, forrásbuilder és futási ciklus. Nem telepítési lista; csak mért hiány esetén választunk másik komponenst.
