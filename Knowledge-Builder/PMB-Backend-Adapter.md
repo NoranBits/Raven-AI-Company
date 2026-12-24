@@ -1,6 +1,9 @@
 # PMB vector backend: what can actually be replaced?
 2026-12-24. Read-only inspection of upstream PMB main tree 0254fa12b6c0918649743cebd7d1e629bcdf86f9. No modification, installation or test. User wants optional PostgreSQL/pgvector and other vector backends without duplicate stores.
 
+## Latest direction: PMB × SurrealDB
+The owner requested evaluating/connecting SurrealDB behind PMB's memory logic. See [the concrete integration contract](SurrealDB-PMB-Integration.md). This is the new preferred hybrid candidate; the earlier PGlite target remains a selectable alternative, not a simultaneous database. No migration or implemented adapter yet.
+
 ## Evidence
 - [workspace.py](https://github.com/oleksiijko/pmb/blob/main/src/pmb/core/workspace.py#L79-L83): canonical events.sqlite and vectors.lance paths.
 - [engine/base.py](https://github.com/oleksiijko/pmb/blob/main/src/pmb/core/engine/base.py#L98-L129): EventStore receives SQLite path, HybridSearch receives vector path and embedding backend/model, GraphStore receives same SQLite path.

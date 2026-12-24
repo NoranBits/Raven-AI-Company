@@ -71,3 +71,7 @@ Detect the actual language, toolchain, dependency/engine versions from manifests
 
 ## 13. Determinisztikus JSON köztes reprezentáció
 [Linguistic converter](Deterministic-Linguistic-Converter.md) — nyelvspecifikus parser, egységes strukturált JSON IR, generált Markdown, opcionális vektorindex; valódi PMB példa, nem implementáció.
+
+
+## PMB–SurrealDB integráció
+[Konkrét tároló- és hibrid keresési szerződés](SurrealDB-PMB-Integration.md) — a PMB memória-logikája és a SurrealDB egységes helyi háttér; alternatívák megtartva, tényleges implementáció és mérések még hátra vannak.

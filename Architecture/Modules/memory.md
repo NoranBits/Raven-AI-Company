@@ -38,3 +38,7 @@ Egy hibás retarget próbából mentjük, mi nem működött, milyen revízión 
 - [Knowledge-Builder/Memory-Formats-and-Categories.md](../../Knowledge-Builder/Memory-Formats-and-Categories.md)
 - [Knowledge-Builder/Memory-Fork-Comparison.md](../../Knowledge-Builder/Memory-Fork-Comparison.md)
 - [Knowledge-Builder/Record-Contract.md](../../Knowledge-Builder/Record-Contract.md)
+
+
+## PMB–SurrealDB integration
+[Adapter contract](../../Knowledge-Builder/SurrealDB-PMB-Integration.md): PMB memory policy retained; SurrealDB candidate local backend; other backends selectable, never duplicate canonical truth. Design only.

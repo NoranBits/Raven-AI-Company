@@ -1,6 +1,6 @@
 # Adatbázismotorok és AI-memória — kutatási katalógus
 
-2026-12-24. **Referencia és kutatás**, nem telepítési lista. Nincs új fork, függőség, telepítés, fizetős szolgáltatás vagy futtatási engedély. PGlite az eddig választott helyi PostgreSQL-kompatibilis cél; az alábbi motorok még jelöltek, nem elfogadott cserék. A Raven saját jogosultsági, forrás-, rekordazonossági, agent- és költségszabályai maradnak az irányítás forrásai.
+2026-12-24. **Referencia és kutatás**, nem telepítési lista. Nincs új fork, függőség, telepítés, fizetős szolgáltatás vagy futtatási engedély. A tulajdonos PMB–SurrealDB integrációs irányt kér; SurrealDB az elsőként vizsgálandó többmodelles háttér, PGlite megmarad PostgreSQL-kompatibilis alternatívának. [Integrációs szerződés](../Knowledge-Builder/SurrealDB-PMB-Integration.md). Tényleges háttércsere még nincs. A Raven saját jogosultsági, forrás-, rekordazonossági, agent- és költségszabályai maradnak az irányítás forrásai.
 
 [← Architektúra](README.md) · [Vektorindex](Modules/vector.md) · [Hibrid RAG](Modules/retrieval.md) · [PMB adapter](../Knowledge-Builder/PMB-Backend-Adapter.md) · [Párhuzamosság](../Knowledge-Builder/Local-Concurrency-Options.md)
 
