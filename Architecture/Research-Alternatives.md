@@ -66,3 +66,6 @@ ElizaOS and RSS are deferred. The private architecture does not install or activ
 3. Potential fallback to sqlite-vec if an embedded one-store solution makes sense, or PostgreSQL/pgvector if shared multi-device structured concurrency is actually required.
 4. Only evaluate a dedicated vector service or additional graph engine when retrieval quality, scope/filter, API, latency/throughput or scale evidence proves the simpler route insufficient. Keep the same IDs and record contract.
 5. The builder itself should eventually classify capabilities and choose adapters from these evaluated patterns. No model call for a deterministic check. No candidate adoption solely because GitHub README advertises a feature, nor because another project's benchmark is favorable.
+
+## Helyi adatbázismotorok (bővíthető referencialista)
+[AI-memória és többmodelles adatbázismotorok](Database-Engine-Catalog.md) — PGlite, SurrealDB, HelixDB, LatticeDB, LadybugDB, ArcadeDB és további jelöltek; licencek, helyi működés, kockázatok. Referencia, nem telepítési vagy fork lista.
