@@ -41,7 +41,7 @@ def main():
     for base in ['Architecture','Knowledge-Builder','Organization','References']:
         for p in ((ROOT/base).glob('*') if base == 'References' else (ROOT/base).rglob('*')):
             rel=p.relative_to(ROOT).as_posix()
-            if p.is_file() and p.suffix.lower() in ['.md','.json','.pdf','.svg'] and not any(rel.startswith('References/'+s+'/') for s in ['Crawl4AI','PMB','Pseudo-Atlas']):
+            if p.is_file() and p.suffix.lower() in ['.md','.json','.pdf','.svg','.png'] and not any(rel.startswith('References/'+s+'/') for s in ['Crawl4AI','PMB','Pseudo-Atlas']):
                 paths.append(rel)
     paths += [p for p in ['README.md','AGENTS.md','DESIGN-HANDOFF.md','CONTINUE.md','LICENSE','NOTICE','THIRD_PARTY_NOTICES','Documentation/README.md'] if (ROOT/p).is_file()]
     paths += [p.relative_to(ROOT).as_posix() for p in (ROOT/'.raven').glob('*') if p.is_file() and p.suffix in ('.md','.json')]
@@ -75,7 +75,7 @@ def main():
     except (OSError,configparser.Error):
         pass
     lookup=set(paths)
-    def link(p): return '/generated/'+p if p.endswith(('.pdf','.svg')) else route(p)
+    def link(p): return '/generated/'+p if p.endswith(('.pdf','.svg','.png')) else route(p)
     def rewrite(text,path):
         def sub(m):
             target=m.group(1)
@@ -105,7 +105,7 @@ def main():
     grouped={}
     for p in paths:
         f=ROOT/p
-        if p.endswith(('.pdf','.svg')):
+        if p.endswith(('.pdf','.svg','.png')):
             dest=ASSETS/p
             dest.parent.mkdir(parents=True,exist_ok=True)
             shutil.copyfile(f,dest)
