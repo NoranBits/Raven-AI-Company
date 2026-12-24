@@ -12,8 +12,8 @@
 <text text-anchor="middle" x="1106.5" y="-1292.6" font-family="DejaVu Sans" font-size="23.00" fill="#e7edf9">RAVEN AI COMPANY &#160;/ &#160;COMPLETE CONNECTION MAP</text>
 <g id="clust1" class="cluster">
 <title>cluster_governance</title>
-<path fill="#0b101b" stroke="#a990ff" stroke-width="1.2" d="M403.5,-499C403.5,-499 1902,-499 1902,-499 1908,-499 1914,-505 1914,-511 1914,-511 1914,-634 1914,-634 1914,-640 1908,-646 1902,-646 1902,-646 403.5,-646 403.5,-646 397.5,-646 391.5,-640 391.5,-634 391.5,-634 391.5,-511 391.5,-511 391.5,-505 397.5,-499 403.5,-499"/>
-<text text-anchor="middle" x="1152.75" y="-623.6" font-family="DejaVu Sans" font-size="23.00" fill="#a990ff">01 &#160;ORGANIZATION</text>
+<path fill="#0b101b" stroke="#a990ff" stroke-width="1.2" d="M371,-499C371,-499 1902,-499 1902,-499 1908,-499 1914,-505 1914,-511 1914,-511 1914,-634 1914,-634 1914,-640 1908,-646 1902,-646 1902,-646 371,-646 371,-646 365,-646 359,-640 359,-634 359,-634 359,-511 359,-511 359,-505 365,-499 371,-499"/>
+<text text-anchor="middle" x="1136.5" y="-623.6" font-family="DejaVu Sans" font-size="23.00" fill="#a990ff">01 &#160;ORGANIZATION</text>
 </g>
 <g id="clust2" class="cluster">
 <title>cluster_operations</title>
@@ -33,9 +33,9 @@
 <!-- owner -->
 <g id="node1" class="node">
 <title>owner</title>
-<g id="a_node1"><a xlink:href="#module=owner" xlink:title="The source of the goal and actual decision authority.">
-<path fill="#192335" stroke="#a990ff" stroke-width="1.6" d="M475.5,-554C475.5,-554 419.5,-554 419.5,-554 413.5,-554 407.5,-548 407.5,-542 407.5,-542 407.5,-530 407.5,-530 407.5,-524 413.5,-518 419.5,-518 419.5,-518 475.5,-518 475.5,-518 481.5,-518 487.5,-524 487.5,-530 487.5,-530 487.5,-542 487.5,-542 487.5,-548 481.5,-554 475.5,-554"/>
-<text text-anchor="middle" x="447.5" y="-533.2" font-family="DejaVu Sans" font-size="11.00" fill="#eef4ff">01 &#160;Owner</text>
+<g id="a_node1"><a xlink:href="#module=owner" xlink:title="Actual human owner at the outer boundary; operational authority is explicitly transferable.">
+<path fill="#192335" stroke="#a990ff" stroke-width="1.6" d="M508,-554C508,-554 387,-554 387,-554 381,-554 375,-548 375,-542 375,-542 375,-530 375,-530 375,-524 381,-518 387,-518 387,-518 508,-518 508,-518 514,-518 520,-524 520,-530 520,-530 520,-542 520,-542 520,-548 514,-554 508,-554"/>
+<text text-anchor="middle" x="447.5" y="-533.2" font-family="DejaVu Sans" font-size="11.00" fill="#eef4ff">01 &#160;Ultimate authority</text>
 </a>
 </g>
 </g>
@@ -53,8 +53,8 @@
 <g id="edge1" class="edge">
 <title>owner&#45;&gt;boards</title>
 <g id="a_edge1"><a xlink:title="Required goal and authority; return: decision point">
-<path fill="none" stroke="#a990ff" d="M487.74,-536.61C546.76,-537.54 660.03,-539.31 740.51,-540.57"/>
-<polygon fill="#a990ff" stroke="#a990ff" points="740.67,-543.02 747.71,-540.68 740.75,-538.12 740.67,-543.02"/>
+<path fill="none" stroke="#a990ff" d="M520.18,-537.12C582.52,-538.1 673.18,-539.52 740.69,-540.57"/>
+<polygon fill="#a990ff" stroke="#a990ff" points="740.94,-543.03 747.97,-540.69 741.01,-538.13 740.94,-543.03"/>
 </a>
 </g>
 <text text-anchor="middle" x="641" y="-542.2" font-family="DejaVu Sans" font-size="8.50" fill="#b7c3d6">goal, mandate</text>
@@ -72,7 +72,7 @@
 <g id="edge8" class="edge">
 <title>owner&#45;&gt;budget</title>
 <g id="a_edge8"><a xlink:title="Total cap and authority">
-<path fill="none" stroke="#a990ff" d="M487.54,-527.86C562.01,-512.33 717,-480 717,-480 717,-480 748,-245 748,-245 748,-245 918,-245 918,-245 918,-245 1004.94,-248.03 1077.98,-250.57"/>
+<path fill="none" stroke="#a990ff" d="M520.1,-521.07C599.64,-504.48 717,-480 717,-480 717,-480 748,-245 748,-245 748,-245 918,-245 918,-245 918,-245 1004.94,-248.03 1077.98,-250.57"/>
 <polygon fill="#a990ff" stroke="#a990ff" points="1077.92,-253.02 1085,-250.81 1078.09,-248.12 1077.92,-253.02"/>
 </a>
 </g>
@@ -82,8 +82,8 @@
 <g id="edge34" class="edge">
 <title>boards&#45;&gt;owner</title>
 <g id="a_edge34"><a xlink:title="Evidence, unresolved decisions and achieved goal return to the human owner">
-<path fill="none" stroke="#a990ff" d="M747.82,-547.86C730.28,-549.08 717,-550 717,-550 717,-550 565,-550 565,-550 565,-550 527.37,-545.48 494.88,-541.57"/>
-<polygon fill="#a990ff" stroke="#a990ff" points="494.86,-539.1 487.62,-540.7 494.27,-543.97 494.86,-539.1"/>
+<path fill="none" stroke="#a990ff" d="M747.82,-547.86C730.28,-549.08 717,-550 717,-550 717,-550 565,-550 565,-550 565,-550 548.26,-547.99 527.48,-545.49"/>
+<polygon fill="#a990ff" stroke="#a990ff" points="527.53,-543.03 520.29,-544.63 526.95,-547.9 527.53,-543.03"/>
 </a>
 </g>
 <text text-anchor="middle" x="641" y="-561.2" font-family="DejaVu Sans" font-size="8.50" fill="#b7c3d6">decision / mission</text>

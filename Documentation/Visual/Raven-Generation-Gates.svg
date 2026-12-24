@@ -13,11 +13,11 @@
 <!-- G0_discovery -->
 <g id="node1" class="node">
 <title>G0_discovery</title>
-<g id="a_node1"><a xlink:href="#gate=G0_discovery" xlink:title="G0 &#160;Discovery &amp; scope\nDESIGN\n4 linked contracts">
+<g id="a_node1"><a xlink:href="#gate=G0_discovery" xlink:title="G0 &#160;Discovery &amp; scope\nDESIGN\n5 linked contracts">
 <path fill="#192335" stroke="#f9b561" stroke-width="1.6" d="M136,-119C136,-119 12,-119 12,-119 6,-119 0,-113 0,-107 0,-107 0,-77 0,-77 0,-71 6,-65 12,-65 12,-65 136,-65 136,-65 142,-65 148,-71 148,-77 148,-77 148,-107 148,-107 148,-113 142,-119 136,-119"/>
 <text text-anchor="middle" x="74" y="-101.2" font-family="DejaVu Sans" font-size="11.00" fill="#eef4ff">G0 &#160;Discovery &amp; scope</text>
 <text text-anchor="middle" x="74" y="-89.2" font-family="DejaVu Sans" font-size="11.00" fill="#eef4ff">DESIGN</text>
-<text text-anchor="middle" x="74" y="-77.2" font-family="DejaVu Sans" font-size="11.00" fill="#eef4ff">4 linked contracts</text>
+<text text-anchor="middle" x="74" y="-77.2" font-family="DejaVu Sans" font-size="11.00" fill="#eef4ff">5 linked contracts</text>
 </a>
 </g>
 </g>
@@ -75,11 +75,11 @@
 <!-- G5_control -->
 <g id="node6" class="node">
 <title>G5_control</title>
-<g id="a_node6"><a xlink:href="#gate=G5_control" xlink:title="G5 &#160;Control Core &amp; budgets\nPARTIAL TESTED\n7 linked contracts">
+<g id="a_node6"><a xlink:href="#gate=G5_control" xlink:title="G5 &#160;Control Core &amp; budgets\nPARTIAL TESTED\n8 linked contracts">
 <path fill="#192335" stroke="#5bcfc3" stroke-width="1.6" d="M827,-119C827,-119 677,-119 677,-119 671,-119 665,-113 665,-107 665,-107 665,-77 665,-77 665,-71 671,-65 677,-65 677,-65 827,-65 827,-65 833,-65 839,-71 839,-77 839,-77 839,-107 839,-107 839,-113 833,-119 827,-119"/>
 <text text-anchor="middle" x="752" y="-101.2" font-family="DejaVu Sans" font-size="11.00" fill="#eef4ff">G5 &#160;Control Core &amp; budgets</text>
 <text text-anchor="middle" x="752" y="-89.2" font-family="DejaVu Sans" font-size="11.00" fill="#eef4ff">PARTIAL TESTED</text>
-<text text-anchor="middle" x="752" y="-77.2" font-family="DejaVu Sans" font-size="11.00" fill="#eef4ff">7 linked contracts</text>
+<text text-anchor="middle" x="752" y="-77.2" font-family="DejaVu Sans" font-size="11.00" fill="#eef4ff">8 linked contracts</text>
 </a>
 </g>
 </g>
