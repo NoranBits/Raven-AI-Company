@@ -1,3 +1,7 @@
 [submodule "References/Crawl4AI"]
 	path = References/Crawl4AI
 	url = https://github.com/NoranBits/crawl4ai.git
+
+[submodule "References/PMB"]
+	path = References/PMB
+	url = https://github.com/oleksiijko/pmb.git
