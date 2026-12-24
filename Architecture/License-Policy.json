@@ -369,6 +369,6 @@
     "change_license": "Apache-2.0",
     "release_rule": "Each version has a fixed Change Date, no later than four years after first publicly available distribution, no resetting previous dates; retain earlier granted rights.",
     "status": "PRIVATE_SELECTED_NOT_PUBLICATION_APPROVAL",
-    "compatibility_review": "THIRD_PARTY_NOTICES.txt"
+    "compatibility_review": "THIRD_PARTY_NOTICES"
   }
 }

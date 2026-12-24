@@ -30,7 +30,7 @@ def load_git(root):
     docs={}
     for mode,kind,sha,path in rows:
         if kind!="blob" or path.startswith(("Archive/","Documentation/Visual/","Documentation/src/data/")) or path.endswith((".hu.json","package-lock.json")):continue
-        if path.endswith((".md",".json")) or path in ("LICENSE","NOTICE","THIRD_PARTY_NOTICES.txt"):
+        if path.endswith((".md",".json")) or path in ("LICENSE","NOTICE","THIRD_PARTY_NOTICES"):
             docs[path]=read(path)
     return {"revision":revision,"docs":docs,"graph":graph,"plan":json.loads(read(".raven/generation-plan.json")),"sourcePaths":[x[3] for x in rows],"pins":[{"path":path,"sha":sha,"repo":repos.get(path,"")} for mode,kind,sha,path in rows if mode=="160000"]}
 def render(d,p):
