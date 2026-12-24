@@ -86,3 +86,6 @@ The HTML includes a static snapshot of all 48 MD/JSON sources and five PDFs from
 [AI-memória és többmodelles adatbázismotorok](Database-Engine-Catalog.md) — PGlite, SurrealDB, HelixDB, LatticeDB, LadybugDB, ArcadeDB és további jelöltek; licencek, helyi működés, kockázatok. Referencia, nem telepítési vagy fork lista.
 
 [Időérzékeny agent-memória](../Knowledge-Builder/Temporal-Agent-Memory-Pattern.md) — forrás, verzió, bizonyíték, konfliktus, rétegezett visszakeresés.
+
+## Modulhatárok felülvizsgálata
+[Module Boundary Review](Module-Boundary-Review.md) — 17 logikai modul, három fő felelősségi terület, egyetlen közös szerződés. Javaslat, nincs új repó létrehozva.
