@@ -15,7 +15,7 @@
 - **Verifiable trace:** store query intent, relevant record/version IDs, ranks/search paths, sources, policy decision, status, budget/use and observed result. No private chain-of-thought. Do not store a full transcript repeatedly. Learning from successful/failed actions may propose improvements, never self-promote experience to rule without review.
 - **Tokenkontroll:** deterministic structured ingestion (triples or typed records) avoids LLM inference whenever possible. Source parsing, hashes, exact scopes, queue, indexing and graph expansion use local code. Pseudocode explanation/ambiguous relation may need model, budgeted at builder stage; reuse unchanged hash and summary. No uncontrolled background reflection/consolidation or automatic cloud model calls.
 
-## Builder-flow (terv)
+## Builder flow (design)
 
 1. Immutable source snapshot + manifest; inventory with explicit exclusions and unsupported formats.
 2. Parse source into structural syntax blocks, enumerate symbols and dependencies, retain exact ranges/hashes.

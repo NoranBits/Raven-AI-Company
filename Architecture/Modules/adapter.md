@@ -13,7 +13,7 @@ Inspect target, obtain official API/MCP docs, define input/output contract. Sele
 
 ## Connections
 - ← Incoming [Organization builder](structure.md): **capability contract** — Builder plans integration and checks adapter
-- Outgoing → [Canonical memory / PMB](memory.md): **validated import** — Authorized idempotent adapter
+- Outgoing → [Raven Memory Engine](memory.md): **validated import** — Authorized idempotent adapter
 - Outgoing → [Vector index / alternative database](vector.md): **index capability** — Optional index replacement for measured gap
 - Outgoing → [Documentation builder / crawler](acquire.md): **docs adapter** — Optional Crawl4AI HTTP alternative
 

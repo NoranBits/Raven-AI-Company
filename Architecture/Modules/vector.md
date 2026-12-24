@@ -13,7 +13,7 @@ Convert source text and queries to vectors using the same model, retrieve simila
 
 ## Connections
 - ← Incoming [Adapter builder / integration](adapter.md): **index capability** — Optional index replacement for measured gap
-- ← Incoming [Canonical memory / PMB](memory.md): **record + embedding** — One canonical ID; rebuildable derived index
+- ← Incoming [Raven Memory Engine](memory.md): **record + embedding** — One canonical ID; rebuildable derived index
 - Outgoing → [Hybrid RAG / graph / search](retrieval.md): **nearby record ID** — Semantic search, scope and current version
 
 ## Runtime question graph (contract, not implementation)

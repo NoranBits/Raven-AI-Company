@@ -13,7 +13,7 @@ Exact symbol/path for precise names; BM25 for errors; vector for concepts; graph
 
 ## Connections
 - ← Incoming [Decision cycle / CoALA](runtime.md): **targeted recall** — Only when information gap warrants it
-- ← Incoming [Canonical memory / PMB](memory.md): **index / recall** — Exact, lexical, vector, graph, tree
+- ← Incoming [Raven Memory Engine](memory.md): **index / recall** — Exact, lexical, vector, graph, tree
 - Outgoing → [Workshop / shared backbone](workshop.md): **evidence packet** — Compact scoped knowledge only
 - Outgoing → [Pseudo Atlas / pseudocode builder](pseudo.md): **source reference** — Targeted source check if results insufficient
 - ← Incoming [Vector index / alternative database](vector.md): **nearby record ID** — Semantic search, scope and current version

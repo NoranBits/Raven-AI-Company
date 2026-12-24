@@ -13,7 +13,7 @@ Separate source, build, runtime and device evidence. Pilot: small folder, condit
 
 ## Connections
 - ← Incoming [Decision cycle / CoALA](runtime.md): **operation result** — Verifiable feedback and stop reason
-- Outgoing → [Canonical memory / PMB](memory.md): **lesson / fact** — Proven result; procedural only if approved
+- Outgoing → [Raven Memory Engine](memory.md): **lesson / fact** — Proven result; procedural only if approved
 - Outgoing → [CEO / local coordinator](ceo.md): **acceptance / blocker** — Summary and reference
 - Outgoing → [Budget and tool authority](budget.md): **reconciliation** — Verified consumption, released remainder
 

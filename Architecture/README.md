@@ -4,7 +4,7 @@
 
 Design-only snapshot. **Markdown is the AI-readable design contract; Docusaurus is the primary visual projection.** No deployment or authorization.
 
-## 01 · Szervezeti hierarchia
+## 01 · Organizational hierarchy
 
 - [01 Owner](Modules/owner.md) – The source of the goal and actual decision authority.
 - [02 Strategic and technical boards](Modules/boards.md) – Brings together owner and technical perspectives.
@@ -29,7 +29,7 @@ Design-only snapshot. **Markdown is the AI-readable design contract; Docusaurus 
 
 ## 04 · Memory and retrieval
 
-- [13 Canonical memory / PMB](Modules/memory.md) – One shared knowledge store with categorized, scoped views.
+- [13 Raven Memory Engine](Modules/memory.md) – One shared knowledge store with categorized, scoped views.
 - [14 Hybrid RAG / graph / search](Modules/retrieval.md) – Selects the smallest sufficient context for a question.
 - [17 Vector index / alternative database](Modules/vector.md) – One index is enough until measurement shows otherwise.
 
@@ -56,20 +56,20 @@ The full graph is represented by typed links in each module and the following ed
 | [Pseudo Atlas / pseudocode builder](Modules/pseudo.md) | [File, folder and project builder](Modules/rollup.md) | pseudocode → summary | Bottom-up from child records |
 | [File, folder and project builder](Modules/rollup.md) | [Documentation builder / crawler](Modules/acquire.md) | version / docs need | Manifests and relevant documentation |
 | [Documentation builder / crawler](Modules/acquire.md) | [File, folder and project builder](Modules/rollup.md) | docs evidence | Versioned documentation edge; optional crawler |
-| [File, folder and project builder](Modules/rollup.md) | [Canonical memory / PMB](Modules/memory.md) | validated record | Tree, pseudocode, graph edges, source |
-| [Canonical memory / PMB](Modules/memory.md) | [Hybrid RAG / graph / search](Modules/retrieval.md) | index / recall | Exact, lexical, vector, graph, tree |
+| [File, folder and project builder](Modules/rollup.md) | [Raven Memory Engine](Modules/memory.md) | validated record | Tree, pseudocode, graph edges, source |
+| [Raven Memory Engine](Modules/memory.md) | [Hybrid RAG / graph / search](Modules/retrieval.md) | index / recall | Exact, lexical, vector, graph, tree |
 | [Hybrid RAG / graph / search](Modules/retrieval.md) | [Workshop / shared backbone](Modules/workshop.md) | evidence packet | Compact scoped knowledge only |
-| [Workshop / shared backbone](Modules/workshop.md) | [Canonical memory / PMB](Modules/memory.md) | state / result | Shared canonical backbone, bidirectional |
+| [Workshop / shared backbone](Modules/workshop.md) | [Raven Memory Engine](Modules/memory.md) | state / result | Shared canonical backbone, bidirectional |
 | [Decision cycle / CoALA](Modules/runtime.md) | [Evidence, QA and pilot](Modules/proof.md) | operation result | Verifiable feedback and stop reason |
-| [Evidence, QA and pilot](Modules/proof.md) | [Canonical memory / PMB](Modules/memory.md) | lesson / fact | Proven result; procedural only if approved |
+| [Evidence, QA and pilot](Modules/proof.md) | [Raven Memory Engine](Modules/memory.md) | lesson / fact | Proven result; procedural only if approved |
 | [Evidence, QA and pilot](Modules/proof.md) | [CEO / local coordinator](Modules/ceo.md) | acceptance / blocker | Summary and reference |
 | [Hybrid RAG / graph / search](Modules/retrieval.md) | [Pseudo Atlas / pseudocode builder](Modules/pseudo.md) | source reference | Targeted source check if results insufficient |
-| [Canonical memory / PMB](Modules/memory.md) | [Organization builder](Modules/structure.md) | role / skill record | Agent/board builder reuses proven contracts |
+| [Raven Memory Engine](Modules/memory.md) | [Organization builder](Modules/structure.md) | role / skill record | Agent/board builder reuses proven contracts |
 | [Evidence, QA and pilot](Modules/proof.md) | [Budget and tool authority](Modules/budget.md) | reconciliation | Verified consumption, released remainder |
 | [Organization builder](Modules/structure.md) | [Adapter builder / integration](Modules/adapter.md) | capability contract | Builder plans integration and checks adapter |
-| [Adapter builder / integration](Modules/adapter.md) | [Canonical memory / PMB](Modules/memory.md) | validated import | Authorized idempotent adapter |
+| [Adapter builder / integration](Modules/adapter.md) | [Raven Memory Engine](Modules/memory.md) | validated import | Authorized idempotent adapter |
 | [Adapter builder / integration](Modules/adapter.md) | [Vector index / alternative database](Modules/vector.md) | index capability | Optional index replacement for measured gap |
-| [Canonical memory / PMB](Modules/memory.md) | [Vector index / alternative database](Modules/vector.md) | record + embedding | One canonical ID; rebuildable derived index |
+| [Raven Memory Engine](Modules/memory.md) | [Vector index / alternative database](Modules/vector.md) | record + embedding | One canonical ID; rebuildable derived index |
 | [Vector index / alternative database](Modules/vector.md) | [Hybrid RAG / graph / search](Modules/retrieval.md) | nearby record ID | Semantic search, scope and current version |
 | [Adapter builder / integration](Modules/adapter.md) | [Documentation builder / crawler](Modules/acquire.md) | docs adapter | Optional Crawl4AI HTTP alternative |
 
