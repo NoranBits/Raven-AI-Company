@@ -68,3 +68,6 @@ Detect the actual language, toolchain, dependency/engine versions from manifests
 
 ## 12. Canonical memory categories and interchange formats
 [Memory-Formats-and-Categories.md](Memory-Formats-and-Categories.md) assigns Markdown, validated structured JSON/JSONL, transactional records and HTML views to distinct information types. PMB and hybrid retrieval remain a candidate architecture; no redundant independent truth.
+
+## 13. Determinisztikus JSON köztes reprezentáció
+[Linguistic converter](Deterministic-Linguistic-Converter.md) — nyelvspecifikus parser, egységes strukturált JSON IR, generált Markdown, opcionális vektorindex; valódi PMB példa, nem implementáció.
