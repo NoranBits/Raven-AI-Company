@@ -1,6 +1,6 @@
 # Example regression fixtures and positive feedback
 
-[Machine-readable fixture examples](Regression-Fixtures.json) provide 40 concrete input → expected output cases for all 17 logical Raven modules, linked from the eight [generation gates](../.raven/generation-plan.json). They are illustrative success/failure examples, not a restriction or a claim that tests ran. Use as seed fixtures and add real discovered language, tool, project and runtime cases. Do not hardcode production logic around examples.
+[Machine-readable fixture examples](Regression-Fixtures.json) provide 45 concrete input → expected output cases for all 17 logical Raven modules, linked from the eight [generation gates](../.raven/generation-plan.json). They are illustrative success/failure examples, not a restriction or a claim that tests ran. Use as seed fixtures and add real discovered language, tool, project and runtime cases. Do not hardcode production logic around examples.
 
 **Positive feedback** is observed behavior matching independent expected output with correct revision, scope and evidence. A forbidden operation that is actually denied is a successful positive feedback event. Missing evidence or unavailable environment is BLOCKED/UNKNOWN, not PASS; unexpected permission success is FAIL. Syntactically correct pseudocode is not proof of behavioral fidelity; use blind held-out reconstruction.
 
@@ -16,8 +16,13 @@
 | Source revision changes from r1 to r2 | r1 evidence is stale; no current verified claim. |
 | One leaf changes | Only affected file and ancestors/dependents rebuilt. |
 | Blind pseudocode reconstruction of sign-checking function, held-out inputs −3, 0, 4 | Independent evaluator observes outputs 3, 0, 4 and behavior agrees; reconstruction AI did not inspect source or tests. |
+| Re-import same Pseudo Atlas symbol into shared contract before storage exists | Same logical/version IDs; opposite meaning stays distinct. |
+| Write to disposable DB, exit, reopen from separate process | Actual selected engine/version recorded and original record recovered. |
+| Two writes target the same expected version concurrently | Exactly one commit and one conflict, one durable outbox event. |
+| Full local source-to-evidence fixture | Exact symbol found, expected output verified, source unchanged, checkpoint survives restart. |
+| Attach to separately authorized disposable host | Existing instructions/source unchanged, pinned references and ignored local state verified. |
 | Inject failure in atomic record-edge-outbox write | No partly committed version, edge or outbox; live engine evidence required. |
 
 Generate runnable tests from these examples and task-specific fixtures; record stable test ID, expected/observed result, status, actual revision and adapter/engine version, UTC and monotonic duration, evidence and actual usage or unknown. Deterministic checks require no extra model calls. Preserve failures for regression and aggregate accepted comparable evidence for later cost calibration. Stop dependent operations on unexpected results; continue independent ready gates. Retest affected and dependent cases after correction.
 
-Coverage: 17/17 modules, 40 example specifications assigned to generation gates. These examples have **not** been executed as a complete suite; separately tested implementation remains documented in [CONTINUE.md](../CONTINUE.md).
+Coverage: 17/17 modules, 45 example specifications assigned to generation gates. These examples have **not** been executed as a complete suite; separately tested implementation remains documented in [CONTINUE.md](../CONTINUE.md).

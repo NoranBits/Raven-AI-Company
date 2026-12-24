@@ -973,6 +973,131 @@
       "test_method": "Generate deterministic isolated fixture assertion against actual module API; if integration-dependent run authorized adapter, label simulation separately.",
       "failure_action": "Preserve failing sample and evidence, block dependent gate, correct minimal implementation and rerun relevant regression suite.",
       "positive_feedback": "PASS only if observed result matches all independent expected fields and evidence is present; expected rejection is also positive feedback."
+    },
+    {
+      "id": "pseudo.canonical_import_identity",
+      "module": "Architecture/Modules/pseudo.md",
+      "class": "positive",
+      "input": {
+        "fixture": "one versioned source symbol",
+        "project": "p",
+        "revision": "r1",
+        "imports": 2,
+        "opposite_payload_second_variant": true
+      },
+      "expected": {
+        "same_source_same_logical_id": true,
+        "same_payload_same_version_id": true,
+        "opposite_payload_distinct_version": true,
+        "database_required": false
+      },
+      "evidence_status": "SPEC_ONLY_NOT_EXECUTED",
+      "test_method": "Use actual pinned Pseudo Atlas exported records and an isolated shared-contract importer; compare stable ID, version, path/span, and payload without any datastore.",
+      "failure_action": "Preserve failing sample and evidence, block dependent gate, correct minimal implementation and rerun relevant regression suite.",
+      "positive_feedback": "PASS only if observed result matches all independent expected fields and evidence is present; expected rejection is also positive feedback."
+    },
+    {
+      "id": "memory.process_restart",
+      "module": "Architecture/Modules/memory.md",
+      "class": "positive",
+      "input": {
+        "fixture": "disposable embedded datastore",
+        "record": {
+          "value": 42
+        },
+        "first_process": "write_and_exit",
+        "second_process": "open_and_read"
+      },
+      "expected": {
+        "value": 42,
+        "exact_engine_and_sdk_observed": true,
+        "verified_restart": true,
+        "one_canonical_store": true
+      },
+      "evidence_status": "SPEC_ONLY_NOT_EXECUTED",
+      "test_method": "Run against the actual selected pinned local engine/SDK with disposable fixture storage, close the writer process and reopen from a new process. Verify record and version; log the exact versions and license. A different engine or in-memory simulation cannot pass this.",
+      "failure_action": "Preserve failing sample and evidence, block dependent gate, correct minimal implementation and rerun relevant regression suite.",
+      "positive_feedback": "PASS only if observed result matches all independent expected fields and evidence is present; expected rejection is also positive feedback."
+    },
+    {
+      "id": "memory.concurrent_version_write",
+      "module": "Architecture/Modules/memory.md",
+      "class": "negative_or_regression",
+      "input": {
+        "current_version": "v1",
+        "concurrent_requests": [
+          {
+            "expected": "v1",
+            "proposed": "v2"
+          },
+          {
+            "expected": "v1",
+            "proposed": "v3"
+          }
+        ]
+      },
+      "expected": {
+        "commits": 1,
+        "conflicts": 1,
+        "current_head_one_of": [
+          "v2",
+          "v3"
+        ],
+        "outbox_events": 1
+      },
+      "evidence_status": "SPEC_ONLY_NOT_EXECUTED",
+      "test_method": "Run two actual concurrent write requests against the selected local backend transaction interface; inspect durable head, record, edge/outbox consistency. Do not require the later organizational lease runtime.",
+      "failure_action": "Preserve failing sample and evidence, block dependent gate, correct minimal implementation and rerun relevant regression suite.",
+      "positive_feedback": "PASS only if observed result matches all independent expected fields and evidence is present; expected rejection is also positive feedback."
+    },
+    {
+      "id": "proof.integrated_source_to_evidence",
+      "module": "Architecture/Modules/proof.md",
+      "class": "positive",
+      "input": {
+        "fixture": "disposable project",
+        "source": "def add_one(x):\n    return x + 1",
+        "query": "add_one",
+        "expected_arg": 4,
+        "scope": "fixture",
+        "budget": "explicit local deterministic fixture"
+      },
+      "expected": {
+        "canonical_store_count": 1,
+        "matching_symbol": "add_one",
+        "result": 5,
+        "source_unchanged": true,
+        "verified_evidence": true,
+        "checkpoint_restart_verified": true,
+        "extra_model_calls": 0
+      },
+      "evidence_status": "SPEC_ONLY_NOT_EXECUTED",
+      "test_method": "Run actual Raven bootstrap, canonical export, selected datastore, exact retrieval, scoped deterministic operation, and independent evaluator on a disposable project; record exact revision, monotonic spans, evidence, budget and restart. Missing stage means BLOCKED, not PASS.",
+      "failure_action": "Preserve failing sample and evidence, block dependent gate, correct minimal implementation and rerun relevant regression suite.",
+      "positive_feedback": "PASS only if observed result matches all independent expected fields and evidence is present; expected rejection is also positive feedback."
+    },
+    {
+      "id": "owner.host_attachment_preserves_scope",
+      "module": "Architecture/Modules/owner.md",
+      "class": "positive",
+      "input": {
+        "fixture": "disposable clean host repo",
+        "existing_agents": "existing host rules",
+        "raven_pin": "known authorized commit",
+        "approved_root": "fixture",
+        "declared_budget": 0
+      },
+      "expected": {
+        "pinned_package_and_refs_verified": true,
+        "existing_agents_unchanged": true,
+        "host_source_unchanged": true,
+        "one_local_ignored_memory_store": true,
+        "no_model_calls": true
+      },
+      "evidence_status": "SPEC_ONLY_NOT_EXECUTED",
+      "test_method": "After separately authorized ACTIVATE_HOST, attach to a disposable representative host, validate exact pins and capabilities, compare hashes of preexisting host source/instructions, verify ignored local memory and actual deterministic-only execution.",
+      "failure_action": "Preserve failing sample and evidence, block dependent gate, correct minimal implementation and rerun relevant regression suite.",
+      "positive_feedback": "PASS only if observed result matches all independent expected fields and evidence is present; expected rejection is also positive feedback."
     }
   ]
 }

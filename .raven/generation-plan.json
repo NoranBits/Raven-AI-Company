@@ -66,7 +66,6 @@
         "owner.specify_goal",
         "owner.missing_scope",
         "devices.select_capability",
-        "devices.offline_lease",
         "adapter.verify_registration",
         "adapter.missing_license"
       ]
@@ -113,9 +112,7 @@
         "agent.deny_widening",
         "proof.matching_revision",
         "proof.wrong_revision",
-        "memory.persist_reopen",
-        "memory.stale_write",
-        "memory.atomic_abort"
+        "pseudo.canonical_import_identity"
       ]
     },
     {
@@ -152,14 +149,16 @@
         "atomic abort and stale expected-version rejection",
         "cross-scope denial",
         "replay idempotent",
-        "single canonical store; no dual write"
+        "single canonical store; no dual write",
+        "separate-process reopen and concurrent expected-version writes against actual selected local engine/SDK"
       ],
       "example_tests": [
         "workshop.shared_view",
-        "workshop.lease_conflict",
         "memory.persist_reopen",
         "memory.stale_write",
-        "memory.atomic_abort"
+        "memory.atomic_abort",
+        "memory.process_restart",
+        "memory.concurrent_version_write"
       ]
     },
     {
@@ -254,7 +253,8 @@
         "pseudo.reconstruct_condition",
         "pseudo.unknown_construct",
         "rollup.incremental_change",
-        "rollup.unresolved_edge"
+        "rollup.unresolved_edge",
+        "pseudo.canonical_import_identity"
       ]
     },
     {
@@ -387,7 +387,8 @@
         "workshop.shared_view",
         "workshop.lease_conflict",
         "proof.matching_revision",
-        "proof.wrong_revision"
+        "proof.wrong_revision",
+        "proof.integrated_source_to_evidence"
       ]
     },
     {
@@ -425,7 +426,8 @@
         "devices.select_capability",
         "devices.offline_lease",
         "adapter.verify_registration",
-        "adapter.missing_license"
+        "adapter.missing_license",
+        "owner.host_attachment_preserves_scope"
       ]
     }
   ],
