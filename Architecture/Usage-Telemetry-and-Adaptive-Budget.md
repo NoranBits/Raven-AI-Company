@@ -40,3 +40,6 @@ Run from Raven's repository root. Feed the allowed metadata stream through stdin
 5. No LLM tokens for deterministic normalization, logging and aggregation. The original model execution still consumes its own provider usage. Runtime integration, durable transactional ledger, calibration sample collection and acceptance-quality comparisons remain open.
 
 See [recursive budget](../Organization/Recursive-Company-and-Budget.md) and [implementation runbook](Implementation-Runbook.md).
+
+## Ledger linkage and deterministic queries
+The authoritative per-task balances follow the [canonical task/ledger contract](../Organization/contracts/Task-and-Memory.md#canonical-budget-record-and-accounting) and [Budget-Ledger schema](../Organization/contracts/Budget-Ledger.json). Telemetry event IDs support reconciliation, not issuance of new quota; only attribution to a uniquely identified reservation and compatible resource permits settlement. A session aggregate or ccusage import with ambiguous task attribution remains session/unknown; it must not be counted again alongside the same model calls. Query root, scope/subtree and agent-own usage separately, never add overlapping totals. Queries and rollups run in ordinary code against the one canonical ledger. No live ccusage integration is required, and no new provider calls are authorized.

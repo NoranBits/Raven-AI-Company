@@ -20,3 +20,18 @@ id / name / trigger / problem / why / inputs / contract / steps / output / valid
 
 ## Budget ledger
 Owner fixes allowed total before execution. Reserve parent and children atomically; never duplicate reservations on handoff. Track remaining quota per provider/plan and token cost per task where observable. Time/operation caps are separate proxies, not actual token metrics. Missing or stale consumption data means UNKNOWN; stop or require a conservative explicit cap. Cheap deterministic operations (file lists, hash, schema checks, log extraction) should not call a model. Reconcile actual usage when provider reports it. No paid overages, bypass or automatic session reset without authority.
+
+### Canonical budget record and accounting
+The versioned [Budget-Ledger JSON Schema](Budget-Ledger.json) is the single field definition for one task/attempt/reservation/resource snapshot. A task references its reservation IDs rather than copying balances into instructions or knowledge records. Every logical worker, including a coordinator using the same physical agent, has a distinct task/reservation identity. One owner-approved root per resource and accounting scope; incomparable units never sum. Use integer atomic units (e.g. tokens or currency micros) without rounding provider credit values to invented units.
+
+At every ledger sequence, enforce:
+```
+allocated_cap = own_accounted_spend + settled_child_accounted_spend
+              + active_child_reserved + inflight_call_reserved
+              + protected_reserve + available + returned_to_parent
+```
+Root has no parent and never returns to one. For each active child its full unsettled reservation remains held at the parent; do not also charge its interim usage to the parent. When the child is verified stopped, atomically remove its reservation, book its final accounted amount once, and return the verified unspent amount. Child closes with no active children or in-flight calls; protected funds may only be released according to the owner policy. On uncertain usage, retain the conservative hold and mark observed usage UNKNOWN/null; do not release funds until verified settlement or explicit owner reconciliation. If actual usage exceeds a reservation, record the true amount and incident, block further dispatch, and reconcile; never hide an overrun by clamping measured usage. Unknown is not free.
+
+All ledger mutations use expected ledger sequence, stable event/idempotency IDs, exact resource key and parent relation; reserve in the same transaction as dispatch eligibility, verify cancellation before release, and make retries new attempts within existing unspent authority. Do not mix provider cumulative and per-call event series; link reconciled evidence IDs using the [telemetry contract](../../Architecture/Usage-Telemetry-and-Adaptive-Budget.md). ccusage is an optional authorized comparison/import, not a second balance authority or proof of account credits.
+
+**Read API generation requirements:** query one reservation, a task's resource balances, an agent's own attributed spend across its tasks, a parent subtree's allocated/held/settled/available amounts, and the root's cap and current remaining balance; scoped by project/run/resource/sequence. A subtree view traverses only authorized descendants; do not sum overlapping ancestor/child aggregates. Expose measured usage separately from conservative accounted amounts and show unknown attribution explicitly. Read from the same authoritative ledger in the selected single datastore; no model call or second ledger. Record grant, reserve, consumption, settlement, return, deny, stop and reconciliation events with UTC timestamps and evidence. Generate tests in G5; no ledger runtime is claimed here.

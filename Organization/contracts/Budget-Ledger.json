@@ -1,0 +1,167 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:raven:budget-ledger:1",
+  "title": "Raven canonical per-task resource reservation snapshot",
+  "description": "Generation contract only. One snapshot per reservation/resource, derived from one authoritative append-only ledger; no live runtime claim. All amounts are nonnegative integer atomic units; resource_key identifies the exact compatible metric and accounting scope. Accounted amounts enforce caps; observed usage may be unknown and must not be invented. Relationships and conservation require transactional application validation beyond JSON Schema.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "project_id",
+    "run_id",
+    "task_id",
+    "agent_id",
+    "attempt_id",
+    "parent_task_id",
+    "reservation_id",
+    "parent_reservation_id",
+    "resource_key",
+    "unit",
+    "account_scope",
+    "revision",
+    "ledger_sequence",
+    "allocated_cap",
+    "own_accounted_spend",
+    "settled_child_accounted_spend",
+    "active_child_reserved",
+    "inflight_call_reserved",
+    "protected_reserve",
+    "available",
+    "returned_to_parent",
+    "observed_own_usage",
+    "usage_status",
+    "usage_event_ids",
+    "state",
+    "updated_utc"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "project_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "run_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "task_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "agent_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "attempt_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "parent_task_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "reservation_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "parent_reservation_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "resource_key": {
+      "type": "string",
+      "minLength": 1
+    },
+    "unit": {
+      "type": "string",
+      "minLength": 1
+    },
+    "account_scope": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "revision": {
+      "type": "string",
+      "minLength": 1
+    },
+    "ledger_sequence": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "allocated_cap": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "own_accounted_spend": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "settled_child_accounted_spend": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "active_child_reserved": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "inflight_call_reserved": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "protected_reserve": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "available": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "returned_to_parent": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "observed_own_usage": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "usage_status": {
+      "enum": [
+        "MEASURED",
+        "ESTIMATED",
+        "UNKNOWN",
+        "NOT_APPLICABLE"
+      ]
+    },
+    "usage_event_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    },
+    "state": {
+      "enum": [
+        "ACTIVE",
+        "STOPPING",
+        "SETTLED",
+        "BLOCKED"
+      ]
+    },
+    "updated_utc": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

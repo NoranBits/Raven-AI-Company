@@ -880,6 +880,99 @@
       "test_method": "Generate deterministic isolated fixture assertion against actual module API; if integration-dependent run authorized adapter, label simulation separately.",
       "failure_action": "Preserve failing sample and evidence, block dependent gate, correct minimal implementation and rerun relevant regression suite.",
       "positive_feedback": "PASS only if observed result matches all independent expected fields and evidence is present; expected rejection is also positive feedback."
+    },
+    {
+      "id": "budget.nested_settlement",
+      "module": "Architecture/Modules/budget.md",
+      "class": "positive",
+      "input": {
+        "root_cap": 20000,
+        "root_own": 1000,
+        "root_protected": 2000,
+        "child_a_cap": 6000,
+        "child_b_cap": 8000,
+        "child_a_own": 800,
+        "grandchild_cap": 3000,
+        "grandchild_spent": 2000,
+        "child_a_verified_stopped": true
+      },
+      "expected": {
+        "child_a_final_spent": 2800,
+        "child_a_returned": 3200,
+        "root_accounted_spent": 3800,
+        "root_active_child_reserved": 8000,
+        "root_available": 6200,
+        "root_total": 20000
+      },
+      "evidence_status": "SPEC_ONLY_NOT_EXECUTED",
+      "test_method": "Generate deterministic isolated fixture assertion against actual module API; if integration-dependent run authorized adapter, label simulation separately.",
+      "failure_action": "Preserve failing sample and evidence, block dependent gate, correct minimal implementation and rerun relevant regression suite.",
+      "positive_feedback": "PASS only if observed result matches all independent expected fields and evidence is present; expected rejection is also positive feedback."
+    },
+    {
+      "id": "budget.unknown_hold",
+      "module": "Architecture/Modules/budget.md",
+      "class": "negative_or_regression",
+      "input": {
+        "reservation": 1000,
+        "inflight_call_reserved": 600,
+        "usage": null,
+        "verified_stopped": false
+      },
+      "expected": {
+        "observed_usage": null,
+        "usage_status": "UNKNOWN",
+        "held": 600,
+        "available": 400,
+        "settlement": "BLOCKED"
+      },
+      "evidence_status": "SPEC_ONLY_NOT_EXECUTED",
+      "test_method": "Generate deterministic isolated fixture assertion against actual module API; if integration-dependent run authorized adapter, label simulation separately.",
+      "failure_action": "Preserve failing sample and evidence, block dependent gate, correct minimal implementation and rerun relevant regression suite.",
+      "positive_feedback": "PASS only if observed result matches all independent expected fields and evidence is present; expected rejection is also positive feedback."
+    },
+    {
+      "id": "budget.duplicate_usage_sources",
+      "module": "Architecture/Modules/budget.md",
+      "class": "negative_or_regression",
+      "input": {
+        "reservation": 1000,
+        "provider_call_usage": 300,
+        "provider_snapshot_same_call": 300,
+        "ccusage_import_same_call": 300
+      },
+      "expected": {
+        "accounted_spent": 300,
+        "available": 700,
+        "duplicated_observations_not_added": true
+      },
+      "evidence_status": "SPEC_ONLY_NOT_EXECUTED",
+      "test_method": "Generate deterministic isolated fixture assertion against actual module API; if integration-dependent run authorized adapter, label simulation separately.",
+      "failure_action": "Preserve failing sample and evidence, block dependent gate, correct minimal implementation and rerun relevant regression suite.",
+      "positive_feedback": "PASS only if observed result matches all independent expected fields and evidence is present; expected rejection is also positive feedback."
+    },
+    {
+      "id": "budget.query_agent_and_subtree",
+      "module": "Architecture/Modules/budget.md",
+      "class": "positive",
+      "input": {
+        "parent_own": 100,
+        "child_own": 200,
+        "grandchild_own": 300,
+        "child_and_grandchild_same_agent": true,
+        "all_settled": true
+      },
+      "expected": {
+        "parent_subtree_total": 600,
+        "child_subtree_total": 500,
+        "child_agent_own_total": 500,
+        "root_total": 600,
+        "no_ancestor_double_count": true
+      },
+      "evidence_status": "SPEC_ONLY_NOT_EXECUTED",
+      "test_method": "Generate deterministic isolated fixture assertion against actual module API; if integration-dependent run authorized adapter, label simulation separately.",
+      "failure_action": "Preserve failing sample and evidence, block dependent gate, correct minimal implementation and rerun relevant regression suite.",
+      "positive_feedback": "PASS only if observed result matches all independent expected fields and evidence is present; expected rejection is also positive feedback."
     }
   ]
 }

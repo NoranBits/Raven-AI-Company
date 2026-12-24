@@ -31,3 +31,6 @@ Source of truth = Git/current files and verified runtime evidence; semantic retr
 6. Only then add one verified agent/device pair, with explicit budget and gate. Demonstrate that PC offline pauses Editor jobs while laptop can complete independent authorized documentation. If this fails, remain in manual mode.
 
 No implementation, installation, billing, Editor action, publishing, or machine connection is authorized by this document.
+
+## Budget boundary
+Before scheduling or dispatch, require a valid scoped reservation from the [canonical ledger](Task-and-Memory.md#canonical-budget-record-and-accounting). The dashboard reads per-agent own use, per-task allowance and root/subtree totals through deterministic queries; settlement and lease release require verified stopping. Do not duplicate budget balances in device or agent state.

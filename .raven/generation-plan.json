@@ -282,7 +282,8 @@
         "Organization/contracts/Control-Plane.md",
         "Organization/contracts/Task-and-Memory.md",
         "Architecture/Capability-Grants.md",
-        "Architecture/Usage-Telemetry-and-Adaptive-Budget.md"
+        "Architecture/Usage-Telemetry-and-Adaptive-Budget.md",
+        "Organization/contracts/Budget-Ledger.json"
       ],
       "inputs": [
         "approved goal and budget",
@@ -301,7 +302,8 @@
         "atomic hierarchical budget reservation and settlement",
         "leases, queue, cancellation, checkpoint",
         "automatic model usage collection and deterministic reports",
-        "bottom-up estimates and top-down budgets; learning only after comparable samples"
+        "bottom-up estimates and top-down budgets; learning only after comparable samples",
+        "canonical per-task/resource reservation snapshots, idempotent usage reconciliation and scoped root/subtree/agent queries"
       ],
       "acceptance": [
         "any eligible agent can fill any role; no mandatory vendor",
@@ -310,7 +312,8 @@
         "positive and negative adapter probes",
         "parent/child budget never multiplied",
         "cancel/retry/idempotency and offline host",
-        "actual telemetry or explicit unknown, no extra LLM calls for logging"
+        "actual telemetry or explicit unknown, no extra LLM calls for logging",
+        "every task/resource snapshot conserves allocation; nested settlement and unknown holds tested; query totals do not double count"
       ],
       "example_tests": [
         "owner.specify_goal",
@@ -335,7 +338,11 @@
         "proof.matching_revision",
         "proof.wrong_revision",
         "adapter.verify_registration",
-        "adapter.missing_license"
+        "adapter.missing_license",
+        "budget.nested_settlement",
+        "budget.unknown_hold",
+        "budget.duplicate_usage_sources",
+        "budget.query_agent_and_subtree"
       ]
     },
     {

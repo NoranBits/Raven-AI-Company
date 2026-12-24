@@ -46,7 +46,9 @@
     "control_core": "recursive_task_dag",
     "shared_contracts": "raven_core.records",
     "roles": "provider_neutral_capability_based",
-    "capability_grants": "raven_core.capabilities"
+    "capability_grants": "raven_core.capabilities",
+    "budget_schema": "Organization/contracts/Budget-Ledger.json",
+    "budget_contract": "Organization/contracts/Task-and-Memory.md"
   },
   "stages": [
     {
@@ -111,7 +113,8 @@
       "outputs": [
         "task_dag",
         "roles",
-        "budget_reservations"
+        "budget_reservations",
+        "budget_reservation_ids"
       ],
       "writes": "approved_project_local_state"
     },
@@ -123,7 +126,9 @@
       "outputs": [
         "checkpoints",
         "span_log",
-        "results"
+        "results",
+        "usage_event_ids",
+        "budget_ledger_checkpoints"
       ],
       "writes": "approved_task_scope"
     },
