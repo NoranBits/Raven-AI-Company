@@ -2,7 +2,7 @@
 
 **Interactive recursive AI-system design — from goal to verified outcome.**
 
-Raven's own eligible material: [PolyForm Shield 1.0.0](LICENSE). Pseudo Atlas remains proprietary and separately private; third-party source retains original licenses. [Required notice](NOTICE) · [License scope and third-party notices](THIRD_PARTY_NOTICES.md). License selection is not authorization to publish.  
+Raven's own eligible material: [PolyForm Shield 1.0.0](LICENSE). Pseudo Atlas remains proprietary and separately private; third-party source retains original licenses. [Required notice](NOTICE) · [Licensing guide](LICENSING.md) · [Third-party notices](THIRD_PARTY_NOTICES.md). License selection is not authorization to publish.  
 Private, project-agnostic design repository. Raven's first potential host is the game project. No installed or running architecture yet.
 
 [![Raven AI Company – top-down architecture map](Architecture/Raven-Map.svg)](Architecture/README.md)
