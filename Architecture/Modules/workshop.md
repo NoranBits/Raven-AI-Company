@@ -12,14 +12,15 @@ Task state, results, evidence, decisions and budget live in one canonical record
 - Tools / permissions: Each actor can access only records in their authorized scope
 
 ## Connections
+
+<!-- BEGIN GENERATED CONNECTIONS -->
 - ← Incoming [CEO / local coordinator](ceo.md): **task contract** — Assignment, state, evidence; return: status
 - Outgoing → [Agent / worker unit](agent.md): **task / result** — Scoped record and evidence; bidirectional
 - ← Incoming [Hybrid RAG / graph / search](retrieval.md): **evidence packet** — Compact scoped knowledge only
 - Outgoing → [Raven Memory Engine](memory.md): **state / result** — Shared canonical backbone, bidirectional
-
 - Outgoing → [CEO / local coordinator](ceo.md): **task status / evidence** — Return task outcomes, conflicts and checkpoint references to coordinator
-
 - ← Incoming [Agent / worker unit](agent.md): **result / checkpoint** — Submit scoped result, failure, actual usage and evidence without duplicating memory
+<!-- END GENERATED CONNECTIONS -->
 
 ## Runtime question graph (contract, not implementation)
 1. Is current, scoped input complete? (Task ID, revision, state, evidence) If no, exact targeted question; retrieve current canonical record before new model call.

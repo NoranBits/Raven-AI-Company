@@ -12,14 +12,15 @@ Each local CEO receives a goal, plans dependency order and task prompts. A worke
 - Tools / permissions: Task distribution, memory view, status; execution tools only with a separate mandate
 
 ## Connections
+
+<!-- BEGIN GENERATED CONNECTIONS -->
 - ← Incoming [Strategic and technical boards](boards.md): **priority, focus** — Technical boundary → local task; return: summary
 - Outgoing → [Workshop / shared backbone](workshop.md): **task contract** — Assignment, state, evidence; return: status
 - ← Incoming [Organization builder](structure.md): **contract** — Narrow role and task; configurable unit count
 - ← Incoming [Evidence, QA and pilot](proof.md): **acceptance / blocker** — Summary and reference
-
 - Outgoing → [Strategic and technical boards](boards.md): **verified summary** — Scoped result and conflict/decision request return to the board
-
 - ← Incoming [Workshop / shared backbone](workshop.md): **task status / evidence** — Return task outcomes, conflicts and checkpoint references to coordinator
+<!-- END GENERATED CONNECTIONS -->
 
 ## Runtime question graph (contract, not implementation)
 1. Is current, scoped input complete? (Goal, task contract, budget, evidence) If no, exact targeted question; retrieve current canonical record before new model call.

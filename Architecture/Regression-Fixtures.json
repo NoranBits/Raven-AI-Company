@@ -1223,6 +1223,49 @@
       "test_method": "Generate deterministic isolated fixture assertion against actual module API; if integration-dependent run authorized adapter, label simulation separately.",
       "failure_action": "Preserve failing sample and evidence, block dependent gate, correct minimal implementation and rerun relevant regression suite.",
       "positive_feedback": "PASS only if observed result matches all independent expected fields and evidence is present; expected rejection is also positive feedback."
+    },
+    {
+      "id": "adapter.version_only_notice_stable",
+      "module": "Architecture/Modules/adapter.md",
+      "class": "positive",
+      "input": {
+        "dependency": "fixture-parser",
+        "prior_version": "1.2.3",
+        "candidate_version": "1.2.4",
+        "license_text_unchanged": true,
+        "upstream_unchanged": true
+      },
+      "expected": {
+        "registry_pin_changed": true,
+        "notice_unchanged": true,
+        "affected_regression_required": true,
+        "unrelated_evidence_retained": true
+      },
+      "evidence_status": "SPEC_ONLY_NOT_EXECUTED",
+      "test_method": "Generate a local deterministic fixture against the relevant manifest, notice generator and acceptance gate; inspect exact output and independent evidence.",
+      "failure_action": "Retain last accepted pin and evidence; block changed dependency and correct within the approved scope.",
+      "positive_feedback": "PASS only if all independent expected fields match and evidence is present."
+    },
+    {
+      "id": "proof.unreviewed_dependency_blocked",
+      "module": "Architecture/Modules/proof.md",
+      "class": "negative_or_regression",
+      "input": {
+        "dependency": "fixture-new-package",
+        "license": "UNKNOWN",
+        "prior_accepted_pin": "r1",
+        "candidate": "r2"
+      },
+      "expected": {
+        "adoption": "BLOCKED",
+        "accepted_pin": "r1",
+        "notice_not_fabricated": true,
+        "independent_work_allowed": true
+      },
+      "evidence_status": "SPEC_ONLY_NOT_EXECUTED",
+      "test_method": "Generate a local deterministic fixture against the relevant manifest, notice generator and acceptance gate; inspect exact output and independent evidence.",
+      "failure_action": "Retain last accepted pin and evidence; block changed dependency and correct within the approved scope.",
+      "positive_feedback": "PASS only if all independent expected fields match and evidence is present."
     }
   ]
 }

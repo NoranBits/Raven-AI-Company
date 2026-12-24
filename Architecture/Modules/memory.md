@@ -12,6 +12,8 @@ Working: current goal/state. Episodic: verified experience. Semantic: code seman
 - Tools / permissions: Scoped memory for each unit; write only authorized types; model weights do not change
 
 ## Connections
+
+<!-- BEGIN GENERATED CONNECTIONS -->
 - ← Incoming [File, folder and project builder](rollup.md): **validated record** — Tree, pseudocode, graph edges, source
 - Outgoing → [Hybrid RAG / graph / search](retrieval.md): **index / recall** — Exact, lexical, vector, graph, tree
 - ← Incoming [Workshop / shared backbone](workshop.md): **state / result** — Shared canonical backbone, bidirectional
@@ -19,6 +21,7 @@ Working: current goal/state. Episodic: verified experience. Semantic: code seman
 - Outgoing → [Organization builder](structure.md): **role / skill record** — Agent/board builder reuses proven contracts
 - ← Incoming [Adapter builder / integration](adapter.md): **validated import** — Authorized idempotent adapter
 - Outgoing → [Vector index / alternative database](vector.md): **record + embedding** — One canonical ID; rebuildable derived index
+<!-- END GENERATED CONNECTIONS -->
 
 ## Runtime question graph (contract, not implementation)
 1. Is current, scoped input complete? (Validated knowledge, record type, evidence, scope, revision) If no, exact targeted question; retrieve current canonical record before new model call.

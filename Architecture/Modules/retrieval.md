@@ -12,11 +12,14 @@ Exact symbol/path for precise names; BM25 for errors; vector for concepts; graph
 - Tools / permissions: Authorized retrieval worker or memory adapter; board receives only scoped summary
 
 ## Connections
+
+<!-- BEGIN GENERATED CONNECTIONS -->
 - ← Incoming [Decision cycle / CoALA](runtime.md): **targeted recall** — Only when information gap warrants it
 - ← Incoming [Raven Memory Engine](memory.md): **index / recall** — Exact, lexical, vector, graph, tree
 - Outgoing → [Workshop / shared backbone](workshop.md): **evidence packet** — Compact scoped knowledge only
-- Outgoing → [Pseudo Atlas / pseudocode builder](pseudo.md): **source reference** — Targeted source check if results insufficient
+- Outgoing → [Pseudo Atlas / code interpretation](pseudo.md): **source reference** — Targeted source check if results insufficient
 - ← Incoming [Vector index / alternative database](vector.md): **nearby record ID** — Semantic search, scope and current version
+<!-- END GENERATED CONNECTIONS -->
 
 ## Runtime question graph (contract, not implementation)
 1. Is current, scoped input complete? (Question, project, revision, scope, context cap) If no, exact targeted question; retrieve current canonical record before new model call.

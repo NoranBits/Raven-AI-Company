@@ -19,6 +19,9 @@ on:
       - '.raven/**'
       - 'Documentation/src/data/architecture-map*.json'
       - 'Documentation/scripts/generate_connection_atlas.py'
+      - 'Documentation/scripts/generate_module_views.py'
+      - 'Documentation/src/data/architecture-visual-extras.json'
+      - 'Documentation/src/data/architecture-translations.hu.json'
       - 'Documentation/scripts/connection_atlas.template.html'
   workflow_dispatch:
 permissions:
@@ -42,6 +45,15 @@ jobs:
             sudo apt-get update -qq
             sudo apt-get install -y --no-install-recommends graphviz
           fi
+      - name: Regenerate and validate Markdown and visual projections
+        run: |
+          python3 Documentation/scripts/generate_module_views.py
+          python3 Documentation/scripts/generate_module_views.py --check --links
+          python3 Documentation/scripts/test_module_views.py
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Architecture/README.md Architecture/Modules/*.md Documentation/src/data/architecture-map.json Documentation/src/data/architecture-map.hu.json
+          if ! git diff --cached --quiet; then git commit -m "Refresh derived module views"; fi
       - name: Regenerate from committed canonical sources
         run: python3 Documentation/scripts/generate_connection_atlas.py
       - name: Commit only generated visual files
@@ -49,6 +61,5 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add Documentation/Visual/README.md Documentation/Visual/Raven-Connection-Atlas.html Documentation/Visual/Raven-Company-Connections.svg Documentation/Visual/Raven-Generation-Gates.svg
-          if git diff --cached --quiet; then exit 0; fi
-          git commit -m "Refresh generated Connection Atlas"
+          if ! git diff --cached --quiet; then git commit -m "Refresh generated Connection Atlas"; fi
           git push origin HEAD:main

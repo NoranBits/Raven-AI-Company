@@ -12,9 +12,11 @@ Any authorized physical or virtual execution environment can register verified c
 - Tools / permissions: Only authorized local tools for the task; no shared live SQLite copying
 
 ## Connections
-- Outgoing → [Agent / worker unit](agent.md): **execution capability** — Verified platform and session only
 
+<!-- BEGIN GENERATED CONNECTIONS -->
+- Outgoing → [Agent / worker unit](agent.md): **execution capability** — Verified platform and session only
 - ← Incoming [Agent / worker unit](agent.md): **capability / lease request** — Request only needed verified device, tool and exclusive resource; deny if unavailable
+<!-- END GENERATED CONNECTIONS -->
 
 ## Runtime question graph (contract, not implementation)
 1. Is current, scoped input complete? (Actor, device, revision, tool and credit status) If no, exact targeted question; retrieve current canonical record before new model call.

@@ -12,11 +12,13 @@ Observe → targeted recall → propose → evaluate → choose → authorized a
 - Tools / permissions: Deterministic controller; LLM only for interpretation or genuine decisions
 
 ## Connections
+
+<!-- BEGIN GENERATED CONNECTIONS -->
 - ← Incoming [Agent / worker unit](agent.md): **decision cycle** — Action state, checkpoint, stop
 - Outgoing → [Hybrid RAG / graph / search](retrieval.md): **targeted recall** — Only when information gap warrants it
 - Outgoing → [Evidence, QA and pilot](proof.md): **operation result** — Verifiable feedback and stop reason
-
 - ← Incoming [Evidence, QA and pilot](proof.md): **verification feedback** — Observed acceptance or failure determines finish, bounded correction or stop
+<!-- END GENERATED CONNECTIONS -->
 
 ## Runtime question graph (contract, not implementation)
 1. Is current, scoped input complete? (Current state, question tree, authorized actions) If no, exact targeted question; retrieve current canonical record before new model call.

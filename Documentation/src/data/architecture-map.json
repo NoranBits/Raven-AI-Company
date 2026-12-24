@@ -129,7 +129,7 @@
       "Reservation, reconciliation, remainder, stop",
       "Deterministic budget ledger; separate permission gate",
       "Unknown provider usage, double reservation, operation still stopping.|Conservative cap, UNKNOWN status, unique reservation ID, release only after verified stop.",
-      "Eight synthetic usage tests pass; transactional ledger and live adapters remain unverified. Fifty regression specifications cover all modules, not executed as a complete suite.",
+      "Isolated usage tests are documented in CONTINUE.md; transactional ledger and live adapters remain unverified. Regression specifications cover all registered modules, not executed as a complete suite.",
       [
         "Organization/Recursive-Company-and-Budget.md",
         "Organization/contracts/Control-Plane.md",
@@ -184,7 +184,7 @@
       "builders",
       "⌘",
       "Local parser → structured JSON, source map, pseudocode.",
-      "Python AST and Tree-sitter C++/TypeScript/TSX converters use a shared categorized English pseudocode dictionary (55 templates) and separate language dictionaries with source bindings. 28 local tests pass. Source → syntax IR → JSON → natural-language pseudocode; unknown syntax is flagged, original source untouched. Private pinned References submodule; semantic inference and Raven runtime integration remain open.",
+      "Python AST and Tree-sitter C++/TypeScript/TSX converters use a shared categorized English pseudocode dictionary (55 templates) and separate language dictionaries with source bindings. See CONTINUE.md for current isolated test evidence. Source → syntax IR → JSON → natural-language pseudocode; unknown syntax is flagged, original source untouched. Private pinned References submodule; semantic inference and Raven runtime integration remain open.",
       "Example: read weight; if missing, flag it or use a fallback; follow actual code conditions. Do not invent a Raven formula.",
       "Source snapshot, blocks, language, parser, exact span",
       "Structured pseudocode record, evidence, status",
@@ -297,7 +297,7 @@
       "Verified / failed / partial / unknown; lesson and new question",
       "Separate QA worker only for authorized test; board receives evidence reference",
       "Test passes for a different build/asset/client; false done.|Match revision, replay/log, acceptance criteria, missing evidence explicitly flagged.",
-      "Raven: 22 isolated tests; Pseudo Atlas: 28 isolated tests; PMB code memory: four isolated tests. Fifty illustrative regression cases for 17 logical modules. Full memory, host and live runtime integration not verified.",
+      "Current isolated tests and integration gaps are recorded in CONTINUE.md. Illustrative regression cases cover all registered modules. Full memory, host and live runtime integration not verified.",
       [
         "Knowledge-Builder/Builder-Experiment.md",
         "Organization/examples/Movement-Dry-Run.json",
@@ -357,7 +357,7 @@
       "builders",
       "◇",
       "Control Core · Pseudo Atlas · Memory Engine.",
-      "The 17 original logical roles do not require 17 processes. Raven controller owns goals and permissions; Pseudo Atlas is source knowledge pipeline; Memory Engine owns shared storage and retrieval. All use versioned contracts. A standalone builder database serves only its own scope or rebuildable cache.",
+      "Logical roles do not require one process each. Raven controller owns goals and permissions; Pseudo Atlas is source knowledge pipeline; Memory Engine owns shared storage and retrieval. All use versioned contracts. A standalone builder database serves only its own scope or rebuildable cache.",
       "Builder emits PS/JSON record; Memory Engine imports it; controller requests missing evidence in a targeted way.",
       "Goal, source snapshot, schema, permission, budget",
       "Clean module boundary, adapter, compatible records",
@@ -629,6 +629,48 @@
       "Optional Crawl4AI HTTP alternative"
     ],
     [
+      "boards",
+      "owner",
+      "decision / mission status",
+      "Evidence, unresolved decisions and achieved goal return to the human owner"
+    ],
+    [
+      "ceo",
+      "boards",
+      "verified summary",
+      "Scoped result and conflict/decision request return to the board"
+    ],
+    [
+      "workshop",
+      "ceo",
+      "task status / evidence",
+      "Return task outcomes, conflicts and checkpoint references to coordinator"
+    ],
+    [
+      "agent",
+      "workshop",
+      "result / checkpoint",
+      "Submit scoped result, failure, actual usage and evidence without duplicating memory"
+    ],
+    [
+      "agent",
+      "devices",
+      "capability / lease request",
+      "Request only needed verified device, tool and exclusive resource; deny if unavailable"
+    ],
+    [
+      "proof",
+      "runtime",
+      "verification feedback",
+      "Observed acceptance or failure determines finish, bounded correction or stop"
+    ],
+    [
+      "budget",
+      "owner",
+      "accounting / decision",
+      "Return verified root balance, unknown usage and any genuine budget decision"
+    ],
+    [
       "components",
       "structure",
       "control core",
@@ -699,48 +741,6 @@
       "acquire",
       "source conditions",
       "Authorized use only"
-    ],
-    [
-      "boards",
-      "owner",
-      "decision / mission status",
-      "Evidence, unresolved decisions and achieved goal return to the human owner"
-    ],
-    [
-      "ceo",
-      "boards",
-      "verified summary",
-      "Scoped result and conflict/decision request return to the board"
-    ],
-    [
-      "workshop",
-      "ceo",
-      "task status / evidence",
-      "Return task outcomes, conflicts and checkpoint references to coordinator"
-    ],
-    [
-      "agent",
-      "workshop",
-      "result / checkpoint",
-      "Submit scoped result, failure, actual usage and evidence without duplicating memory"
-    ],
-    [
-      "agent",
-      "devices",
-      "capability / lease request",
-      "Request only needed verified device, tool and exclusive resource; deny if unavailable"
-    ],
-    [
-      "proof",
-      "runtime",
-      "verification feedback",
-      "Observed acceptance or failure determines finish, bounded correction or stop"
-    ],
-    [
-      "budget",
-      "owner",
-      "accounting / decision",
-      "Return verified root balance, unknown usage and any genuine budget decision"
     ],
     [
       "workshop",

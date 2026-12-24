@@ -12,10 +12,13 @@ Pseudocode records → function summary → file summary → files in folder →
 - Tools / permissions: Builder worker: own snapshot, exact source and symbol query only
 
 ## Connections
-- ← Incoming [Pseudo Atlas / pseudocode builder](pseudo.md): **pseudocode → summary** — Bottom-up from child records
+
+<!-- BEGIN GENERATED CONNECTIONS -->
+- ← Incoming [Pseudo Atlas / code interpretation](pseudo.md): **pseudocode → summary** — Bottom-up from child records
 - Outgoing → [Documentation builder / crawler](acquire.md): **version / docs need** — Manifests and relevant documentation
 - ← Incoming [Documentation builder / crawler](acquire.md): **docs evidence** — Versioned documentation edge; optional crawler
 - Outgoing → [Raven Memory Engine](memory.md): **validated record** — Tree, pseudocode, graph edges, source
+<!-- END GENERATED CONNECTIONS -->
 
 ## Runtime question graph (contract, not implementation)
 1. Is current, scoped input complete? (Validated child records, parent tree, cross-folder relations) If no, exact targeted question; retrieve current canonical record before new model call.

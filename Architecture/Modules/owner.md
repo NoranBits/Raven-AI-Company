@@ -12,12 +12,13 @@ The owner defines the desired outcome and budget. The Owner Agent represents the
 - Tools / permissions: Owner Agent: retrieve goals and decisions; no direct developer tools
 
 ## Connections
+
+<!-- BEGIN GENERATED CONNECTIONS -->
 - Outgoing → [Strategic and technical boards](boards.md): **goal, mandate** — Required goal and authority; return: decision point
 - Outgoing → [Budget and tool authority](budget.md): **finite budget** — Total cap and authority
-
 - ← Incoming [Strategic and technical boards](boards.md): **decision / mission status** — Evidence, unresolved decisions and achieved goal return to the human owner
-
 - ← Incoming [Budget and tool authority](budget.md): **accounting / decision** — Return verified root balance, unknown usage and any genuine budget decision
+<!-- END GENERATED CONNECTIONS -->
 
 ## Runtime question graph (contract, not implementation)
 1. Is current, scoped input complete? (Goal, budget, approval boundaries) If no, exact targeted question; retrieve current canonical record before new model call.

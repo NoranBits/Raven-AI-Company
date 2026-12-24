@@ -1,0 +1,192 @@
+{
+  "data": [
+    [
+      "components",
+      "18",
+      "Three primary components",
+      "builders",
+      "◇",
+      "Control Core · Pseudo Atlas · Memory Engine.",
+      "Logical roles do not require one process each. Raven controller owns goals and permissions; Pseudo Atlas is source knowledge pipeline; Memory Engine owns shared storage and retrieval. All use versioned contracts. A standalone builder database serves only its own scope or rebuildable cache.",
+      "Builder emits PS/JSON record; Memory Engine imports it; controller requests missing evidence in a targeted way.",
+      "Goal, source snapshot, schema, permission, budget",
+      "Clean module boundary, adapter, compatible records",
+      "Shared contract; separate server not mandatory",
+      "Unnecessary repositories and competing sources of truth.|Tight interfaces, unified ID, one canonical memory, independent tests.",
+      "Pseudo Atlas repository exists; Memory Engine and Control Core remain designs.",
+      [
+        "Architecture/Module-Boundary-Review.md",
+        "References/README.md"
+      ]
+    ],
+    [
+      "queue",
+      "19",
+      "Write queue and conflict handling",
+      "operations",
+      "↳",
+      "Many agents; targeted queue for the same record or file.",
+      "Local deterministic controller uses resource ID, expected revision and writer lease. Independent tasks may proceed; conflicting writes wait, read and validate the new version. PMB has an outbox; Huey is a general task queue candidate, not another required memory writer. Durable event, idempotent retry, release only after verified stop.",
+      "A and B edit the same Movement file: B waits until A saves; C works elsewhere. B receives the fresh version.",
+      "Agent ID, task ID, resource ID, expected revision, lease, budget",
+      "Write receipt, event, conflict signal to responsible CEO",
+      "Local program, not LLM; bounded scope and result",
+      "Lost writes, stale overwrite or endless lock.|Transaction/idempotency, queue checkpoint, reread, failure report.",
+      "Huey and actual database writer have not been integrated.",
+      [
+        "Knowledge-Builder/Local-Concurrency-Options.md",
+        "Organization/contracts/Control-Plane.md"
+      ]
+    ],
+    [
+      "context",
+      "20",
+      "Context Builder",
+      "knowledge",
+      "▤",
+      "Small question-specific packet from full JSON.",
+      "Memory Engine local resolver and field projection. Question → scope/revision → exact, lexical, vector, hierarchy, graph → required relations → version-ID dedup → compact JSON. Local script processes large record sets. Only selected text enters model context with source references and unknowns. Expand selectively when evidence is insufficient, never automatically dump everything.",
+      "For default_tier_for_event_type, first send event_type input; fact → semantic, otherwise working; source ID. Full tree available on request.",
+      "Question, permission, scope, current revision, token cap",
+      "Compact context packet, evidence IDs, unknowns",
+      "Agent asks, local resolver filters; no unbounded tool authority",
+      "Wrong function found or essential field omitted.|Exact and evidence closure, version filter, progressive disclosure.",
+      "Actual retrieval, context quality and token savings unmeasured.",
+      [
+        "Knowledge-Builder/Deterministic-Linguistic-Converter.md",
+        "Knowledge-Builder/Acquisition-and-RAG.md",
+        "Knowledge-Builder/Record-Contract.md"
+      ]
+    ],
+    [
+      "license",
+      "21",
+      "License and integration gate",
+      "operations",
+      "⚖",
+      "External code, redistribution and use independently checked.",
+      "Source and exact commit → LICENSE/NOTICE, transitive dependencies, SPDX AND/OR/WITH → use mode (reference, local, modify, integrate, redistribute, service) → obligations → authorized decision. S: MIT/BSD/Apache/PostgreSQL. A: weak copyleft. B: strong copyleft. C: BSL/SSPL/EULA/custom. D: no verified permission. Reference is not authorization to install. Owner reviews actual redistribution conditions.",
+      "Tree-sitter and six selected grammars MIT; SurrealDB BSL: internal datastore differs from external database service.",
+      "Repo, pin, complete license, intended use and component list",
+      "READY_FOR_REVIEW / REVIEW / BLOCKED; source and notice inventory",
+      "Decision gate in Control Core, not automatic legal approval",
+      "Treat public code as freely usable; license changes.|Read complete license, hash, review before release, unknown=block.",
+      "PDF/MD/JSON license policy saved; automatic scanner not integrated.",
+      [
+        "Architecture/License-Tier-and-Gate.md",
+        "Architecture/License-Policy.json",
+        "Architecture/License-Tier-List.pdf"
+      ]
+    ]
+  ],
+  "edges": [
+    [
+      "components",
+      "structure",
+      "control core",
+      "Recursive organization in shared controller"
+    ],
+    [
+      "components",
+      "pseudo",
+      "knowledge pipeline",
+      "Separate own repo; shared data model"
+    ],
+    [
+      "components",
+      "memory",
+      "memory engine",
+      "One shared memory API"
+    ],
+    [
+      "queue",
+      "workshop",
+      "state event",
+      "Durable queue and notification"
+    ],
+    [
+      "queue",
+      "budget",
+      "resource reservation",
+      "Budget and backpressure"
+    ],
+    [
+      "queue",
+      "memory",
+      "write gate",
+      "Idempotent versioned record"
+    ],
+    [
+      "agent",
+      "context",
+      "question + cap",
+      "Only necessary information"
+    ],
+    [
+      "context",
+      "retrieval",
+      "query strategy",
+      "Exact / lexical / vector / graph / tree"
+    ],
+    [
+      "retrieval",
+      "context",
+      "results",
+      "Same version ID, selected fields"
+    ],
+    [
+      "license",
+      "adapter",
+      "permission",
+      "Before external dependency"
+    ],
+    [
+      "license",
+      "owner",
+      "review / gate",
+      "Release conditions decision"
+    ],
+    [
+      "license",
+      "acquire",
+      "source conditions",
+      "Authorized use only"
+    ],
+    [
+      "workshop",
+      "queue",
+      "authorized enqueue",
+      "Submit scoped task/resource/revision, reservation and idempotency key before mutation"
+    ],
+    [
+      "memory",
+      "queue",
+      "commit / conflict receipt",
+      "Return durable commit/readback or conflict; no lease release on unverified write"
+    ],
+    [
+      "budget",
+      "queue",
+      "reservation decision",
+      "Return allow/deny and remaining hold before scheduling; resolve usage once"
+    ],
+    [
+      "adapter",
+      "license",
+      "component review request",
+      "Submit exact dependency/source pin, license and intended use before adoption"
+    ],
+    [
+      "acquire",
+      "license",
+      "source-use review",
+      "Request review of reuse/redistribution terms when incorporating external material"
+    ],
+    [
+      "context",
+      "agent",
+      "scoped context packet",
+      "Return minimal relevant fields, source evidence, unknowns and token size estimate"
+    ]
+  ]
+}

@@ -4,6 +4,8 @@
 
 Design-only snapshot. **Markdown is the AI-readable design contract; Docusaurus is the primary visual projection.** No deployment or authorization.
 
+<!-- BEGIN GENERATED MODULE INDEX -->
+
 ## 01 · Organizational hierarchy
 
 - [01 Owner](Modules/owner.md) – The source of the goal and actual decision authority.
@@ -22,7 +24,7 @@ Design-only snapshot. **Markdown is the AI-readable design contract; Docusaurus 
 ## 03 · Builder pipeline
 
 - [09 Organization builder](Modules/structure.md) – Builds a complete unit from a reusable template.
-- [10 Pseudo Atlas / pseudocode builder](Modules/pseudo.md) – The lowest-level knowledge builder, deriving semantics from syntax.
+- [10 Pseudo Atlas / code interpretation](Modules/pseudo.md) – Local parser → structured JSON, source map, pseudocode.
 - [11 File, folder and project builder](Modules/rollup.md) – Bottom-up summaries of summaries.
 - [12 Documentation builder / crawler](Modules/acquire.md) – Links only relevant, version-matched documentation.
 - [16 Adapter builder / integration](Modules/adapter.md) – Verified process for incorporating tools.
@@ -34,8 +36,6 @@ Design-only snapshot. **Markdown is the AI-readable design contract; Docusaurus 
 - [17 Vector index / alternative database](Modules/vector.md) – One index is enough until measurement shows otherwise.
 
 ## Connection map
-
-The full graph is represented by typed links in each module and the following edge list; all cross-links are navigable both ways.
 
 | From | To | Relation | Meaning |
 |---|---|---|---|
@@ -52,8 +52,8 @@ The full graph is represented by typed links in each module and the following ed
 | [Agent / worker unit](Modules/agent.md) | [Decision cycle / CoALA](Modules/runtime.md) | decision cycle | Action state, checkpoint, stop |
 | [Execution devices and platforms](Modules/devices.md) | [Agent / worker unit](Modules/agent.md) | execution capability | Verified platform and session only |
 | [Decision cycle / CoALA](Modules/runtime.md) | [Hybrid RAG / graph / search](Modules/retrieval.md) | targeted recall | Only when information gap warrants it |
-| [Agent / worker unit](Modules/agent.md) | [Pseudo Atlas / pseudocode builder](Modules/pseudo.md) | source discovery | Assigned builder worker |
-| [Pseudo Atlas / pseudocode builder](Modules/pseudo.md) | [File, folder and project builder](Modules/rollup.md) | pseudocode → summary | Bottom-up from child records |
+| [Agent / worker unit](Modules/agent.md) | [Pseudo Atlas / code interpretation](Modules/pseudo.md) | source discovery | Assigned builder worker |
+| [Pseudo Atlas / code interpretation](Modules/pseudo.md) | [File, folder and project builder](Modules/rollup.md) | pseudocode → summary | Bottom-up from child records |
 | [File, folder and project builder](Modules/rollup.md) | [Documentation builder / crawler](Modules/acquire.md) | version / docs need | Manifests and relevant documentation |
 | [Documentation builder / crawler](Modules/acquire.md) | [File, folder and project builder](Modules/rollup.md) | docs evidence | Versioned documentation edge; optional crawler |
 | [File, folder and project builder](Modules/rollup.md) | [Raven Memory Engine](Modules/memory.md) | validated record | Tree, pseudocode, graph edges, source |
@@ -63,7 +63,7 @@ The full graph is represented by typed links in each module and the following ed
 | [Decision cycle / CoALA](Modules/runtime.md) | [Evidence, QA and pilot](Modules/proof.md) | operation result | Verifiable feedback and stop reason |
 | [Evidence, QA and pilot](Modules/proof.md) | [Raven Memory Engine](Modules/memory.md) | lesson / fact | Proven result; procedural only if approved |
 | [Evidence, QA and pilot](Modules/proof.md) | [CEO / local coordinator](Modules/ceo.md) | acceptance / blocker | Summary and reference |
-| [Hybrid RAG / graph / search](Modules/retrieval.md) | [Pseudo Atlas / pseudocode builder](Modules/pseudo.md) | source reference | Targeted source check if results insufficient |
+| [Hybrid RAG / graph / search](Modules/retrieval.md) | [Pseudo Atlas / code interpretation](Modules/pseudo.md) | source reference | Targeted source check if results insufficient |
 | [Raven Memory Engine](Modules/memory.md) | [Organization builder](Modules/structure.md) | role / skill record | Agent/board builder reuses proven contracts |
 | [Evidence, QA and pilot](Modules/proof.md) | [Budget and tool authority](Modules/budget.md) | reconciliation | Verified consumption, released remainder |
 | [Organization builder](Modules/structure.md) | [Adapter builder / integration](Modules/adapter.md) | capability contract | Builder plans integration and checks adapter |
@@ -72,7 +72,6 @@ The full graph is represented by typed links in each module and the following ed
 | [Raven Memory Engine](Modules/memory.md) | [Vector index / alternative database](Modules/vector.md) | record + embedding | One canonical ID; rebuildable derived index |
 | [Vector index / alternative database](Modules/vector.md) | [Hybrid RAG / graph / search](Modules/retrieval.md) | nearby record ID | Semantic search, scope and current version |
 | [Adapter builder / integration](Modules/adapter.md) | [Documentation builder / crawler](Modules/acquire.md) | docs adapter | Optional Crawl4AI HTTP alternative |
-
 | [Strategic and technical boards](Modules/boards.md) | [Owner](Modules/owner.md) | decision / mission status | Evidence, unresolved decisions and achieved goal return to the human owner |
 | [CEO / local coordinator](Modules/ceo.md) | [Strategic and technical boards](Modules/boards.md) | verified summary | Scoped result and conflict/decision request return to the board |
 | [Workshop / shared backbone](Modules/workshop.md) | [CEO / local coordinator](Modules/ceo.md) | task status / evidence | Return task outcomes, conflicts and checkpoint references to coordinator |
@@ -80,6 +79,8 @@ The full graph is represented by typed links in each module and the following ed
 | [Agent / worker unit](Modules/agent.md) | [Execution devices and platforms](Modules/devices.md) | capability / lease request | Request only needed verified device, tool and exclusive resource; deny if unavailable |
 | [Evidence, QA and pilot](Modules/proof.md) | [Decision cycle / CoALA](Modules/runtime.md) | verification feedback | Observed acceptance or failure determines finish, bounded correction or stop |
 | [Budget and tool authority](Modules/budget.md) | [Owner](Modules/owner.md) | accounting / decision | Return verified root balance, unknown usage and any genuine budget decision |
+
+<!-- END GENERATED MODULE INDEX -->
 
 [Directed feedback audit](Connection-Audit.md) distinguishes actual feedback relationships from descriptive cross-cutting annotations. Directed arrows express design, not proof of running infrastructure.
 

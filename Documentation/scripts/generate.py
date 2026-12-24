@@ -1,11 +1,12 @@
 """Generate disposable Docusaurus views of the repository's existing sources."""
-import argparse, json, pathlib, re, shutil, posixpath
+import argparse, configparser, json, pathlib, re, shutil, posixpath, subprocess
 from urllib.parse import unquote
 ROOT=pathlib.Path(__file__).resolve().parents[2]
 SITE=ROOT/'Documentation'
 OUT=SITE/'generated/docs'
 ASSETS=SITE/'static/generated'
-MAP=json.loads((SITE/'src/data/architecture-map.json').read_text(encoding='utf-8'))
+from generate_module_views import build_outputs, EN
+MAP=None
 def path_id(p):
     return 'source-'+re.sub(r'[^a-z0-9]+','-',p.lower()).strip('-')
 def route(p):
@@ -26,13 +27,18 @@ def main():
     parser=argparse.ArgumentParser()
     parser.add_argument('--check',action='store_true')
     args=parser.parse_args()
+    global MAP
+    projected,_=build_outputs(lambda p:(ROOT/p).read_text(encoding='utf-8'),lambda p:(ROOT/p).exists())
+    MAP=json.loads(projected[EN])
+    for key in ('Documentation/src/data/architecture-map.json','Documentation/src/data/architecture-map.hu.json'):
+        (ROOT/key).write_text(projected[key],encoding='utf-8')
     paths=[]
     for base in ['Architecture','Knowledge-Builder','Organization','References']:
         for p in ((ROOT/base).glob('*') if base == 'References' else (ROOT/base).rglob('*')):
             rel=p.relative_to(ROOT).as_posix()
             if p.is_file() and p.suffix.lower() in ['.md','.json','.pdf','.svg'] and not any(rel.startswith('References/'+s+'/') for s in ['Crawl4AI','PMB','Pseudo-Atlas']):
                 paths.append(rel)
-    paths+=['README.md','AGENTS.md','DESIGN-HANDOFF.md','Documentation/README.md']
+    paths += [p for p in ['README.md','AGENTS.md','DESIGN-HANDOFF.md','CONTINUE.md','LICENSE','NOTICE','LICENSING.md','THIRD_PARTY_NOTICES','Documentation/README.md'] if (ROOT/p).is_file()]
     paths += [p.relative_to(ROOT).as_posix() for p in (ROOT/'.raven').glob('*') if p.is_file() and p.suffix in ('.md','.json')]
     if (ROOT/'START.md').is_file(): paths.append('START.md')
     paths=sorted(set(paths))
@@ -41,22 +47,42 @@ def main():
     if ASSETS.exists(): shutil.rmtree(ASSETS)
     OUT.mkdir(parents=True)
     ASSETS.mkdir(parents=True)
+    pins={}
+    try:
+        config=configparser.ConfigParser();config.read(ROOT/'.gitmodules',encoding='utf-8')
+        for section in config.sections():
+            subpath=config.get(section,"path")
+            upstream=config.get(section,"url").removesuffix(".git")
+            row=subprocess.check_output(["git","-C",str(ROOT),"ls-tree","HEAD","--",subpath],stderr=subprocess.DEVNULL).decode().split()
+            if row and row[0]=="160000" and upstream.startswith("https://github.com/"):
+                pins[subpath]=(upstream,row[2])
+    except (OSError,subprocess.CalledProcessError,configparser.Error):
+        pass
     lookup=set(paths)
     def link(p): return '/generated/'+p if p.endswith(('.pdf','.svg')) else route(p)
     def rewrite(text,path):
         def sub(m):
             target=m.group(1)
+            anchor='#'+target.split('#',1)[1] if '#' in target else ''
             if target.startswith('#') or re.match(r'^[a-zA-Z][a-zA-Z0-9+.-]*:',target) or target.startswith('//'):
                 prefix='https://github.com/NoranBits/Raven-AI-Company/blob/main/'
                 if not target.startswith(prefix): return m.group(0)
-                rel=target[len(prefix):]
+                rel=target[len(prefix):].split('#',1)[0]
             else: rel=posixpath.normpath(posixpath.join(posixpath.dirname(path),unquote(target.split('#')[0])))
             if rel.endswith('.html') and rel.startswith('Architecture/'): dest='/'
             elif rel in lookup: dest=link(rel)
             else:
                 # Not part of documentation (e.g. submodule or archive); explicit original repo fallback.
-                dest='https://github.com/NoranBits/Raven-AI-Company/blob/main/'+rel
-            return ']('+dest+')'
+                sub=next((k for k in pins if rel==k or rel.startswith(k+'/')),None)
+                if sub:
+                    repo,sha=pins[sub]
+                    tail=rel[len(sub):].lstrip('/')
+                    dest=repo+('/blob/'+sha+'/'+tail if tail else '/tree/'+sha)
+                elif rel.startswith('References/') and rel!='References/README.md':
+                    dest=route('References/README.md')
+                else:
+                    dest='https://github.com/NoranBits/Raven-AI-Company/blob/main/'+rel
+            return ']('+dest+anchor+')'
         return re.sub(r'\]\(([^\s()]+)\)', sub, text)
     index=[]
     grouped={}
@@ -69,11 +95,15 @@ def main():
             title=f.stem
             body=''
         else:
-            body=f.read_text(encoding='utf-8')
+            body=projected.get(p) if p in projected else f.read_text(encoding='utf-8')
             title=title_for(p,body)
-            if p.endswith('.json'):
+            if p in ('LICENSE','NOTICE','THIRD_PARTY_NOTICES'):
+                body='```text\n'+body+'\n```\n'
+            elif p.endswith('.json'):
                 body='\x60\x60\x60json\n'+body+'\n\x60\x60\x60\n'
-            else: body=rewrite(body,p)
+            else:
+                body=re.sub(r'<!-- (?:BEGIN|END) GENERATED [A-Z ]+ -->', '', body)
+                body=rewrite(body,p)
             # Original source text stays in repo; local reader gets generated projection.
             write(pathlib.Path('source')/(path_id(p)+'.md'),front(title,'/source/'+path_id(p))+'**Original file:** \x60'+p+'\x60\n\n'+body)
         grouped.setdefault(p.split('/')[0] if '/' in p else 'Project',[]).append((title,p))
@@ -100,7 +130,7 @@ def main():
                 parts.append(f'- \x60{p}\x60 (not present in local checkout)')
             else: parts.append(f'- [{p}]({link(p)})')
         write(pathlib.Path('modules')/(i+'.md'),front(n+' · '+t,'/modules/'+i,int(n))+'\n\n'.join(parts))
-    write(pathlib.Path('modules/_category_.json'),json.dumps({'label':'21 modules','position':2},ensure_ascii=False))
+    write(pathlib.Path('modules/_category_.json'),json.dumps({'label':f'{len(ids)} modules','position':2},ensure_ascii=False))
     write(pathlib.Path('source/_category_.json'),json.dumps({'label':'Canonical sources','position':3},ensure_ascii=False))
     (SITE/'src/data/search-index.json').write_text(json.dumps(index,ensure_ascii=False),encoding='utf-8')
     print(f'{len(ids)} modules, {len(MAP["edges"])} connections, {len(paths)} original source files')

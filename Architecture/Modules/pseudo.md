@@ -1,7 +1,7 @@
 # 10 · Pseudo Atlas / pseudocode builder
 [↑ Architecture index](../README.md) · [Root README](../../README.md) · [Docusaurus visual view](../../Documentation/README.md)
 
-**ISOLATED CONVERTER TESTED / RAVEN RUNTIME NOT RUNNING.** The lowest-level knowledge builder derives structured linguistic pseudocode from syntax. Python AST and Tree-sitter C++/TypeScript/TSX use a shared English dictionary with 55 categorized templates and separate language dictionaries; 28 isolated local tests passed. The bounded onboarding controller is implemented with host callbacks; live blind reconstruction is not run. Unknowns remain explicit; deeper semantics require evidence.
+**ISOLATED CONVERTER TESTED / RAVEN RUNTIME NOT RUNNING.** The lowest-level knowledge builder derives structured linguistic pseudocode from syntax. Python AST and Tree-sitter C++/TypeScript/TSX use a shared English dictionary with 55 categorized templates and separate language dictionaries; see [current isolated evidence](../../CONTINUE.md). The bounded onboarding controller is implemented with host callbacks; live blind reconstruction is not run. Unknowns remain explicit; deeper semantics require evidence.
 
 ## Responsibility
 Capture a fixed snapshot, then parse each file and symbol (e.g. Tree-sitter or language parser). Block pseudocode preserves order, conditions, branches, loops, early exits, error states, side effects and source spans. It does not generate executable game code.
@@ -12,9 +12,12 @@ Capture a fixed snapshot, then parse each file and symbol (e.g. Tree-sitter or l
 - Tools / permissions: Source-readable worker, parser; LLM only for semantic explanation
 
 ## Connections
+
+<!-- BEGIN GENERATED CONNECTIONS -->
 - ← Incoming [Agent / worker unit](agent.md): **source discovery** — Assigned builder worker
 - Outgoing → [File, folder and project builder](rollup.md): **pseudocode → summary** — Bottom-up from child records
 - ← Incoming [Hybrid RAG / graph / search](retrieval.md): **source reference** — Targeted source check if results insufficient
+<!-- END GENERATED CONNECTIONS -->
 
 ## Runtime question graph (contract, not implementation)
 1. Is current, scoped input complete? (Source snapshot, blocks, language, parser, exact span) If no, exact targeted question; retrieve current canonical record before new model call.

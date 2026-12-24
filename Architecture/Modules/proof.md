@@ -12,12 +12,14 @@ Separate source, build, runtime and device evidence. Pilot: small folder, condit
 - Tools / permissions: Separate QA worker only for authorized test; board receives evidence reference
 
 ## Connections
+
+<!-- BEGIN GENERATED CONNECTIONS -->
 - ← Incoming [Decision cycle / CoALA](runtime.md): **operation result** — Verifiable feedback and stop reason
 - Outgoing → [Raven Memory Engine](memory.md): **lesson / fact** — Proven result; procedural only if approved
 - Outgoing → [CEO / local coordinator](ceo.md): **acceptance / blocker** — Summary and reference
 - Outgoing → [Budget and tool authority](budget.md): **reconciliation** — Verified consumption, released remainder
-
 - Outgoing → [Decision cycle / CoALA](runtime.md): **verification feedback** — Observed acceptance or failure determines finish, bounded correction or stop
+<!-- END GENERATED CONNECTIONS -->
 
 ## Runtime question graph (contract, not implementation)
 1. Is current, scoped input complete? (Artifact, task acceptance, revision, test conditions) If no, exact targeted question; retrieve current canonical record before new model call.
@@ -31,7 +33,7 @@ Successful turn clip proves only its build/revision. Multiplayer is a distinct t
 ## Failure handling
 - Risk: Test passes for a different build/asset/client; false done.
 - Mitigation: Match revision, replay/log, acceptance criteria, missing evidence explicitly flagged.
-- OPEN / missing evidence: At the original design checkpoint there was no working builder prototype, PMB test or live runtime. Later isolated Pseudo Atlas converter/dictionary/controller (28), shared record contract (7), telemetry (8) and PMB helper (4) tests passed; end-to-end integration is still unverified.
+- OPEN / missing evidence: At the original design checkpoint there was no working builder prototype, PMB test or live runtime. Later isolated tests are recorded in [CONTINUE.md](../../CONTINUE.md); end-to-end integration is still unverified.
 
 ## Related sources
 - [Knowledge-Builder/Builder-Experiment.md](../../Knowledge-Builder/Builder-Experiment.md)

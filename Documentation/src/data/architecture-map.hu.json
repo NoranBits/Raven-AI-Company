@@ -129,10 +129,13 @@
       "Foglalás, elszámolás, maradék, stop",
       "Keretkezelő determinisztikus ledger; jogosultság külön gate",
       "Ismeretlen provider-usage, kettős foglalás, leállásban futó művelet.|Konzervatív limit, UNKNOWN jelölés, egyedi reservation ID, csak igazolt stop után felszabadítás.",
-      "A tényleges platformonkénti usage telemetry és minimális hasznos művelet költsége nincs igazolva.",
+      "Az izolált használati teszteket a CONTINUE.md dokumentálja; a tranzakciós elszámolás és az élő adapterek még nem igazoltak. A visszatesztelési példák minden regisztrált modult lefednek, de a teljes tesztkészlet nem futott le.",
       [
         "Organization/Recursive-Company-and-Budget.md",
-        "Organization/contracts/Control-Plane.md"
+        "Organization/contracts/Control-Plane.md",
+        "Organization/contracts/Budget-Ledger.json",
+        "Architecture/Usage-Telemetry-and-Adaptive-Budget.md",
+        "Architecture/Regression-Fixtures.json"
       ]
     ],
     [
@@ -181,7 +184,7 @@
       "builders",
       "⌘",
       "Helyi parser → strukturált JSON, forrástérkép, pszeudokód.",
-      "A Python AST és Tree-sitter C++/TypeScript/TSX konverter közös, kategorizált angol pszeudokód-szótárat használ (55 sablon) és külön nyelvi szótárakat, forráshivatkozásokkal. 28 helyi teszt sikeres. Forrás → szintaxis IR → JSON → természetes nyelvű pszeudokód; ismeretlen szintaxis jelölve, forrás érintetlen. Privát, rögzített References almodul; a teljes szemantikai és Raven-integráció még nyitott.",
+      "A Python AST és a Tree-sitter C++/TypeScript/TSX konverterek közös, kategorizált angol pszeudokód-szótárat és külön nyelvi szótárakat használnak. Az aktuális izolált teszteredmények a CONTINUE.md-ben vannak. Forrás → szintaxis IR → JSON → természetes nyelvű pszeudokód; az ismeretlen szintaxis jelölve marad, az eredeti forrást nem módosítjuk. Privát, rögzített References almodul; a mélyebb jelentés és a Raven futási integrációja nyitott.",
       "Példa: beolvassa a súlyt; ha hiányzik az adat, jelzi vagy fallbacket használ; a tényleges kód szerint követi a feltételeket. Nem talál ki Raven-formulát.",
       "Forrás snapshot, blokkok, nyelv, parser, pontos span",
       "Strukturált pseudocode record + evidence + status",
@@ -276,7 +279,7 @@
       [
         "Knowledge-Builder/Acquisition-and-RAG.md",
         "Knowledge-Builder/Question-Trees.md",
-        "Knowledge-Builder/01-Hibrid-memoria-es-RAG.pdf",
+        "Knowledge-Builder/Hybrid-Memory-and-RAG.pdf",
         "Knowledge-Builder/Deterministic-Linguistic-Converter.md",
         "Knowledge-Builder/Temporal-Agent-Memory-Pattern.md"
       ]
@@ -294,11 +297,12 @@
       "Verified / failed / partial / unknown; tanulság és új kérdés",
       "Külön QA worker csak engedélyezett teszt; board csak bizonyítéklink",
       "Teszt sikeres, de más build/asset vagy kliens; téves done.|Egyező revízió, replay/napló, accepted criteria, hiány jelölése, nem hamis siker.",
-      "Pseudo Atlas: 28 izolált konverter-, szótár- és vezérlőteszt sikeres; PMB kódrekord: 4 izolált teszt sikeres. Teljes Raven memóriakapcsolat, editor- és runtime-integráció nincs.",
+      "Az aktuális izolált tesztek és integrációs hiányok a CONTINUE.md-ben találhatók. A visszatesztelési példák minden regisztrált modult lefednek. A teljes memória-, befogadó projekt- és élő futási integráció még nem igazolt.",
       [
         "Knowledge-Builder/Builder-Experiment.md",
         "Organization/examples/Movement-Dry-Run.json",
-        "DESIGN-HANDOFF.md"
+        "DESIGN-HANDOFF.md",
+        "Organization/contracts/Module-Status.json"
       ]
     ],
     [
@@ -353,7 +357,7 @@
       "builders",
       "◇",
       "Control Core · Pseudo Atlas · Memory Engine.",
-      "A 17 eredeti logikai szerep nem 17 külön futó program. A Raven vezérlője birtokolja a célokat és engedélyeket, a Pseudo Atlas source knowledge pipeline, a Memory Engine közös tárolás + retrieval; mindhárom verziózott adatszerződést használ. Saját standalone builder DB csak a saját scope vagy újraépíthető cache.",
+      "A logikai szerepek nem igényelnek egyenként külön folyamatot. A Raven vezérlő kezeli a célokat és jogosultságokat; a Pseudo Atlas a forrásismereti folyamat; a Memory Engine a közös tárolás és visszakeresés. Mindegyik verziózott szerződést használ. Az önálló builder-adatbázis csak saját hatókörű vagy újraépíthető gyorsítótár lehet.",
       "A builder PS/JSON rekordot ad; a Memory Engine importál, a kieső információt a vezérlő célzottan kéri vissza.",
       "Cél, source snapshot, séma, jogosultság, keret",
       "Tiszta modulhatár, adapter, kompatibilis rekordok",
@@ -421,7 +425,7 @@
       [
         "Architecture/License-Tier-and-Gate.md",
         "Architecture/License-Policy.json",
-        "Architecture/Raven-Licenc-Tierlista.pdf"
+        "Architecture/License-Tier-List.pdf"
       ]
     ]
   ],
@@ -625,6 +629,48 @@
       "Opcionális Crawl4AI HTTP alternatíva"
     ],
     [
+      "boards",
+      "owner",
+      "döntés / küldetés állapota",
+      "Bizonyítékok, nyitott döntések és elért cél vissza a tulajdonosnak"
+    ],
+    [
+      "ceo",
+      "boards",
+      "igazolt összegzés",
+      "Hatókörhöz kötött eredmény és döntési kérdés vissza a testületnek"
+    ],
+    [
+      "workshop",
+      "ceo",
+      "feladatállapot / bizonyíték",
+      "Feladateredmény, konfliktus és ellenőrzőpont a koordinátornak"
+    ],
+    [
+      "agent",
+      "workshop",
+      "eredmény / ellenőrzőpont",
+      "Hatókörhöz kötött eredmény, hiba, fogyasztás és bizonyíték"
+    ],
+    [
+      "agent",
+      "devices",
+      "képesség / foglalás kérése",
+      "Csak szükséges ellenőrzött eszköz és kizárólagos erőforrás; hiánynál tiltás"
+    ],
+    [
+      "proof",
+      "runtime",
+      "ellenőrzési visszajelzés",
+      "Elfogadás vagy hiba alapján lezárás, korlátos javítás vagy megállás"
+    ],
+    [
+      "budget",
+      "owner",
+      "elszámolás / döntés",
+      "Igazolt gyökérkeret, ismeretlen fogyasztás és valódi keretdöntés"
+    ],
+    [
       "components",
       "structure",
       "control core",
@@ -695,48 +741,6 @@
       "acquire",
       "forrásfeltétel",
       "Csak engedélyezett felhasználás"
-    ],
-    [
-      "boards",
-      "owner",
-      "döntés / küldetés állapota",
-      "Bizonyítékok, nyitott döntések és elért cél vissza a tulajdonosnak"
-    ],
-    [
-      "ceo",
-      "boards",
-      "igazolt összegzés",
-      "Hatókörhöz kötött eredmény és döntési kérdés vissza a testületnek"
-    ],
-    [
-      "workshop",
-      "ceo",
-      "feladatállapot / bizonyíték",
-      "Feladateredmény, konfliktus és ellenőrzőpont a koordinátornak"
-    ],
-    [
-      "agent",
-      "workshop",
-      "eredmény / ellenőrzőpont",
-      "Hatókörhöz kötött eredmény, hiba, fogyasztás és bizonyíték"
-    ],
-    [
-      "agent",
-      "devices",
-      "képesség / foglalás kérése",
-      "Csak szükséges ellenőrzött eszköz és kizárólagos erőforrás; hiánynál tiltás"
-    ],
-    [
-      "proof",
-      "runtime",
-      "ellenőrzési visszajelzés",
-      "Elfogadás vagy hiba alapján lezárás, korlátos javítás vagy megállás"
-    ],
-    [
-      "budget",
-      "owner",
-      "elszámolás / döntés",
-      "Igazolt gyökérkeret, ismeretlen fogyasztás és valódi keretdöntés"
     ],
     [
       "workshop",

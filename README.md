@@ -7,8 +7,8 @@ Private, project-agnostic design repository. Raven's first potential host is the
 [![Raven AI Company – top-down architecture map](Architecture/Raven-Map.svg)](Architecture/README.md)
 
 ### 🧭 Visual and AI views
-- **[Docusaurus · primary local visual documentation](Documentation/README.md)** · 21 visual nodes, 58 connections, searchable local sources; Markdown/JSON remains authoritative.
-- **[AI-readable architecture index (MD)](Architecture/README.md)** · 17 modules, 40 connections, incoming/outgoing references, examples, question graph, risks and gaps.
+- **[Docusaurus · primary local visual documentation](Documentation/README.md)** · searchable local module sources; Markdown/JSON remains authoritative.
+- **[AI-readable architecture index (MD)](Architecture/README.md)** · generated module list and incoming/outgoing references, examples, question graph, risks and gaps.
 - **[Builder operating contract](Architecture/Builder-Operating-Contract.md)** · organizational and knowledge-builder pipelines, adapters, RAG, import and validation.
 - **[Canonical design handoff](DESIGN-HANDOFF.md)** · complete history, agreed principles and open questions.
 
@@ -22,13 +22,7 @@ Private, project-agnostic design repository. Raven's first potential host is the
 - [Project-independent entrypoint template](Architecture/Project-Entrypoint-Template.md) — for later host integration, with explicit approval.
 
 ### Explore a subsystem
-| Organization | Control | Builder | Knowledge |
-|---|---|---|---|
-| [Owner](Architecture/Modules/owner.md) | [CoALA / cycle](Architecture/Modules/runtime.md) | [Organization builder](Architecture/Modules/structure.md) | [Raven Memory Engine](Architecture/Modules/memory.md) |
-| [Boards](Architecture/Modules/boards.md) | [Budget and tool authority](Architecture/Modules/budget.md) | [Pseudocode](Architecture/Modules/pseudo.md) | [Hybrid RAG](Architecture/Modules/retrieval.md) |
-| [CEO](Architecture/Modules/ceo.md) | [Execution devices](Architecture/Modules/devices.md) | [Folder rollup](Architecture/Modules/rollup.md) | [Vector index](Architecture/Modules/vector.md) |
-| [Workshop](Architecture/Modules/workshop.md) | [Evidence and QA](Architecture/Modules/proof.md) | [Documentation and crawler](Architecture/Modules/acquire.md) | [Categories and formats](Knowledge-Builder/Memory-Formats-and-Categories.md) |
-| [Agent / worker](Architecture/Modules/agent.md) | [Question trees](Knowledge-Builder/Question-Trees.md) | [Adapter builder](Architecture/Modules/adapter.md) | [Memory forks](Knowledge-Builder/Memory-Fork-Comparison.md) |
+[Generated architecture module index](Architecture/README.md) · [Module onboarding template](Architecture/Module-Onboarding.md)
 
 > Owner-approved design, not operational authorization. The HTML/MD describe the system, and do not dispatch agents, run models, change other repositories or install anything. All example flows are hypothetical, not tested Raven behavior. ElizaOS and RSS are deferred extras, not dependencies.
 
@@ -63,7 +57,7 @@ Owner-approved read-only inventory → small source sample → pseudocode and hi
 ## Pinned source references
 - [Pinned components and source references](References/README.md): pinned source references only (Crawl4AI v0.9.6). No installation or execution.
 
-- [Pseudo Atlas](References/Pseudo-Atlas) — own private deterministic language converter submodule (Python, C++ and TypeScript/TSX; shared and per-language natural-language pseudocode dictionaries, bounded onboarding controller, JSON and source map; 34 local tests passed; full Raven integration not yet implemented).
+- [Pseudo Atlas](References/Pseudo-Atlas) — own private deterministic language converter submodule (Python, C++ and TypeScript/TSX; shared and per-language natural-language pseudocode dictionaries, bounded onboarding controller, JSON and source map; isolated tests and current status in [CONTINUE.md](CONTINUE.md); full Raven integration not yet implemented).
 
 
 ## Usage and adaptive budget

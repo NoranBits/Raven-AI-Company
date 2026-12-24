@@ -12,9 +12,12 @@ Manifest, lockfile, engine/API version → official URL → scope/robots → cac
 - Tools / permissions: Documentation worker reads public sources; does not send private projects to crawler services
 
 ## Connections
+
+<!-- BEGIN GENERATED CONNECTIONS -->
 - ← Incoming [File, folder and project builder](rollup.md): **version / docs need** — Manifests and relevant documentation
 - Outgoing → [File, folder and project builder](rollup.md): **docs evidence** — Versioned documentation edge; optional crawler
 - ← Incoming [Adapter builder / integration](adapter.md): **docs adapter** — Optional Crawl4AI HTTP alternative
+<!-- END GENERATED CONNECTIONS -->
 
 ## Runtime question graph (contract, not implementation)
 1. Is current, scoped input complete? (Technology/version, public URL, depth/page/time limit) If no, exact targeted question; retrieve current canonical record before new model call.

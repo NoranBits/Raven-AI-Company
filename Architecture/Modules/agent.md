@@ -14,16 +14,17 @@ Each task receives a generated [least-privilege capability grant](../Capability-
 - Tools / permissions: Only authorized file/search/Editor APIs; no automatic access
 
 ## Connections
+
+<!-- BEGIN GENERATED CONNECTIONS -->
 - ← Incoming [Workshop / shared backbone](workshop.md): **task / result** — Scoped record and evidence; bidirectional
 - Outgoing → [Organization builder](structure.md): **new subunit** — Optional recursion if subtask warrants it
 - ← Incoming [Budget and tool authority](budget.md): **before action** — Budget and permission gate; not a new quota
 - Outgoing → [Decision cycle / CoALA](runtime.md): **decision cycle** — Action state, checkpoint, stop
 - ← Incoming [Execution devices and platforms](devices.md): **execution capability** — Verified platform and session only
-- Outgoing → [Pseudo Atlas / pseudocode builder](pseudo.md): **source discovery** — Assigned builder worker
-
+- Outgoing → [Pseudo Atlas / code interpretation](pseudo.md): **source discovery** — Assigned builder worker
 - Outgoing → [Workshop / shared backbone](workshop.md): **result / checkpoint** — Submit scoped result, failure, actual usage and evidence without duplicating memory
-
 - Outgoing → [Execution devices and platforms](devices.md): **capability / lease request** — Request only needed verified device, tool and exclusive resource; deny if unavailable
+<!-- END GENERATED CONNECTIONS -->
 
 ## Runtime question graph (contract, not implementation)
 1. Is current, scoped input complete? (Goal, scope, concrete acceptance, budget) If no, exact targeted question; retrieve current canonical record before new model call.

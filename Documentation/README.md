@@ -1,6 +1,6 @@
 # Raven AI Company · Docusaurus
 
-Local visual documentation. Generates a disposable searchable projection from the existing authoritative Markdown/JSON without changing them. The original visual style, colors, icons and arrows remain. The 21 visual nodes and 58 connections represent the extended design map: 17 logical modules and 40 core edges plus four cross-cutting annotations and 18 extra edges, not a running Raven implementation.
+Local visual documentation. Generates a disposable searchable projection from the existing authoritative Markdown/JSON without changing them. The original visual style, colors, icons and arrows remain. The extended design map is generated from the core graph and cross-cutting annotations, not a running Raven implementation.
 
 ## Launch (Windows / Linux)
 
@@ -19,9 +19,9 @@ The `build` folder is a standalone static edition. Serve without Node/npm from `
 ## Sources and language
 
 - Original Markdown/JSON, SVGs and English visual PDFs are taken from the local checkout. Source library and search work locally.
-- `src/data/architecture-map.json` is the English visual projection, not a new canonical memory store. Stable node IDs refer to source contracts. The 17 core node rows and 40 core edges must match `Architecture/Architecture-Graph.json` exactly. Extend only the visual-only nodes/edges here; regenerate or synchronize the core rows from the canonical core graph after source-contract changes. Validate this invariant before building; the Hungarian projection is optional display text.
-- English is the canonical documentation and default interface. The optional [Hungarian visual map](http://127.0.0.1:3000/hu/) uses a separately stored language data set; module reference pages and canonical Markdown remain English. There is no duplicate Hungarian AI instruction set.
-- Generated output is ignored in Git and rebuilt from sources; historical Hungarian HTML/PDFs are preserved in Archive.
+- [Module onboarding](../Architecture/Module-Onboarding.md): the canonical graph and visual-only extras define topology once; the optional translation overlay contains display text only. `architecture-map.json` and `architecture-map.hu.json` are generated, never edited by hand. Docusaurus and the Connection Atlas use the same generator. Counts are calculated from the data.
+- English is the canonical documentation and default interface. Alternative display layers are non-authoritative.
+- Disposable build output is ignored in Git. Committed generated views are replaced in place; Git history preserves prior revisions without new archive copies. Existing historical HTML/PDFs remain in Archive.
 
 [Docusaurus documentation](https://docusaurus.io/docs)
 
@@ -30,4 +30,4 @@ The `build` folder is a standalone static edition. Serve without Node/npm from `
 
 ### Refresh the generated Atlas
 
-Run `python Documentation/scripts/generate_connection_atlas.py` from the repository root (Python 3 and Graphviz `dot`). It reads the exact committed Git revision, verifies the core/visual relationships and generates only `Documentation/Visual/` output. No LLM, memory engine, agent, or Raven runtime is invoked. The dedicated workflow refreshes it after approved public default-branch source changes; private repository CI is deliberately skipped to avoid automatic Actions-minute spending. For private work, regenerate locally after source changes and commit the derived visual output if desired. Neither path publishes the repository or changes canonical contracts.
+Run `python Documentation/scripts/generate_module_views.py` to refresh generated Markdown and visual maps; use `--check` to verify consistency. Then commit canonical and generated updates together. Run `python Documentation/scripts/generate_connection_atlas.py` from the repository root (Python 3 and Graphviz `dot`). It reads the exact committed Git revision, verifies the core/visual relationships and generates only `Documentation/Visual/` output. No LLM, memory engine, agent, or Raven runtime is invoked. The dedicated workflow refreshes it after approved public default-branch source changes; private repository CI is deliberately skipped to avoid automatic Actions-minute spending. For private work, regenerate locally after source changes and commit the derived visual output if desired. Neither path publishes the repository or changes canonical contracts.

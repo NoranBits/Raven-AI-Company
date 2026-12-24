@@ -35,6 +35,20 @@
       "post_memory": "ONE_CANONICAL_RAVEN_MEMORY_ENGINE",
       "on_post_cutover_unavailable": "BLOCK_DEPENDENT_MUTATIONS_NO_FALLBACK_DB",
       "pre_ledger": "CONSERVATIVE_SINGLE_EXECUTOR_WITHIN_OWNER_CAP_NO_CLAIM_OF_RUNTIME_ENFORCEMENT"
+    },
+    "change_maintenance": {
+      "contract": "Architecture/Generation-State-and-Handoff.md#change-driven-maintenance",
+      "trigger": "AUTHORIZED_CHANGE_OR_DETECTED_DRIFT",
+      "affected_only": true,
+      "retain_last_accepted_on_failure": true,
+      "no_automatic_upgrade": true,
+      "notice_versions": "DEPENDENCY_REGISTRY_NOT_THIRD_PARTY_NOTICES"
+    },
+    "module_onboarding": {
+      "contract": "Architecture/Module-Onboarding.md",
+      "generator": "Documentation/scripts/generate_module_views.py",
+      "canonical_graph": "Architecture/Architecture-Graph.json",
+      "check": "python Documentation/scripts/generate_module_views.py --check"
     }
   },
   "nodes": [
@@ -76,7 +90,8 @@
         "devices.select_capability",
         "adapter.verify_registration",
         "adapter.missing_license"
-      ]
+      ],
+      "display_title": "Discovery & scope"
     },
     {
       "id": "G1_shared",
@@ -126,7 +141,8 @@
         "proof.running_not_verified",
         "proof.verified_not_running",
         "proof.dependency_changed"
-      ]
+      ],
+      "display_title": "Canonical records"
     },
     {
       "id": "G2_memory",
@@ -176,7 +192,8 @@
         "memory.process_restart",
         "memory.concurrent_version_write",
         "memory.bootstrap_cutover_replay"
-      ]
+      ],
+      "display_title": "Memory Engine"
     },
     {
       "id": "G3_search",
@@ -219,7 +236,8 @@
         "retrieval.stale_scope_filter",
         "vector.dimension_match",
         "vector.dimension_mismatch"
-      ]
+      ],
+      "display_title": "Hybrid retrieval"
     },
     {
       "id": "G4_atlas",
@@ -271,8 +289,10 @@
         "pseudo.unknown_construct",
         "rollup.incremental_change",
         "rollup.unresolved_edge",
-        "pseudo.canonical_import_identity"
-      ]
+        "pseudo.canonical_import_identity",
+        "adapter.version_only_notice_stable"
+      ],
+      "display_title": "Pseudo Atlas & knowledge"
     },
     {
       "id": "G5_control",
@@ -365,7 +385,8 @@
         "proof.running_not_verified",
         "proof.verified_not_running",
         "proof.dependency_changed"
-      ]
+      ],
+      "display_title": "Control Core & budgets"
     },
     {
       "id": "G6_integrate",
@@ -418,8 +439,10 @@
         "runtime.resume_verified_generation",
         "proof.running_not_verified",
         "proof.verified_not_running",
-        "proof.dependency_changed"
-      ]
+        "proof.dependency_changed",
+        "proof.unreviewed_dependency_blocked"
+      ],
+      "display_title": "Integrated Raven"
     },
     {
       "id": "G7_attach",
@@ -458,7 +481,8 @@
         "adapter.verify_registration",
         "adapter.missing_license",
         "owner.host_attachment_preserves_scope"
-      ]
+      ],
+      "display_title": "Host attachment"
     }
   ],
   "fixture_catalog": "Architecture/Regression-Fixtures.json"

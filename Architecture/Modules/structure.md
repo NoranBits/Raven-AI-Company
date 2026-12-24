@@ -12,11 +12,14 @@ Agent builder: role, skill, prompt, I/O, tool and stop contract. CEO builder: de
 - Tools / permissions: Canonical role/skill memory, parent coordination; no inherited tool authority
 
 ## Connections
+
+<!-- BEGIN GENERATED CONNECTIONS -->
 - ← Incoming [Agent / worker unit](agent.md): **new subunit** — Optional recursion if subtask warrants it
 - Outgoing → [Strategic and technical boards](boards.md): **new scope / board** — Optional return to same organizational pattern
 - Outgoing → [CEO / local coordinator](ceo.md): **contract** — Narrow role and task; configurable unit count
 - ← Incoming [Raven Memory Engine](memory.md): **role / skill record** — Agent/board builder reuses proven contracts
 - Outgoing → [Adapter builder / integration](adapter.md): **capability contract** — Builder plans integration and checks adapter
+<!-- END GENERATED CONNECTIONS -->
 
 ## Runtime question graph (contract, not implementation)
 1. Is current, scoped input complete? (Owner goal, proven role/skill contract, available budget) If no, exact targeted question; retrieve current canonical record before new model call.

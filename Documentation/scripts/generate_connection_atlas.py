@@ -1,6 +1,7 @@
 """Build the offline Connection Atlas from one immutable Git source revision."""
 import argparse, configparser, html, json, pathlib, posixpath, re, shutil, subprocess, tempfile
 from collections import defaultdict
+from generate_module_views import build_outputs, EN, HU
 ROOT=pathlib.Path(__file__).resolve().parents[2]
 def git(root,*args):
     return subprocess.check_output(["git","-C",str(root),*args])
@@ -14,13 +15,10 @@ def load_git(root):
         rows.append((mode,kind,sha,path.decode()))
     def read(path):
         return git(root,"show",revision+":"+path).decode("utf-8")
-    graph=json.loads(read("Documentation/src/data/architecture-map.json"))
-    core=json.loads(read("Architecture/Architecture-Graph.json"))
-    hu=json.loads(read("Documentation/src/data/architecture-map.hu.json"))
-    visual={n[0]:n for n in graph["data"]}
-    assert all(visual.get(n[0])==n for n in core["data"]),"Core/visual node mismatch"
-    assert all(e in graph["edges"] for e in core["edges"]),"Core/visual edge mismatch"
-    assert [e[:2] for e in graph["edges"]]==[e[:2] for e in hu["edges"]],"Language projection edge mismatch"
+    paths={x[3] for x in rows}
+    projected,_=build_outputs(read,lambda path:path in paths or any(p.startswith(path+'/') for p in paths))
+    graph=json.loads(projected[EN])
+    hu=json.loads(projected[HU])
     config=configparser.ConfigParser();config.read_string(read(".gitmodules"))
     repos={}
     for section in config.sections():
@@ -31,7 +29,7 @@ def load_git(root):
     for mode,kind,sha,path in rows:
         if kind!="blob" or path.startswith(("Archive/","Documentation/Visual/","Documentation/src/data/")) or path.endswith((".hu.json","package-lock.json")):continue
         if path.endswith((".md",".json")) or path in ("LICENSE","NOTICE","THIRD_PARTY_NOTICES"):
-            docs[path]=read(path)
+            docs[path]=projected[path] if path in projected else read(path)
     return {"revision":revision,"docs":docs,"graph":graph,"plan":json.loads(read(".raven/generation-plan.json")),"sourcePaths":[x[3] for x in rows],"pins":[{"path":path,"sha":sha,"repo":repos.get(path,"")} for mode,kind,sha,path in rows if mode=="160000"]}
 def render(d,p):
     nodes=d['graph']['data']; edges=d['graph']['edges']; gates=d['plan']['nodes']; docs=d['docs']; src=set(d['sourcePaths'])
@@ -56,9 +54,9 @@ def render(d,p):
     (p/'modules.dot').write_text('\n'.join(g),encoding='utf-8')
     gatecolors={'DESIGN':'#f9b561','PARTIAL_TESTED':'#5bcfc3','NOT_INSTALLED':'#8893aa'}
     g=['digraph Gates {',base,'rankdir=LR; labelloc=t; label="GENERATION GATES  /  DEPENDENCY ORDER"; fontsize=23;']
-    titles=['Discovery & scope','Canonical records','Memory Engine','Hybrid retrieval','Pseudo Atlas & knowledge','Control Core & budgets','Integrated Raven','Host attachment']
+    titles=[n.get('display_title', n['id'].replace('_',' ')) for n in gates]
     for i,n in enumerate(gates):
-     g.append(f'{n["id"]} [label={q("G"+str(i)+"  "+titles[i]+"\n"+n["state"].replace("_"," ")+"\n"+str(len(n["contracts"]))+" linked contracts")}, color={q(gatecolors[n["state"]])}, URL={q("#gate="+n["id"])}];')
+     g.append(f'{n["id"]} [label={q("G"+str(i)+"  "+titles[i]+"\n"+n["state"].replace("_"," ")+"\n"+str(len(n["contracts"]))+" linked contracts")}, color={q(gatecolors.get(n["state"],"#8893aa"))}, URL={q("#gate="+n["id"])}];')
      for parent in n['depends_on']:g.append(f'{parent} -> {n["id"]};')
     g.append('}')
     (p/'gates.dot').write_text('\n'.join(g),encoding='utf-8')

@@ -12,10 +12,13 @@ Inspect target, obtain official API/MCP docs, define input/output contract. Sele
 - Tools / permissions: Designated integration worker only after approved installation/write
 
 ## Connections
+
+<!-- BEGIN GENERATED CONNECTIONS -->
 - ← Incoming [Organization builder](structure.md): **capability contract** — Builder plans integration and checks adapter
 - Outgoing → [Raven Memory Engine](memory.md): **validated import** — Authorized idempotent adapter
 - Outgoing → [Vector index / alternative database](vector.md): **index capability** — Optional index replacement for measured gap
 - Outgoing → [Documentation builder / crawler](acquire.md): **docs adapter** — Optional Crawl4AI HTTP alternative
+<!-- END GENERATED CONNECTIONS -->
 
 ## Runtime question graph (contract, not implementation)
 1. Is current, scoped input complete? (Scope, capability inventory, API version, rule, test fixture) If no, exact targeted question; retrieve current canonical record before new model call.

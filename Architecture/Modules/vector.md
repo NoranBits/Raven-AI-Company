@@ -12,9 +12,12 @@ Convert source text and queries to vectors using the same model, retrieve simila
 - Tools / permissions: Embedding/index adapter; query from retrieval worker, scope filtering
 
 ## Connections
+
+<!-- BEGIN GENERATED CONNECTIONS -->
 - ← Incoming [Adapter builder / integration](adapter.md): **index capability** — Optional index replacement for measured gap
 - ← Incoming [Raven Memory Engine](memory.md): **record + embedding** — One canonical ID; rebuildable derived index
 - Outgoing → [Hybrid RAG / graph / search](retrieval.md): **nearby record ID** — Semantic search, scope and current version
+<!-- END GENERATED CONNECTIONS -->
 
 ## Runtime question graph (contract, not implementation)
 1. Is current, scoped input complete? (Text/pseudocode, embedding model version, record ID) If no, exact targeted question; retrieve current canonical record before new model call.

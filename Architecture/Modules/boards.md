@@ -12,14 +12,15 @@ Strategic board: goals, priorities, resources. Technical board: dependencies, te
 - Tools / permissions: Scoped shared memory and coordination; does not reread every file
 
 ## Connections
+
+<!-- BEGIN GENERATED CONNECTIONS -->
 - ← Incoming [Owner](owner.md): **goal, mandate** — Required goal and authority; return: decision point
 - Outgoing → [CEO / local coordinator](ceo.md): **priority, focus** — Technical boundary → local task; return: summary
 - ← Incoming [Organization builder](structure.md): **new scope / board** — Optional return to same organizational pattern
 - ← Incoming [Budget and tool authority](budget.md): **reservation** — Budget downward, verified remainder upward
-
 - Outgoing → [Owner](owner.md): **decision / mission status** — Evidence, unresolved decisions and achieved goal return to the human owner
-
 - ← Incoming [CEO / local coordinator](ceo.md): **verified summary** — Scoped result and conflict/decision request return to the board
+<!-- END GENERATED CONNECTIONS -->
 
 ## Runtime question graph (contract, not implementation)
 1. Is current, scoped input complete? (Goal, verified summaries, remaining budget) If no, exact targeted question; retrieve current canonical record before new model call.
