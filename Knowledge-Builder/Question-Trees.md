@@ -34,6 +34,18 @@ A user goal creates one root question, e.g. "Why does a specific behavior change
 4. Each unresolved question may fan out only into distinct, evidence-producing child questions. Traverse only the relevant graph neighborhood. Reserve child budget, avoid repeating a visited question on the same revision, do not send whole context to each branch. Independent approved research can continue if one branch blocks; dependencies wait.
 5. On answer, record result and evidence tier; merge upward. If evidence conflicts, add ONE targeted check or mark conflict; never endlessly retry. Stop on no new evidence, budget limit, missing permission, or sufficient verified answer. Ask the human only for an unresolved design decision, access or approval.
 
+### Context-driven branch expansion
+
+The same inquiry pattern applies to an existing or proposed agent, board, workshop, component, adapter, or builder improvement; roles and model vendors are not fixed specializations. New evidence selects the next applicable question:
+
+- What is the desired responsibility, expected output and acceptance evidence? Does an existing capability cover it without duplication?
+- What inputs, tools, data and host capabilities are actually available and verified? What is missing or uncertain?
+- Is creating or changing this logical unit within the accepted mandate, capability grant, budget and stop conditions? Is actual agent dispatch separately authorized and supported?
+- If allowed, what is the smallest reversible implementation or configuration, and how can a positive and negative fixture verify it? If not, reuse an authorized alternative, defer, or request the missing decision.
+- Record verified results, failures, avoided approaches and remaining gaps. A builder or prompt improvement is a versioned candidate, tested against independent acceptance criteria before approved promotion; it cannot change authority or permission rules by itself.
+
+Reuse prior confirmed answers only where their context and revision still apply. Generate child questions only for new evidence gaps; stop repeated, unsupported or unauthorized branches. This applies the existing record and budget contracts, not an additional question system.
+
 ## Record fields
 Question_ID | Parent_Question_ID | Linked_Record_ID | Revision | Question_Text | Purpose | Needed_Evidence | Search_Scope | Status (OPEN/ANSWERED/UNKNOWN/CONFLICT/BLOCKED/STALE) | Answer_Summary | Evidence_Refs | Result_Kind | Reserved_Budget | Next_Question_or_Stop.
 
