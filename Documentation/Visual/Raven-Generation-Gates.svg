@@ -58,11 +58,11 @@
 <!-- G4_atlas -->
 <g id="node5" class="node">
 <title>G4_atlas</title>
-<g id="a_node5"><a xlink:href="#gate=G4_atlas" xlink:title="G4 &#160;Pseudo Atlas &amp; knowledge\nPARTIAL TESTED\n4 linked contracts">
+<g id="a_node5"><a xlink:href="#gate=G4_atlas" xlink:title="G4 &#160;Pseudo Atlas &amp; knowledge\nPARTIAL TESTED\n6 linked contracts">
 <path fill="#192335" stroke="#5bcfc3" stroke-width="1.6" d="M592,-54C592,-54 425,-54 425,-54 419,-54 413,-48 413,-42 413,-42 413,-12 413,-12 413,-6 419,0 425,0 425,0 592,0 592,0 598,0 604,-6 604,-12 604,-12 604,-42 604,-42 604,-48 598,-54 592,-54"/>
 <text text-anchor="middle" x="508.5" y="-36.2" font-family="DejaVu Sans" font-size="11.00" fill="#eef4ff">G4 &#160;Pseudo Atlas &amp; knowledge</text>
 <text text-anchor="middle" x="508.5" y="-24.2" font-family="DejaVu Sans" font-size="11.00" fill="#eef4ff">PARTIAL TESTED</text>
-<text text-anchor="middle" x="508.5" y="-12.2" font-family="DejaVu Sans" font-size="11.00" fill="#eef4ff">4 linked contracts</text>
+<text text-anchor="middle" x="508.5" y="-12.2" font-family="DejaVu Sans" font-size="11.00" fill="#eef4ff">6 linked contracts</text>
 </a>
 </g>
 </g>
