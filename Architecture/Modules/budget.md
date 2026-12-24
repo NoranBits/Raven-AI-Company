@@ -14,11 +14,11 @@ The parent reserves its own cost and reserve before allocating to children. Toke
 ## Connections
 
 <!-- BEGIN GENERATED CONNECTIONS -->
-- ← Incoming [Owner](owner.md): **finite budget** — Total cap and authority
+- ← Incoming [Ultimate authority](owner.md): **finite budget** — Total cap and authority
 - Outgoing → [Strategic and technical boards](boards.md): **reservation** — Budget downward, verified remainder upward
 - Outgoing → [Agent / worker unit](agent.md): **before action** — Budget and permission gate; not a new quota
 - ← Incoming [Evidence, QA and pilot](proof.md): **reconciliation** — Verified consumption, released remainder
-- Outgoing → [Owner](owner.md): **accounting / decision** — Return verified root balance, unknown usage and any genuine budget decision
+- Outgoing → [Ultimate authority](owner.md): **accounting / decision** — Return verified root balance, unknown usage and any genuine budget decision
 <!-- END GENERATED CONNECTIONS -->
 
 ## Runtime question graph (contract, not implementation)

@@ -13,7 +13,7 @@ The recursive company determines **who owns and delegates work**, its scope and 
 | Procedural | Role instructions, known skills/workflows, tool adapters and decision policy; base model has its own learned capabilities | Approved versioned Markdown/structured contract and trusted runtime rules; separate candidates from published skills, no automatic modification of authority |
 | Operational (Raven addition) | Task graph, leases, budgets, owner permission references, events, stop state, revision, accepted result | Deterministic canonical control plane, exact queries/transactions; not approximate semantic memory |
 
-One shared truth with local filtered views, PMB candidate adapter plus canonical metadata only if required. [Memory formats](../Knowledge-Builder/Memory-Formats-and-Categories.md) define storage and views; [NPC-memory comparison](../Knowledge-Builder/Memory-Fork-Comparison.md) is a practical reference. Procedure retrieval never overrides active authority or grants access.
+One canonical Raven Memory Engine with selected local SurrealDB and filtered views; PMB components are optional audited references, not a second store. [Memory formats](../Knowledge-Builder/Memory-Formats-and-Categories.md) define storage and views; [NPC-memory comparison](../Knowledge-Builder/Memory-Fork-Comparison.md) is a practical reference. Procedure retrieval never overrides active authority or grants access.
 
 ## 3. Action space (paper §§4.2–4.5, 6)
 Define what each role may do; role + scope + authorization + resource checks gate every action.

@@ -3,17 +3,17 @@
     [
       "owner",
       "01",
-      "Owner",
+      "Ultimate authority",
       "governance",
       "◆",
-      "The source of the goal and actual decision authority.",
-      "The owner defines the desired outcome and budget. The Owner Agent represents them on the strategic board but cannot grant itself new permissions.",
-      "“The retargeted turn animation must work correctly, with verifiable evidence.” The owner authorizes investigation rather than writing C++.",
+      "Actual human owner at the outer boundary; operational authority is explicitly transferable.",
+      "The human defines the goal, budget and reserved decisions. A designated authority holder can take over scoped decisions and represent the mandate on a leadership board; no self-granted authority.",
+      "The human approves a bounded goal and priority policy, then transfers covered decision authority to a designated board representative.",
       "Goal, budget, approval boundaries",
       "Owner goal record and priority",
-      "Owner Agent: retrieve goals and decisions; no direct developer tools",
+      "Authority holder: scoped decision and mandate records; no automatic execution tools",
       "Unclear intent or desired outcome.|Ask for one precise acceptance criterion; do not infer new authority.",
-      "The board's exact membership and mandate remain adjustable.",
+      "Mandate transfer, expiry, revocation and scoped authority validation remain to be implemented.",
       [
         "Organization/Owner-Agent-and-Strategic-Board.md",
         "Organization/Recursive-Company-and-Budget.md"

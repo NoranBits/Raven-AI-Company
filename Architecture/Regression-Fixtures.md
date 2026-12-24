@@ -6,6 +6,8 @@
 
 | Example | Positive feedback |
 |---|---|
+| Explicit scoped authority transfer to eligible holder | Covered priority decisions allowed without repeated human approval; no new execution permission. |
+| Revoked mandate or attempted widening | Block decision; no unauthorized successor or additional budget. |
 | Owner cap 20,000; own use 1,000, child reserves 6,000 + 8,000, protected reserve 2,000 | Unallocated 3,000; total still 20,000. |
 | Nested child spends 800; grandchild spends 2,000; child cap 6,000 | Child settles 2,800 and returns 3,200; root remains 20,000. |
 | Provider usage missing while call is stopping | 600-unit hold remains; actual usage UNKNOWN, no release. |

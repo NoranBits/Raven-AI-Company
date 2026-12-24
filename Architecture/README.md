@@ -8,7 +8,7 @@ Design-only snapshot. **Markdown is the AI-readable design contract; Docusaurus 
 
 ## 01 · Organizational hierarchy
 
-- [01 Owner](Modules/owner.md) – The source of the goal and actual decision authority.
+- [01 Ultimate authority](Modules/owner.md) – Actual human owner at the outer boundary; operational authority is explicitly transferable.
 - [02 Strategic and technical boards](Modules/boards.md) – Brings together owner and technical perspectives.
 - [03 CEO / local coordinator](Modules/ceo.md) – Turns the desired outcome into independent work packages.
 - [04 Workshop / shared backbone](Modules/workshop.md) – One shared workspace, multiple permission-scoped views.
@@ -39,14 +39,14 @@ Design-only snapshot. **Markdown is the AI-readable design contract; Docusaurus 
 
 | From | To | Relation | Meaning |
 |---|---|---|---|
-| [Owner](Modules/owner.md) | [Strategic and technical boards](Modules/boards.md) | goal, mandate | Required goal and authority; return: decision point |
+| [Ultimate authority](Modules/owner.md) | [Strategic and technical boards](Modules/boards.md) | goal, mandate | Required goal and authority; return: decision point |
 | [Strategic and technical boards](Modules/boards.md) | [CEO / local coordinator](Modules/ceo.md) | priority, focus | Technical boundary → local task; return: summary |
 | [CEO / local coordinator](Modules/ceo.md) | [Workshop / shared backbone](Modules/workshop.md) | task contract | Assignment, state, evidence; return: status |
 | [Workshop / shared backbone](Modules/workshop.md) | [Agent / worker unit](Modules/agent.md) | task / result | Scoped record and evidence; bidirectional |
 | [Agent / worker unit](Modules/agent.md) | [Organization builder](Modules/structure.md) | new subunit | Optional recursion if subtask warrants it |
 | [Organization builder](Modules/structure.md) | [Strategic and technical boards](Modules/boards.md) | new scope / board | Optional return to same organizational pattern |
 | [Organization builder](Modules/structure.md) | [CEO / local coordinator](Modules/ceo.md) | contract | Narrow role and task; configurable unit count |
-| [Owner](Modules/owner.md) | [Budget and tool authority](Modules/budget.md) | finite budget | Total cap and authority |
+| [Ultimate authority](Modules/owner.md) | [Budget and tool authority](Modules/budget.md) | finite budget | Total cap and authority |
 | [Budget and tool authority](Modules/budget.md) | [Strategic and technical boards](Modules/boards.md) | reservation | Budget downward, verified remainder upward |
 | [Budget and tool authority](Modules/budget.md) | [Agent / worker unit](Modules/agent.md) | before action | Budget and permission gate; not a new quota |
 | [Agent / worker unit](Modules/agent.md) | [Decision cycle / CoALA](Modules/runtime.md) | decision cycle | Action state, checkpoint, stop |
@@ -72,13 +72,13 @@ Design-only snapshot. **Markdown is the AI-readable design contract; Docusaurus 
 | [Raven Memory Engine](Modules/memory.md) | [Vector index / alternative database](Modules/vector.md) | record + embedding | One canonical ID; rebuildable derived index |
 | [Vector index / alternative database](Modules/vector.md) | [Hybrid RAG / graph / search](Modules/retrieval.md) | nearby record ID | Semantic search, scope and current version |
 | [Adapter builder / integration](Modules/adapter.md) | [Documentation builder / crawler](Modules/acquire.md) | docs adapter | Optional Crawl4AI HTTP alternative |
-| [Strategic and technical boards](Modules/boards.md) | [Owner](Modules/owner.md) | decision / mission status | Evidence, unresolved decisions and achieved goal return to the human owner |
+| [Strategic and technical boards](Modules/boards.md) | [Ultimate authority](Modules/owner.md) | decision / mission status | Evidence, unresolved decisions and achieved goal return to the human owner |
 | [CEO / local coordinator](Modules/ceo.md) | [Strategic and technical boards](Modules/boards.md) | verified summary | Scoped result and conflict/decision request return to the board |
 | [Workshop / shared backbone](Modules/workshop.md) | [CEO / local coordinator](Modules/ceo.md) | task status / evidence | Return task outcomes, conflicts and checkpoint references to coordinator |
 | [Agent / worker unit](Modules/agent.md) | [Workshop / shared backbone](Modules/workshop.md) | result / checkpoint | Submit scoped result, failure, actual usage and evidence without duplicating memory |
 | [Agent / worker unit](Modules/agent.md) | [Execution devices and platforms](Modules/devices.md) | capability / lease request | Request only needed verified device, tool and exclusive resource; deny if unavailable |
 | [Evidence, QA and pilot](Modules/proof.md) | [Decision cycle / CoALA](Modules/runtime.md) | verification feedback | Observed acceptance or failure determines finish, bounded correction or stop |
-| [Budget and tool authority](Modules/budget.md) | [Owner](Modules/owner.md) | accounting / decision | Return verified root balance, unknown usage and any genuine budget decision |
+| [Budget and tool authority](Modules/budget.md) | [Ultimate authority](Modules/owner.md) | accounting / decision | Return verified root balance, unknown usage and any genuine budget decision |
 
 <!-- END GENERATED MODULE INDEX -->
 

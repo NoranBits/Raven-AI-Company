@@ -1,9 +1,9 @@
-# Raven AI Company — design package v0.2
-2026-12-23 | **Proposal, not an installed system.**
+# Raven AI Company — organization
+**Design contract, not an installed system.**
 
 ## Getting started
-1. Open **Raven-AI-Company-Visual-Guide.pdf**. This historical visual guide describes the human goal, CEO, recursive units, task network, knowledge graph, local memory, devices and stops.
-2. Select an available, authorized AI agent, verify the actual checkout, and activate [the Raven bootstrap](../.raven/START.md) for a scoped goal. The historical CEO prompt **prompts/01-CEO-Bootstrap.md** starts with read-only discovery and a plan for approval.
+1. Open the [Raven AI Company Visual Guide](Raven-AI-Company-Visual-Guide.pdf) for a design overview. The [authority mandate](Owner-Agent-and-Strategic-Board.md), [recursive governance](Recursive-Company-and-Budget.md) and [current status](../CONTINUE.md) are authoritative.
+2. Select an available, authorized AI agent, verify the actual checkout, and activate [the Raven bootstrap](../.raven/START.md) for a scoped goal. The [CEO bootstrap](prompts/01-CEO-Bootstrap.md) begins with read-only discovery and a scoped plan.
 3. Do not start every AI at once. The CEO prepares the first task and an appropriate device/tool prompt.
 4. Run subsequent phases only within owner-approved scope. This package has no executable deployer and installs nothing.
 
@@ -18,4 +18,4 @@
 - Sources.md — existing Raven references, PMB documentation and uncertainties
 
 ## Agreed starting point
-The owner states the goal. The historical default coordinator was Copilot, with Codex able to take over by owner assignment and Ludus specialized in authorized Editor work. The current Raven design is agent/platform-independent. A device is not an agent: actions require verified capability and authority. Each node runs the same small workflow, branching only as needed. The initial system can operate through one local or manual coordination interface without continuous background AI. PMB-inspired memory integration, cross-device automation and exact cost retrieval remain unverified.
+The human sets the goal and ultimate authority boundary; a designated authority holder may lead covered decisions. Boards coordinate decisions, workshops expose shared work, and compatible authorized agents execute. Each unit branches only when needed. The selected local memory design is Raven Memory Engine backed by SurrealDB. See [current status](../CONTINUE.md) for proof and open gates.

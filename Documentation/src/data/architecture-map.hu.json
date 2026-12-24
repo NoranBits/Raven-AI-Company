@@ -3,17 +3,17 @@
     [
       "owner",
       "01",
-      "Tulajdonos",
+      "Végső döntési jogkör",
       "governance",
       "◆",
-      "A cél és a tényleges döntési jog forrása.",
-      "Te megadod az elérendő eredményt és a keretet. Az Owner Agent a stratégiai boardban képvisel, de nem adhat magának új engedélyt.",
-      "„A retargetelt forduló animáció legyen helyes, és legyen róla ellenőrizhető bizonyíték.” A tulajdonos engedélyezi a vizsgálatot, nem írja meg a C++-t.",
+      "A külső határon a tényleges emberi tulajdonos; a döntési mandátum kifejezetten átadható.",
+      "Az ember adja meg a célt, keretet és fenntartott döntéseket. A kijelölt jogosult átveheti a hatókörén belüli döntéseket és képviselheti a mandátumot a vezetői testületben; nem adhat magának jogosultságot.",
+      "Az ember jóváhagyja a korlátozott célt és prioritásokat, majd átadja az engedélyezett döntéseket egy kijelölt boardtagnak.",
       "Cél, keret, jóváhagyási határok",
       "Tulajdonosi célrekord, prioritás",
-      "Owner Agent: célok és döntések visszakeresése; nincs közvetlen fejlesztői tool",
+      "Döntéshozó: szűkített mandátum- és döntésrekordok; nincs automatikus végrehajtási eszköz",
       "Nem egyértelmű szándék vagy elvárt eredmény.|Kérjen egy pontos elfogadási kritériumot; ne következtessen új jogosultságra.",
-      "A board pontos felsőbb tagsága és mandátuma még alakítható.",
+      "A mandátumátadás, lejárat, visszavonás és ellenőrzés még megvalósítandó.",
       [
         "Organization/Owner-Agent-and-Strategic-Board.md",
         "Organization/Recursive-Company-and-Budget.md"

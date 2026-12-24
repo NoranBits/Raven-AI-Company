@@ -1,12 +1,12 @@
 # Local control plane and multiple machines (design)
 
 ## Roles are logical; devices are physical
-- Owner: approves goals, budget, important gates.
+- Ultimate authority: actual human owner at the outer boundary; a designated Authority holder may approve covered decisions under the [accepted authority mandate](../Owner-Agent-and-Strategic-Board.md#explicit-authority-transfer-and-succession).
 - Any compatible authorized agent, model or deterministic worker can assume Owner Agent, CEO, board, workshop, engineer, evaluator or worker roles according to capability, scope, evidence and budget. The same host may fill multiple logical roles; no role is permanently tied to Copilot, Codex, Claude, Dot, Ludus or other vendors. Specialized tools may be registered only for a proven capability and approved purpose. Human owner remains ultimate authority.
-- Desktop PC: heavy Unreal Editor/build/approved OBS; can also host the lightweight controller when running.
-- Laptop: documentation, source analysis, deterministic non-Editor tasks; may host a lightweight controller while online. Do not assume it can run Unreal comfortably.
-- Tablet/phone: owner dashboard and input/approvals. No need for heavy local workload.
-Actual connectivity, branch, device rights and capability routes are verified per task. Two agents on one PC still do not share Editor control.
+- Workstation: resource-intensive approved builds/tests or other verified tools; can host the lightweight controller.
+- Secondary computer: documentation, source analysis and light checks when suitable.
+- Tablet/phone: dashboard, input and decisions if supported.
+Actual device capabilities, connectivity, checkout and permissions are verified per task. Exclusive tool or resource control remains leased to one actor.
 
 ## Per-task capability grant
 [Least-privilege grant contract](../../Architecture/Capability-Grants.md): assign only required devices, file-read and file-write roots, exact tools and CLI argv, network destinations, task/project/revision and parent grant. Child grants cannot widen scope. Grant generation, narrowing, an isolated POSIX broker read/create boundary and independent regression harness are tested. Actual host enforcement, OS isolation, executable/MCP/network and leases remain implementation gates.
@@ -28,7 +28,7 @@ Source of truth = Git/current files and verified runtime evidence; semantic retr
 3. Prove the selected Raven Memory Engine with a non-sensitive Raven lesson, compare recall against current source in a fresh session. Test unrelated request should not retrieve it; mark actual benefit.
 4. Demonstrate a limited knowledge graph for one subsystem; test stale source detection after approved edit.
 5. Local controller dry-run with synthetic jobs, no real external agents. Check budget reservation, failed dependency, duplicate result, cancellation and offline device without any paid call.
-6. Only then add one verified agent/device pair, with explicit budget and gate. Demonstrate that PC offline pauses Editor jobs while laptop can complete independent authorized documentation. If this fails, remain in manual mode.
+6. Only then add one verified agent/device pair, with explicit budget and gate. Demonstrate that an offline device pauses its own jobs while another available device can complete independent authorized work. If this fails, remain in manual mode.
 
 No implementation, installation, billing, Editor action, publishing, or machine connection is authorized by this document.
 

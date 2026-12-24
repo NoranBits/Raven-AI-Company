@@ -30,7 +30,7 @@ Private, project-agnostic design repository. Raven's first potential host is the
 Private design repository for a project-agnostic, recursive AI organization and hierarchical semantic knowledge builder. Raven is the first proposed application, not a dependency.
 
 ## Start here
-- [Organization visual guide](Organization/Raven-AI-Company-Visual-Guide.pdf) — nine pages, human goal to bounded multi-machine agent network.
+- [Organization visual guide](Organization/Raven-AI-Company-Visual-Guide.pdf) — ultimate authority, delegated decisions and bounded agent network (design overview).
 - [Recursive board / CEO / workshop and multi-device refinement](Organization/Board-and-Workshop.md) · [visual guide](Organization/Board-Workshop-Recursive-Governance.pdf)
 - [Organization README](Organization/README.md) — company blueprint, prompts, contracts, dry run and sources.
 - [CEO bootstrap](Organization/prompts/01-CEO-Bootstrap.md) — use only in the intended environment when the owner is ready.

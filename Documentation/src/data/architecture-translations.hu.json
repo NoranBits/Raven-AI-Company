@@ -2,26 +2,26 @@
   "nodes": {
     "owner": {
       "source": [
-        "Owner",
-        "The source of the goal and actual decision authority.",
-        "The owner defines the desired outcome and budget. The Owner Agent represents them on the strategic board but cannot grant itself new permissions.",
-        "“The retargeted turn animation must work correctly, with verifiable evidence.” The owner authorizes investigation rather than writing C++.",
+        "Ultimate authority",
+        "Actual human owner at the outer boundary; operational authority is explicitly transferable.",
+        "The human defines the goal, budget and reserved decisions. A designated authority holder can take over scoped decisions and represent the mandate on a leadership board; no self-granted authority.",
+        "The human approves a bounded goal and priority policy, then transfers covered decision authority to a designated board representative.",
         "Goal, budget, approval boundaries",
         "Owner goal record and priority",
-        "Owner Agent: retrieve goals and decisions; no direct developer tools",
+        "Authority holder: scoped decision and mandate records; no automatic execution tools",
         "Unclear intent or desired outcome.|Ask for one precise acceptance criterion; do not infer new authority.",
-        "The board's exact membership and mandate remain adjustable."
+        "Mandate transfer, expiry, revocation and scoped authority validation remain to be implemented."
       ],
       "text": [
-        "Tulajdonos",
-        "A cél és a tényleges döntési jog forrása.",
-        "Te megadod az elérendő eredményt és a keretet. Az Owner Agent a stratégiai boardban képvisel, de nem adhat magának új engedélyt.",
-        "„A retargetelt forduló animáció legyen helyes, és legyen róla ellenőrizhető bizonyíték.” A tulajdonos engedélyezi a vizsgálatot, nem írja meg a C++-t.",
+        "Végső döntési jogkör",
+        "A külső határon a tényleges emberi tulajdonos; a döntési mandátum kifejezetten átadható.",
+        "Az ember adja meg a célt, keretet és fenntartott döntéseket. A kijelölt jogosult átveheti a hatókörén belüli döntéseket és képviselheti a mandátumot a vezetői testületben; nem adhat magának jogosultságot.",
+        "Az ember jóváhagyja a korlátozott célt és prioritásokat, majd átadja az engedélyezett döntéseket egy kijelölt boardtagnak.",
         "Cél, keret, jóváhagyási határok",
         "Tulajdonosi célrekord, prioritás",
-        "Owner Agent: célok és döntések visszakeresése; nincs közvetlen fejlesztői tool",
+        "Döntéshozó: szűkített mandátum- és döntésrekordok; nincs automatikus végrehajtási eszköz",
         "Nem egyértelmű szándék vagy elvárt eredmény.|Kérjen egy pontos elfogadási kritériumot; ne következtessen új jogosultságra.",
-        "A board pontos felsőbb tagsága és mandátuma még alakítható."
+        "A mandátumátadás, lejárat, visszavonás és ellenőrzés még megvalósítandó."
       ]
     },
     "boards": {

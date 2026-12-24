@@ -41,12 +41,12 @@
   "Filter connections": "Kapcsolatok szűrése",
   "All connections": "Minden kapcsolat",
   "05 · One goal across the company": "05 · Egy cél, végig a cégen",
-  "Hypothetical example: correctly integrate and verify the turn animation. Not an executed test.": "Elméleti példa: a forduló animáció helyes beillesztése és ellenőrzése. Nem ténylegesen lefuttatott teszt.",
   "Output: ": "Kimenet: ",
-  "Evidence returns to the CEO, decisions to the board, and results to the owner.": "A bizonyíték visszajut a CEO-hoz, a szükséges döntés a boardhoz, és a tulajdonos az eredményt kapja.",
   "06 · Original visual map": "06 · Eredeti vizuális térkép",
-  "Historical reference diagram.": "Korábbi, változatlan referenciaábra.",
   "Original Raven architecture diagram": "Eredeti Raven architektúraábra",
   "Visual reference guides": "Korábbi vizuális útmutatók",
-  "Local visual source": "Helyi eredeti vizuális forrás"
+  "Local visual source": "Helyi eredeti vizuális forrás",
+  "Illustrative goal and feedback paths. Not an executed test.": "Szemléltető cél és visszacsatolások. Nem lefuttatott teszt.",
+  "Evidence returns to coordinators; covered decisions go to the board or delegated authority; reserved decisions and results return to the human.": "A bizonyíték a koordinátorhoz, a mandátum szerinti döntés a boardhoz vagy kijelölt jogosulthoz, a fenntartott döntés és eredmény az emberhez kerül.",
+  "Selected overview of the design. The complete directed graph is in the Connection Atlas.": "A terv válogatott áttekintése. A teljes irányított gráf a Connection Atlasban található."
 }

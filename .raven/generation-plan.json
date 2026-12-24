@@ -11,7 +11,11 @@
     "routine_steps_within_scope": "AUTO_CONTINUE",
     "never_infer_new_permissions": true,
     "no_vendor_default": true,
-    "external_host_attachment": "SEPARATE_AUTHORIZED_SCOPE"
+    "external_host_attachment": "SEPARATE_AUTHORIZED_SCOPE",
+    "delegation_contract": "Organization/Owner-Agent-and-Strategic-Board.md#explicit-authority-transfer-and-succession",
+    "handoff": "EXPLICIT_ACCEPTED_SCOPED_REVOCABLE_ONLY",
+    "ultimate_source": "ACTUAL_HUMAN_OWNER",
+    "operational_holder": "DESIGNATED_ELIGIBLE_PERSON_OR_AUTHORIZED_AGENT"
   },
   "execution": {
     "ordering": "DEPENDENCY_DAG",
@@ -70,7 +74,8 @@
         "START.md",
         ".raven/bootstrap.json",
         "Architecture/Project-Entrypoint-Template.md",
-        "Architecture/License-Tier-and-Gate.md"
+        "Architecture/License-Tier-and-Gate.md",
+        "Organization/Owner-Agent-and-Strategic-Board.md"
       ],
       "generate": [
         "versioned project manifest validation",
@@ -89,7 +94,9 @@
         "owner.missing_scope",
         "devices.select_capability",
         "adapter.verify_registration",
-        "adapter.missing_license"
+        "adapter.missing_license",
+        "owner.scoped_authority_transfer",
+        "owner.authority_revoked_or_widened"
       ],
       "display_title": "Discovery & scope"
     },
@@ -321,7 +328,8 @@
         "Architecture/Capability-Grants.md",
         "Architecture/Usage-Telemetry-and-Adaptive-Budget.md",
         "Organization/contracts/Budget-Ledger.json",
-        "Organization/contracts/Module-Status.json"
+        "Organization/contracts/Module-Status.json",
+        "Organization/Owner-Agent-and-Strategic-Board.md"
       ],
       "inputs": [
         "approved goal and budget",

@@ -14,11 +14,11 @@ Strategic board: goals, priorities, resources. Technical board: dependencies, te
 ## Connections
 
 <!-- BEGIN GENERATED CONNECTIONS -->
-- ← Incoming [Owner](owner.md): **goal, mandate** — Required goal and authority; return: decision point
+- ← Incoming [Ultimate authority](owner.md): **goal, mandate** — Required goal and authority; return: decision point
 - Outgoing → [CEO / local coordinator](ceo.md): **priority, focus** — Technical boundary → local task; return: summary
 - ← Incoming [Organization builder](structure.md): **new scope / board** — Optional return to same organizational pattern
 - ← Incoming [Budget and tool authority](budget.md): **reservation** — Budget downward, verified remainder upward
-- Outgoing → [Owner](owner.md): **decision / mission status** — Evidence, unresolved decisions and achieved goal return to the human owner
+- Outgoing → [Ultimate authority](owner.md): **decision / mission status** — Evidence, unresolved decisions and achieved goal return to the human owner
 - ← Incoming [CEO / local coordinator](ceo.md): **verified summary** — Scoped result and conflict/decision request return to the board
 <!-- END GENERATED CONNECTIONS -->
 

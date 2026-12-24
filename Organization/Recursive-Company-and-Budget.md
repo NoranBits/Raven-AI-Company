@@ -2,24 +2,24 @@
 Updated from the owner's clarification, 2026-12-24 local. **Design only**. This expands the previous board/workshop model; no execution or provider budget is granted.
 
 ## Confirmed concept
-The full organizational pattern repeats, not just worker-to-subagent delegation. An Owner Agent is a member of its strategic board; above a board there can be another owner role which carries its mission up or down. A repeating unit can contain owner role(s), strategic board, professional/domain board(s), local CEO(s), workshop(s), and agents. An agent can represent a sub-organization and connect to a further workshop/CEO/boards/owner scope. The true top-level human owner is the ultimate authority. The structure can be assembled from working units upward, and decomposed from a goal downward. The number of owners, boards, CEOs, agents, sub-units and the depth are configurable logical relationships, not hardcoded fixed ranks or an instruction to spawn infinitely. Local owner roles receive a mandate from the parent, never independent human authority; an owner agent can be represented on a strategic board while its parent owner remains responsible for the enclosing scope.
+The full organizational pattern repeats, not just worker-to-subagent delegation. An Owner Agent is a member of its strategic board; above a board there can be another owner role which carries its mission up or down. A repeating unit can contain owner role(s), strategic board, professional/domain board(s), local CEO(s), workshop(s), and agents. An agent can represent a sub-organization and connect to a further workshop/CEO/boards/owner scope. The true top-level human owner is the ultimate source of authority. Operational authority may pass to a designated holder or board representative through an [explicit scoped transfer](Owner-Agent-and-Strategic-Board.md#explicit-authority-transfer-and-succession); no automatic inheritance. The structure can be assembled from working units upward, and decomposed from a goal downward. The number of owners, boards, CEOs, agents, sub-units and the depth are configurable logical relationships, not hardcoded fixed ranks or an instruction to spawn infinitely. Local owner roles receive a mandate from the parent, never independent human authority; an owner agent can be represented on a strategic board while its parent owner remains responsible for the enclosing scope.
 
 ## Repeatable unit, two-way composition
 ```mermaid
 flowchart TD
- H["Actual human owner / ultimate authority"] --> U["Outer unit: delegated Owner Agent(s)"]
+ H["Actual human owner / ultimate authority"] --> U["Outer unit: accepted Authority holder / Owner Agent(s)"]
  U --> S["Strategic board · owner representation"]
  S --> P["Professional / domain board(s)"]
  P --> C["Local CEO(s)"]
  C --> W["Workshop: tasks, evidence, budget view"]
  W --> A["Agent / worker or sub-organization"]
- A --> O2["Child scope: delegated owner role"]
+ A --> O2["Child scope: explicit delegated authority"]
  O2 --> S2["Strategic board"]
  S2 --> P2["Professional board(s)"]
  P2 --> C2["CEO(s)"]
  C2 --> W2["Workshop"]
  W2 --> A2["Agent / worker or next sub-unit"]
- A2 -. "repeat only as needed" .-> O3["Next scoped owner role"]
+ A2 -. "repeat only as needed" .-> O3["Next accepted scoped authority"]
  A2 -. "verified result / summary" .-> W2
  W2 -. "evidence / usage" .-> C2
  C2 -. "decision facts" .-> P2

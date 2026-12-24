@@ -12,7 +12,7 @@ For implementation of Raven itself, see [CONTINUE.md](CONTINUE.md) for the curre
 
 For new modules use the [module onboarding template](Architecture/Module-Onboarding.md). For authorized later changes, use the same [change-driven maintenance procedure](Architecture/Generation-State-and-Handoff.md#change-driven-maintenance), including affected regressions, dependency and license review, and derived-file regeneration.
 
-The owner chooses a goal and scope; any compatible AI agent or deterministic worker may serve as the executor, never a mandatory named provider.
+The actual human owner is the ultimate authority; a designated lead may take over scoped decisions under the [explicit authority mandate](Organization/Owner-Agent-and-Strategic-Board.md#explicit-authority-transfer-and-succession). Any compatible authorized agent or deterministic worker may serve as executor; no mandatory named provider.
 
 ## Compatible agent host
 

@@ -1,15 +1,15 @@
-# 01 · Owner
+# 01 · Ultimate authority
 [↑ Architecture index](../README.md) · [Root README](../../README.md) · [Docusaurus visual view](../../Documentation/README.md)
 
-**DESIGN ONLY / NOT RUNNING.** The source of the goal and actual decision authority.
+**DESIGN ONLY / NOT RUNNING.** Actual human owner at the outer boundary; operational authority is explicitly transferable.
 
 ## Responsibility
-The owner defines the desired outcome and budget. The Owner Agent represents them on the strategic board but cannot grant itself new permissions.
+The human defines the goal, budget and reserved decisions. A designated authority holder can take over scoped decisions and represent the mandate on a leadership board; no self-granted authority.
 
 ## Inputs and outputs
 - Input: Goal, budget, approval boundaries
 - Output: Owner goal record and priority
-- Tools / permissions: Owner Agent: retrieve goals and decisions; no direct developer tools
+- Tools / permissions: Authority holder: scoped decision and mandate records; no automatic execution tools
 
 ## Connections
 
@@ -27,12 +27,12 @@ The owner defines the desired outcome and budget. The Owner Agent represents the
 4. Escalate only unresolved necessary decisions to parent/actual owner. Do not copy entire histories or spawn a new unit to bypass a limit.
 
 ## Example (hypothetical, not executed)
-“The retargeted turn animation must work correctly, with verifiable evidence.” The owner authorizes investigation rather than writing C++.
+The human approves a bounded goal and priority policy, then transfers covered decision authority to a designated board representative.
 
 ## Failure handling
 - Risk: Unclear intent or desired outcome.
 - Mitigation: Ask for one precise acceptance criterion; do not infer new authority.
-- OPEN / missing evidence: The board's exact membership and mandate remain adjustable.
+- OPEN / missing evidence: Mandate transfer, expiry, revocation and scoped authority validation remain to be implemented.
 
 ## Related sources
 - [Organization/Owner-Agent-and-Strategic-Board.md](../../Organization/Owner-Agent-and-Strategic-Board.md)

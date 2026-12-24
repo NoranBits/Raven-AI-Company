@@ -100,7 +100,7 @@ No guaranteed accuracy, cost saving or scalability established.
 - User will draw/explain further desired architecture and skill opportunities. No need to ask for settled points again. Continue from this handoff and source docs.
 
 ## 8. Read-order and artifacts
-1. [Original organization visual guide](Organization/Raven-AI-Company-Visual-Guide.pdf), [organization contracts](Organization/contracts/Control-Plane.md), [task/memory contract](Organization/contracts/Task-and-Memory.md).
+1. [Current organization visual guide](Organization/Raven-AI-Company-Visual-Guide.pdf), [organization contracts](Organization/contracts/Control-Plane.md), [task/memory contract](Organization/contracts/Task-and-Memory.md).
 2. [Board/workshop refinement](Organization/Board-and-Workshop.md), [board/workshop visual](Organization/Board-Workshop-Recursive-Governance.pdf), [Owner Agent refinement](Organization/Owner-Agent-and-Strategic-Board.md), and [Recursive company and inherited budget](Organization/Recursive-Company-and-Budget.md) (latest).
 3. [Knowledge Builder](Knowledge-Builder/README.md), [record contract](Knowledge-Builder/Record-Contract.md), [documentation binding](Knowledge-Builder/Documentation-Binding.md), [question trees](Knowledge-Builder/Question-Trees.md).
 4. [Hybrid acquisition/RAG](Knowledge-Builder/Acquisition-and-RAG.md), [builder experiment](Knowledge-Builder/Builder-Experiment.md); [hybrid visual](Knowledge-Builder/Hybrid-Memory-and-RAG.pdf), [crawler-builder visual](Knowledge-Builder/Crawler-and-Builder-Integration.pdf), [builder visual](Knowledge-Builder/Knowledge-Builder-Visual-Guide.pdf).

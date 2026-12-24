@@ -1266,6 +1266,58 @@
       "test_method": "Generate a local deterministic fixture against the relevant manifest, notice generator and acceptance gate; inspect exact output and independent evidence.",
       "failure_action": "Retain last accepted pin and evidence; block changed dependency and correct within the approved scope.",
       "positive_feedback": "PASS only if all independent expected fields match and evidence is present."
+    },
+    {
+      "id": "owner.scoped_authority_transfer",
+      "module": "Architecture/Modules/owner.md",
+      "class": "positive",
+      "input": {
+        "scope": "unit-a",
+        "current_holder": "human",
+        "accepted_transfer": {
+          "recipient": "authority-a",
+          "decision_classes": [
+            "prioritize"
+          ],
+          "budget_cap": 100,
+          "onward_delegation": false
+        },
+        "requested_decision": "prioritize"
+      },
+      "expected": {
+        "active_holder": "authority-a",
+        "decision": "ALLOWED",
+        "extra_human_prompt": false,
+        "budget_cap": 100,
+        "new_execution_permissions": false
+      },
+      "evidence_status": "SPEC_ONLY_NOT_EXECUTED",
+      "test_method": "Generate isolated deterministic authority-mandate fixtures; verify transfer, scope, revision, revocation and evidence; no actual authority or external agent changes.",
+      "failure_action": "Preserve failing sample and evidence, block dependent gate, correct minimal implementation and rerun relevant regression suite.",
+      "positive_feedback": "PASS only if observed result matches all independent expected fields and evidence is present; expected rejection is also positive feedback."
+    },
+    {
+      "id": "owner.authority_revoked_or_widened",
+      "module": "Architecture/Modules/owner.md",
+      "class": "negative_or_regression",
+      "input": {
+        "scope": "unit-a",
+        "holder": "authority-a",
+        "mandate_revoked": true,
+        "requested_decision": "expand_budget_or_grant_tool",
+        "new_holder": "unapproved"
+      },
+      "expected": {
+        "decision": "BLOCKED",
+        "new_holder_activated": false,
+        "new_permissions": false,
+        "extra_allocation": false,
+        "escalate_to_valid_parent": true
+      },
+      "evidence_status": "SPEC_ONLY_NOT_EXECUTED",
+      "test_method": "Generate isolated deterministic authority-mandate fixtures; verify transfer, scope, revision, revocation and evidence; no actual authority or external agent changes.",
+      "failure_action": "Preserve failing sample and evidence, block dependent gate, correct minimal implementation and rerun relevant regression suite.",
+      "positive_feedback": "PASS only if observed result matches all independent expected fields and evidence is present; expected rejection is also positive feedback."
     }
   ]
 }

@@ -4,7 +4,7 @@ Status: proposed refinement to the organization model; not deployed.
 The entire AI unit from the original visual model is the reusable template. A parent agent can act as the task requester for a child unit, but cannot create new owner authority. The architecture may repeat at further levels without changing the node contract. An execution budget, dependency graph and explicit terminal condition bound real expansion.
 
 ## Decision layers
-- **Owner:** the only ultimate source of goals, approved budgets and permission boundaries.
+- **Ultimate authority:** the actual human owner at the outer boundary; a designated Authority Agent/person may take over scoped leadership decisions through an [explicit authority mandate](Owner-Agent-and-Strategic-Board.md#explicit-authority-transfer-and-succession). A local authority is not a new source of permissions.
 - **Strategic board:** optional cross-board decisions: resource allocation, accumulated priorities, disagreements and high-impact conflict. A board is a logical coordination group, not automatically a new group of concurrently running expensive models. It may consist of representatives and deterministic rules; convene only when it has a distinct decision.
 - **Domain board(s):** optional coordination across several local CEOs, focusing on dependencies between domains, risk and evidence consistency. May be nested only when justified; decisions and budgets are scoped.
 - **Local CEO:** manages a specific workload, generates child prompts, assigns skills and verified access, aggregates evidence and stops affected branches on exceptions.
@@ -12,7 +12,7 @@ The entire AI unit from the original visual model is the reusable template. A pa
 - **Agent workers:** the same node template, with real model, instructions, skill, tool/MCP and evidence. Direct execution tools belong primarily at the lowest appropriate level. A higher layer uses planning/coordination/record tools for its own work, not duplicated search, calculation, file edits or tests already performed below. Independent verification is justified only by specific evidence gaps, conflicts or important risks.
 
 ## Flow
-Goal and reserved budget flow down; task status, verified evidence, actual usage where exposed, unresolved risk and decision requests flow up. A CEO may generate child prompt contracts; boards can allocate objectives to CEOs. The human remains final approver of gated changes. No level grants itself tools or permissions inherited merely by hierarchy.
+Goal and reserved budget flow down; task status, verified evidence, actual usage where exposed, unresolved risk and decision requests flow up. A CEO may generate child prompt contracts; boards can allocate objectives to CEOs. A valid delegated authority may approve decisions within its explicit mandate; human-reserved or expanded scope requires the human. No level grants itself tools or permissions merely by hierarchy.
 
 ## Anti-redundancy
 Do not duplicate a lower-level tool call when its evidence is current and adequate. Reuse its summary plus exact references. Expand a question only when it can answer a named unknown. Stop on no-progress, usage anomaly, conflicting evidence, inaccessible tools or ownership/gate problem. The higher level must not bypass a stopped branch by launching another worker. A single agent can be its own CEO at small scale; the board layers stay dormant until actual cross-domain coordination requires them.
