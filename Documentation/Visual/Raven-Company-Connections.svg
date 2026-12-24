@@ -79,9 +79,9 @@
 <text text-anchor="middle" x="833" y="-247.2" font-family="DejaVu Sans" font-size="8.50" fill="#b7c3d6">finite budget</text>
 </g>
 <!-- boards&#45;&gt;owner -->
-<g id="edge46" class="edge">
+<g id="edge34" class="edge">
 <title>boards&#45;&gt;owner</title>
-<g id="a_edge46"><a xlink:title="Evidence, unresolved decisions and achieved goal return to the human owner">
+<g id="a_edge34"><a xlink:title="Evidence, unresolved decisions and achieved goal return to the human owner">
 <path fill="none" stroke="#a990ff" d="M747.82,-547.86C730.28,-549.08 717,-550 717,-550 717,-550 565,-550 565,-550 565,-550 527.37,-545.48 494.88,-541.57"/>
 <polygon fill="#a990ff" stroke="#a990ff" points="494.86,-539.1 487.62,-540.7 494.27,-543.97 494.86,-539.1"/>
 </a>
@@ -109,9 +109,9 @@
 <text text-anchor="middle" x="1001.5" y="-545.2" font-family="DejaVu Sans" font-size="8.50" fill="#b7c3d6">priority, focus</text>
 </g>
 <!-- ceo&#45;&gt;boards -->
-<g id="edge47" class="edge">
+<g id="edge35" class="edge">
 <title>ceo&#45;&gt;boards</title>
-<g id="a_edge47"><a xlink:title="Scoped result and conflict/decision request return to the board">
+<g id="a_edge35"><a xlink:title="Scoped result and conflict/decision request return to the board">
 <path fill="none" stroke="#a990ff" d="M1092.42,-550.12C1071.05,-551.17 1054,-552 1054,-552 1054,-552 949,-552 949,-552 949,-552 939.19,-551.15 925.3,-549.94"/>
 <polygon fill="#a990ff" stroke="#a990ff" points="925.37,-547.49 918.18,-549.32 924.94,-552.37 925.37,-547.49"/>
 </a>
@@ -139,9 +139,9 @@
 <text text-anchor="middle" x="1348" y="-549.2" font-family="DejaVu Sans" font-size="8.50" fill="#b7c3d6">task contract</text>
 </g>
 <!-- workshop&#45;&gt;ceo -->
-<g id="edge48" class="edge">
+<g id="edge36" class="edge">
 <title>workshop&#45;&gt;ceo</title>
-<g id="a_edge48"><a xlink:title="Return task outcomes, conflicts and checkpoint references to coordinator">
+<g id="a_edge36"><a xlink:title="Return task outcomes, conflicts and checkpoint references to coordinator">
 <path fill="none" stroke="#a990ff" d="M1441.97,-569.56C1391.65,-565.06 1324.05,-559.02 1269.93,-554.18"/>
 <polygon fill="#a990ff" stroke="#a990ff" points="1269.92,-551.71 1262.73,-553.53 1269.48,-556.6 1269.92,-551.71"/>
 </a>
@@ -207,9 +207,9 @@
 <text text-anchor="middle" x="1348" y="-723.2" font-family="DejaVu Sans" font-size="8.50" fill="#b7c3d6">state / result</text>
 </g>
 <!-- agent&#45;&gt;workshop -->
-<g id="edge49" class="edge">
+<g id="edge37" class="edge">
 <title>agent&#45;&gt;workshop</title>
-<g id="a_edge49"><a xlink:title="Submit scoped result, failure, actual usage and evidence without duplicating memory">
+<g id="a_edge37"><a xlink:title="Submit scoped result, failure, actual usage and evidence without duplicating memory">
 <path fill="none" stroke="#a990ff" d="M1748.88,-557.77C1702.56,-561.39 1642.82,-566.07 1595.44,-569.78"/>
 <polygon fill="#a990ff" stroke="#a990ff" points="1595.04,-567.35 1588.25,-570.34 1595.42,-572.24 1595.04,-567.35"/>
 </a>
@@ -246,9 +246,9 @@
 </g>
 </g>
 <!-- agent&#45;&gt;devices -->
-<g id="edge50" class="edge">
+<g id="edge38" class="edge">
 <title>agent&#45;&gt;devices</title>
-<g id="a_edge50"><a xlink:title="Request only needed verified device, tool and exclusive resource; deny if unavailable">
+<g id="a_edge38"><a xlink:title="Request only needed verified device, tool and exclusive resource; deny if unavailable">
 <path fill="none" stroke="#a990ff" d="M1816.36,-533.71C1793.4,-465.38 1714,-229 1714,-229 1714,-229 1516,-59 1516,-59 832,-59 832,-59 832,-59 832,-59 651.61,-103.21 538.27,-131"/>
 <polygon fill="#a990ff" stroke="#a990ff" points="537.46,-128.67 531.24,-132.72 538.62,-133.43 537.46,-128.67"/>
 </a>
@@ -305,9 +305,9 @@
 </g>
 </g>
 <!-- agent&#45;&gt;context -->
-<g id="edge40" class="edge">
+<g id="edge47" class="edge">
 <title>agent&#45;&gt;context</title>
-<g id="a_edge40"><a xlink:title="Only necessary information">
+<g id="a_edge47"><a xlink:title="Only necessary information">
 <path fill="none" stroke="#a990ff" d="M1876.37,-570.01C1936.95,-591.04 2029,-623 2029,-623 2029,-623 2070.52,-661.66 2098.52,-687.74"/>
 <polygon fill="#a990ff" stroke="#a990ff" points="2097.13,-689.79 2103.92,-692.77 2100.47,-686.2 2097.13,-689.79"/>
 </a>
@@ -354,9 +354,9 @@
 <text text-anchor="middle" x="1177.5" y="-346.2" font-family="DejaVu Sans" font-size="8.50" fill="#b7c3d6">targeted recall</text>
 </g>
 <!-- budget&#45;&gt;owner -->
-<g id="edge52" class="edge">
+<g id="edge40" class="edge">
 <title>budget&#45;&gt;owner</title>
-<g id="a_edge52"><a xlink:title="Return verified root balance, unknown usage and any genuine budget decision">
+<g id="a_edge40"><a xlink:title="Return verified root balance, unknown usage and any genuine budget decision">
 <path fill="none" stroke="#f9b561" d="M1084.91,-243.53C1067.19,-241.51 1054,-240 1054,-240 1054,-240 918,-230 918,-230 918,-230 748,-230 748,-230 748,-230 565,-361 565,-361 565,-361 496.3,-464.2 464.41,-512.1"/>
 <polygon fill="#f9b561" stroke="#f9b561" points="462.37,-510.75 460.53,-517.93 466.45,-513.46 462.37,-510.75"/>
 </a>
@@ -414,9 +414,9 @@
 <text text-anchor="middle" x="1001.5" y="-415.2" font-family="DejaVu Sans" font-size="8.50" fill="#b7c3d6">acceptance / blocker</text>
 </g>
 <!-- proof&#45;&gt;runtime -->
-<g id="edge51" class="edge">
+<g id="edge39" class="edge">
 <title>proof&#45;&gt;runtime</title>
-<g id="a_edge51"><a xlink:title="Observed acceptance or failure determines finish, bounded correction or stop">
+<g id="a_edge39"><a xlink:title="Observed acceptance or failure determines finish, bounded correction or stop">
 <path fill="none" stroke="#f9b561" d="M748.37,-269.39C686.82,-258.64 603.19,-244.03 539.89,-232.97"/>
 <polygon fill="#f9b561" stroke="#f9b561" points="539.98,-230.49 532.66,-231.7 539.13,-235.32 539.98,-230.49"/>
 </a>
@@ -444,9 +444,9 @@
 <text text-anchor="middle" x="1001.5" y="-486.2" font-family="DejaVu Sans" font-size="8.50" fill="#b7c3d6">lesson / fact</text>
 </g>
 <!-- queue&#45;&gt;workshop -->
-<g id="edge37" class="edge">
+<g id="edge44" class="edge">
 <title>queue&#45;&gt;workshop</title>
-<g id="a_edge37"><a xlink:title="Durable queue and notification">
+<g id="a_edge44"><a xlink:title="Durable queue and notification">
 <path fill="none" stroke="#f9b561" d="M1515,-302.22C1515,-354.41 1515,-489.09 1515,-547.86"/>
 <polygon fill="#f9b561" stroke="#f9b561" points="1512.55,-547.98 1515,-554.98 1517.45,-547.98 1512.55,-547.98"/>
 </a>
@@ -454,9 +454,9 @@
 <text text-anchor="middle" x="1507.5" y="-426.2" font-family="DejaVu Sans" font-size="8.50" fill="#b7c3d6">state event</text>
 </g>
 <!-- queue&#45;&gt;budget -->
-<g id="edge38" class="edge">
+<g id="edge45" class="edge">
 <title>queue&#45;&gt;budget</title>
-<g id="a_edge38"><a xlink:title="Budget and backpressure">
+<g id="a_edge45"><a xlink:title="Budget and backpressure">
 <path fill="none" stroke="#f9b561" d="M1425.83,-273.96C1367.23,-269.29 1301,-264 1301,-264 1301,-264 1291.26,-263.2 1277.27,-262.06"/>
 <polygon fill="#f9b561" stroke="#f9b561" points="1277.26,-259.6 1270.09,-261.48 1276.87,-264.49 1277.26,-259.6"/>
 </a>
@@ -464,9 +464,9 @@
 <text text-anchor="middle" x="1348" y="-273.2" font-family="DejaVu Sans" font-size="8.50" fill="#b7c3d6">resource reservation</text>
 </g>
 <!-- queue&#45;&gt;memory -->
-<g id="edge39" class="edge">
+<g id="edge46" class="edge">
 <title>queue&#45;&gt;memory</title>
-<g id="a_edge39"><a xlink:title="Idempotent versioned record">
+<g id="a_edge46"><a xlink:title="Idempotent versioned record">
 <path fill="none" stroke="#f9b561" d="M1491.61,-302.34C1436.92,-354.46 1301,-484 1301,-484 1301,-484 1270,-652 1270,-652 1270,-652 1229.35,-692.42 1202.24,-719.39"/>
 <polygon fill="#f9b561" stroke="#f9b561" points="1200.25,-717.91 1197.02,-724.58 1203.71,-721.39 1200.25,-717.91"/>
 </a>
@@ -484,9 +484,9 @@
 </g>
 </g>
 <!-- license&#45;&gt;owner -->
-<g id="edge44" class="edge">
+<g id="edge51" class="edge">
 <title>license&#45;&gt;owner</title>
-<g id="a_edge44"><a xlink:title="Release conditions decision">
+<g id="a_edge51"><a xlink:title="Release conditions decision">
 <path fill="none" stroke="#f9b561" d="M447.5,-302.3C447.5,-348.98 447.5,-460.13 447.5,-510.46"/>
 <polygon fill="#f9b561" stroke="#f9b561" points="445.05,-510.71 447.5,-517.71 449.95,-510.71 445.05,-510.71"/>
 </a>
@@ -504,9 +504,9 @@
 </g>
 </g>
 <!-- license&#45;&gt;acquire -->
-<g id="edge45" class="edge">
+<g id="edge52" class="edge">
 <title>license&#45;&gt;acquire</title>
-<g id="a_edge45"><a xlink:title="Authorized use only">
+<g id="a_edge52"><a xlink:title="Authorized use only">
 <path fill="none" stroke="#f9b561" d="M457.01,-302.1C478.64,-355.73 534,-493 534,-493 534,-493 565,-790 565,-790 565,-790 717,-824 717,-824 717,-824 748,-1057 748,-1057 748,-1057 949,-1061 949,-1061 949,-1061 1054,-1061 1054,-1061 1054,-1061 1116.92,-990.63 1152.58,-950.76"/>
 <polygon fill="#f9b561" stroke="#f9b561" points="1154.79,-951.96 1157.63,-945.11 1151.14,-948.69 1154.79,-951.96"/>
 </a>
@@ -524,9 +524,9 @@
 </g>
 </g>
 <!-- license&#45;&gt;adapter -->
-<g id="edge43" class="edge">
+<g id="edge50" class="edge">
 <title>license&#45;&gt;adapter</title>
-<g id="a_edge43"><a xlink:title="Before external dependency">
+<g id="a_edge50"><a xlink:title="Before external dependency">
 <path fill="none" stroke="#f9b561" d="M468.79,-302.08C502.17,-336.74 565,-402 565,-402 565,-402 717,-432 717,-432 717,-432 748,-652 748,-652 748,-652 799.66,-795.3 821.96,-857.14"/>
 <polygon fill="#f9b561" stroke="#f9b561" points="819.72,-858.16 824.4,-863.91 824.33,-856.5 819.72,-858.16"/>
 </a>
@@ -683,9 +683,9 @@
 </g>
 </g>
 <!-- components&#45;&gt;structure -->
-<g id="edge34" class="edge">
+<g id="edge41" class="edge">
 <title>components&#45;&gt;structure</title>
-<g id="a_edge34"><a xlink:title="Recursive organization in shared controller">
+<g id="a_edge41"><a xlink:title="Recursive organization in shared controller">
 <path fill="none" stroke="#58d8d1" d="M217.25,-900.2C263.46,-905.6 318.39,-912.02 362.89,-917.22"/>
 <polygon fill="#58d8d1" stroke="#58d8d1" points="362.71,-919.67 369.94,-918.05 363.27,-914.8 362.71,-919.67"/>
 </a>
@@ -693,9 +693,9 @@
 <text text-anchor="middle" x="289" y="-914.2" font-family="DejaVu Sans" font-size="8.50" fill="#b7c3d6">control core</text>
 </g>
 <!-- components&#45;&gt;pseudo -->
-<g id="edge35" class="edge">
+<g id="edge42" class="edge">
 <title>components&#45;&gt;pseudo</title>
-<g id="a_edge35"><a xlink:title="Separate own repo; shared data model">
+<g id="a_edge42"><a xlink:title="Separate own repo; shared data model">
 <path fill="none" stroke="#58d8d1" d="M217.21,-889.46C272.02,-889.72 330,-890 330,-890 330,-890 534,-897 534,-897 534,-897 544,-899.55 557.86,-903.08"/>
 <polygon fill="#58d8d1" stroke="#58d8d1" points="557.56,-905.53 564.94,-904.88 558.77,-900.78 557.56,-905.53"/>
 </a>
@@ -703,9 +703,9 @@
 <text text-anchor="middle" x="289" y="-892.2" font-family="DejaVu Sans" font-size="8.50" fill="#b7c3d6">knowledge pipeline</text>
 </g>
 <!-- components&#45;&gt;memory -->
-<g id="edge36" class="edge">
+<g id="edge43" class="edge">
 <title>components&#45;&gt;memory</title>
-<g id="a_edge36"><a xlink:title="One shared memory API">
+<g id="a_edge43"><a xlink:title="One shared memory API">
 <path fill="none" stroke="#58d8d1" d="M131.68,-870.96C175.41,-793.49 345,-493 345,-493 345,-493 565,-393 565,-393 565,-393 717,-393 717,-393 717,-393 748,-652 748,-652 748,-652 961.23,-697.28 1086.85,-723.96"/>
 <polygon fill="#58d8d1" stroke="#58d8d1" points="1086.52,-726.4 1093.88,-725.45 1087.54,-721.6 1086.52,-726.4"/>
 </a>
@@ -774,9 +774,9 @@
 <text text-anchor="middle" x="1177.5" y="-1260.2" font-family="DejaVu Sans" font-size="8.50" fill="#b7c3d6">source reference</text>
 </g>
 <!-- retrieval&#45;&gt;context -->
-<g id="edge42" class="edge">
+<g id="edge49" class="edge">
 <title>retrieval&#45;&gt;context</title>
-<g id="a_edge42"><a xlink:title="Same version ID, selected fields">
+<g id="a_edge49"><a xlink:title="Same version ID, selected fields">
 <path fill="none" stroke="#68a8ff" d="M1902.28,-713.96C1948.76,-713.34 2007.36,-712.55 2052.57,-711.95"/>
 <polygon fill="#68a8ff" stroke="#68a8ff" points="2052.74,-714.4 2059.71,-711.85 2052.68,-709.5 2052.74,-714.4"/>
 </a>
@@ -804,9 +804,9 @@
 <text text-anchor="middle" x="1981" y="-674.2" font-family="DejaVu Sans" font-size="8.50" fill="#b7c3d6">scoped context packet</text>
 </g>
 <!-- context&#45;&gt;retrieval -->
-<g id="edge41" class="edge">
+<g id="edge48" class="edge">
 <title>context&#45;&gt;retrieval</title>
-<g id="a_edge41"><a xlink:title="Exact / lexical / vector / graph / tree">
+<g id="a_edge48"><a xlink:title="Exact / lexical / vector / graph / tree">
 <path fill="none" stroke="#68a8ff" d="M2059.94,-720.42C2042.85,-722.95 2029,-725 2029,-725 2029,-725 1933,-725 1933,-725 1933,-725 1923.1,-724.09 1909.27,-722.81"/>
 <polygon fill="#68a8ff" stroke="#68a8ff" points="1909.39,-720.36 1902.2,-722.16 1908.94,-725.24 1909.39,-720.36"/>
 </a>

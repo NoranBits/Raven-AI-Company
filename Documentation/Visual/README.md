@@ -1,12 +1,12 @@
 # Raven Connection Atlas
 
-Generated visual snapshot of `137532b5976a4c2597af75ef9bfe00f060299919`. Not live runtime status or a second canonical source.
+Generated visual snapshot of `8e5110f153eb30af086814d8eb6424e26f2ef926`. Not live runtime status or a second canonical source.
 
 - [Interactive HTML](Raven-Connection-Atlas.html) — download raw file and open offline.
 - [Complete directed module map](Raven-Company-Connections.svg)
 - [Generation gates](Raven-Generation-Gates.svg)
 
-21 visual nodes · 58 directed edges · 8 generation gates · 85 embedded sources · 50 illustrative regression examples.
+21 visual nodes · 58 directed edges · 8 generation gates · 86 embedded sources · 52 illustrative regression examples.
 
 ![Module map](Raven-Company-Connections.svg)
 
