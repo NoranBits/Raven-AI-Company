@@ -7,3 +7,7 @@
 /.raven/runs/
 /.raven/cache/
 /.raven/project.local.json
+
+# Local Python bytecode
+__pycache__/
+*.py[cod]

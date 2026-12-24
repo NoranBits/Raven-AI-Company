@@ -1,0 +1,148 @@
+"""Normalize authorized usage metadata; never invoke a model or inspect private logs."""
+from __future__ import annotations
+import argparse
+import hashlib
+import json
+import math
+import sys
+from pathlib import Path
+from datetime import datetime, timezone
+from dataclasses import dataclass, asdict
+
+
+@dataclass(frozen=True)
+class Scope:
+    project: str
+    revision: str
+    run_id: str
+    task_id: str
+    session_id: str
+    stream_id: str
+    agent_id: str | None = None
+    parent_task_id: str | None = None
+    role: str | None = None
+    depth: int | None = None
+    model: str | None = None
+    provider_account_ref: str | None = None
+
+
+def number(value, integer=False):
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return None
+    if value < 0 or not math.isfinite(value) or (integer and int(value) != value):
+        return None
+    return int(value) if integer else value
+
+
+def tokens(mapping, key):
+    return number(mapping.get(key), integer=True)
+
+
+def clean_id(value):
+    # Identifiers only. Never persist arbitrary messages, paths, credentials or prompts.
+    if not isinstance(value, str) or not value or len(value) > 200:
+        return None
+    if not all(c.isalnum() or c in "-_:.@/" for c in value):
+        return None
+    return value
+
+
+def event_record(provider, scope, event_id, source, kind, model=None, layer="call",
+                 input_tokens=None, output_tokens=None, cache_read=None, cache_write=None,
+                 reasoning=None, input_basis="provider_defined", measure=None, outcome=None):
+    model = clean_id(model)
+    ident = [provider, scope.provider_account_ref, scope.session_id, scope.stream_id, event_id, kind, model]
+    uid = hashlib.sha256(json.dumps(ident, separators=(",", ":")).encode()).hexdigest()
+    return {"schema_version": 1, "record_id": uid, "provider": provider,
+            "source": source, "event_kind": kind, "accounting_scope": layer,
+            "observed_at_utc": datetime.now(timezone.utc).isoformat(),
+            "scope": {k: clean_id(v) if isinstance(v, str) else v for k,v in asdict(scope).items()},
+            "model_id": model, "tokens": {"input": input_tokens, "output": output_tokens,
+                "cache_read": cache_read, "cache_write": cache_write, "reasoning": reasoning,
+                "input_basis": input_basis},
+            "cost": measure or {"unit": None, "value": None, "basis": "not_reported"},
+            "outcome": outcome, "task_attribution": "session_only" if layer == "session_snapshot" else "host_scope",
+            "model_call_by_logger": False}
+
+
+def normalize(provider: str, payload: dict, scope: Scope, event_id: str) -> list[dict]:
+    """One event produces minimal normalized records. No cumulative snapshots are deltas."""
+    if provider == "codex" and payload.get("type") in {"turn.completed", "turn.failed"}:
+        u = payload.get("usage") or {}
+        return [event_record(provider, scope, event_id, "codex_exec_json", "turn_usage",
+            scope.model, "turn", tokens(u, "input_tokens"), tokens(u, "output_tokens"),
+            tokens(u, "cached_input_tokens"), reasoning=tokens(u, "reasoning_output_tokens"),
+            input_basis="inclusive_of_cached_input",
+            outcome="completed" if payload["type"] == "turn.completed" else "failed")]
+    if provider == "copilot" and payload.get("type") == "assistant.usage":
+        d = payload.get("data") or {}
+        eid = clean_id(d.get("apiCallId")) or clean_id(payload.get("id")) or event_id
+        return [event_record(provider, scope, eid, "copilot_sdk_event", "call_usage",
+            d.get("model"), "call", tokens(d,"inputTokens"), tokens(d,"outputTokens"),
+            tokens(d,"cacheReadTokens"), tokens(d,"cacheWriteTokens"), tokens(d,"reasoningTokens"),
+            measure={"unit":"premium_request_multiplier", "value":number(d.get("cost")),
+                     "basis":"provider_reported_not_credits"})]
+    if provider == "copilot" and payload.get("type") == "usage_metrics_snapshot":
+        d = payload.get("data") or {}
+        result = [event_record(provider,scope,event_id,"copilot_sdk_usage_metrics","session_cost",
+            layer="session_snapshot",measure={"unit":"nano_aiu","value":number(d.get("totalNanoAiu")),
+                                             "basis":"provider_reported"})]
+        for model, metric in (d.get("modelMetrics") or {}).items():
+            u = metric.get("usage") or {}
+            result.append(event_record(provider,scope,event_id,"copilot_sdk_usage_metrics","model_snapshot",
+                model,"session_snapshot",tokens(u,"inputTokens"),tokens(u,"outputTokens"),
+                measure={"unit":"nano_aiu","value":number(metric.get("totalNanoAiu")),
+                         "basis":"provider_reported"}))
+        return result
+    if provider == "claude" and payload.get("type") == "result":
+        # Main-loop usage excludes subagents; cumulative per-model totals include them.
+        # Do not add result snapshots or mix session totals with turn/call records.
+        result = [event_record(provider,scope,event_id,"claude_agent_sdk_result","session_cost",
+            layer="session_snapshot",measure={"unit":"USD","value":number(payload.get("total_cost_usd")),
+                                              "basis":"sdk_estimate_not_invoice"})]
+        for model, metric in (payload.get("modelUsage") or payload.get("model_usage") or {}).items():
+            result.append(event_record(provider,scope,event_id,"claude_agent_sdk_result","model_snapshot",
+                model,"session_snapshot",tokens(metric,"inputTokens"),tokens(metric,"outputTokens"),
+                tokens(metric,"cacheReadInputTokens"),tokens(metric,"cacheCreationInputTokens"),
+                input_basis="uncached_input_only",
+                measure={"unit":"USD","value":number(metric.get("costUSD")),"basis":"sdk_estimate_not_invoice"}))
+        return result
+    return []
+
+
+def main():
+    p = argparse.ArgumentParser(description="Normalize explicitly provided provider JSONL; no model calls.")
+    p.add_argument("--provider", choices=["codex", "copilot", "claude"], required=True)
+    p.add_argument("--input", type=Path, help="An explicitly authorized usage export. Otherwise stdin.")
+    for k in ("project","revision","run_id","task_id","session_id","stream_id"):
+        p.add_argument("--"+k.replace("_","-"), required=True)
+    for k in ("agent_id","parent_task_id","role","model","provider_account_ref"):
+        p.add_argument("--"+k.replace("_","-"))
+    p.add_argument("--depth",type=int)
+    a=p.parse_args()
+    s=Scope(**{k:getattr(a,k) for k in Scope.__dataclass_fields__})
+    if any(clean_id(getattr(s,k)) is None for k in ("project","revision","run_id","task_id","session_id","stream_id")):
+        p.error("Scope identifiers must be short opaque identifiers; not arbitrary text")
+    if a.input and a.input.is_symlink():
+        p.error("Symlink input not allowed")
+    stream=a.input.open(encoding="utf-8") if a.input else sys.stdin
+    try:
+        for i,line in enumerate(stream, 1):
+            if not line.strip():
+                continue
+            try:
+                payload=json.loads(line)
+                if not isinstance(payload,dict):
+                    raise ValueError
+                for record in normalize(a.provider,payload,s,str(i)):
+                    print(json.dumps(record,allow_nan=False,separators=(",",":")),flush=True)
+            except (ValueError,TypeError,AttributeError):
+                print(f"Malformed usage event at line {i}; no raw payload logged.",file=sys.stderr)
+                return 2
+    finally:
+        if a.input: stream.close()
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

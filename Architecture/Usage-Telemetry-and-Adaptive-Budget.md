@@ -1,0 +1,42 @@
+# Automatic usage telemetry and adaptive budget calibration
+
+**Status:** local provider-neutral normalization/reporting core implemented, eight synthetic tests passing. No live provider connection, actual account usage collection, agent dispatch, or paid model call has been tested. The logger consumes metadata already emitted by the host; it does not ask an AI to count its own usage.
+
+## Provider adapters
+
+| Host / supported input | Scope and available data | Important limit |
+|---|---|---|
+| [Codex CLI exec JSON](https://developers.openai.com/blog/eval-skills) | `turn.completed` usage, input/output and optional cached tokens; host supplies actual model and task identifiers | No guessed plan credits or prices. Failure without usage reports null. |
+| [GitHub Copilot SDK](https://docs.github.com/en/copilot/how-tos/copilot-sdk/features/usage-and-billing) [event reference](https://docs.github.com/en/copilot/how-tos/copilot-sdk/features/streaming-events) | `assistant.usage` per call and `session.usage.getMetrics` cumulative session/per-model totals. Host wraps the latter as `usage_metrics_snapshot`. | Event `cost` is a premium-request multiplier, not AI credits. Preserve nano-AIU raw; only convert via current confirmed billing definition. Cumulative totals are never added to per-call counts. |
+| [Claude Agent SDK](https://code.claude.com/docs/en/agent-sdk/cost-tracking) | Result `modelUsage`/Python `model_usage`, token/cache counters and SDK cost estimate | Cumulative includes resumed sessions and subagents; snapshot only, not an invoice. Single-turn main-agent usage omits subagents. Reset and resume require new accounting epoch or verified baseline subtraction. |
+| Other providers / local models | Adapter receives documented events, exposes capability and actual model identity; generic unknowns remain null | No scraping private sessions, credentials or inferred billing. |
+
+Documented live integration points are future host connectors; the implemented CLI accepts a supplied authorized JSONL stream. Do not turn an aggregate session total into a fabricated per-task charge. Use a dedicated Raven task session or exact provider call correlation, otherwise mark session/unknown attribution. Separate exact model IDs, provider/account scope, price snapshot timestamp, client/runtime version and measured token intensity. Discover available models from supported host APIs (e.g. Copilot `models.list`) and record actual resolved model; do not hardcode availability, prices or provider credits. A model catalogue is capability metadata, not an automatic dispatch policy.
+
+## Reference tools (not installed or forked)
+
+- [ccusage](https://github.com/ccusage/ccusage) / [documentation](https://ccusage.com/guide/): multi-agent local usage reports and JSON output; useful as an optional comparison/import reference, including Codex, Claude Code and Copilot CLI. Its price-based cost is an estimate, and official releases may emit telemetry unless offline/disabled. Review exact version/license and privacy before use; do not read unauthorized private session data.
+- [Copilot CLI extension tutorial](https://docs.github.com/en/copilot/tutorials/create-an-extension): demonstrates listening to runtime usage events rather than prompting an agent. The SDK/event listener approach fits Raven's local collector.
+- [Copilot billing report documentation](https://docs.github.com/en/billing/reference/billing-reports): account/model aggregate reconciliation, not exact task attribution.
+- [Claude Agent SDK OpenTelemetry](https://code.claude.com/docs/en/agent-sdk/observability): evaluate optional local metrics exporter, never export raw prompts or secrets.
+- [CodexBar](https://github.com/steipete/codexbar): useful visual quota reference, but not necessary for the project-owned usage ledger; no external account integration or cookies requested.
+
+## Local core
+
+```sh
+python -m raven_telemetry.usage --provider codex --input approved-usage.jsonl --project demo --revision v1 --run-id r1 --task-id t1 --session-id s1 --stream-id stream1 --model actual-model-id
+python -m raven_telemetry.summary normalized-usage.jsonl
+python -m unittest discover -s tests -v
+```
+
+Run from Raven's repository root. Feed the allowed metadata stream through stdin or an explicitly named file; persist normalized JSONL under ignored `runs/<run_id>/`. No model, third-party library, network, database, or account credential is required for these stages. The CLI writes normalized records to stdout for the caller to capture. A future host subscribes to its own usage event stream automatically; one owner of the local log, stable stream identifiers and sequence, deduplicated record IDs. Do not replay multiple overlapping sources for the same underlying request; keep per-call versus session/model snapshot series separate. For cumulative snapshots, latest snapshot in an ordered accounting epoch replaces previous; record unknown coverage if gaps/crashes, don't sum snapshots, don't mix parent/child model totals. No raw provider events, prompt text, source, responses or reasoning in telemetry. Record estimated and actual units separately; do not hardcode pricing or sum unrelated credit units.
+
+## Budget learning: collect first, calibrate later
+
+1. Decompose from goal top-down to meaningful leaf tasks. Estimate leaf demands from comparable completed runs (task class, actual model, provider, task complexity, context/cache, revision, role/depth, toolchain and acceptance); sum bottom-up with actual coordination overhead and protected reserve. Allocate top-down within owner cap. No duplicated descendant consumption.
+2. Keep each run's task DAG, parent/child and node role, allocated/reserved/settled amounts, estimator revision, predicted and metered consumption, timestamps/monotonic durations, measured result/quality, retry and stop reason. Use deterministic validation outcome, not an extra AI grader by default. Map actual event IDs to the task or declare unattributed. Never record unknown usage as zero.
+3. Accumulate comparable samples; no per-task AI feedback loop. Periodically compute deterministic median/p95 and prediction error grouped by provider/model/task class and hierarchy structure, only once enough comparable verified accepted runs exist (sample threshold configurable and owner-controlled). Compare direct, shallow and nested versions under the same fixture and acceptance criteria. Keep uncertainty, failure and censored runs separate, account for context caching, and use conservative reserve. Cost efficiency cannot justify lower correctness or unauthorized changes.
+4. Persist aggregate statistics and candidate allocation-policy revisions; adopt only tested improvements, reject regressions and roll back, retain the original evidence. No automatic cap increase, model spend or self-edit controlling instructions. Unknown credits require conservative reserve or a block, not a fake estimate.
+5. No LLM tokens for deterministic normalization, logging and aggregation. The original model execution still consumes its own provider usage. Runtime integration, durable transactional ledger, calibration sample collection and acceptance-quality comparisons remain open.
+
+See [recursive budget](../Organization/Recursive-Company-and-Budget.md) and [implementation runbook](Implementation-Runbook.md).

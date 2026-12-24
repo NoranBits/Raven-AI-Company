@@ -66,3 +66,6 @@ Owner-approved read-only inventory → small source sample → pseudocode and hi
 
 ## Licenckapu
 [License tier list (English visual PDF)](Architecture/License-Tier-List.pdf) · [AI review contract](Architecture/License-Tier-and-Gate.md) · [Machine-readable policy](Architecture/License-Policy.json).
+
+## Usage and adaptive budget
+[Automatic usage telemetry](Architecture/Usage-Telemetry-and-Adaptive-Budget.md) — local deterministic Codex/Copilot/Claude event adapters and summarizer, eight fixture tests. Live host connections and adaptive ledger remain open; no model calls for logging.
