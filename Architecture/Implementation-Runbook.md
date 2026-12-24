@@ -57,7 +57,7 @@ Use reproducible fixture input and expected exact record-version identifiers; re
 
 ## 5. Agent-facing handoff
 
-At each verified checkpoint, store one compact evidence summary: scope/revision, changed files, test commands, pass/fail/blocked, measured timings, baseline delta, token actual/unknown, decisions, dependencies, next actionable step. Keep source logs local and reference ids. No duplicate progress records for every agent; one durable run ledger. Cap ongoing updates according to authorized budget. If blocked by a real decision or permission, ask one focused question with alternatives; do not silently change engine, schema, budget, target scope or license. Use actual files, not a claim that design docs alone are implementation. Update current documentation only where decision has changed. Do not silently dispatch or purchase.
+At each verified checkpoint, store one compact evidence summary: scope/revision, changed files, test commands, pass/fail/blocked, measured timings, baseline delta, token actual/unknown, decisions, dependencies, next actionable step. Keep source logs local and reference ids. No duplicate progress records for every agent; one durable run ledger. Cap ongoing updates according to authorized budget. If blocked by a real decision or permission, ask one focused question with concise selectable alternatives (when applicable, two to four, including the recommended option, consequence and resource/cost impact; allow a free-text alternative); do not silently change engine, schema, budget, target scope or license. Use actual files, not a claim that design docs alone are implementation. Update current documentation only where decision has changed. Do not silently dispatch or purchase.
 
 ## AI-agent launch instruction
 

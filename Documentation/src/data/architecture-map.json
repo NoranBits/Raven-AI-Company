@@ -232,7 +232,7 @@
       "Documentation record: URL, section, date, hash, limitations",
       "Documentation worker reads public sources; does not send private projects to crawler services",
       "Version mismatch, endless traversal, bad cache, prompt injection.|Allowlist, limit, exact version, source hash, stop on denial; careful concise paraphrase.",
-      "Crawl4AI v0.9.6 stable pinned; earlier source inspection used a separate snapshot. Full builder integration has not run.",
+      "Pinned Crawl4AI release; earlier source inspection used a separate snapshot. Full builder integration has not run.",
       [
         "Knowledge-Builder/Documentation-Binding.md",
         "Knowledge-Builder/Acquisition-and-RAG.md",

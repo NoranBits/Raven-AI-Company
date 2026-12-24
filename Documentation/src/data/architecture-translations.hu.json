@@ -274,7 +274,7 @@
         "Documentation record: URL, section, date, hash, limitations",
         "Documentation worker reads public sources; does not send private projects to crawler services",
         "Version mismatch, endless traversal, bad cache, prompt injection.|Allowlist, limit, exact version, source hash, stop on denial; careful concise paraphrase.",
-        "Crawl4AI v0.9.6 stable pinned; earlier source inspection used a separate snapshot. Full builder integration has not run."
+        "Pinned Crawl4AI release; earlier source inspection used a separate snapshot. Full builder integration has not run."
       ],
       "text": [
         "Dokumentációs builder / crawler",
@@ -285,7 +285,7 @@
         "Dokumentációs rekord: URL, fejezet, dátum, hash, korlát",
         "Dokumentáció-worker publikus olvasás; nem küld privát projektet crawler szolgáltatásnak",
         "Eltérő verzió, végtelen bejárás, hibás cache, prompt injection.|Allowlist, limit, exact verzió, forráshash, stop tiltásnál; óvatos rövid kivonat.",
-        "Crawl4AI v0.9.6 stabil verzió rögzítve; a régi forrásvizsgálat másik snapshotra vonatkozik. Teljes builder-integráció nem futott."
+        "Crawl4AI forrása a fork Git-hivatkozásában rögzítve; a régi forrásvizsgálat másik snapshotra vonatkozik. Teljes builder-integráció nem futott."
       ]
     },
     "memory": {

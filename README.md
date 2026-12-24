@@ -55,7 +55,7 @@ Owner-approved read-only inventory → small source sample → pseudocode and hi
 - [CoALA integration](Organization/CoALA-Integration.md) · [Runtime reference principles (Eliza deferred)](Organization/Runtime-Reference-Principles.md) · [Memory fork comparison](Knowledge-Builder/Memory-Fork-Comparison.md) · [Memory format matrix](Knowledge-Builder/Memory-Formats-and-Categories.md).
 
 ## Pinned source references
-- [Pinned components and source references](References/README.md): pinned source references only (Crawl4AI v0.9.6). No installation or execution.
+- [Pinned components and source references](References/README.md): pinned source references only (Crawl4AI). No installation or execution.
 
 - [Pseudo Atlas](References/Pseudo-Atlas) — own private deterministic language converter submodule (Python, C++ and TypeScript/TSX; shared and per-language natural-language pseudocode dictionaries, bounded onboarding controller, JSON and source map; isolated tests and current status in [CONTINUE.md](CONTINUE.md); full Raven integration not yet implemented).
 

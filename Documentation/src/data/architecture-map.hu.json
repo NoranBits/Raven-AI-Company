@@ -232,7 +232,7 @@
       "Dokumentációs rekord: URL, fejezet, dátum, hash, korlát",
       "Dokumentáció-worker publikus olvasás; nem küld privát projektet crawler szolgáltatásnak",
       "Eltérő verzió, végtelen bejárás, hibás cache, prompt injection.|Allowlist, limit, exact verzió, forráshash, stop tiltásnál; óvatos rövid kivonat.",
-      "Crawl4AI v0.9.6 stabil verzió rögzítve; a régi forrásvizsgálat másik snapshotra vonatkozik. Teljes builder-integráció nem futott.",
+      "Crawl4AI forrása a fork Git-hivatkozásában rögzítve; a régi forrásvizsgálat másik snapshotra vonatkozik. Teljes builder-integráció nem futott.",
       [
         "Knowledge-Builder/Documentation-Binding.md",
         "Knowledge-Builder/Acquisition-and-RAG.md",
