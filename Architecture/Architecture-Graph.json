@@ -64,7 +64,7 @@
       "governance",
       "▦",
       "One shared workspace, multiple permission-scoped views.",
-      "Task state, results, evidence, decisions and budget live in one canonical record system. Local workshops expose scoped views, not competing sources of truth. The board sees summaries and references.",
+      "Task state, results, evidence, decisions and budget live in one canonical record system. Local workshops expose scoped views, not competing sources of truth. The board sees summaries and references. A deterministic write queue serializes conflicting writes by resource ID without blocking independent tasks.",
       "A worker records actual test results and revision. The CEO sees status and a link; the board sees success/failure and the next decision.",
       "Task ID, revision, state, evidence",
       "Shared record and permission-scoped view",
@@ -123,16 +123,19 @@
       "operations",
       "◫",
       "Budget is inherited, not multiplied.",
-      "The parent reserves its own cost and reserve before allocating to children. Tokens, provider credits, time and RAM/GPU are separate units. No automatic top-up. Higher levels see results, not automatic operator tools.",
+      "The parent reserves its own cost and reserve before allocating to children. Tokens, provider credits, time and RAM/GPU are separate units. No automatic top-up. Higher levels see results, not automatic operator tools. The controller reserves before work and reconciles actual reported usage; local data processing is not an LLM call. Every task has distinct per-resource reservation IDs, settled and outstanding balances, usage evidence and deterministic scoped queries.",
       "From 1,000 units: 100 strategy, 80 technical coordination, 100 CEO, 120 reserve, 3×200 workers. No child receives a fresh 1,000. Illustrative only.",
       "Owner maximum, measured/known usage",
       "Reservation, reconciliation, remainder, stop",
       "Deterministic budget ledger; separate permission gate",
       "Unknown provider usage, double reservation, operation still stopping.|Conservative cap, UNKNOWN status, unique reservation ID, release only after verified stop.",
-      "Actual provider-specific usage telemetry and minimum useful operation cost remain unverified.",
+      "Eight synthetic usage tests pass; transactional ledger and live adapters remain unverified. Forty regression specifications cover all modules, not executed as a complete suite.",
       [
         "Organization/Recursive-Company-and-Budget.md",
-        "Organization/contracts/Control-Plane.md"
+        "Organization/contracts/Control-Plane.md",
+        "Organization/contracts/Budget-Ledger.json",
+        "Architecture/Usage-Telemetry-and-Adaptive-Budget.md",
+        "Architecture/Regression-Fixtures.json"
       ]
     ],
     [
@@ -177,20 +180,22 @@
     [
       "pseudo",
       "10",
-      "Pseudo Atlas / pseudocode builder",
+      "Pseudo Atlas / code interpretation",
       "builders",
       "⌘",
-      "The lowest-level knowledge builder, deriving semantics from syntax.",
-      "Capture a fixed snapshot, then parse each file and symbol (e.g. Tree-sitter or language parser). Block pseudocode preserves order, conditions, branches, loops, early exits, error states, side effects and source spans. It does not generate executable game code.",
+      "Local parser → structured JSON, source map, pseudocode.",
+      "Python AST and Tree-sitter C++/TypeScript/TSX converters use a shared categorized English pseudocode dictionary (55 templates) and separate language dictionaries with source bindings. 28 local tests pass. Source → syntax IR → JSON → natural-language pseudocode; unknown syntax is flagged, original source untouched. Private pinned References submodule; semantic inference and Raven runtime integration remain open.",
       "Example: read weight; if missing, flag it or use a fallback; follow actual code conditions. Do not invent a Raven formula.",
       "Source snapshot, blocks, language, parser, exact span",
       "Structured pseudocode record, evidence, status",
       "Source-readable worker, parser; LLM only for semantic explanation",
       "Lost loop or side effect; unresolved dynamic call.|Branch-level source checks, separate parser and semantics, UNKNOWN for unproven links.",
-      "Parser adapters, complete source coverage and quality thresholds remain to be measured.",
+      "Additional languages, symbol resolution, block semantics, incremental rollup and memory import remain unverified.",
       [
         "Knowledge-Builder/Builder-Prompt.md",
-        "Knowledge-Builder/Record-Contract.md"
+        "Knowledge-Builder/Record-Contract.md",
+        "Knowledge-Builder/Deterministic-Linguistic-Converter.md",
+        "References/README.md"
       ]
     ],
     [
@@ -200,7 +205,7 @@
       "builders",
       "▤",
       "Bottom-up summaries of summaries.",
-      "Pseudocode records → function summary → file summary → files in folder → parent folder → root. Preserve child IDs, source reference and coverage at every level. Separate cross-references: file A calls/reads/writes B in another folder. Physical tree differs from dependency graph.",
+      "Pseudocode records → function summary → file summary → files in folder → parent folder → root. Preserve child IDs, source references and coverage at every level. Separate cross-references: file A calls/reads/writes B in another folder. Physical tree differs from dependency graph. Pseudo Atlas combines pseudocode and rollup as one development unit; no fresh AI call for every folder.",
       "Hypothetical: Movement summarizes CMC state, Animation summarizes animation input, with a verified FEEDS relation between relevant symbols. No assertion about actual Raven wiring.",
       "Validated child records, parent tree, cross-folder relations",
       "Folder/system summary and typed edges",
@@ -210,7 +215,8 @@
       [
         "Knowledge-Builder/README.md",
         "Knowledge-Builder/Record-Contract.md",
-        "Knowledge-Builder/Builder-Experiment.md"
+        "Knowledge-Builder/Builder-Experiment.md",
+        "Architecture/Module-Boundary-Review.md"
       ]
     ],
     [
@@ -240,17 +246,20 @@
       "knowledge",
       "▥",
       "One shared knowledge store with categorized, scoped views.",
-      "Working: current goal/state. Episodic: verified experience. Semantic: code semantics, documentation and facts. Procedural: approved procedure/skill. Operational: task, budget, lease, decision and event. Original PMB SQLite + vector store was a candidate; SurrealDB is now the selected primary design backend for the own Raven Memory Engine.",
+      "One permission-scoped canonical memory: working, episodic, semantic, procedural and operational. Logical ID + immutable version ID, source, scope, revision, valid/observed/transaction time. Distinguish source and experience; conflict is not automatic merger. PMB pattern and code-memory branch exist; database integration does not.",
       "Save what failed in a retarget trial, at what revision and with what evidence. A proven procedure becomes a skill only after verification and approval.",
       "Validated knowledge, record type, evidence, scope, revision",
       "Persistent record, index status, reference",
       "Scoped memory for each unit; write only authorized types; model weights do not change",
       "Duplicate, stale or unproven memory; customer data leakage.|One ID, version, dedup/invalidation, permissions and provenance. Distinguish source from inference.",
-      "PMB MCP connection and schema fit unverified; NPC-memory is a reference, not a separately installed service.",
+      "SurrealDB is the selected primary design backend for the own Raven Memory Engine; PGlite remains an alternative. Database integration is not implemented.",
       [
         "Knowledge-Builder/Memory-Formats-and-Categories.md",
         "Knowledge-Builder/Memory-Fork-Comparison.md",
-        "Knowledge-Builder/Record-Contract.md"
+        "Knowledge-Builder/Record-Contract.md",
+        "Knowledge-Builder/Temporal-Agent-Memory-Pattern.md",
+        "Knowledge-Builder/PMB-Backend-Adapter.md",
+        "Knowledge-Builder/SurrealDB-PMB-Integration.md"
       ]
     ],
     [
@@ -260,7 +269,7 @@
       "knowledge",
       "⌬",
       "Selects the smallest sufficient context for a question.",
-      "Exact symbol/path for precise names; BM25 for errors; vector for concepts; graph for dependencies; hierarchy for broad subjects. Filter by scope and revision, rank/dedup by canonical ID. Optional GraphRAG traversal; RAG is not a database.",
+      "Exact symbol/path for precise names; BM25 for errors; vector for concepts; graph for dependencies; hierarchy for broad subjects. Filter by scope and revision, rank/dedup by canonical ID. Optional GraphRAG traversal; RAG is not a database. Context Builder selects fields and expands only when needed. Same-version results can merge; similar or opposing records cannot.",
       "“What affects the turn animation?” Start with relevant folder summaries and semantic search, then exact symbols and verified graph edges. Return relevant records, not the entire project.",
       "Question, project, revision, scope, context cap",
       "Small evidence packet, reference, unknowns",
@@ -270,7 +279,9 @@
       [
         "Knowledge-Builder/Acquisition-and-RAG.md",
         "Knowledge-Builder/Question-Trees.md",
-        "Knowledge-Builder/Hybrid-Memory-and-RAG.pdf"
+        "Knowledge-Builder/Hybrid-Memory-and-RAG.pdf",
+        "Knowledge-Builder/Deterministic-Linguistic-Converter.md",
+        "Knowledge-Builder/Temporal-Agent-Memory-Pattern.md"
       ]
     ],
     [
@@ -286,7 +297,7 @@
       "Verified / failed / partial / unknown; lesson and new question",
       "Separate QA worker only for authorized test; board receives evidence reference",
       "Test passes for a different build/asset/client; false done.|Match revision, replay/log, acceptance criteria, missing evidence explicitly flagged.",
-      "At the original design checkpoint there was no working builder prototype, PMB test or live runtime. Later isolated converter and code-record tests passed; end-to-end integration is still unverified.",
+      "Raven: 22 isolated tests; Pseudo Atlas: 28 isolated tests; PMB code memory: four isolated tests. Forty illustrative regression cases for 17 logical modules. Full memory, host and live runtime integration not verified.",
       [
         "Knowledge-Builder/Builder-Experiment.md",
         "Organization/examples/Movement-Dry-Run.json",
@@ -300,7 +311,7 @@
       "builders",
       "⚙",
       "Verified process for incorporating tools.",
-      "Inspect target, obtain official API/MCP docs, define input/output contract. Select candidate, seek authorization, test connection and record import/readback using isolated data, register only verified adapter. Python is one possible builder language due to PMB/Crawl4AI and parser libraries; contracts remain language-independent.",
+      "Inspect target, obtain official API/MCP docs, define input/output contract. Select candidate, seek authorization, test connection and record import/readback using isolated data, register only verified adapter. Python is one possible builder language due to PMB/Crawl4AI and parser libraries; contracts remain language-independent. License gate required: source pin and actual LICENSE, scope, use and obligations.",
       "PMB adapter enumerates capabilities, verifies version, writes and reads a sample in an approved test. If typed records are unsupported, design a canonical store instead of guessing.",
       "Scope, capability inventory, API version, rule, test fixture",
       "Adapter contract, capability status, import/readback proof",
@@ -310,7 +321,8 @@
       [
         "Knowledge-Builder/Builder-Experiment.md",
         "Knowledge-Builder/Record-Contract.md",
-        "Organization/prompts/03-Knowledge-Mapper.md"
+        "Organization/prompts/03-Knowledge-Mapper.md",
+        "Architecture/License-Tier-and-Gate.md"
       ]
     ],
     [
@@ -320,17 +332,21 @@
       "knowledge",
       "◉",
       "One index is enough until measurement shows otherwise.",
-      "Convert text into an embedding vector; embed queries with the same model; retrieve IDs of nearby vectors. Original PMB LanceDB was the first candidate; PostgreSQL+pgvector for a shared multi-device server; ChromaDB/Qdrant/Weaviate are alternatives, not mandatory parallel layers. One canonical ID and source revision; rebuildable index.",
+      "SurrealDB is the selected local multimodel design backend behind Raven memory policy (exact, FTS, vector, graph). PGlite/pgvector/AGE and original SQLite + LanceDB are alternatives, not parallel truth stores. A vector index is rebuildable; exact ID, scope and revision belong to canonical record.",
       "Search: “why does armor affect acceleration?” Semantic result returns relevant record ID. Exact and graph verify current source; similarity alone is not evidence.",
       "Text/pseudocode, embedding model version, record ID",
       "Vector and record ID, ranking, latency",
       "Embedding/index adapter; query from retrieval worker, scope filtering",
       "Embedding dimension mismatch, server latency, duplicate index, corrupt metadata.|One model version per index, scope and hash, comparative fixture, export and readback before switching.",
-      "No comparative Raven-fixture measurements yet. PMB vs PostgreSQL/pgvector was a historical candidate decision.",
+      "Motor selection still needs validation. SurrealDB BSL conditions require review; no cloud/Enterprise.",
       [
         "Knowledge-Builder/Memory-Fork-Comparison.md",
         "Knowledge-Builder/Memory-Formats-and-Categories.md",
-        "Knowledge-Builder/Acquisition-and-RAG.md"
+        "Knowledge-Builder/Acquisition-and-RAG.md",
+        "Architecture/Database-Engine-Catalog.md",
+        "Knowledge-Builder/Local-Concurrency-Options.md",
+        "Architecture/License-Tier-and-Gate.md",
+        "Knowledge-Builder/SurrealDB-PMB-Integration.md"
       ]
     ]
   ],

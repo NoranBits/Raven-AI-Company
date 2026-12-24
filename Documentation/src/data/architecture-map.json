@@ -123,16 +123,19 @@
       "operations",
       "◫",
       "Budget is inherited, not multiplied.",
-      "The parent reserves its own cost and reserve before allocating to children. Tokens, provider credits, time and RAM/GPU are separate units. No automatic top-up. Higher levels see results, not automatic operator tools. The controller reserves before work and reconciles actual reported usage; local data processing is not an LLM call.",
+      "The parent reserves its own cost and reserve before allocating to children. Tokens, provider credits, time and RAM/GPU are separate units. No automatic top-up. Higher levels see results, not automatic operator tools. The controller reserves before work and reconciles actual reported usage; local data processing is not an LLM call. Every task has distinct per-resource reservation IDs, settled and outstanding balances, usage evidence and deterministic scoped queries.",
       "From 1,000 units: 100 strategy, 80 technical coordination, 100 CEO, 120 reserve, 3×200 workers. No child receives a fresh 1,000. Illustrative only.",
       "Owner maximum, measured/known usage",
       "Reservation, reconciliation, remainder, stop",
       "Deterministic budget ledger; separate permission gate",
       "Unknown provider usage, double reservation, operation still stopping.|Conservative cap, UNKNOWN status, unique reservation ID, release only after verified stop.",
-      "Actual provider-specific usage telemetry and minimum useful operation cost remain unverified.",
+      "Eight synthetic usage tests pass; transactional ledger and live adapters remain unverified. Forty regression specifications cover all modules, not executed as a complete suite.",
       [
         "Organization/Recursive-Company-and-Budget.md",
-        "Organization/contracts/Control-Plane.md"
+        "Organization/contracts/Control-Plane.md",
+        "Organization/contracts/Budget-Ledger.json",
+        "Architecture/Usage-Telemetry-and-Adaptive-Budget.md",
+        "Architecture/Regression-Fixtures.json"
       ]
     ],
     [
@@ -294,7 +297,7 @@
       "Verified / failed / partial / unknown; lesson and new question",
       "Separate QA worker only for authorized test; board receives evidence reference",
       "Test passes for a different build/asset/client; false done.|Match revision, replay/log, acceptance criteria, missing evidence explicitly flagged.",
-      "Pseudo Atlas: 28 isolated converter, dictionary and controller tests pass; PMB code memory: four isolated tests pass. No full Raven memory, Editor or runtime integration.",
+      "Raven: 22 isolated tests; Pseudo Atlas: 28 isolated tests; PMB code memory: four isolated tests. Forty illustrative regression cases for 17 logical modules. Full memory, host and live runtime integration not verified.",
       [
         "Knowledge-Builder/Builder-Experiment.md",
         "Organization/examples/Movement-Dry-Run.json",

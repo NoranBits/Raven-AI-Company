@@ -1,6 +1,6 @@
 # Raven AI Company · Docusaurus
 
-Local visual documentation. Generates a disposable searchable projection from the existing authoritative Markdown/JSON without changing them. The original visual style, colors, icons and arrows remain. The 21 modules and 45 connections represent the extended design map, not a running Raven implementation.
+Local visual documentation. Generates a disposable searchable projection from the existing authoritative Markdown/JSON without changing them. The original visual style, colors, icons and arrows remain. The 21 visual nodes and 45 connections represent the extended design map: 17 logical modules and 33 core edges plus four cross-cutting annotations and 12 extra edges, not a running Raven implementation.
 
 ## Launch (Windows / Linux)
 
@@ -19,7 +19,7 @@ The `build` folder is a standalone static edition. Serve without Node/npm from `
 ## Sources and language
 
 - Original Markdown/JSON, SVGs and English visual PDFs are taken from the local checkout. Source library and search work locally.
-- `src/data/architecture-map.json` is the English visual projection, not a new canonical memory store. Stable node IDs refer to source contracts.
+- `src/data/architecture-map.json` is the English visual projection, not a new canonical memory store. Stable node IDs refer to source contracts. The 17 core node rows and 33 core edges must match `Architecture/Architecture-Graph.json` exactly. Extend only the visual-only nodes/edges here; regenerate or synchronize the core rows from the canonical core graph after source-contract changes. Validate this invariant before building; the Hungarian projection is optional display text.
 - English is the canonical documentation and default interface. The optional [Hungarian visual map](http://127.0.0.1:3000/hu/) uses a separately stored language data set; module reference pages and canonical Markdown remain English. There is no duplicate Hungarian AI instruction set.
 - Generated output is ignored in Git and rebuilt from sources; historical Hungarian HTML/PDFs are preserved in Archive.
 

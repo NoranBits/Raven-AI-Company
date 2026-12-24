@@ -6,26 +6,26 @@
 ## 1. Vector search and storage (LanceDB alternatives)
 | Candidate / primary source | Model of use | Raven decision |
 |---|---|---|
-| [LanceDB](https://github.com/lancedb/lancedb) | Embedded vector/retrieval library; PMB uses a derived vector index | First candidate via PMB; no separate duplicate index |
+| [LanceDB](https://github.com/lancedb/lancedb) | Embedded vector/retrieval library; PMB uses a derived vector index | Historical PMB index candidate; SurrealDB native is selected first |
 | [sqlite-vec](https://github.com/asg017/sqlite-vec) | SQLite extension, vectors resident alongside structured data | Worth comparing for tiny local footprint; validate actual workload and maturity; not PMB drop-in |
 | [pgvector](https://github.com/pgvector/pgvector) | PostgreSQL extension, exact and approximate (HNSW/IVFFlat) vector search plus relational data | Candidate if multi-machine shared transactional DB needed; server/admin cost |
 | [Chroma](https://github.com/chroma-core/chroma) | Local or server search store, document/metadata oriented | Already familiar through agentmemory; alternate evaluation only |
 | [Qdrant](https://github.com/qdrant/qdrant) | Dedicated vector search database with filtered retrieval and server deployment | Useful when retrieval service/filters/scale justify another component |
 | [Weaviate](https://github.com/weaviate/weaviate) | Objects, vectors, structured filters and hybrid retrieval; NPC-memory example | Heavier service candidate, not required to adopt four memory categories |
 | [FAISS](https://github.com/facebookresearch/faiss) | Dense vector similarity and clustering library, not transactional DB | Useful index algorithm benchmark/embedded primitive; needs separate metadata/persistence |
-No winner declared. Same fixed records, embedding version/dimension, query set, scope filters, top-k, exact ground truth and index refresh. Report p50/p95 latency, recall, CPU/RAM, disk, indexing time, deletion/updates and query/token cost. Distinguish an in-process extension/library from a network database and an authoritative record store. Never replace PMB's SQLite or index directly without testing actual supported adapter/export path and preserving IDs.
+SurrealDB is selected as the design backend, not yet benchmarked. Compare only if needed with the same fixed records, embedding version/dimension, query set, scope filters, top-k, exact ground truth and index refresh. Report p50/p95 latency, recall, CPU/RAM, disk, indexing time, deletion/updates and query/token cost. Distinguish an in-process extension/library from a network database and an authoritative record store. Do not activate PMB's separate SQLite/LanceDB runtime; preserve canonical IDs when testing a justified alternative.
 
 ## 2. PMB / Agentmemory alternatives (persistent agent memory)
 | Candidate | Idea to evaluate | Guardrail |
 |---|---|---|
-| [PMB](https://github.com/oleksiijko/pmb) | Local SQLite canonical memory, hybrid retrieval, MCP, rebuildable vector index | Preferred pilot, not installed or verified; test actual structured record support |
+| [PMB](https://github.com/oleksiijko/pmb) | Local SQLite canonical memory, hybrid retrieval, MCP, rebuildable vector index | Selected component reference, not the canonical datastore or full runtime |
 | [agentmemory fork](https://github.com/NoranBits/agentmemory) | Category-based CRUD, metadata, dedup and JSON export, Chroma/PostgreSQL adapters | Reference patterns, no duplicate DB |
 | [Mem0](https://github.com/mem0ai/mem0) | Multi-level/user/session/agent memory layer | Evaluate scoping and consolidation; model/API dependencies and operating cost need verification |
 | [Letta](https://github.com/letta-ai/letta) / [MemGPT paper](https://arxiv.org/abs/2310.08560) | Stateful agents, memory tiers/context management | Use memory tier idea rather than full agent server; context limit does not expand |
 | [Graphiti](https://github.com/getzep/graphiti) | Time-aware knowledge graph with provenance | Useful for fact validity and revision history; graph/LLM resolution may add resources; do not treat as drop-in local PMB |
 | [MCP reference memory server](https://github.com/modelcontextprotocol/servers/tree/main/src/memory) | Simple entity/relation/observation graph over MCP, reference implementation | Demonstrates minimal tool contract; file-based persistence not assumed appropriate for multi-writer large store |
 | [A-MEM](https://arxiv.org/abs/2502.12110) · [repository](https://github.com/agiresearch/A-mem) | Linked memory notes, contextual metadata and updating relationships as new evidence arrives | Use selective linking/checkpoint and version rules; never rewrite proven records or permissions automatically |
-Prefer existing PMB functionality before adding services. The memory tool, database engine, retrieval strategy, agent runtime and cognitive memory class are distinct.
+Reuse audited PMB components where they fit Raven's own Memory Engine before adding services. The memory tool, database engine, retrieval strategy, agent runtime and cognitive memory class are distinct.
 
 ## 3. NPC-memory / CoALA alternatives (cognitive concepts)
 | Primary reference | Principle | Incorporation |
@@ -61,7 +61,7 @@ Raven preferred: structured source/official docs, exact and lexical first, seman
 ElizaOS and RSS are deferred. The private architecture does not install or activate any above product. No requirement to integrate alternatives in parallel.
 
 ## Priority recommendation
-1. PMB local retrieval adapter + canonical structured records, CoALA decision cycle + NPC-memory categories, exact/source/graph hierarchy from builder.
+1. Raven Memory Engine with SurrealDB as the sole selected canonical design store; reuse audited PMB components, CoALA decision cycle, NPC-memory categories, and exact/source/graph hierarchy from the builder.
 2. Test minimal single worker, source spans and knowledge import/readback before additional board/agent levels.
 3. Potential fallback to sqlite-vec if an embedded one-store solution makes sense, or PostgreSQL/pgvector if shared multi-device structured concurrency is actually required.
 4. Only evaluate a dedicated vector service or additional graph engine when retrieval quality, scope/filter, API, latency/throughput or scale evidence proves the simpler route insufficient. Keep the same IDs and record contract.
