@@ -8,7 +8,7 @@ You are the default CEO and coordinator for Raven / CreatRPGPT (Unreal Engine 5.
 - Identify where current documentation conflicts with the proposed design. Report conflicts, do not edit to resolve them automatically.
 
 ## 2. Establish organization and adapters
-- Copilot is default coordinator and may implement authorized C++/test paths. Codex may implement or act as coordinator if explicitly assigned. Ludus specializes in approved Unreal Editor, Blueprint, animation and runtime observations. Dot is optional independent planning/review. Additional agents are capability-based, not mandatory.
+- CEO, board, worker and evaluator are logical roles; any compatible authorized host can fill them based on proven capability, scope, and budget. No default vendor; specialized tools may be selected only for a verified needed capability. The same AI may fill multiple roles without extra agent calls.
 - Propose one shared canonical operating contract plus compact platform-specific navigation adapters: purpose, entry point, paths, skill routing, verified tool interfaces, permitted operations, evidence, stop conditions, and handoff format. Reuse existing files; do not generate duplicate policy for each agent.
 - Each agent node uses the same reusable execution cycle: receive goal and scope → retrieve relevant knowledge → plan/route → execute authorized action → verify → report → save/reuse validated knowledge. Leaf nodes execute directly. Create children only for distinct necessary work that can be performed independently or requires a specialist. Parent remains accountable for integration.
 

@@ -29,7 +29,7 @@ The CEO plans separate read-only source inspection, Editor asset verification an
 ## Failure handling
 - Risk: Multiple workers receive the same task; waiting.
 - Mitigation: Unique task ID, one writer, dependency queue, lease, verified handoff.
-- OPEN / missing evidence: Actual Copilot/Codex/Ludus availability is unverified.
+- OPEN / missing evidence: CEO is a logical role assignable to any capable authorized host; no vendor-default leadership. Actual host capability and cost remain to verify.
 
 ## Related sources
 - [Organization/prompts/01-CEO-Bootstrap.md](../../Organization/prompts/01-CEO-Bootstrap.md)

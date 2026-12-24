@@ -51,7 +51,7 @@
       "Részfeladatok, függőségek, elfogadási tesztek",
       "Feladatosztás, memórianézet, státusz; végrehajtó eszközök csak külön mandátummal",
       "Ugyanazt a feladatot több worker kapja; várakozás.|Egyedi task ID, egy író, függőségi sor, lease, ellenőrzött visszaadás.",
-      "A tényleges Copilot/Codex/Ludus rendelkezésre állás nincs igazolva.",
+      "Bármely megfelelő, engedélyezett agent betöltheti a CEO szerepet; a tényleges hozzáférés nincs igazolva.",
       [
         "Organization/prompts/01-CEO-Bootstrap.md",
         "Organization/contracts/Control-Plane.md"
@@ -142,11 +142,11 @@
       "operations",
       "▣",
       "A számítógép futtató csomópont, nem szervezeti rang.",
-      "Laptop és asztali PC ugyanabban a task- és memóriarendszerben, ellenőrzött capability registry alapján. A közös gép nem jelent automatikus hozzáférést. Copilot és Codex tervezett kód-szerepek, Ludus Editor-szakértő; tényleges hozzáférést ellenőrizni kell.",
+      "Az eszközök ellenőrzött képességlista alapján osztoznak a feladatokon és a memórián. A szerepek szolgáltatófüggetlenek; csak igazolt képesség és jogosultság alapján adhatók.",
       "Az asztali PC-n lehetne UE-s runtime vizsgálat, laptopon dokumentáció és forrástérkép. Offline gép ága szünetel, nem fut ugyanaz kétszer.",
       "Actor, eszköz, revision, tool- és kredit-állapot",
       "Lease, ellenőrzött futtatási út, eszköznapló",
-      "Csak az adott taskhoz engedélyezett helyi eszköz; nincs megosztott élő SQLite másolás",
+      "Csak az adott taskhoz engedélyezett helyi eszköz; nincs élő adatbázisfájl másolás",
       "Gép offline, eltérő checkout, párhuzamos Editor vagy build.|Verify revision és capability; egy vezérlő; checkpoint és csak igazolt helyettesítés.",
       "A tényleges gépek közötti IPC, eszközök, terhelés és jogosultság nincs tesztelve.",
       [
@@ -249,7 +249,7 @@
       "Tartós rekord, index állapot, hivatkozás",
       "Minden unit szűrt memórianézet; írás csak jogosult rekordtípusra; modell nem tanulja át a súlyait",
       "Duplikált, elavult vagy nem bizonyított emlék; ügyféladat kiszivárgása.|Egy ID, verzió, dedup/invalidálás, jogosultság és provenance. Forrás külön a következtetéstől.",
-      "PMB–SurrealDB adapter az elsőként vizsgálandó helyi hibrid háttér; PGlite alternatíva. A DB-integráció még nincs kész.",
+      "SurrealDB a saját Raven Memory Engine kiválasztott helyi adatbázisa; PGlite alternatíva. A DB-integráció még nincs kész.",
       [
         "Knowledge-Builder/Memory-Formats-and-Categories.md",
         "Knowledge-Builder/Memory-Fork-Comparison.md",
@@ -329,7 +329,7 @@
       "knowledge",
       "◉",
       "Egy index elég, amíg a mérés mást nem mutat.",
-      "SurrealDB az elsőként vizsgálandó egységes helyi többmodelles háttér PMB-logika mögött (exact, FTS, vektor, gráf). PGlite/pgvector/AGE és az eredeti SQLite + LanceDB cserélhető alternatívák, nem párhuzamos truth store-ok. Vektor = újraépíthető szemantikai index; pontos ID / scope / revision a kanonikus rekordé.",
+      "SurrealDB a kiválasztott egységes helyi többmodelles háttér a Raven saját memóriapolitikája mögött (exact, FTS, vektor, gráf). PGlite/pgvector/AGE és az eredeti SQLite + LanceDB cserélhető alternatívák, nem párhuzamos truth store-ok. Vektor = újraépíthető szemantikai index; pontos ID / scope / revision a kanonikus rekordé.",
       "Keresés: „gyorsulás miért változik páncéltól”. A szemantikus találat visszaadja a releváns rekord ID-ját. Az exact és gráf ellenőrzi az aktuális forrást; hasonlóság önmagában nem bizonyíték.",
       "Szöveg/pszeudokód, embeddingmodell-verzió, rekord ID",
       "Vector + rekord ID, ranking, késleltetés",

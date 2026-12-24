@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "status": "DESIGN_CONTRACT_NOT_RUNTIME",
+  "status": "PARTIAL_ISOLATED_IMPLEMENTATION_NOT_BOOTSTRAP_RUNTIME",
   "activation": {
     "mode": "explicit_owner_launch",
     "can_auto_progress_within_approved_scope": true,
@@ -31,7 +31,9 @@
       "documentation_acquisition",
       "adapter_builder"
     ],
-    "control_core": "recursive_task_dag"
+    "control_core": "recursive_task_dag",
+    "shared_contracts": "raven_core.records",
+    "roles": "provider_neutral_capability_based"
   },
   "stages": [
     {
@@ -148,7 +150,10 @@
     "duration": "monotonic_ns",
     "storage": "local_jsonl",
     "provider_tokens": "actual_or_unknown",
-    "no_raw_secrets_or_prompts": true
+    "no_raw_secrets_or_prompts": true,
+    "local_normalizer": "raven_telemetry.usage",
+    "host_binding": "NOT_LIVE_VALIDATED"
   },
-  "on_missing_capability": "verify_reference_reuse_or_build_within_scope_then_test_else_block_branch"
+  "on_missing_capability": "verify_reference_reuse_or_build_within_scope_then_test_else_block_branch",
+  "implementation_handoff": "CONTINUE.md"
 }

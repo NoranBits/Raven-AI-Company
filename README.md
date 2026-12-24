@@ -69,3 +69,5 @@ Owner-approved read-only inventory → small source sample → pseudocode and hi
 
 ## Usage and adaptive budget
 [Automatic usage telemetry](Architecture/Usage-Telemetry-and-Adaptive-Budget.md) — local deterministic Codex/Copilot/Claude event adapters and summarizer, eight fixture tests. Live host connections and adaptive ledger remain open; no model calls for logging.
+
+[Continue implementing the complete Raven system](CONTINUE.md) — model-neutral handoff and current gate evidence. [Canonical record contract](Knowledge-Builder/Record-Contract.md) — shared identity/fusion helpers and seven isolated tests; storage integration still open.

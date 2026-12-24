@@ -1,7 +1,7 @@
 # 07 · Budget and tool authority
 [↑ Architecture index](../README.md) · [Root README](../../README.md) · [Docusaurus visual view](../../Documentation/README.md)
 
-**DESIGN ONLY / NOT RUNNING.** Budget is inherited, not multiplied.
+**ISOLATED USAGE NORMALIZER TESTED / BUDGET LEDGER NOT RUNNING.** Budget is inherited, not multiplied.
 
 ## Responsibility
 The parent reserves its own cost and reserve before allocating to children. Tokens, provider credits, time and RAM/GPU are separate units. No automatic top-up. Higher levels see results, not automatic operator tools.
@@ -29,7 +29,7 @@ From 1,000 units: 100 strategy, 80 technical coordination, 100 CEO, 120 reserve,
 ## Failure handling
 - Risk: Unknown provider usage, double reservation, operation still stopping.
 - Mitigation: Conservative cap, UNKNOWN status, unique reservation ID, release only after verified stop.
-- OPEN / missing evidence: Actual provider-specific usage telemetry and minimum useful operation cost remain unverified.
+- OPEN / missing evidence: Local normalized usage and summary fixtures pass (8 tests); live provider hooks, actual calibration and transactional reservation/settlement remain unverified.
 
 ## Related sources
 - [Organization/Recursive-Company-and-Budget.md](../../Organization/Recursive-Company-and-Budget.md)

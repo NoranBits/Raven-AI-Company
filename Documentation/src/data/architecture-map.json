@@ -51,7 +51,7 @@
       "Subtasks, dependencies, acceptance tests",
       "Task distribution, memory view, status; execution tools only with a separate mandate",
       "Multiple workers receive the same task; waiting.|Unique task ID, one writer, dependency queue, lease, verified handoff.",
-      "Actual Copilot/Codex/Ludus availability is unverified.",
+      "Any capable authorized host may assume the CEO role; live host availability is unverified.",
       [
         "Organization/prompts/01-CEO-Bootstrap.md",
         "Organization/contracts/Control-Plane.md"
@@ -142,11 +142,11 @@
       "operations",
       "▣",
       "A computer is an execution node, not an organizational rank.",
-      "Laptop and desktop share tasks and memory through a verified capability registry. Sharing a device grants no automatic access. Copilot and Codex are proposed coding roles, Ludus an Editor specialist; actual access requires verification.",
+      "Devices share tasks and memory through a verified capability registry. Sharing a device grants no automatic access. Roles are provider-neutral and assigned by verified capability and scope.",
       "Desktop could perform UE runtime inspection, laptop documentation and code mapping. Pause an offline device branch; do not run the same work twice.",
       "Actor, device, revision, tool and credit status",
       "Lease, verified execution route, tool log",
-      "Only authorized local tools for the task; no shared live SQLite copying",
+      "Only authorized local tools for the task; no copying live database files across devices",
       "Offline device, differing checkout, concurrent Editor or build.|Verify revision and capability; one controller; checkpoint and verified replacement only.",
       "Cross-device IPC, tools, load and permissions remain untested.",
       [

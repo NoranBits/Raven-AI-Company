@@ -1,7 +1,7 @@
 # 14 · Hybrid RAG / graph / search
 [↑ Architecture index](../README.md) · [Root README](../../README.md) · [Docusaurus visual view](../../Documentation/README.md)
 
-**DESIGN ONLY / NOT RUNNING.** Selects the smallest sufficient context for a question.
+**ISOLATED EXACT-VERSION FUSION TESTED / DATABASE RETRIEVAL NOT RUNNING.** Selects the smallest sufficient context for a question.
 
 ## Responsibility
 Exact symbol/path for precise names; BM25 for errors; vector for concepts; graph for dependencies; hierarchy for broad subjects. Filter by scope and revision, rank/dedup by canonical ID. Optional GraphRAG traversal; RAG is not a database.

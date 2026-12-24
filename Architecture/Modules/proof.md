@@ -29,7 +29,7 @@ Successful turn clip proves only its build/revision. Multiplayer is a distinct t
 ## Failure handling
 - Risk: Test passes for a different build/asset/client; false done.
 - Mitigation: Match revision, replay/log, acceptance criteria, missing evidence explicitly flagged.
-- OPEN / missing evidence: At the original design checkpoint there was no working builder prototype, PMB test or live runtime. Later isolated converter and code-record tests passed; end-to-end integration is still unverified.
+- OPEN / missing evidence: At the original design checkpoint there was no working builder prototype, PMB test or live runtime. Later isolated Pseudo Atlas converter/dictionary/controller (28), shared record contract (7), telemetry (8) and PMB helper (4) tests passed; end-to-end integration is still unverified.
 
 ## Related sources
 - [Knowledge-Builder/Builder-Experiment.md](../../Knowledge-Builder/Builder-Experiment.md)

@@ -1,6 +1,6 @@
 # Module boundary review — Raven AI Company
 
-2026-12-24. Owner request: reassess the entire architecture before dividing repositories. Source revision reviewed: f95ed6095263b5ee1c38fa48d259af322b612e69. Reviewed 51 MD/JSON text files, responsibilities, input/output relations and primary contracts of 17 modules. Five PDFs and HTML were visual historical projections, not separate canonical designs or running implementation. No new repo/fork, installation, dispatch or execution at that checkpoint. **Proposal, no split without owner decision.**
+2026-12-24. Owner request: reassess the entire architecture before dividing repositories. Source revision reviewed: f95ed6095263b5ee1c38fa48d259af322b612e69. Reviewed 51 MD/JSON text files, responsibilities, input/output relations and primary contracts of 17 modules. Five PDFs and HTML were visual historical projections, not separate canonical designs or running implementation. No new repo/fork, installation, dispatch or execution at that checkpoint. **Historical boundary review, updated current selection and roles; isolated shared implementation exists, full runtime not yet proven.**
 
 ## Decision: modular, not a distributed monolith
 
@@ -16,7 +16,7 @@ flowchart TD
   M -.->|targeted source gap| K
   K --> A[Parser / docs adapters incl. Crawl4AI]
   C --> T[Agent/tool/device adapters]
-  M --> D[Storage adapter: PGlite target; other candidates]
+  M --> D[Storage adapter: selected SurrealDB; alternatives only]
   S[Shared contracts - versioned] --- C
   S --- K
   S --- M

@@ -3,6 +3,8 @@
 **Single root entrypoint for an AI agent after the project owner explicitly launches Raven.** When this repository is installed as the host's `.raven/` Git submodule, this file is directly at `HOST/.raven/START.md`.
 This is the single bootstrap prompt for a future installed Raven package. Reading it does not itself execute a program, grant permission, or create an agent. The owner invokes this entrypoint with a goal and approved execution budget. From that point, automate approved deterministic stages without asking the owner at every step. Before actual runtime exists, report unimplemented capability honestly and implement it only within the authorized implementation scope.
 
+For implementation of Raven itself, see [CONTINUE.md](CONTINUE.md) for the current evidence and next dependency gate. It is separate from activation in a host project.
+
 ## Compatible agent host
 
 Agent/model/provider independent: any authorized AI that can read the project and call the Raven interfaces may use this entrypoint. Detect actual host capabilities and adapt; no Copilot-specific assumption or mandatory MCP connection. A host without code or tool access can only reason/report, not pretend to execute.

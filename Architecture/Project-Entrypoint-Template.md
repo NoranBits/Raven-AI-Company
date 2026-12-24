@@ -13,7 +13,7 @@ Optional `.raven/project.json` (example values; validate locally and confirm sco
 {
   "schema_version": 1,
   "project_id": "example-project",
-  "raven_module_path": ".raven/package",
+  "raven_module_path": ".raven",
   "source_roots": [],
   "ignore": [".git", "node_modules", ".raven/runs", "build", "dist"],
   "technology": "auto",
@@ -30,7 +30,7 @@ Empty roots/capabilities and unknown budgets mean discovery or explicit scope re
 
 ## Install the complete package from Git (host repository root)
 
-The owner authorizes this package installation. The entire Raven AI Company repository is a single pinned submodule at `.raven/`, including nested references. This is a local, project-independent package, not a hosted service. Example commands (private repo requires access):
+Only proceed when the owner explicitly requests package installation. The entire Raven AI Company repository is a single pinned submodule at `.raven/`, including nested references. This is a local, project-independent package, not a hosted service. Example commands (private repo requires access):
 
 ```sh
 git submodule add https://github.com/NoranBits/Raven-AI-Company.git .raven

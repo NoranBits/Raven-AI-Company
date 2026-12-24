@@ -31,7 +31,7 @@ The source worker locates the relevant animation data path; the Editor worker ex
 ## Failure handling
 - Risk: Unauthorized operation; confusion between source and runtime.
 - Mitigation: Gate first, label evidence type and revision, stop affected branch.
-- OPEN / missing evidence: Actual AI platform interfaces, access and cost measurement remain open.
+- OPEN / missing evidence: Any compatible authorized agent or deterministic worker can fill any capability-matched logical role. Actual live platform interfaces and telemetry remain open; isolated usage adapters are tested.
 
 ## Related sources
 - [Organization/prompts/02-Node-Execution.md](../../Organization/prompts/02-Node-Execution.md)

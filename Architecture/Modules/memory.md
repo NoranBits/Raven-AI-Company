@@ -1,7 +1,7 @@
-# 13 · Canonical memory / PMB
+# 13 · Canonical memory / own Raven Memory Engine
 [↑ Architecture index](../README.md) · [Root README](../../README.md) · [Docusaurus visual view](../../Documentation/README.md)
 
-**DESIGN ONLY / NOT RUNNING.** One shared knowledge store with categorized, scoped views.
+**ISOLATED RECORD CONTRACT TESTED / MEMORY ENGINE NOT RUNNING.** One shared knowledge store with categorized, scoped views.
 
 ## Responsibility
 Working: current goal/state. Episodic: verified experience. Semantic: code semantics, documentation and facts. Procedural: approved procedure/skill. Operational: task, budget, lease, decision and event. Original PMB SQLite + vector store was a candidate; SurrealDB is now the selected primary design backend for the own Raven Memory Engine.
@@ -32,7 +32,7 @@ Save what failed in a retarget trial, at what revision and with what evidence. A
 ## Failure handling
 - Risk: Duplicate, stale or unproven memory; customer data leakage.
 - Mitigation: One ID, version, dedup/invalidation, permissions and provenance. Distinguish source from inference.
-- OPEN / missing evidence: PMB MCP connection and schema fit unverified; NPC-memory is a reference, not a separately installed service.
+- OPEN / missing evidence: SurrealDB SDK/engine, schema, persistence and retrieval unverified; PMB component reuse remains reference-only; NPC-memory is a reference, not a separately installed service.
 
 ## Related sources
 - [Knowledge-Builder/Memory-Formats-and-Categories.md](../../Knowledge-Builder/Memory-Formats-and-Categories.md)
@@ -41,4 +41,4 @@ Save what failed in a retarget trial, at what revision and with what evidence. A
 
 
 ## PMB–SurrealDB integration
-[Adapter contract](../../Knowledge-Builder/SurrealDB-PMB-Integration.md): PMB memory policy retained; SurrealDB candidate local backend; other backends selectable, never duplicate canonical truth. Design only.
+[Adapter contract](../../Knowledge-Builder/SurrealDB-PMB-Integration.md): PMB-inspired memory policy with selective component reuse; SurrealDB selected local backend; other backends selectable, never duplicate canonical truth. Design only.

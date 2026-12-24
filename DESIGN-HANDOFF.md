@@ -1,4 +1,6 @@
 # Raven AI Company — consolidated session handoff
+
+**Historical design handoff.** Current decisions and tested implementation status are maintained in [CONTINUE.md](CONTINUE.md), [START.md](START.md) and [the implementation runbook](Architecture/Implementation-Runbook.md). Earlier provider-specific role assignments and PMB/PGlite/SQLite recommendations below are historical, not active rules: any authorized capability-matched host may assume any role; own Raven Memory Engine selects SurrealDB as the sole canonical local backend.
 **Design discussion 2026-12-23, continued into the next local day.** This is the durable start point for future Raven AI Company sessions. It consolidates the user's concepts and accepted directions from the conversation, with proposed engineering choices explicitly marked. Read this before asking the owner to repeat the architecture. The original source documents remain linked below.
 
 ## 1. Owner intent (confirmed)

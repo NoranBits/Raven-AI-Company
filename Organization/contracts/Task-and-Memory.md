@@ -1,6 +1,6 @@
 # Shared task, evidence and knowledge contracts
 
-This is a proposal, not a deployed protocol.
+This is a protocol design; the shared record identity and usage telemetry helpers are isolated tested implementations. Durable task state, permissions, ledger and dispatch remain unimplemented.
 
 ## Task DAG
 Each node has a unique ID, parent, dependency IDs, goal, owner agent, eligible device, revision/build identity, approved paths and gates, primary skill/tools, budget reservation, acceptance criterion, proof tier, checkpoint, result, state and rollback. Child tasks can refine but not broaden a parent scope. A dependency graph is acyclic; a feedback correction creates a bounded new attempt rather than a hidden infinite loop. State: PLANNED → READY → RUNNING → VERIFYING → PASS / FAIL / BLOCKED / UNTESTED / CANCELLED. PAUSED can resume from checkpoint only after authority, device, budget and revision are reconfirmed.
@@ -16,7 +16,7 @@ movement input → CMC movement state → measured velocity / prediction snapsho
 A load/attribute change can affect acceleration and prediction, and a skill maps the specific review path. Different observers require separate multiplayer proof. Each link must be verified or marked unknown.
 
 ## Reusable knowledge unit
-id / name / trigger / problem / why / inputs / contract / steps / output / validated evidence / revision / known limits / revalidation trigger / related nodes / owner. Record failures and constraints, not private reasoning traces. Promote to a skill only if the procedure is useful more than once, verified in a clear domain, and not a duplication of an existing skill. Use Git-reviewed skill and canonical record. PMB is a searchable adjunct; references link back to canonical sources.
+id / name / trigger / problem / why / inputs / contract / steps / output / validated evidence / revision / known limits / revalidation trigger / related nodes / owner. Record failures and constraints, not private reasoning traces. Promote to a skill only if the procedure is useful more than once, verified in a clear domain, and not a duplication of an existing skill. Use Git-reviewed skill and canonical record. Raven Memory Engine is the shared canonical authority using the selected local SurrealDB design; PMB supplies audited reusable components, not a competing store. References link back to canonical sources.
 
 ## Budget ledger
 Owner fixes allowed total before execution. Reserve parent and children atomically; never duplicate reservations on handoff. Track remaining quota per provider/plan and token cost per task where observable. Time/operation caps are separate proxies, not actual token metrics. Missing or stale consumption data means UNKNOWN; stop or require a conservative explicit cap. Cheap deterministic operations (file lists, hash, schema checks, log extraction) should not call a model. Reconcile actual usage when provider reports it. No paid overages, bypass or automatic session reset without authority.

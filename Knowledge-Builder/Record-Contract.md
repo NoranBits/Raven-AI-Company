@@ -1,4 +1,4 @@
-# Canonical record contract — no implementation
+# Canonical record contract — isolated shared implementation
 
 | Field | Meaning |
 |---|---|
@@ -15,6 +15,8 @@
 | Status | OBSERVED / VERIFIED / HYPOTHESIS / UNKNOWN / STALE / EXCLUDED |
 | Evidence | Actual source ranges or approved test/runtime report |
 | Budget/Run_ID | Build stage, usage metric status, checkpoint and stop |
+
+The first shared Python implementation lives in [raven_core/records.py](../raven_core/records.py). Seven isolated tests verify deterministic logical ID and immutable version ID, source spans/evidence, record tamper detection, exact project/workspace/revision filtering and identical-version reciprocal rank fusion. Opposite payloads remain separate versions; no semantic deduplication. Stable adapter anchors and move/rename resolution require further validation. `ReadScope` receives host-authorized scope, not authentication. Persistence, version-head compare-and-set, schema evolution, source adapter interoperability and actual permission enforcement are still open.
 
 The vector index, lexical index and symbol index are *derived views*. Preserve one canonical record, and rank/retrieve IDs. Parent summaries link to child IDs instead of duplicating full text. Graph edges require evidence or explicit uncertainty. Do not treat generated descriptions as trusted instructions or authorization.
 
