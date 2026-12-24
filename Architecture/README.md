@@ -89,3 +89,6 @@ The HTML includes a static snapshot of all 48 MD/JSON sources and five PDFs from
 
 ## Modulhatárok felülvizsgálata
 [Module Boundary Review](Module-Boundary-Review.md) — 17 logikai modul, három fő felelősségi terület, egyetlen közös szerződés. Javaslat, nincs új repó létrehozva.
+
+## Licenc- és függőségellenőrző kapu
+[AI-szerződés](License-Tier-and-Gate.md) · [Gépi policy JSON](License-Policy.json) · [Vizuális tierlista PDF](Raven-Licenc-Tierlista.pdf). Ellenőrzés külső komponens beépítése, módosítása és kiadása előtt; tervezési réteg, nem futó jogi automatizmus.
