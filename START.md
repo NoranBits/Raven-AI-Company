@@ -7,7 +7,7 @@ For implementation of Raven itself, see [CONTINUE.md](CONTINUE.md) for the curre
 
 ## Select launch mode
 
-- `BUILD_RAVEN`: generate and implement the complete reusable Raven AI Company using the [full-system generation contract](Architecture/Full-System-Generation.md), [machine-readable generation plan](.raven/generation-plan.json) and [CONTINUE.md](CONTINUE.md). Follow the dependency gates and [example regression fixtures](Architecture/Regression-Fixtures.md); generate tests, compare observed to expected behavior and correct within the launch scope. Do not attach an external project by default.
+- `BUILD_RAVEN`: generate and implement the complete reusable Raven AI Company using the [full-system generation contract](Architecture/Full-System-Generation.md), [machine-readable generation plan](.raven/generation-plan.json) and [CONTINUE.md](CONTINUE.md). Follow the [generation-state handoff](Architecture/Generation-State-and-Handoff.md), dependency gates and [example regression fixtures](Architecture/Regression-Fixtures.md); generate tests, compare observed to expected behavior and correct within the launch scope. Do not attach an external project by default.
 - `ACTIVATE_HOST`: run the installed, pinned package inside a separately authorized host project, following the operating procedure below. If implementation is not yet capable of a stage, use its generation contract and verify it rather than pretending the stage already works.
 
 The owner chooses a goal and scope; any compatible AI agent or deterministic worker may serve as the executor, never a mandatory named provider.

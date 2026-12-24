@@ -48,7 +48,8 @@
     "roles": "provider_neutral_capability_based",
     "capability_grants": "raven_core.capabilities",
     "budget_schema": "Organization/contracts/Budget-Ledger.json",
-    "budget_contract": "Organization/contracts/Task-and-Memory.md"
+    "budget_contract": "Organization/contracts/Task-and-Memory.md",
+    "generation_state_contract": "Architecture/Generation-State-and-Handoff.md"
   },
   "stages": [
     {

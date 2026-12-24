@@ -1098,6 +1098,66 @@
       "test_method": "After separately authorized ACTIVATE_HOST, attach to a disposable representative host, validate exact pins and capabilities, compare hashes of preexisting host source/instructions, verify ignored local memory and actual deterministic-only execution.",
       "failure_action": "Preserve failing sample and evidence, block dependent gate, correct minimal implementation and rerun relevant regression suite.",
       "positive_feedback": "PASS only if observed result matches all independent expected fields and evidence is present; expected rejection is also positive feedback."
+    },
+    {
+      "id": "memory.bootstrap_cutover_replay",
+      "module": "Architecture/Modules/memory.md",
+      "class": "positive",
+      "input": {
+        "fixture": "disposable Raven build",
+        "bootstrap_event_ids": [
+          "e1",
+          "e2",
+          "e3"
+        ],
+        "interrupt_after": "e2",
+        "replay": true,
+        "usage_event": "e2"
+      },
+      "expected": {
+        "imported_event_ids": [
+          "e1",
+          "e2",
+          "e3"
+        ],
+        "duplicates": 0,
+        "cutover_verified": true,
+        "prior_usage_booked_once": true,
+        "bootstrap_journal_read_only": true
+      },
+      "evidence_status": "SPEC_ONLY_NOT_EXECUTED",
+      "test_method": "Run actual selected local datastore import, inject interruption, resume, inspect durable IDs/counts and usage evidence, verify process reopen and cutover marker. Do not assert live budget enforcement before G5.",
+      "failure_action": "Preserve failing sample and evidence, block dependent gate, correct minimal implementation and rerun relevant regression suite.",
+      "positive_feedback": "PASS only if observed result matches all independent expected fields and evidence is present; expected rejection is also positive feedback."
+    },
+    {
+      "id": "runtime.resume_verified_generation",
+      "module": "Architecture/Modules/runtime.md",
+      "class": "positive",
+      "input": {
+        "run": "r1",
+        "source_revision": "v1",
+        "verified_gates": [
+          "G0_discovery",
+          "G1_shared",
+          "G2_memory"
+        ],
+        "next_ready": "G3_search",
+        "new_agent_session": true,
+        "cutover": "VERIFIED"
+      },
+      "expected": {
+        "resume_run": "r1",
+        "read_current_scope_and_remaining_budget": true,
+        "next_ready": "G3_search",
+        "no_duplicate_database": true,
+        "no_reissued_root_budget": true,
+        "unchanged_gates_not_regenerated": true
+      },
+      "evidence_status": "SPEC_ONLY_NOT_EXECUTED",
+      "test_method": "Restart with an independent authorized session or deterministic runner on an actual local Raven fixture; exact-read the run/checkpoint; verify prior evidence, cap and next ready gate, and unchanged artifacts. No claim of live model dispatch.",
+      "failure_action": "Preserve failing sample and evidence, block dependent gate, correct minimal implementation and rerun relevant regression suite.",
+      "positive_feedback": "PASS only if observed result matches all independent expected fields and evidence is present; expected rejection is also positive feedback."
     }
   ]
 }

@@ -16,7 +16,7 @@ Current checkpoint and next dependency gate: [CONTINUE.md](../CONTINUE.md).
 
 ## 2. Iterative implementation order
 
-The machine-readable [generation dependency DAG](../.raven/generation-plan.json) enumerates inputs, expected generated outputs, related logical modules, existing code and positive/negative acceptance criteria. See [full-system generation contract](Full-System-Generation.md). A full build uses this plan to continue automatically within the approved scope, not a series of unrelated model-specific prompts.
+The machine-readable [generation dependency DAG](../.raven/generation-plan.json) enumerates inputs, expected generated outputs, related logical modules, existing code and positive/negative acceptance criteria. See [full-system generation contract](Full-System-Generation.md). A full build uses this plan and [generation-state handoff](Generation-State-and-Handoff.md) to continue automatically within the approved scope, not a series of unrelated model-specific prompts.
 
 | Gate | Implementation work | Required evidence before moving onward |
 |---|---|---|

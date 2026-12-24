@@ -27,7 +27,15 @@
       "NO_PROGRESS_OR_REAL_BLOCKER"
     ],
     "evidence": "UTC_AND_MONOTONIC_DURATIONS_EXACT_REVISIONS_TEST_COMMANDS_RESULTS_ACTUAL_USAGE_OR_UNKNOWN",
-    "no_automatic_extra_model_calls_for_deterministic_tasks": true
+    "no_automatic_extra_model_calls_for_deterministic_tasks": true,
+    "generation_state": {
+      "contract": "Architecture/Generation-State-and-Handoff.md",
+      "pre_memory": "IGNORED_LOCAL_APPEND_ONLY_PROVISIONAL_EVIDENCE",
+      "transition": "G2_VERIFIED_IDEMPOTENT_IMPORT_AND_READBACK",
+      "post_memory": "ONE_CANONICAL_RAVEN_MEMORY_ENGINE",
+      "on_post_cutover_unavailable": "BLOCK_DEPENDENT_MUTATIONS_NO_FALLBACK_DB",
+      "pre_ledger": "CONSERVATIVE_SINGLE_EXECUTOR_WITHIN_OWNER_CAP_NO_CLAIM_OF_RUNTIME_ENFORCEMENT"
+    }
   },
   "nodes": [
     {
@@ -128,7 +136,8 @@
       "contracts": [
         "Knowledge-Builder/SurrealDB-PMB-Integration.md",
         "Knowledge-Builder/Memory-Component-Provenance.json",
-        "Architecture/License-Tier-and-Gate.md"
+        "Architecture/License-Tier-and-Gate.md",
+        "Architecture/Generation-State-and-Handoff.md"
       ],
       "inputs": [
         "canonical schemas",
@@ -141,7 +150,8 @@
         "schema/migration",
         "atomic records/head/edges/outbox and idempotency",
         "record readback and backup/export",
-        "bounded write queue"
+        "bounded write queue",
+        "idempotent bootstrap evidence import and verified canonical cutover"
       ],
       "acceptance": [
         "exact engine and SDK license/capability verified",
@@ -150,7 +160,8 @@
         "cross-scope denial",
         "replay idempotent",
         "single canonical store; no dual write",
-        "separate-process reopen and concurrent expected-version writes against actual selected local engine/SDK"
+        "separate-process reopen and concurrent expected-version writes against actual selected local engine/SDK",
+        "exact event IDs and evidence survive interrupted import and restart; no new root budget or duplicate state"
       ],
       "example_tests": [
         "workshop.shared_view",
@@ -158,7 +169,8 @@
         "memory.stale_write",
         "memory.atomic_abort",
         "memory.process_restart",
-        "memory.concurrent_version_write"
+        "memory.concurrent_version_write",
+        "memory.bootstrap_cutover_replay"
       ]
     },
     {
@@ -361,7 +373,8 @@
       "contracts": [
         "Architecture/Implementation-Runbook.md",
         "Architecture/Builder-Operating-Contract.md",
-        "Architecture/Module-Boundary-Review.md"
+        "Architecture/Module-Boundary-Review.md",
+        "Architecture/Generation-State-and-Handoff.md"
       ],
       "inputs": [
         "all preceding tested capability gates",
@@ -372,7 +385,8 @@
         "registry of verified modules and adapters",
         "end-to-end fixture and evidence manifest",
         "resume and incremental refresh",
-        "optional visual view"
+        "optional visual view",
+        "resume by run/gate/checkpoint from verified canonical memory without regeneration of unchanged work"
       ],
       "acceptance": [
         "source-to-record-to-memory-to-context-to-task-to-evidence run",
@@ -388,7 +402,8 @@
         "workshop.lease_conflict",
         "proof.matching_revision",
         "proof.wrong_revision",
-        "proof.integrated_source_to_evidence"
+        "proof.integrated_source_to_evidence",
+        "runtime.resume_verified_generation"
       ]
     },
     {
