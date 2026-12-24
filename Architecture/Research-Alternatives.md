@@ -39,7 +39,7 @@ Prefer existing PMB functionality before adding services. The memory tool, datab
 | [LLMCompiler](https://arxiv.org/abs/2312.04511) | Planner, ready-task dispatcher, executor / dependency-aware orchestration | Reuse task graph readiness and non-overlapping work, bounded concurrency |
 Soar/production-system analogy in CoALA: deterministic rule checks first, escalate only real impasse. All are principles, not copied entire systems. No published benchmark establishes Raven cost improvement.
 
-## 4. Gráf / RAG alternatives
+## 4. Graph / RAG alternatives
 | Candidate | Useful principle | Guardrail |
 |---|---|---|
 | [SQLite FTS5](https://sqlite.org/fts5.html) | Exact terms and BM25 ranking | Prefer current native index; no unneeded duplicate FTS |
@@ -67,5 +67,5 @@ ElizaOS and RSS are deferred. The private architecture does not install or activ
 4. Only evaluate a dedicated vector service or additional graph engine when retrieval quality, scope/filter, API, latency/throughput or scale evidence proves the simpler route insufficient. Keep the same IDs and record contract.
 5. The builder itself should eventually classify capabilities and choose adapters from these evaluated patterns. No model call for a deterministic check. No candidate adoption solely because GitHub README advertises a feature, nor because another project's benchmark is favorable.
 
-## Helyi adatbázismotorok (bővíthető referencialista)
-[AI-memória és többmodelles adatbázismotorok](Database-Engine-Catalog.md) — PGlite, SurrealDB, HelixDB, LatticeDB, LadybugDB, ArcadeDB és további jelöltek; licencek, helyi működés, kockázatok. Referencia, nem telepítési vagy fork lista.
+## Local database engines (extensible reference list)
+[AI memory and multimodel database engines](Database-Engine-Catalog.md) — PGlite, SurrealDB, HelixDB, LatticeDB, LadybugDB, ArcadeDB and other candidates; licenses, local execution and risks. Reference, not an installation or fork list.

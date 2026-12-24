@@ -1,36 +1,36 @@
-# 04 · Workshop / közös gerinc
-[↑ Architecture index](../README.md) · [Fő README](../../README.md) · [Docusaurus visual view](../../Documentation/README.md)
+# 04 · Workshop / shared backbone
+[↑ Architecture index](../README.md) · [Root README](../../README.md) · [Docusaurus visual view](../../Documentation/README.md)
 
-**DESIGN ONLY / NOT RUNNING.** Egy közös munkatér, sok jogosultsági nézet.
+**DESIGN ONLY / NOT RUNNING.** One shared workspace, multiple permission-scoped views.
 
-## Felelősség
-Feladatállapot, eredmény, bizonyíték, döntés és keret egy kanonikus rekordrendszerben. A helyi workshopok szűrt nézeteket adnak, nem párhuzamos igazságforrásokat. A board összegzést és hivatkozást lát.
+## Responsibility
+Task state, results, evidence, decisions and budget live in one canonical record system. Local workshops expose scoped views, not competing sources of truth. The board sees summaries and references.
 
-## Bemenet és kimenet
-- Bemenet: Task ID, revízió, állapot, bizonyíték
-- Kimenet: Közös rekord + jogosultsági nézet
-- Eszköz / jogosultság: Minden szereplő csak a saját scope szerinti rekordot éri el
+## Inputs and outputs
+- Input: Task ID, revision, state, evidence
+- Output: Shared record and permission-scoped view
+- Tools / permissions: Each actor can access only records in their authorized scope
 
-## Kapcsolatok
-- ← Bejövő [CEO / helyi koordinátor](ceo.md): **task contract** — Kiosztás, állapot, evidence; vissza: státusz
-- Kimenő → [Agent / worker unit](agent.md): **feladat / eredmény** — Szűrt rekord és bizonyíték; kétirányú
-- ← Bejövő [Hibrid RAG / gráf / keresés](retrieval.md): **evidence packet** — Csak a scope szerinti kompakt tudás
-- Kimenő → [Kanonikus memória / PMB](memory.md): **állapot / eredmény** — Közös kanonikus gerinc, kétirányú
+## Connections
+- ← Incoming [CEO / local coordinator](ceo.md): **task contract** — Assignment, state, evidence; return: status
+- Outgoing → [Agent / worker unit](agent.md): **task / result** — Scoped record and evidence; bidirectional
+- ← Incoming [Hybrid RAG / graph / search](retrieval.md): **evidence packet** — Compact scoped knowledge only
+- Outgoing → [Canonical memory / PMB](memory.md): **state / result** — Shared canonical backbone, bidirectional
 
-## Futási kérdésgráf (contract, not implementation)
-1. Is current, scoped input complete? (Task ID, revízió, állapot, bizonyíték) If no, exact targeted question; retrieve current canonical record before new model call.
+## Runtime question graph (contract, not implementation)
+1. Is current, scoped input complete? (Task ID, revision, state, evidence) If no, exact targeted question; retrieve current canonical record before new model call.
 2. Is an approved deterministic procedure sufficient? If not, choose smallest authorized additional retrieval/reasoning/action with named evidence gap and reserved budget.
-3. Is the expected output verified? (Közös rekord + jogosultsági nézet) Save actual evidence, scope, revision, ID, status and resource accounting; no-progress, conflict, authority or budget stop/checkpoint.
+3. Is the expected output verified? (Shared record and permission-scoped view) Save actual evidence, scope, revision, ID, status and resource accounting; no-progress, conflict, authority or budget stop/checkpoint.
 4. Escalate only unresolved necessary decisions to parent/actual owner. Do not copy entire histories or spawn a new unit to bypass a limit.
 
-## Példa (hipotetikus, nem lefuttatott)
-A worker menti a tényleges teszt eredményét, revízióval. A CEO látja a státuszt és a linket; a board csak a siker/hiba tényt és következő döntést.
+## Example (hypothetical, not executed)
+A worker records actual test results and revision. The CEO sees status and a link; the board sees success/failure and the next decision.
 
 ## Failure handling
-- Kockázat: Külön adatmappák szétcsúsznak; párhuzamos írás.
-- Kivédés: Tranzakciók, kanonikus ID, egy író, revízió-ellenőrzés; régi rekord elavultként jelölve.
-- OPEN / missing evidence: PMB és operatív tároló tényleges integrációja még tesztelendő.
+- Risk: Separate data folders diverge; concurrent writes.
+- Mitigation: Transactions, canonical ID, one writer, revision check; mark old records stale.
+- OPEN / missing evidence: Actual PMB-inspired memory and operational storage integration remains untested.
 
-## Kapcsolódó források
+## Related sources
 - [Organization/contracts/Task-and-Memory.md](../../Organization/contracts/Task-and-Memory.md)
 - [Knowledge-Builder/Memory-Formats-and-Categories.md](../../Knowledge-Builder/Memory-Formats-and-Categories.md)

@@ -1,0 +1,9 @@
+# Runtime state is local and never committed with source.
+/state/
+/runs/
+/cache/
+/project.local.json
+/.raven/state/
+/.raven/runs/
+/.raven/cache/
+/.raven/project.local.json

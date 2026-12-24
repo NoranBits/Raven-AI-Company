@@ -1,11 +1,11 @@
-# Determinisztikus nyelvi konverter — JSON köztes reprezentáció
+# Deterministic linguistic converter — JSON intermediate representation
 
-2026-12-24, beszélgetésben kialakított tervezési irány. **Nem működő konverter, nem végrehajtási engedély.** Cél: egyetlen indítással bejárni egy engedélyezett projekt forrását, minél több fizetős LLM-hívás nélkül. A kód nem kerül átírásra és nem veszhet el; a tükör külön generált termék. Nem magyarra fordítás, hanem programnyelvtől független, pontos, gépi működési reprezentáció.
+2026-12-24, design direction developed in discussion. **Not a complete working converter or execution permission.** Goal: traverse an authorized project's source in one launch with as few paid LLM calls as possible. Do not rewrite or lose original code; generate a separate mirror. This is not translation into Hungarian: it is a precise language-independent machine-readable behavioral representation.
 
-## Egy forrás, több nézet
+## One source, multiple views
 
-1. Nyelv felismerése, verzió + manifest + hash; nyelvspecifikus parser (Python AST, megfelelő nyelvi parser vagy Tree-sitter), nem reguláris kifejezésekkel végzett vak szócserék.
-2. Syntax/semantic IR: determinisztikus mapping, típus, literal, reference, expression, call, branch, loop, return, error, async, side effect, parent/children, pontos source span és revision. Preserve evaluation order, nesting and source operators, never flatten condition or infer runtime facts. Unknown/unsupported structures retain source pointer and explicit unknown state rather than invented translation. Cross-file reference resolution is a separate stage, dynamic dispatch may be unknown.
+1. Detect language, version + manifest + hash; use a language-specific parser (Python AST, appropriate language parser or Tree-sitter), not blind regular-expression substitutions.
+2. Syntax/semantic IR: deterministic mapping, type, literal, reference, expression, call, branch, loop, return, error, async, side effect, parent/children, precise source span and revision. Preserve evaluation order, nesting and source operators, never flatten condition or infer runtime facts. Unknown/unsupported structures retain source pointer and explicit unknown state rather than invented translation. Cross-file reference resolution is a separate stage, dynamic dispatch may be unknown.
 3. **JSON/JSONL:** canonical interchange, schema validation; stable logical ID plus immutable version ID. Preserve authoritative original code as evidence; normalized IR is a derived representation, not a byte-for-byte lossless substitute or runnable code. 
 4. **Markdown:** generated readable pseudocode, optional contextual summary; never a second independently mutable truth. Hierarchical rollups preserve child IDs. HTML human projection.
 5. Derived vector index after structured record validation: one embedding representation per selected record/version; index for retrieval, not data ownership or meaning equivalence. Exact/symbol/graph lookup first when sufficient.

@@ -1,35 +1,35 @@
-# 10 · Pszeudokód-builder
-[↑ Architecture index](../README.md) · [Fő README](../../README.md) · [Docusaurus visual view](../../Documentation/README.md)
+# 10 · Pseudo Atlas / pseudocode builder
+[↑ Architecture index](../README.md) · [Root README](../../README.md) · [Docusaurus visual view](../../Documentation/README.md)
 
-**DESIGN ONLY / NOT RUNNING.** A legalsó tudásépítő, a szintaxisból jelentést készít.
+**DESIGN ONLY / NOT RUNNING.** The lowest-level knowledge builder, deriving semantics from syntax.
 
-## Felelősség
-Először rögzített snapshot, fájl és szimbólum szerinti szintaktikai bontás (pl. Tree-sitter vagy nyelvi parser). A logikai blokk pszeudokódja megtartja a sorrendet, feltételeket, minden ágat, ciklust, korai kilépést, hibaállapotot, mellékhatást és forráshelyet. Nem generál futtatható játék-kódot.
+## Responsibility
+Capture a fixed snapshot, then parse each file and symbol (e.g. Tree-sitter or language parser). Block pseudocode preserves order, conditions, branches, loops, early exits, error states, side effects and source spans. It does not generate executable game code.
 
-## Bemenet és kimenet
-- Bemenet: Forrás snapshot, blokkok, nyelv, parser, pontos span
-- Kimenet: Strukturált pseudocode record + evidence + status
-- Eszköz / jogosultság: Forrásolvasható worker, parser; LLM csak a szemantikai magyarázathoz
+## Inputs and outputs
+- Input: Source snapshot, blocks, language, parser, exact span
+- Output: Structured pseudocode record, evidence, status
+- Tools / permissions: Source-readable worker, parser; LLM only for semantic explanation
 
-## Kapcsolatok
-- ← Bejövő [Agent / worker unit](agent.md): **forrásfeltárás** — Kijelölt builder worker
-- Kimenő → [Fájl-, mappa- és projektbuilder](rollup.md): **pszeudokód → summary** — Bottom-up gyermekrekordokból
-- ← Bejövő [Hibrid RAG / gráf / keresés](retrieval.md): **forráshivatkozás** — Ha találat nem elég, célzott source check
+## Connections
+- ← Incoming [Agent / worker unit](agent.md): **source discovery** — Assigned builder worker
+- Outgoing → [File, folder and project builder](rollup.md): **pseudocode → summary** — Bottom-up from child records
+- ← Incoming [Hybrid RAG / graph / search](retrieval.md): **source reference** — Targeted source check if results insufficient
 
-## Futási kérdésgráf (contract, not implementation)
-1. Is current, scoped input complete? (Forrás snapshot, blokkok, nyelv, parser, pontos span) If no, exact targeted question; retrieve current canonical record before new model call.
+## Runtime question graph (contract, not implementation)
+1. Is current, scoped input complete? (Source snapshot, blocks, language, parser, exact span) If no, exact targeted question; retrieve current canonical record before new model call.
 2. Is an approved deterministic procedure sufficient? If not, choose smallest authorized additional retrieval/reasoning/action with named evidence gap and reserved budget.
-3. Is the expected output verified? (Strukturált pseudocode record + evidence + status) Save actual evidence, scope, revision, ID, status and resource accounting; no-progress, conflict, authority or budget stop/checkpoint.
+3. Is the expected output verified? (Structured pseudocode record, evidence, status) Save actual evidence, scope, revision, ID, status and resource accounting; no-progress, conflict, authority or budget stop/checkpoint.
 4. Escalate only unresolved necessary decisions to parent/actual owner. Do not copy entire histories or spawn a new unit to bypass a limit.
 
-## Példa (hipotetikus, nem lefuttatott)
-Példa: beolvassa a súlyt; ha hiányzik az adat, jelzi vagy fallbacket használ; a tényleges kód szerint követi a feltételeket. Nem talál ki Raven-formulát.
+## Example (hypothetical, not executed)
+Example: read weight; if missing, flag it or use a fallback; follow actual code conditions. Do not invent a Raven formula.
 
 ## Failure handling
-- Kockázat: Elveszik egy ciklus vagy mellékhatás; dinamikus hívás nem feloldható.
-- Kivédés: Ágankénti forrásellenőrzés, parser/semantic külön, UNKNOWN a nem igazolt kapcsolat.
-- OPEN / missing evidence: A parser-adapterek, teljes forráslefedettség és minőségi küszöb mérendő.
+- Risk: Lost loop or side effect; unresolved dynamic call.
+- Mitigation: Branch-level source checks, separate parser and semantics, UNKNOWN for unproven links.
+- OPEN / missing evidence: Parser adapters, complete source coverage and quality thresholds remain to be measured.
 
-## Kapcsolódó források
+## Related sources
 - [Knowledge-Builder/Builder-Prompt.md](../../Knowledge-Builder/Builder-Prompt.md)
 - [Knowledge-Builder/Record-Contract.md](../../Knowledge-Builder/Record-Contract.md)

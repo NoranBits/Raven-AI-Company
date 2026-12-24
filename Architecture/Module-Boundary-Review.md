@@ -1,10 +1,10 @@
-# Modulhatárok felülvizsgálata — Raven AI Company
+# Module boundary review — Raven AI Company
 
-2026-12-24. Tulajdonosi kérés: nézzük újra a teljes architektúrát, mielőtt külön repókra bontjuk. Összevetett forrásállapot: f95ed6095263b5ee1c38fa48d259af322b612e69. A revízió 51 MD/JSON szöveges állományát megnyitottuk, a 17 architekturális modul felelősségeit, input/output kapcsolatait és fő szerződéseit egyeztettük. Az 5 PDF és HTML vizuális, korábbi projekció, nem külön kanonikus terv; nem futó implementáció. Nincs új repo/fork, telepítés, dispatch vagy futtatás. **Javaslat, tulajdonosi döntés előtt nincs szétköltöztetés.**
+2026-12-24. Owner request: reassess the entire architecture before dividing repositories. Source revision reviewed: f95ed6095263b5ee1c38fa48d259af322b612e69. Reviewed 51 MD/JSON text files, responsibilities, input/output relations and primary contracts of 17 modules. Five PDFs and HTML were visual historical projections, not separate canonical designs or running implementation. No new repo/fork, installation, dispatch or execution at that checkpoint. **Proposal, no split without owner decision.**
 
-## Döntés: moduláris, nem elosztott monolit
+## Decision: modular, not a distributed monolith
 
-A 17 komponens nem 17 repo vagy 17 folyamat. Előbb tiszta csomaghatárok, stabil sémák, önálló teszt, opcionális adapterek. Futtatás lehet ugyanabban a helyi folyamatban vagy ellenőrzött IPC-vel. Ezzel a teljes rendszer szerkezete eleve megépíthető, anélkül hogy minden hívás hálózati vagy AI-hívás lenne.
+17 components do not mean 17 repositories or processes. Start with clean package boundaries, stable schemas, independent tests and optional adapters. Run in one local process or checked IPC. Build the full architecture without making every call a network or AI request.
 
 ```mermaid
 flowchart TD
@@ -22,33 +22,33 @@ flowchart TD
   S --- M
 ```
 
-## Javasolt tulajdonjogok és modulok
+## Proposed ownership and modules
 
-| Határ | Feladat | Melyik meglévő architektúramodul? | Git-döntés |
+| Boundary | Responsibility | Existing modules | Git decision |
 |---|---|---|---|
-| Raven AI Company / control core | Rekurzív owner, board, CEO, workshop, worker; goal/task DAG; CoALA ciklus; determinisztikus keret/lease/queue; policy, capability/device/agent adapters, QA/evidence gates | 01–09, 15–16 | Marad a fő repóban. A szerepek egyetlen konfigurálható runtime sablon példányai, nem külön motorok vagy repók. |
-| Linguistic Pseudocode Builder / Knowledge pipeline | Snapshot → inventory → syntax tree → block pseudocode → symbol/file/folder/project rollup → dependency graph → documentation binding. Nyelvi adapterek, verziókövetés, lefedettség, checkpoint, export. | 10–12, a 16 adapter forrás-oldali része | Egy új saját, privát repo lehet a megfelelő első önálló komponens. A pszeudo és folder builder külön package/stage, de azonos coverage/ID/invalidation contract; ne szakítsuk külön repókra. Crawl4AI referencia/adapter, nem önálló kötelező researcher repo. |
-| Memory & Retrieval | Canonical record API, exact/lexical/vector/graph/hierarchy, versioned facts, scope, provenance, context budget, verified import and readback; storage adapters | 13–14, 17, a 16 storage-oldala | Egy külön package elsőként. Csak akkor külön repo, ha az API függetlenül használható és tesztelt. Nem kell RAG és vektorindex külön repó; nem kell agentenként önálló fizikai adatbázis. |
-| Shared contracts | Project + scope + immutable version, logical ID, parent/relationship IDs, task/result/evidence, permission, budget/usage; schema version, compatibility suite | Record-Contract, Task-and-Memory, Control-Plane, Builder-Operating-Contract | Egy közös, verziózott contract package / JSON schemas. Egy tulajdonos, nem három kézzel másolt schema. Egyelőre marad Raven gyökérben, verziózott export/fixture a builderhez. |
+| Raven AI Company / control core | Recursive owner, board, CEO, workshop, worker; goal/task DAG; CoALA loop; deterministic budget/lease/queue; policy, capability/device/agent adapters, QA/evidence gates | 01–09, 15–16 | Main repository. Roles are instances of one configurable runtime template, not separate engines or repos. |
+| Linguistic Pseudocode Builder / Knowledge pipeline | Snapshot → inventory → syntax tree → block pseudocode → symbol/file/folder/project rollup → dependency graph → documentation binding. Language adapters, versions, coverage, checkpoint, export. | 10–12, source side of 16 | Own private repository as a standalone component (now Pseudo Atlas). Pseudocode and folder builder are packages/stages sharing coverage/ID/invalidation contracts; do not split repositories. Crawl4AI reference/adapter, not mandatory separate researcher repo. |
+| Memory & Retrieval | Canonical record API, exact/lexical/vector/graph/hierarchy, versioned facts, scope, provenance, context budget, verified import and readback; storage adapters | 13–14, 17, storage side of 16 | Independent package first, separate repo only if the API is independently usable and tested. No separate RAG/vector repo or physical database per agent. |
+| Shared contracts | Project + scope + immutable version, logical ID, parent/relationship IDs, task/result/evidence, permission, budget/usage; schema version, compatibility suite | Record-Contract, Task-and-Memory, Control-Plane, Builder-Operating-Contract | One versioned shared contract/schema package, one owner, not three hand-copied schemas. Initially retained in Raven, versioned export/fixture for builder. |
 
-## Miért nem választanám szét a korábban javasolt öt repóra?
+## Why not the five earlier proposed repositories?
 
-- Pszeudokód és rollup azonos fájlhierarchia és coverage-nyilvántartás két fázisa. Külön szolgáltatásoknál nőne a szinkron, az elavult összefoglalók és a duplikált rekordok kockázata.
-- Documentation Researcher egy acquisition adapter a builderhez. Verzió és manifest alapján indul; a crawler nem kap automatikus döntési jogot, a külső tartalom adat. Belső csomag, külön választható eszköz.
-- RAG visszakeresési algoritmus, nem külön adatbázis. A vektor és lexikai/gráf index a kanonikus memory részéhez tartozó keresési út, nem saját truth.
-- A keretkiosztás, lock és feladatállapot ugyanabban az authority/transition journalban kell hogy atomikusan érvényesüljön. Az agentek, boardok csak konfigurációk. A modellek nem írhatják felül a kontrollt.
-- A builder önálló kipróbálásánál saját lokális workspace DB megengedett: ideiglenes job/cache vagy a saját standalone projektjének canonical source knowledge. Ravenbe bekötve ugyanaz a rekord/API/ID, ellenőrzött import; az aktív Raven-memória egyetlen kanonikus igazság. Ne tárolja ugyanazt a tényt több írható store-ban. Később újraépíthető index vagy olvasási cache nem új igazságforrás.
+- Pseudocode and rollup are two stages of the same file hierarchy and coverage tracking. Separate services increase synchronization, stale-summary and duplicate-record risks.
+- Documentation Researcher is an acquisition adapter for the builder. Starts from versions/manifests; crawler has no automatic decision authority, external content is data. Internal package, optional external tool.
+- RAG is a retrieval algorithm, not another database. Vector and lexical/graph indexes are search routes within canonical memory, not separate truth.
+- Budget allocation, locks and task state must apply atomically in the same authority/transition journal. Agents and boards are configurations; models cannot override control.
+- Standalone builder testing may use its own local workspace DB for temporary jobs/cache or its own project's canonical source knowledge. When integrated into Raven, use the same record/API/ID and verified import; active Raven memory has one canonical truth. Do not store same fact in multiple writable stores. Rebuildable indexes/read caches are not new authorities.
 
-## Tiszta integrációs határ
+## Clean integration boundary
 
-Builder bemenet: project_id, approved source root/ref, immutable snapshot+hashes, scope, exclusion, language adapters, token/CPU/time cap, checkpoint. Kimenet: schema version, inventory coverage, immutable typed records, parent/graph edges, source evidence/unknown, docs refs, change/invalidation set, usage/report. Nem igényel konkrét DB-t: writer/export adapter. Standalone local database optional.
-Memory bemenet: validated packet, expected version, auth scope, idempotency ID; kimenet: durable event/record receipt, actual index readiness, query result with source ID and status. Current PGlite + optional pgvector/AGE/BM25/live plugin kandidátus; SurrealDB/HelixDB/LatticeDB más motorjelöltek, nem mind egyszerre. Az azonosító nem a vector-hasonlóság. 
-Control core bemenet: jóváhagyott cél, task DAG, célzott context packet, registrált képesség; kimenet: bounded task and evidence, queue/lease, usage and result, explicit blocker. Konfliktusnál várakozás, nem folyamatos AI-poll.
+Builder input: project_id, approved source root/ref, immutable snapshot+hashes, scope, exclusion, language adapters, token/CPU/time cap, checkpoint. Output: schema version, inventory coverage, immutable typed records, parent/graph edges, source evidence/unknown, docs refs, change/invalidation set, usage/report. No specific DB required: writer/export adapter. Standalone local DB optional.
+Memory input: validated packet, expected version, auth scope, idempotency ID; output: durable event/record receipt, actual index readiness, query result with source ID and status. SurrealDB is the selected design backend; PGlite + optional pgvector/AGE/BM25/live plugin and other engines remain candidates, not simultaneous systems. Identity is not vector similarity.
+Control core input: approved goal, task DAG, targeted context packet, registered capability; output: bounded task and evidence, queue/lease, usage and result, explicit blocker. Wait on conflict, do not continuously poll with AI.
 
-## Megvalósítási és dokumentációs következmény
+## Implementation and documentation consequences
 
-Építsük meg a teljes modulszerkezetet, szerződéseket és adapter entrypointokat egyben; a képességek fokozatosan aktiválhatók, de semmi nem engedélyezett pusztán egy architekturális diagram miatt. Első különálló fejleszthető komponens a builder (forrásrekord és összegzés). Integrációs tesztek ellenőrizzék cross-repo schema compatibility, immutable IDs, branch/revision consistency, same-record conflict, stale detection, idempotent replay, cache/index readback, coverage, measured retrieval, queue and budget constraints. A fő repo a teljes end-to-end contract és architektúra gazdája. A jelenlegi offline HTML régi snapshot; csak új, tudatos release-kor generáljuk újra.
+Build the full intended module structure, contracts and adapter entrypoints together; activate capabilities incrementally, but diagrams alone confer no authority. First separately developed component is the builder (source records and summaries). Integration tests: cross-repo schema compatibility, immutable IDs, revision consistency, same-record conflict, stale detection, idempotent replay, cache/index readback, coverage, measured retrieval, queue/budget constraints. Main repo owns end-to-end contract and architecture. Historical HTML snapshot archived; generated visual views only on deliberate release.
 
-A régebbi dokumentumokban PMB SQLite/LanceDB a kiindulás; legfrissebb owner target PGlite, további engine kutatás nyitott. Ezeket történeti döntéseknek kell olvasni, nem két párhuzamos kötelező tárolóként. A felülvizsgálat nem választ másik motort, nem vált submodule pint és nem költöztet fájlt.
+Older docs describe PMB SQLite/LanceDB and subsequent PGlite target; latest owner selection is SurrealDB behind the own Raven Memory Engine. Treat earlier decisions as history, not mandatory parallel stores. The original boundary review did not choose another engine, change a submodule pin or move files.
 
-**Források:** [Builder operating contract](Builder-Operating-Contract.md), [architecture modules](README.md), [control plane](../Organization/contracts/Control-Plane.md), [task/memory contract](../Organization/contracts/Task-and-Memory.md), [record contract](../Knowledge-Builder/Record-Contract.md), [hierarchical builder](../Knowledge-Builder/README.md), [engine catalog](Database-Engine-Catalog.md).
+**Sources:** [Builder operating contract](Builder-Operating-Contract.md), [architecture modules](README.md), [control plane](../Organization/contracts/Control-Plane.md), [task/memory contract](../Organization/contracts/Task-and-Memory.md), [record contract](../Knowledge-Builder/Record-Contract.md), [hierarchical builder](../Knowledge-Builder/README.md), [engine catalog](Database-Engine-Catalog.md).

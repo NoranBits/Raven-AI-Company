@@ -1,37 +1,37 @@
-# 11 · Fájl-, mappa- és projektbuilder
-[↑ Architecture index](../README.md) · [Fő README](../../README.md) · [Docusaurus visual view](../../Documentation/README.md)
+# 11 · File, folder and project builder
+[↑ Architecture index](../README.md) · [Root README](../../README.md) · [Docusaurus visual view](../../Documentation/README.md)
 
-**DESIGN ONLY / NOT RUNNING.** Összegzés az összegzésre, alulról fölfelé.
+**DESIGN ONLY / NOT RUNNING.** Bottom-up summaries of summaries.
 
-## Felelősség
-A pszeudokód-builder rekordjai → függvényösszegzés → fájlösszegzés → egy mappába tartozó fájlok összesítése → szülőmappa → root. Minden szint megőrzi a gyerek ID-ket, forrásrefet és a lefedettséget. Külön kereszthivatkozás: fájl A hív/olvas/ír B-t más mappában. A fizikai fa nem azonos a függőségi gráffal.
+## Responsibility
+Pseudocode records → function summary → file summary → files in folder → parent folder → root. Preserve child IDs, source reference and coverage at every level. Separate cross-references: file A calls/reads/writes B in another folder. Physical tree differs from dependency graph.
 
-## Bemenet és kimenet
-- Bemenet: Validált gyermek rekordok, parent tree, távoli kapcsolatok
-- Kimenet: Mappa-/rendszerösszefoglaló és típusos élek
-- Eszköz / jogosultság: Builder worker csak saját snapshot, pontos forrás és szimbólumlekérdezés
+## Inputs and outputs
+- Input: Validated child records, parent tree, cross-folder relations
+- Output: Folder/system summary and typed edges
+- Tools / permissions: Builder worker: own snapshot, exact source and symbol query only
 
-## Kapcsolatok
-- ← Bejövő [Pszeudokód-builder](pseudo.md): **pszeudokód → summary** — Bottom-up gyermekrekordokból
-- Kimenő → [Dokumentációs builder / crawler](acquire.md): **verzió / doc igény** — Manifesztek és releváns dokumentáció
-- ← Bejövő [Dokumentációs builder / crawler](acquire.md): **docs evidence** — Verziózott dokumentációs él; opcionális crawler
-- Kimenő → [Kanonikus memória / PMB](memory.md): **validált rekord** — Fa, pszeudokód, gráfélek és forrás
+## Connections
+- ← Incoming [Pseudo Atlas / pseudocode builder](pseudo.md): **pseudocode → summary** — Bottom-up from child records
+- Outgoing → [Documentation builder / crawler](acquire.md): **version / docs need** — Manifests and relevant documentation
+- ← Incoming [Documentation builder / crawler](acquire.md): **docs evidence** — Versioned documentation edge; optional crawler
+- Outgoing → [Canonical memory / PMB](memory.md): **validated record** — Tree, pseudocode, graph edges, source
 
-## Futási kérdésgráf (contract, not implementation)
-1. Is current, scoped input complete? (Validált gyermek rekordok, parent tree, távoli kapcsolatok) If no, exact targeted question; retrieve current canonical record before new model call.
+## Runtime question graph (contract, not implementation)
+1. Is current, scoped input complete? (Validated child records, parent tree, cross-folder relations) If no, exact targeted question; retrieve current canonical record before new model call.
 2. Is an approved deterministic procedure sufficient? If not, choose smallest authorized additional retrieval/reasoning/action with named evidence gap and reserved budget.
-3. Is the expected output verified? (Mappa-/rendszerösszefoglaló és típusos élek) Save actual evidence, scope, revision, ID, status and resource accounting; no-progress, conflict, authority or budget stop/checkpoint.
+3. Is the expected output verified? (Folder/system summary and typed edges) Save actual evidence, scope, revision, ID, status and resource accounting; no-progress, conflict, authority or budget stop/checkpoint.
 4. Escalate only unresolved necessary decisions to parent/actual owner. Do not copy entire histories or spawn a new unit to bypass a limit.
 
-## Példa (hipotetikus, nem lefuttatott)
-Kitalált példa: a Movement mappa összegzi a CMC állapotot, Animation az animációs inputot, köztük bizonyított FEEDS kapcsolat a konkrét szimbólumokon. Nem állítunk valódi Raven-wiringet.
+## Example (hypothetical, not executed)
+Hypothetical: Movement summarizes CMC state, Animation summarizes animation input, with a verified FEEDS relation between relevant symbols. No assertion about actual Raven wiring.
 
 ## Failure handling
-- Kockázat: Összegzés elveszti a bizonyítékot; törölt fájl még szerepel.
-- Kivédés: Hash-diff, child ID/coverage, érintett parent és graph neighbor újraépítés; stale jelölés.
-- OPEN / missing evidence: A teljes import és automatikus incremental refresh még nincs lefuttatva.
+- Risk: Summary loses evidence; deleted file remains.
+- Mitigation: Hash diff, child ID/coverage, rebuild affected parent and graph neighbor; mark stale.
+- OPEN / missing evidence: Full import and automatic incremental refresh have not run.
 
-## Kapcsolódó források
+## Related sources
 - [Knowledge-Builder/README.md](../../Knowledge-Builder/README.md)
 - [Knowledge-Builder/Record-Contract.md](../../Knowledge-Builder/Record-Contract.md)
 - [Knowledge-Builder/Builder-Experiment.md](../../Knowledge-Builder/Builder-Experiment.md)

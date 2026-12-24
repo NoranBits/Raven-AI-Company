@@ -6,4 +6,4 @@ Read README.md and only the task-relevant Organization/ or Knowledge-Builder/ fi
 When the owner explicitly requests implementation, read [Architecture/Implementation-Runbook.md](Architecture/Implementation-Runbook.md) and follow its gated, measured implementation workflow. For an attached host project, use [Architecture/Project-Entrypoint-Template.md](Architecture/Project-Entrypoint-Template.md) only within the approved scope. These documents do not grant new execution permissions.
 
 
-For an explicitly activated Raven host-project run, use `.raven/START.md` as the single bootstrap entrypoint and `.raven/bootstrap.json` as stage metadata. Reading a file alone is not activation or permission. Once authorized, advance verified deterministic stages automatically within approved scope.
+For an explicitly activated Raven host-project run, use root `START.md` as the single bootstrap entrypoint (host `.raven/START.md`) and `.raven/bootstrap.json` as stage metadata. Reading a file alone is not activation or permission. Once authorized, advance verified deterministic stages automatically within approved scope.

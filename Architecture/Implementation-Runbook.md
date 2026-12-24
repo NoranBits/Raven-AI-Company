@@ -1,8 +1,8 @@
-# Raven AI Company — mérésvezérelt, AI-platformfüggetlen megvalósítási szerződés
+# Raven AI Company — measured, AI-platform-independent implementation contract
 
-**Scope:** az egész Raven AI Company rendszert építsd meg lépésenként, a végleges modulhatárok szerint. Nem külön eldobható demók. A projekt jelenleg design repo; ez a szerződés csak a tulajdonos konkrét implementációs kérésére aktiválódik. Sem CreatRPGPT-ben, sem más befogadó projektben nincs automatikus változtatás vagy agentindítás. Az Unreal projekt későbbi cleanup-ja és jóváhagyása után Raven külön, újrafelhasználható modulként kapcsolható hozzá.
+**Scope:** Implement the entire Raven AI Company incrementally, using its intended final module boundaries, not disposable demos. This is currently a design repository; activate this contract only on the owner's explicit implementation request. Do not automatically modify CreatRPGPT or any host project or launch agents. After cleanup and approval, attach Raven as a reusable module in the Unreal project.
 
-## 1. Belépés és projektagnosztikus adapterválasztás
+## 1. Entry and project-agnostic adapter selection
 
 **Agent-agnostic:** Copilot, Codex, Claude Code, another compatible assistant or a local model are interchangeable via capability adapters. No vendor-specific runtime, instruction dialect, paid plan, model, or actual agent process is mandatory. Choose an already authorized host by available capabilities, not brand. Use local CLI/library API and optional MCP boundary. Logical roles are not vendor identities. If a capability is unavailable, stop that branch or select an authorized equivalent without silently escalating permissions or cost.
 
@@ -52,4 +52,4 @@ At each verified checkpoint, store one compact evidence summary: scope/revision,
 No work is launched by this document.
 
 
-The portable activation contract is [`.raven/START.md`](../.raven/START.md). It starts an approved host-project bootstrap automatically within the owner's scope only once runtime gates are implemented.
+The portable activation contract is [root `START.md`](../START.md). It starts an approved host-project bootstrap automatically within the owner's scope only once runtime gates are implemented.

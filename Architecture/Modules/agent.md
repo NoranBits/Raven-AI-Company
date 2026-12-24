@@ -1,39 +1,39 @@
 # 05 · Agent / worker unit
-[↑ Architecture index](../README.md) · [Fő README](../../README.md) · [Docusaurus visual view](../../Documentation/README.md)
+[↑ Architecture index](../README.md) · [Root README](../../README.md) · [Docusaurus visual view](../../Documentation/README.md)
 
-**DESIGN ONLY / NOT RUNNING.** A legkisebb megismételhető AI-egység.
+**DESIGN ONLY / NOT RUNNING.** The smallest reusable AI unit.
 
-## Felelősség
-Input, model, instrukció, skill, tool/MCP, memória, kontrollált ciklus, kimenet és bizonyíték. A felsőbb agent koordinál, az alsó worker eszközzel dolgozik. Az agent builder ugyanilyen szerződésből hozhat létre új logikai egységet, csak szükség esetén.
+## Responsibility
+Input, model, instruction, skill, tool/MCP, memory, controlled cycle, output and evidence. Higher-level agents coordinate; leaf workers use tools. The builder creates another logical unit from the same contract only when needed.
 
-## Bemenet és kimenet
-- Bemenet: Cél, scope, konkrét acceptance, keret
-- Kimenet: Eredmény, bizonyíték, állapot, ismeretlen pontok
-- Eszköz / jogosultság: Csak kijelölt jogosultságú fájl/kereső/Editor API; semmi automatikus hozzáférés
+## Inputs and outputs
+- Input: Goal, scope, concrete acceptance, budget
+- Output: Result, evidence, status, unknowns
+- Tools / permissions: Only authorized file/search/Editor APIs; no automatic access
 
-## Kapcsolatok
-- ← Bejövő [Workshop / közös gerinc](workshop.md): **feladat / eredmény** — Szűrt rekord és bizonyíték; kétirányú
-- Kimenő → [Szervezeti builder](structure.md): **új al-egység** — Opcionális rekurzió, ha a részfeladat indokolja
-- ← Bejövő [Keret és eszközjog](budget.md): **művelet előtt** — Keret- és jogosultság gate; nem új kvóta
-- Kimenő → [Döntési ciklus / CoALA](runtime.md): **döntési ciklus** — Action state, checkpoint, megállás
-- ← Bejövő [Futtató gépek és platformok](devices.md): **futtatási képesség** — Csak ellenőrzött platform és session
-- Kimenő → [Pszeudokód-builder](pseudo.md): **forrásfeltárás** — Kijelölt builder worker
+## Connections
+- ← Incoming [Workshop / shared backbone](workshop.md): **task / result** — Scoped record and evidence; bidirectional
+- Outgoing → [Organization builder](structure.md): **new subunit** — Optional recursion if subtask warrants it
+- ← Incoming [Budget and tool authority](budget.md): **before action** — Budget and permission gate; not a new quota
+- Outgoing → [Decision cycle / CoALA](runtime.md): **decision cycle** — Action state, checkpoint, stop
+- ← Incoming [Execution devices and platforms](devices.md): **execution capability** — Verified platform and session only
+- Outgoing → [Pseudo Atlas / pseudocode builder](pseudo.md): **source discovery** — Assigned builder worker
 
-## Futási kérdésgráf (contract, not implementation)
-1. Is current, scoped input complete? (Cél, scope, konkrét acceptance, keret) If no, exact targeted question; retrieve current canonical record before new model call.
+## Runtime question graph (contract, not implementation)
+1. Is current, scoped input complete? (Goal, scope, concrete acceptance, budget) If no, exact targeted question; retrieve current canonical record before new model call.
 2. Is an approved deterministic procedure sufficient? If not, choose smallest authorized additional retrieval/reasoning/action with named evidence gap and reserved budget.
-3. Is the expected output verified? (Eredmény, bizonyíték, állapot, ismeretlen pontok) Save actual evidence, scope, revision, ID, status and resource accounting; no-progress, conflict, authority or budget stop/checkpoint.
+3. Is the expected output verified? (Result, evidence, status, unknowns) Save actual evidence, scope, revision, ID, status and resource accounting; no-progress, conflict, authority or budget stop/checkpoint.
 4. Escalate only unresolved necessary decisions to parent/actual owner. Do not copy entire histories or spawn a new unit to bypass a limit.
 
-## Példa (hipotetikus, nem lefuttatott)
-A forrás-worker megkeresi a releváns animációs adatútvonalat; az Editor-worker csak külön jóváhagyott hozzáféréssel vizsgálja a futást.
+## Example (hypothetical, not executed)
+The source worker locates the relevant animation data path; the Editor worker examines runtime only with separate approved access.
 
 ## Failure handling
-- Kockázat: Jogosulatlan művelet, forrás és runtime összekeverése.
-- Kivédés: Előzetes gate, forrástípust és revíziót jelölni, az érintett ág megáll.
-- OPEN / missing evidence: A külön AI-platformok tényleges interfészei, hozzáférések és költségmérés nyitott.
+- Risk: Unauthorized operation; confusion between source and runtime.
+- Mitigation: Gate first, label evidence type and revision, stop affected branch.
+- OPEN / missing evidence: Actual AI platform interfaces, access and cost measurement remain open.
 
-## Kapcsolódó források
+## Related sources
 - [Organization/prompts/02-Node-Execution.md](../../Organization/prompts/02-Node-Execution.md)
 - [Organization/CoALA-Integration.md](../../Organization/CoALA-Integration.md)
 - [Organization/Runtime-Reference-Principles.md](../../Organization/Runtime-Reference-Principles.md)

@@ -4,7 +4,9 @@
   "activation": {
     "mode": "explicit_owner_launch",
     "can_auto_progress_within_approved_scope": true,
-    "read_only_if_missing_authorization": true
+    "read_only_if_missing_authorization": true,
+    "installation_method": "PINNED_GIT_SUBMODULE_RECURSIVE",
+    "installer_requires_owner_approval": true
   },
   "paths": {
     "root": ".raven",
@@ -14,7 +16,9 @@
     "state": ".raven/state",
     "memory": ".raven/state/memory",
     "runs": ".raven/runs",
-    "cache": ".raven/cache"
+    "cache": ".raven/cache",
+    "entrypoint_relative_to_package": "START.md",
+    "bootstrap_manifest_relative_to_package": ".raven/bootstrap.json"
   },
   "architecture": {
     "memory": "own_raven_memory_engine",

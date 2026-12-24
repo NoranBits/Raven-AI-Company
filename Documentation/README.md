@@ -1,10 +1,10 @@
 # Raven AI Company · Docusaurus
 
-Helyi vizuális dokumentációs felület. A meglévő Markdown/JSON állományokat nem módosítja és nem helyettesíti: build előtt automatikusan készít belőlük egy eldobható, kereshető nézetet. Az eredeti architektúraábra, színek, ikonok és nyilak a megjelenítés részei. A 21 modul és 45 kapcsolat a tervezési térkép bővített nézete; nem futó Raven-implementáció.
+Local visual documentation. Generates a disposable searchable projection from the existing authoritative Markdown/JSON without changing them. The original visual style, colors, icons and arrows remain. The 21 modules and 45 connections represent the extended design map, not a running Raven implementation.
 
-## Indítás (Windows / Linux)
+## Launch (Windows / Linux)
 
-Node.js 20+ és Python 3 szükséges. A `Documentation` mappában:
+Node.js 20+ and Python 3 required. In the `Documentation` directory:
 
 ```sh
 npm ci
@@ -12,15 +12,15 @@ npm run build
 npm run serve
 ```
 
-Nyisd meg a http://127.0.0.1:3000 címet. A csomagok első telepítése internetet igényel; a buildelt dokumentáció helyben, internet nélkül fut. Nincs felhős publikálás, LLM-hívás vagy külső keresőszolgáltatás.
+Open http://127.0.0.1:3000. First-time dependency installation requires internet; the built documentation runs locally without internet. No cloud publication, LLM calls or external search service.
 
-A `build` tartalma önálló statikus kiadás. Node/npm nélkül is kiszolgálható a `build` mappában: `python -m http.server 3000 --bind 127.0.0.1`.
+The `build` folder is a standalone static edition. Serve without Node/npm from `build`: `python -m http.server 3000 --bind 127.0.0.1`.
 
-## Forrás és nyelv
+## Sources and language
 
-- A projekt eredeti Markdown-, JSON-, SVG- és korábbi PDF-forrásai a helyi checkoutból kerülnek a generált nézetbe. A forráskönyvtár és a kereső helyben működik.
-- A `src/data/architecture-map.json` a vizuális térkép összefoglaló adata; nem új kanonikus memóriatároló. A stabil csomópontazonosítók a forrásdokumentumokra mutatnak.
-- A magyar kiadás készült el; Docusaurus i18n konfigurációja előkészíthető teljes angol fordításhoz. A nyelvi váltó csak ellenőrzött fordítás után kapcsolandó be (nem automatikus fordítás).
-- A helyi build és a generált fájlok nincsenek commitolva. A repó forrásait használja minden újrageneráláskor.
+- Original Markdown/JSON, SVGs and English visual PDFs are taken from the local checkout. Source library and search work locally.
+- `src/data/architecture-map.json` is the English visual projection, not a new canonical memory store. Stable node IDs refer to source contracts.
+- English is the canonical documentation and default interface. The optional [Hungarian visual map](http://127.0.0.1:3000/hu/) uses a separately stored language data set; module reference pages and canonical Markdown remain English. There is no duplicate Hungarian AI instruction set.
+- Generated output is ignored in Git and rebuilt from sources; historical Hungarian HTML/PDFs are preserved in Archive.
 
-[Docusaurus dokumentáció](https://docusaurus.io/docs)
+[Docusaurus documentation](https://docusaurus.io/docs)

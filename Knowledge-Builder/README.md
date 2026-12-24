@@ -64,14 +64,14 @@ Detect the actual language, toolchain, dependency/engine versions from manifests
 [Acquisition-and-RAG.md](Acquisition-and-RAG.md) compares local-first acquisition (including Crawl4AI), PMB memory, exact/lexical/vector/graph/hierarchy index methods and evidence-bound RAG. Candidate implementations are optional; avoid redundant stores and measure resource use on the pilot.
 
 ## 11. Builder experiment and visual rules
-[Builder-Experiment.md](Builder-Experiment.md) records selected pinned Crawl4AI source observations and the future builder's structured record export/validation/import contract. The two illustrative PDF guides are [Hybrid memory and RAG](01-Hibrid-memoria-es-RAG.pdf) and [Crawler and builder integration](02-Crawler-es-Builder-integracio.pdf). No complete upstream pseudocode or real database import has been produced.
+[Builder-Experiment.md](Builder-Experiment.md) records selected pinned Crawl4AI source observations and the future builder's structured record export/validation/import contract. The two illustrative PDF guides are [Hybrid memory and RAG](Hybrid-Memory-and-RAG.pdf) and [Crawler and builder integration](Crawler-and-Builder-Integration.pdf). No complete upstream pseudocode or real database import has been produced.
 
 ## 12. Canonical memory categories and interchange formats
 [Memory-Formats-and-Categories.md](Memory-Formats-and-Categories.md) assigns Markdown, validated structured JSON/JSONL, transactional records and HTML views to distinct information types. PMB and hybrid retrieval remain a candidate architecture; no redundant independent truth.
 
-## 13. Determinisztikus JSON köztes reprezentáció
-[Linguistic converter](Deterministic-Linguistic-Converter.md) — nyelvspecifikus parser, egységes strukturált JSON IR, generált Markdown, opcionális vektorindex; valódi PMB példa, nem implementáció.
+## 13. Deterministic JSON intermediate representation
+[Linguistic converter](Deterministic-Linguistic-Converter.md) — language-specific parser, unified structured JSON IR, generated Markdown, optional vector index; real PMB example, not implementation.
 
 
-## PMB–SurrealDB integráció
-[Konkrét tároló- és hibrid keresési szerződés](SurrealDB-PMB-Integration.md) — a PMB memória-logikája és a SurrealDB egységes helyi háttér; alternatívák megtartva, tényleges implementáció és mérések még hátra vannak.
+## PMB–SurrealDB integration
+[Concrete storage and hybrid retrieval contract](SurrealDB-PMB-Integration.md) — PMB-inspired memory policy and unified local SurrealDB backend; alternatives retained, implementation and measurements pending.

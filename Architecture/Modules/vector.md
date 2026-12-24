@@ -1,36 +1,36 @@
-# 17 · Vektorindex / alternatív adatbázis
-[↑ Architecture index](../README.md) · [Fő README](../../README.md) · [Docusaurus visual view](../../Documentation/README.md)
+# 17 · Vector index / alternative database
+[↑ Architecture index](../README.md) · [Root README](../../README.md) · [Docusaurus visual view](../../Documentation/README.md)
 
-**DESIGN ONLY / NOT RUNNING.** Egy index elég, amíg a mérés mást nem mutat.
+**DESIGN ONLY / NOT RUNNING.** One index is enough until measurement shows otherwise.
 
-## Felelősség
-A szöveg embedding vektorrá alakul; a kérdés ugyanolyan embeddingmodellből új vektort kap; közeli vektorok ID-jait kérjük vissza. Tulajdonosi cél: helyi PGlite, PostgreSQL-kompatibilis adatmodell és szabályozott írási sor. Elsődleges javasolt index a PGlite pgvector-bővítménye; a PMB LanceDB indexe opcionális tartalék. PostgreSQL+pgvector több gépes közös szerverhez; ChromaDB/Qdrant/Weaviate alternatívák, nem együtt futtatandó kötelező rétegek. Egy canonical ID és source revision, rebuildelhető index.
+## Responsibility
+Convert source text and queries to vectors using the same model, retrieve similar version IDs. Selected primary design backend: local SurrealDB with a controlled write queue, native FTS/vector/graph. PGlite/pgvector, full PostgreSQL for multi-machine use, original PMB LanceDB, ChromaDB/Qdrant/Weaviate are optional research alternatives, not simultaneous systems. One canonical ID and source revision; rebuildable index.
 
-## Bemenet és kimenet
-- Bemenet: Szöveg/pszeudokód, embeddingmodell-verzió, rekord ID
-- Kimenet: Vector + rekord ID, ranking, késleltetés
-- Eszköz / jogosultság: Embedding/index adapter; query a retrieval workertől, scope szűrés
+## Inputs and outputs
+- Input: Text/pseudocode, embedding model version, record ID
+- Output: Vector and record ID, ranking, latency
+- Tools / permissions: Embedding/index adapter; query from retrieval worker, scope filtering
 
-## Kapcsolatok
-- ← Bejövő [Adapter builder / bekötés](adapter.md): **index capability** — Opcionális indexváltás mért hiány esetén
-- ← Bejövő [Kanonikus memória / PMB](memory.md): **rekord + embedding** — Egy canonical ID; rebuildelhető derivált index
-- Kimenő → [Hibrid RAG / gráf / keresés](retrieval.md): **közeli rekord ID** — Jelentésalapú keresés, scope és aktuális verzió
+## Connections
+- ← Incoming [Adapter builder / integration](adapter.md): **index capability** — Optional index replacement for measured gap
+- ← Incoming [Canonical memory / PMB](memory.md): **record + embedding** — One canonical ID; rebuildable derived index
+- Outgoing → [Hybrid RAG / graph / search](retrieval.md): **nearby record ID** — Semantic search, scope and current version
 
-## Futási kérdésgráf (contract, not implementation)
-1. Is current, scoped input complete? (Szöveg/pszeudokód, embeddingmodell-verzió, rekord ID) If no, exact targeted question; retrieve current canonical record before new model call.
+## Runtime question graph (contract, not implementation)
+1. Is current, scoped input complete? (Text/pseudocode, embedding model version, record ID) If no, exact targeted question; retrieve current canonical record before new model call.
 2. Is an approved deterministic procedure sufficient? If not, choose smallest authorized additional retrieval/reasoning/action with named evidence gap and reserved budget.
-3. Is the expected output verified? (Vector + rekord ID, ranking, késleltetés) Save actual evidence, scope, revision, ID, status and resource accounting; no-progress, conflict, authority or budget stop/checkpoint.
+3. Is the expected output verified? (Vector and record ID, ranking, latency) Save actual evidence, scope, revision, ID, status and resource accounting; no-progress, conflict, authority or budget stop/checkpoint.
 4. Escalate only unresolved necessary decisions to parent/actual owner. Do not copy entire histories or spawn a new unit to bypass a limit.
 
-## Példa (hipotetikus, nem lefuttatott)
-Keresés: „gyorsulás miért változik páncéltól”. A szemantikus találat visszaadja a releváns rekord ID-ját. Az exact és gráf ellenőrzi az aktuális forrást; hasonlóság önmagában nem bizonyíték.
+## Example (hypothetical, not executed)
+Search: “why does armor affect acceleration?” Semantic result returns relevant record ID. Exact and graph verify current source; similarity alone is not evidence.
 
 ## Failure handling
-- Kockázat: Eltérő embeddingdimenzió, a szerver késik, duplikált index, sérült metaadat.
-- Kivédés: Egy modellverzió indexenként, scope és hash, pilot A/B, export és readback a váltás előtt.
-- OPEN / missing evidence: Melyik gyorsabb a Raven-fixture-n? Nem mért. A PGlite a választott helyi cél; a pgvector-integráció, migráció, teljesítmény és kompatibilitás még nem igazolt.
+- Risk: Embedding dimension mismatch, server latency, duplicate index, corrupt metadata.
+- Mitigation: One model version per index, scope and hash, comparative fixture, export and readback before switching.
+- OPEN / missing evidence: Comparative fixture performance has not been measured. SurrealDB is the selected design backend; actual integration, migration, performance and compatibility remain unverified.
 
-## Kapcsolódó források
+## Related sources
 - [Knowledge-Builder/Memory-Fork-Comparison.md](../../Knowledge-Builder/Memory-Fork-Comparison.md)
 - [Knowledge-Builder/Memory-Formats-and-Categories.md](../../Knowledge-Builder/Memory-Formats-and-Categories.md)
 - [Knowledge-Builder/Acquisition-and-RAG.md](../../Knowledge-Builder/Acquisition-and-RAG.md)

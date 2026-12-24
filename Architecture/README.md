@@ -1,94 +1,94 @@
-# Raven AI Company — Architekturális térkép
+# Raven AI Company — Architecture map
 
-[↑ Fő README](../README.md) · [Docusaurus vizuális nézet](../Documentation/README.md)
+[↑ Root README](../README.md) · [Docusaurus visual view](../Documentation/README.md)
 
 Design-only snapshot. **Markdown is the AI-readable design contract; Docusaurus is the primary visual projection.** No deployment or authorization.
 
 ## 01 · Szervezeti hierarchia
 
-- [01 Tulajdonos](Modules/owner.md) – A cél és a tényleges döntési jog forrása.
-- [02 Stratégiai és szakmai board](Modules/boards.md) – Összefogja a tulajdonosi és szakmai nézőpontokat.
-- [03 CEO / helyi koordinátor](Modules/ceo.md) – Önálló munkacsomaggá alakítja az elvárt eredményt.
-- [04 Workshop / közös gerinc](Modules/workshop.md) – Egy közös munkatér, sok jogosultsági nézet.
-- [05 Agent / worker unit](Modules/agent.md) – A legkisebb megismételhető AI-egység.
+- [01 Owner](Modules/owner.md) – The source of the goal and actual decision authority.
+- [02 Strategic and technical boards](Modules/boards.md) – Brings together owner and technical perspectives.
+- [03 CEO / local coordinator](Modules/ceo.md) – Turns the desired outcome into independent work packages.
+- [04 Workshop / shared backbone](Modules/workshop.md) – One shared workspace, multiple permission-scoped views.
+- [05 Agent / worker unit](Modules/agent.md) – The smallest reusable AI unit.
 
-## 02 · Végrehajtás és kontroll
+## 02 · Execution and control
 
-- [06 Döntési ciklus / CoALA](Modules/runtime.md) – A feladat ne legyen kontrollálatlan loop.
-- [07 Keret és eszközjog](Modules/budget.md) – A keret öröklődik; nem sokszorozódik.
-- [08 Futtató gépek és platformok](Modules/devices.md) – A számítógép futtató csomópont, nem szervezeti rang.
-- [15 Bizonyíték, QA és pilot](Modules/proof.md) – Az eredményt visszaellenőrizzük, mielőtt tudássá válik.
+- [06 Decision cycle / CoALA](Modules/runtime.md) – Prevent uncontrolled task loops.
+- [07 Budget and tool authority](Modules/budget.md) – Budget is inherited, not multiplied.
+- [08 Execution devices and platforms](Modules/devices.md) – A computer is an execution node, not an organizational rank.
+- [15 Evidence, QA and pilot](Modules/proof.md) – Verify results before treating them as knowledge.
 
-## 03 · Builder-létra
+## 03 · Builder pipeline
 
-- [09 Szervezeti builder](Modules/structure.md) – A teljes egységet sablonból építi fel.
-- [10 Pszeudokód-builder](Modules/pseudo.md) – A legalsó tudásépítő, a szintaxisból jelentést készít.
-- [11 Fájl-, mappa- és projektbuilder](Modules/rollup.md) – Összegzés az összegzésre, alulról fölfelé.
-- [12 Dokumentációs builder / crawler](Modules/acquire.md) – Csak a releváns, verzióhelyes kézikönyvet kapcsolja.
-- [16 Adapter builder / bekötés](Modules/adapter.md) – Az eszközök beépítésének ellenőrzött menete.
+- [09 Organization builder](Modules/structure.md) – Builds a complete unit from a reusable template.
+- [10 Pseudo Atlas / pseudocode builder](Modules/pseudo.md) – The lowest-level knowledge builder, deriving semantics from syntax.
+- [11 File, folder and project builder](Modules/rollup.md) – Bottom-up summaries of summaries.
+- [12 Documentation builder / crawler](Modules/acquire.md) – Links only relevant, version-matched documentation.
+- [16 Adapter builder / integration](Modules/adapter.md) – Verified process for incorporating tools.
 
-## 04 · Memória és visszakeresés
+## 04 · Memory and retrieval
 
-- [13 Kanonikus memória / PMB](Modules/memory.md) – Egy közös tudástár, kategorizált és szűrt nézetekkel.
-- [14 Hibrid RAG / gráf / keresés](Modules/retrieval.md) – A kérdéshez kiválasztja a legkisebb megfelelő kontextust.
-- [17 Vektorindex / alternatív adatbázis](Modules/vector.md) – Egy index elég, amíg a mérés mást nem mutat.
+- [13 Canonical memory / PMB](Modules/memory.md) – One shared knowledge store with categorized, scoped views.
+- [14 Hybrid RAG / graph / search](Modules/retrieval.md) – Selects the smallest sufficient context for a question.
+- [17 Vector index / alternative database](Modules/vector.md) – One index is enough until measurement shows otherwise.
 
-## Kapcsolati térkép
+## Connection map
 
 The full graph is represented by typed links in each module and the following edge list; all cross-links are navigable both ways.
 
 | From | To | Relation | Meaning |
 |---|---|---|---|
-| [Tulajdonos](Modules/owner.md) | [Stratégiai és szakmai board](Modules/boards.md) | cél, mandátum | Kötelező cél és engedély; vissza: döntési pont |
-| [Stratégiai és szakmai board](Modules/boards.md) | [CEO / helyi koordinátor](Modules/ceo.md) | prioritás, fókusz | Szakmai határ → helyi feladat; vissza: összegzés |
-| [CEO / helyi koordinátor](Modules/ceo.md) | [Workshop / közös gerinc](Modules/workshop.md) | task contract | Kiosztás, állapot, evidence; vissza: státusz |
-| [Workshop / közös gerinc](Modules/workshop.md) | [Agent / worker unit](Modules/agent.md) | feladat / eredmény | Szűrt rekord és bizonyíték; kétirányú |
-| [Agent / worker unit](Modules/agent.md) | [Szervezeti builder](Modules/structure.md) | új al-egység | Opcionális rekurzió, ha a részfeladat indokolja |
-| [Szervezeti builder](Modules/structure.md) | [Stratégiai és szakmai board](Modules/boards.md) | új scope / board | Opcionális visszatérés azonos szervezeti mintára |
-| [Szervezeti builder](Modules/structure.md) | [CEO / helyi koordinátor](Modules/ceo.md) | szerződés | Szűk szerep és feladat; az egységek száma konfigurálható |
-| [Tulajdonos](Modules/owner.md) | [Keret és eszközjog](Modules/budget.md) | véges keret | Teljes cap és hatáskör |
-| [Keret és eszközjog](Modules/budget.md) | [Stratégiai és szakmai board](Modules/boards.md) | foglalás | Keret lefelé, igazolt maradék felfelé |
-| [Keret és eszközjog](Modules/budget.md) | [Agent / worker unit](Modules/agent.md) | művelet előtt | Keret- és jogosultság gate; nem új kvóta |
-| [Agent / worker unit](Modules/agent.md) | [Döntési ciklus / CoALA](Modules/runtime.md) | döntési ciklus | Action state, checkpoint, megállás |
-| [Futtató gépek és platformok](Modules/devices.md) | [Agent / worker unit](Modules/agent.md) | futtatási képesség | Csak ellenőrzött platform és session |
-| [Döntési ciklus / CoALA](Modules/runtime.md) | [Hibrid RAG / gráf / keresés](Modules/retrieval.md) | célzott recall | Csak ha információhiány indokolja |
-| [Agent / worker unit](Modules/agent.md) | [Pszeudokód-builder](Modules/pseudo.md) | forrásfeltárás | Kijelölt builder worker |
-| [Pszeudokód-builder](Modules/pseudo.md) | [Fájl-, mappa- és projektbuilder](Modules/rollup.md) | pszeudokód → summary | Bottom-up gyermekrekordokból |
-| [Fájl-, mappa- és projektbuilder](Modules/rollup.md) | [Dokumentációs builder / crawler](Modules/acquire.md) | verzió / doc igény | Manifesztek és releváns dokumentáció |
-| [Dokumentációs builder / crawler](Modules/acquire.md) | [Fájl-, mappa- és projektbuilder](Modules/rollup.md) | docs evidence | Verziózott dokumentációs él; opcionális crawler |
-| [Fájl-, mappa- és projektbuilder](Modules/rollup.md) | [Kanonikus memória / PMB](Modules/memory.md) | validált rekord | Fa, pszeudokód, gráfélek és forrás |
-| [Kanonikus memória / PMB](Modules/memory.md) | [Hibrid RAG / gráf / keresés](Modules/retrieval.md) | index / recall | Exact, lexical, vector, graph, tree |
-| [Hibrid RAG / gráf / keresés](Modules/retrieval.md) | [Workshop / közös gerinc](Modules/workshop.md) | evidence packet | Csak a scope szerinti kompakt tudás |
-| [Workshop / közös gerinc](Modules/workshop.md) | [Kanonikus memória / PMB](Modules/memory.md) | állapot / eredmény | Közös kanonikus gerinc, kétirányú |
-| [Döntési ciklus / CoALA](Modules/runtime.md) | [Bizonyíték, QA és pilot](Modules/proof.md) | műveleti eredmény | Ellenőrizhető feedback és stop reason |
-| [Bizonyíték, QA és pilot](Modules/proof.md) | [Kanonikus memória / PMB](Modules/memory.md) | tanulság / tény | Bizonyított eredmény, procedural csak jóváhagyva |
-| [Bizonyíték, QA és pilot](Modules/proof.md) | [CEO / helyi koordinátor](Modules/ceo.md) | elfogadás / blocker | Összegzés és hivatkozás |
-| [Hibrid RAG / gráf / keresés](Modules/retrieval.md) | [Pszeudokód-builder](Modules/pseudo.md) | forráshivatkozás | Ha találat nem elég, célzott source check |
-| [Kanonikus memória / PMB](Modules/memory.md) | [Szervezeti builder](Modules/structure.md) | role / skill rekord | Az agent/board builder a meglévő bevált szerződésekre épít |
-| [Bizonyíték, QA és pilot](Modules/proof.md) | [Keret és eszközjog](Modules/budget.md) | elszámolás | Igazolt fogyasztás, felszabadított maradék |
-| [Szervezeti builder](Modules/structure.md) | [Adapter builder / bekötés](Modules/adapter.md) | capability szerződés | A builder megtervezi a bekötést és ellenőrzi az adaptert |
-| [Adapter builder / bekötés](Modules/adapter.md) | [Kanonikus memória / PMB](Modules/memory.md) | validált import | Engedélyezett, idempotens adapter |
-| [Adapter builder / bekötés](Modules/adapter.md) | [Vektorindex / alternatív adatbázis](Modules/vector.md) | index capability | Opcionális indexváltás mért hiány esetén |
-| [Kanonikus memória / PMB](Modules/memory.md) | [Vektorindex / alternatív adatbázis](Modules/vector.md) | rekord + embedding | Egy canonical ID; rebuildelhető derivált index |
-| [Vektorindex / alternatív adatbázis](Modules/vector.md) | [Hibrid RAG / gráf / keresés](Modules/retrieval.md) | közeli rekord ID | Jelentésalapú keresés, scope és aktuális verzió |
-| [Adapter builder / bekötés](Modules/adapter.md) | [Dokumentációs builder / crawler](Modules/acquire.md) | docs adapter | Opcionális Crawl4AI HTTP alternatíva |
+| [Owner](Modules/owner.md) | [Strategic and technical boards](Modules/boards.md) | goal, mandate | Required goal and authority; return: decision point |
+| [Strategic and technical boards](Modules/boards.md) | [CEO / local coordinator](Modules/ceo.md) | priority, focus | Technical boundary → local task; return: summary |
+| [CEO / local coordinator](Modules/ceo.md) | [Workshop / shared backbone](Modules/workshop.md) | task contract | Assignment, state, evidence; return: status |
+| [Workshop / shared backbone](Modules/workshop.md) | [Agent / worker unit](Modules/agent.md) | task / result | Scoped record and evidence; bidirectional |
+| [Agent / worker unit](Modules/agent.md) | [Organization builder](Modules/structure.md) | new subunit | Optional recursion if subtask warrants it |
+| [Organization builder](Modules/structure.md) | [Strategic and technical boards](Modules/boards.md) | new scope / board | Optional return to same organizational pattern |
+| [Organization builder](Modules/structure.md) | [CEO / local coordinator](Modules/ceo.md) | contract | Narrow role and task; configurable unit count |
+| [Owner](Modules/owner.md) | [Budget and tool authority](Modules/budget.md) | finite budget | Total cap and authority |
+| [Budget and tool authority](Modules/budget.md) | [Strategic and technical boards](Modules/boards.md) | reservation | Budget downward, verified remainder upward |
+| [Budget and tool authority](Modules/budget.md) | [Agent / worker unit](Modules/agent.md) | before action | Budget and permission gate; not a new quota |
+| [Agent / worker unit](Modules/agent.md) | [Decision cycle / CoALA](Modules/runtime.md) | decision cycle | Action state, checkpoint, stop |
+| [Execution devices and platforms](Modules/devices.md) | [Agent / worker unit](Modules/agent.md) | execution capability | Verified platform and session only |
+| [Decision cycle / CoALA](Modules/runtime.md) | [Hybrid RAG / graph / search](Modules/retrieval.md) | targeted recall | Only when information gap warrants it |
+| [Agent / worker unit](Modules/agent.md) | [Pseudo Atlas / pseudocode builder](Modules/pseudo.md) | source discovery | Assigned builder worker |
+| [Pseudo Atlas / pseudocode builder](Modules/pseudo.md) | [File, folder and project builder](Modules/rollup.md) | pseudocode → summary | Bottom-up from child records |
+| [File, folder and project builder](Modules/rollup.md) | [Documentation builder / crawler](Modules/acquire.md) | version / docs need | Manifests and relevant documentation |
+| [Documentation builder / crawler](Modules/acquire.md) | [File, folder and project builder](Modules/rollup.md) | docs evidence | Versioned documentation edge; optional crawler |
+| [File, folder and project builder](Modules/rollup.md) | [Canonical memory / PMB](Modules/memory.md) | validated record | Tree, pseudocode, graph edges, source |
+| [Canonical memory / PMB](Modules/memory.md) | [Hybrid RAG / graph / search](Modules/retrieval.md) | index / recall | Exact, lexical, vector, graph, tree |
+| [Hybrid RAG / graph / search](Modules/retrieval.md) | [Workshop / shared backbone](Modules/workshop.md) | evidence packet | Compact scoped knowledge only |
+| [Workshop / shared backbone](Modules/workshop.md) | [Canonical memory / PMB](Modules/memory.md) | state / result | Shared canonical backbone, bidirectional |
+| [Decision cycle / CoALA](Modules/runtime.md) | [Evidence, QA and pilot](Modules/proof.md) | operation result | Verifiable feedback and stop reason |
+| [Evidence, QA and pilot](Modules/proof.md) | [Canonical memory / PMB](Modules/memory.md) | lesson / fact | Proven result; procedural only if approved |
+| [Evidence, QA and pilot](Modules/proof.md) | [CEO / local coordinator](Modules/ceo.md) | acceptance / blocker | Summary and reference |
+| [Hybrid RAG / graph / search](Modules/retrieval.md) | [Pseudo Atlas / pseudocode builder](Modules/pseudo.md) | source reference | Targeted source check if results insufficient |
+| [Canonical memory / PMB](Modules/memory.md) | [Organization builder](Modules/structure.md) | role / skill record | Agent/board builder reuses proven contracts |
+| [Evidence, QA and pilot](Modules/proof.md) | [Budget and tool authority](Modules/budget.md) | reconciliation | Verified consumption, released remainder |
+| [Organization builder](Modules/structure.md) | [Adapter builder / integration](Modules/adapter.md) | capability contract | Builder plans integration and checks adapter |
+| [Adapter builder / integration](Modules/adapter.md) | [Canonical memory / PMB](Modules/memory.md) | validated import | Authorized idempotent adapter |
+| [Adapter builder / integration](Modules/adapter.md) | [Vector index / alternative database](Modules/vector.md) | index capability | Optional index replacement for measured gap |
+| [Canonical memory / PMB](Modules/memory.md) | [Vector index / alternative database](Modules/vector.md) | record + embedding | One canonical ID; rebuildable derived index |
+| [Vector index / alternative database](Modules/vector.md) | [Hybrid RAG / graph / search](Modules/retrieval.md) | nearby record ID | Semantic search, scope and current version |
+| [Adapter builder / integration](Modules/adapter.md) | [Documentation builder / crawler](Modules/acquire.md) | docs adapter | Optional Crawl4AI HTTP alternative |
 
 ## Builder bootstrap
 [Builder operating contract](Builder-Operating-Contract.md) · [session decisions](../DESIGN-HANDOFF.md)
 
-## Kutatási alternatívák
-[Alternatívák rétegenként](Research-Alternatives.md) — vektorindex, tartós agent-memory, CoALA/NPC-memory elvek, graph/RAG, forrásbuilder és futási ciklus. Nem telepítési lista; csak mért hiány esetén választunk másik komponenst.
+## Research alternatives
+[Alternatives by layer](Research-Alternatives.md) — vector index, persistent agent memory, CoALA/NPC-memory principles, graph/RAG, source builder and runtime cycle. Not an installation list; replace components only for a measured gap.
 
 ## Historical offline source view (v2)
 The HTML includes a static snapshot of all 48 MD/JSON sources and five PDFs from revision 07b9cbb34eeb794d183df00b84957813bdce053c. All 61 module source links enter internal document pages; original GitHub links remain optional. It can be opened locally without GitHub login. The MD/JSON files in the repository remain authoritative; regenerate the Docusaurus view on documentation changes, never edit captured text as separate truth. 939 internal anchors checked, script syntax checked; the original HTML mobile preview was not verified. The historical HTML is in Archive/Visual. No network service or publication.
 
-## Helyi adatbázismotorok (bővíthető referencialista)
-[AI-memória és többmodelles adatbázismotorok](Database-Engine-Catalog.md) — PGlite, SurrealDB, HelixDB, LatticeDB, LadybugDB, ArcadeDB és további jelöltek; licencek, helyi működés, kockázatok. Referencia, nem telepítési vagy fork lista.
+## Local database engines (extensible reference list)
+[AI memory and multimodel database engines](Database-Engine-Catalog.md) — PGlite, SurrealDB, HelixDB, LatticeDB, LadybugDB, ArcadeDB and other candidates; licenses, local execution, risks. Reference, not an installation or fork list.
 
-[Időérzékeny agent-memória](../Knowledge-Builder/Temporal-Agent-Memory-Pattern.md) — forrás, verzió, bizonyíték, konfliktus, rétegezett visszakeresés.
+[Temporal agent memory](../Knowledge-Builder/Temporal-Agent-Memory-Pattern.md) — source, version, evidence, conflict and layered retrieval.
 
-## Modulhatárok felülvizsgálata
-[Module Boundary Review](Module-Boundary-Review.md) — 17 logikai modul, három fő felelősségi terület, egyetlen közös szerződés. Javaslat, nincs új repó létrehozva.
+## Module boundary review
+[Module Boundary Review](Module-Boundary-Review.md) — 17 logical modules, three major responsibilities, one shared contract. Proposal; no repo created at that checkpoint.
 
-## Licenc- és függőségellenőrző kapu
-[AI-szerződés](License-Tier-and-Gate.md) · [Gépi policy JSON](License-Policy.json) · [Vizuális tierlista PDF](Raven-Licenc-Tierlista.pdf). Ellenőrzés külső komponens beépítése, módosítása és kiadása előtt; tervezési réteg, nem futó jogi automatizmus.
+## License and dependency gate
+[AI contract](License-Tier-and-Gate.md) · [Machine-readable JSON policy](License-Policy.json) · [English visual tier-list PDF](License-Tier-List.pdf). Review before external integration, modification or release; design, not an automated legal service.

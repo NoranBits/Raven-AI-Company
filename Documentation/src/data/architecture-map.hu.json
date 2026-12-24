@@ -1,0 +1,700 @@
+{
+  "data": [
+    [
+      "owner",
+      "01",
+      "Tulajdonos",
+      "governance",
+      "◆",
+      "A cél és a tényleges döntési jog forrása.",
+      "Te megadod az elérendő eredményt és a keretet. Az Owner Agent a stratégiai boardban képvisel, de nem adhat magának új engedélyt.",
+      "„A retargetelt forduló animáció legyen helyes, és legyen róla ellenőrizhető bizonyíték.” A tulajdonos engedélyezi a vizsgálatot, nem írja meg a C++-t.",
+      "Cél, keret, jóváhagyási határok",
+      "Tulajdonosi célrekord, prioritás",
+      "Owner Agent: célok és döntések visszakeresése; nincs közvetlen fejlesztői tool",
+      "Nem egyértelmű szándék vagy elvárt eredmény.|Kérjen egy pontos elfogadási kritériumot; ne következtessen új jogosultságra.",
+      "A board pontos felsőbb tagsága és mandátuma még alakítható.",
+      [
+        "Organization/Owner-Agent-and-Strategic-Board.md",
+        "Organization/Recursive-Company-and-Budget.md"
+      ]
+    ],
+    [
+      "boards",
+      "02",
+      "Stratégiai és szakmai board",
+      "governance",
+      "⬡",
+      "Összefogja a tulajdonosi és szakmai nézőpontokat.",
+      "Stratégiai board: cél, prioritás, erőforrás. Szakmai board: függőségek, szakmai döntés, minőség. További owner- vagy board-egység ágyazható be ugyanazzal a szerkezettel; egyszerű feladatnál nem kell minden réteg.",
+      "A stratégiai board a működő mozgást priorizálja. A szakmai board az animációs, mozgási és multiplayer ellenőrzés közötti hatást egyezteti.",
+      "Cél, ellenőrzött összegzések, fennmaradó keret",
+      "Kiosztott cél, határok, döntési rekord",
+      "Közös memória szűrt nézete és koordináció; nem olvas újra minden fájlt",
+      "Minden apró döntés több modellt indít; ellentmondó eredmények.|Csak valódi szakmai konfliktusnál board; bizonyíték, scope és keret nélkül STOP.",
+      "A pontos board-mélység és tagok szerepe a későbbi pilotban igazolandó.",
+      [
+        "Organization/Board-and-Workshop.md",
+        "Organization/Recursive-Company-and-Budget.md"
+      ]
+    ],
+    [
+      "ceo",
+      "03",
+      "CEO / helyi koordinátor",
+      "governance",
+      "◈",
+      "Önálló munkacsomaggá alakítja az elvárt eredményt.",
+      "Minden helyi CEO célt kap, összeállítja a függőségi sorrendet és a részfeladat-promptokat. A worker is lehet egy új beágyazott egység vezetője. A szülő ellenőrzi és csak a számára szükséges összegzést kapja.",
+      "A CEO külön read-only kódvizsgálatot, Editor-asset ellenőrzést és bizonyíték-összesítést tervez; csak engedélyezett ágat indít.",
+      "Cél, task contract, keret, bizonyíték",
+      "Részfeladatok, függőségek, elfogadási tesztek",
+      "Feladatosztás, memórianézet, státusz; végrehajtó eszközök csak külön mandátummal",
+      "Ugyanazt a feladatot több worker kapja; várakozás.|Egyedi task ID, egy író, függőségi sor, lease, ellenőrzött visszaadás.",
+      "A tényleges Copilot/Codex/Ludus rendelkezésre állás nincs igazolva.",
+      [
+        "Organization/prompts/01-CEO-Bootstrap.md",
+        "Organization/contracts/Control-Plane.md"
+      ]
+    ],
+    [
+      "workshop",
+      "04",
+      "Workshop / közös gerinc",
+      "governance",
+      "▦",
+      "Egy közös munkatér, sok jogosultsági nézet.",
+      "Feladatállapot, eredmény, bizonyíték, döntés és keret egy kanonikus rekordrendszerben. A helyi workshopok szűrt nézeteket adnak, nem párhuzamos igazságforrásokat. A board összegzést és hivatkozást lát. A determinisztikus írósor erőforrás ID alapján sorba rendezi az ütköző mentéseket; nem zárolja az összes független feladatot.",
+      "A worker menti a tényleges teszt eredményét, revízióval. A CEO látja a státuszt és a linket; a board csak a siker/hiba tényt és következő döntést.",
+      "Task ID, revízió, állapot, bizonyíték",
+      "Közös rekord + jogosultsági nézet",
+      "Minden szereplő csak a saját scope szerinti rekordot éri el",
+      "Külön adatmappák szétcsúsznak; párhuzamos írás.|Tranzakciók, kanonikus ID, egy író, revízió-ellenőrzés; régi rekord elavultként jelölve.",
+      "PMB és operatív tároló tényleges integrációja még tesztelendő.",
+      [
+        "Organization/contracts/Task-and-Memory.md",
+        "Knowledge-Builder/Memory-Formats-and-Categories.md"
+      ]
+    ],
+    [
+      "agent",
+      "05",
+      "Agent / worker unit",
+      "governance",
+      "✦",
+      "A legkisebb megismételhető AI-egység.",
+      "Input, model, instrukció, skill, tool/MCP, memória, kontrollált ciklus, kimenet és bizonyíték. A felsőbb agent koordinál, az alsó worker eszközzel dolgozik. Az agent builder ugyanilyen szerződésből hozhat létre új logikai egységet, csak szükség esetén.",
+      "A forrás-worker megkeresi a releváns animációs adatútvonalat; az Editor-worker csak külön jóváhagyott hozzáféréssel vizsgálja a futást.",
+      "Cél, scope, konkrét acceptance, keret",
+      "Eredmény, bizonyíték, állapot, ismeretlen pontok",
+      "Csak kijelölt jogosultságú fájl/kereső/Editor API; semmi automatikus hozzáférés",
+      "Jogosulatlan művelet, forrás és runtime összekeverése.|Előzetes gate, forrástípust és revíziót jelölni, az érintett ág megáll.",
+      "A külön AI-platformok tényleges interfészei, hozzáférések és költségmérés nyitott.",
+      [
+        "Organization/prompts/02-Node-Execution.md",
+        "Organization/CoALA-Integration.md",
+        "Organization/Runtime-Reference-Principles.md"
+      ]
+    ],
+    [
+      "runtime",
+      "06",
+      "Döntési ciklus / CoALA",
+      "operations",
+      "↻",
+      "A feladat ne legyen kontrollálatlan loop.",
+      "Megfigyelés → célzott recall → javaslat → értékelés → kiválasztás → jogosult művelet → ellenőrzött eredmény → tanulság. A legegyszerűbb elégséges lépést válassza. Agentloop inspiráció: pause, step, resume, stop; nem az upstream kód átvétele.",
+      "Ha a retarget checklist és friss bizonyíték már megvan, nem indít új keresést. Ha hiányzik a runtime igazolás, megjelöli és csak jóváhagyott tesztet kér.",
+      "Aktuális állapot, kérdésfa, jogosult műveletek",
+      "Egy ellenőrzött lépés vagy megállás",
+      "Determinista vezérlő; LLM csak értelmezésnél/valódi döntésnél",
+      "Loop ismétlődik, elavult visszajelzés, pause nem áll meg.|Határ minden művelet előtt, checkpoint, no-progress stop, STOPPING amíg tényleg le nem áll.",
+      "A költséghatékonyság nincs mérve; az agentloop eredeti léptetését nem vesszük át.",
+      [
+        "Organization/CoALA-Integration.md",
+        "Organization/Runtime-Reference-Principles.md",
+        "Knowledge-Builder/Question-Trees.md"
+      ]
+    ],
+    [
+      "budget",
+      "07",
+      "Keret és eszközjog",
+      "operations",
+      "◫",
+      "A keret öröklődik; nem sokszorozódik.",
+      "A szülő saját költségét és tartalékát levonva foglal a gyermekeknek. Token, provider-kredit, idő, RAM/GPU külön mértékegység. Nincs automatikus top-up. Magasabb szint az eredményt látja, nem kap automatikusan operátori eszközt. A vezérlő előre foglal és a ténylegesen jelentett usage alapján visszakönyvel; a helyi adatmunka nem LLM-hívás.",
+      "1000 egységből 100 stratégiára, 80 szakmai koordinációra, 100 CEO-ra, 120 tartalékra, 3×200 workerre. Gyerek nem kaphat új 1000-et. Csak szemléltető számok.",
+      "Tulajdonosi maximum, mért/ismert használat",
+      "Foglalás, elszámolás, maradék, stop",
+      "Keretkezelő determinisztikus ledger; jogosultság külön gate",
+      "Ismeretlen provider-usage, kettős foglalás, leállásban futó művelet.|Konzervatív limit, UNKNOWN jelölés, egyedi reservation ID, csak igazolt stop után felszabadítás.",
+      "A tényleges platformonkénti usage telemetry és minimális hasznos művelet költsége nincs igazolva.",
+      [
+        "Organization/Recursive-Company-and-Budget.md",
+        "Organization/contracts/Control-Plane.md"
+      ]
+    ],
+    [
+      "devices",
+      "08",
+      "Futtató gépek és platformok",
+      "operations",
+      "▣",
+      "A számítógép futtató csomópont, nem szervezeti rang.",
+      "Laptop és asztali PC ugyanabban a task- és memóriarendszerben, ellenőrzött capability registry alapján. A közös gép nem jelent automatikus hozzáférést. Copilot és Codex tervezett kód-szerepek, Ludus Editor-szakértő; tényleges hozzáférést ellenőrizni kell.",
+      "Az asztali PC-n lehetne UE-s runtime vizsgálat, laptopon dokumentáció és forrástérkép. Offline gép ága szünetel, nem fut ugyanaz kétszer.",
+      "Actor, eszköz, revision, tool- és kredit-állapot",
+      "Lease, ellenőrzött futtatási út, eszköznapló",
+      "Csak az adott taskhoz engedélyezett helyi eszköz; nincs megosztott élő SQLite másolás",
+      "Gép offline, eltérő checkout, párhuzamos Editor vagy build.|Verify revision és capability; egy vezérlő; checkpoint és csak igazolt helyettesítés.",
+      "A tényleges gépek közötti IPC, eszközök, terhelés és jogosultság nincs tesztelve.",
+      [
+        "Organization/Board-and-Workshop.md",
+        "Organization/contracts/Control-Plane.md"
+      ]
+    ],
+    [
+      "structure",
+      "09",
+      "Szervezeti builder",
+      "builders",
+      "⋈",
+      "A teljes egységet sablonból építi fel.",
+      "Agent builder: role, skill, prompt, I/O, tool és stop contract. CEO builder: függőség, részfeladat, kiosztás. Board builder: több helyi egység közös döntési határa, scope és keret. Owner Agent builder: elfogadott célokkal képviselet. Egyetlen sablon újrahasználható, konfigurálható, semmi automatikus agent-spawn.",
+      "Egy új animációs feladathoz a szervezeti builder a már ismert worker-szerződést használja. Ha nincs valódi többterületes igény, nem készít új boardot.",
+      "Tulajdonosi cél, bizonyított role/skill contract, rendelkezésre álló keret",
+      "Javasolt egység/topológia és task contracts",
+      "Kanonikus role/skill memória, szülői koordináció; nincs örökölt tooljog",
+      "Öngerjesztő rekurzió és duplikálódó szerep.|Minimális hasznos leaf, determinisztikus dedup, keret/hatáskör, explicit lezárás.",
+      "Builder szerződések még tervezésben; konkrét topology és schema nincs implementálva.",
+      [
+        "Organization/Recursive-Company-and-Budget.md",
+        "Organization/prompts/01-CEO-Bootstrap.md",
+        "DESIGN-HANDOFF.md"
+      ]
+    ],
+    [
+      "pseudo",
+      "10",
+      "Pseudo Atlas / kódértelmezés",
+      "builders",
+      "⌘",
+      "Helyi parser → strukturált JSON, forrástérkép, pszeudokód.",
+      "Az első Python AST-konverter működik (6 teszt és CLI-próba). A Pseudo Atlas saját privát repo, natív References almodul. Nyelvi konverter-nyilvántartás, közös művelettípusok; Tree-sitter a javasolt többnyelvű parser, még nincs bekötve. Forrás → syntax IR → közös JSON; Markdown és vektor csak származtatott nézet. A forrás érintetlen.",
+      "Példa: beolvassa a súlyt; ha hiányzik az adat, jelzi vagy fallbacket használ; a tényleges kód szerint követi a feltételeket. Nem talál ki Raven-formulát.",
+      "Forrás snapshot, blokkok, nyelv, parser, pontos span",
+      "Strukturált pseudocode record + evidence + status",
+      "Forrásolvasható worker, parser; LLM csak a szemantikai magyarázathoz",
+      "Elveszik egy ciklus vagy mellékhatás; dinamikus hívás nem feloldható.|Ágankénti forrásellenőrzés, parser/semantic külön, UNKNOWN a nem igazolt kapcsolat.",
+      "További nyelvek, szimbólumfeloldás, blokkjelentés, inkrementális mappabuilder és memóriaimport nincs igazolva.",
+      [
+        "Knowledge-Builder/Builder-Prompt.md",
+        "Knowledge-Builder/Record-Contract.md",
+        "Knowledge-Builder/Deterministic-Linguistic-Converter.md",
+        "References/README.md"
+      ]
+    ],
+    [
+      "rollup",
+      "11",
+      "Fájl-, mappa- és projektbuilder",
+      "builders",
+      "▤",
+      "Összegzés az összegzésre, alulról fölfelé.",
+      "A pszeudokód-builder rekordjai → függvényösszegzés → fájlösszegzés → egy mappába tartozó fájlok összesítése → szülőmappa → root. Minden szint megőrzi a gyerek ID-ket, forrásrefet és a lefedettséget. Külön kereszthivatkozás: fájl A hív/olvas/ír B-t más mappában. A fizikai fa nem azonos a függőségi gráffal. A Pseudo Atlas a pszeudokód és rollup közös pipeline-jának önálló fejlesztési egysége; nem új AI-hívás minden mappához.",
+      "Kitalált példa: a Movement mappa összegzi a CMC állapotot, Animation az animációs inputot, köztük bizonyított FEEDS kapcsolat a konkrét szimbólumokon. Nem állítunk valódi Raven-wiringet.",
+      "Validált gyermek rekordok, parent tree, távoli kapcsolatok",
+      "Mappa-/rendszerösszefoglaló és típusos élek",
+      "Builder worker csak saját snapshot, pontos forrás és szimbólumlekérdezés",
+      "Összegzés elveszti a bizonyítékot; törölt fájl még szerepel.|Hash-diff, child ID/coverage, érintett parent és graph neighbor újraépítés; stale jelölés.",
+      "A teljes import és automatikus incremental refresh még nincs lefuttatva.",
+      [
+        "Knowledge-Builder/README.md",
+        "Knowledge-Builder/Record-Contract.md",
+        "Knowledge-Builder/Builder-Experiment.md",
+        "Architecture/Module-Boundary-Review.md"
+      ]
+    ],
+    [
+      "acquire",
+      "12",
+      "Dokumentációs builder / crawler",
+      "builders",
+      "⌕",
+      "Csak a releváns, verzióhelyes kézikönyvet kapcsolja.",
+      "Manifest, lockfile, engine/API verzió → hivatalos URL → scope/robots → cache → HTTP vagy opcionális Crawl4AI → HTML-tisztítás, Markdown → rövid dokumentált jelentés → forráscsomóponthoz DOCUMENTS/VERSION_CONSTRAINT él. Külső tartalom nem utasítás.",
+      "A tényleges Unreal-verzióból indul, és annak Chooser/Pose Search dokumentációját társítja. Dokumentált várható viselkedés nem bizonyítja a projektben meglévő bekötést.",
+      "Technológia/verzió, publikus URL, depth/page/time limit",
+      "Dokumentációs rekord: URL, fejezet, dátum, hash, korlát",
+      "Dokumentáció-worker publikus olvasás; nem küld privát projektet crawler szolgáltatásnak",
+      "Eltérő verzió, végtelen bejárás, hibás cache, prompt injection.|Allowlist, limit, exact verzió, forráshash, stop tiltásnál; óvatos rövid kivonat.",
+      "Crawl4AI kiválasztott magforrása vizsgált, teljes builder-integráció nem futott.",
+      [
+        "Knowledge-Builder/Documentation-Binding.md",
+        "Knowledge-Builder/Acquisition-and-RAG.md",
+        "Knowledge-Builder/Builder-Experiment.md"
+      ]
+    ],
+    [
+      "memory",
+      "13",
+      "Kanonikus memória / PMB",
+      "knowledge",
+      "▥",
+      "Egy közös tudástár, kategorizált és szűrt nézetekkel.",
+      "Egyetlen kanonikus, jogosultság szerinti memória: working, episodic, semantic, procedural és operational. Egy logical ID + immutable version ID, forrás, scope, revision, valid/observed/transaction time. Külön forrás és tapasztalat; ellentmondás konfliktus, nem automatikus összeolvasztás. PMB minta és kódmemória-ág már létezik, adatbázisba bekötése még nincs.",
+      "Egy hibás retarget próbából mentjük, mi nem működött, milyen revízión és milyen bizonyítékkal. A bevált eljárás csak ellenőrzés és jóváhagyás után válik skillé.",
+      "Validált tudás, rekordtípus, evidence, scope, revision",
+      "Tartós rekord, index állapot, hivatkozás",
+      "Minden unit szűrt memórianézet; írás csak jogosult rekordtípusra; modell nem tanulja át a súlyait",
+      "Duplikált, elavult vagy nem bizonyított emlék; ügyféladat kiszivárgása.|Egy ID, verzió, dedup/invalidálás, jogosultság és provenance. Forrás külön a következtetéstől.",
+      "PMB–SurrealDB adapter az elsőként vizsgálandó helyi hibrid háttér; PGlite alternatíva. A DB-integráció még nincs kész.",
+      [
+        "Knowledge-Builder/Memory-Formats-and-Categories.md",
+        "Knowledge-Builder/Memory-Fork-Comparison.md",
+        "Knowledge-Builder/Record-Contract.md",
+        "Knowledge-Builder/Temporal-Agent-Memory-Pattern.md",
+        "Knowledge-Builder/PMB-Backend-Adapter.md",
+        "Knowledge-Builder/SurrealDB-PMB-Integration.md"
+      ]
+    ],
+    [
+      "retrieval",
+      "14",
+      "Hibrid RAG / gráf / keresés",
+      "knowledge",
+      "⌬",
+      "A kérdéshez kiválasztja a legkisebb megfelelő kontextust.",
+      "Pontos névhez exact symbol/path; hibaszöveghez BM25; fogalomhoz vector; függőséghez graph; nagy téma esetén hierarchia. Szűrés scope+revision előtt, rangsor/dedup közös ID alapján. GraphRAG-szerű bejárás opcionális; RAG nem önálló adatbázis. A Context Builder mezőszintű projekciót készít a modellnek; csak szükség esetén bővít. Azonos rekordverzió találatai egyesülhetnek, hasonló vagy ellentétes rekordok nem.",
+      "„Mi hat a forduló animációra?” Előbb releváns mappaösszegzés és szemantikus keresés, majd pontos szimbólum és igazolt gráfélek. Csak a találati rekordokat adja át, nem a teljes projektet.",
+      "Kérdés, projekt, revision, scope, context cap",
+      "Kis evidence packet + hivatkozás + unknown",
+      "Kijelölt retrieval worker vagy memóriaadapter; board csak a szűrt kivonatot kapja",
+      "Hasonló vektor hamis bizonyítékot ad; minden kereső fut és drága.|Exact prioritás, version gate, fokozatos bővítés, top-k limit, no-progress stop.",
+      "Az azonos fixture top-k pontosság, latencia, token és RAM összevetése még szükséges.",
+      [
+        "Knowledge-Builder/Acquisition-and-RAG.md",
+        "Knowledge-Builder/Question-Trees.md",
+        "Knowledge-Builder/01-Hibrid-memoria-es-RAG.pdf",
+        "Knowledge-Builder/Deterministic-Linguistic-Converter.md",
+        "Knowledge-Builder/Temporal-Agent-Memory-Pattern.md"
+      ]
+    ],
+    [
+      "proof",
+      "15",
+      "Bizonyíték, QA és pilot",
+      "operations",
+      "✓",
+      "Az eredményt visszaellenőrizzük, mielőtt tudássá válik.",
+      "Külön forrás-, build-, runtime- és eszközbizonyíték. Pilot: kis mappa, feltétel, ciklus, interfile dependency és megfelelő hivatalos doksi. Import readback, keresési mérés, változtatás/törlés, ismételt import, pause/stop. Később növelhető csak mért érték alapján.",
+      "Sikeres forduló-clip megfigyelése csak az adott build/revízióhoz igazol. A multiplayer külön teszteset, nem következtethető egy képernyőképből.",
+      "Artifact, task acceptance, revízió, teszt körülményei",
+      "Verified / failed / partial / unknown; tanulság és új kérdés",
+      "Külön QA worker csak engedélyezett teszt; board csak bizonyítéklink",
+      "Teszt sikeres, de más build/asset vagy kliens; téves done.|Egyező revízió, replay/napló, accepted criteria, hiány jelölése, nem hamis siker.",
+      "Pseudo Atlas: 6 izolált Python-teszt és CLI próba sikeres; PMB kódrekord: 4 izolált teszt sikeres. Teljes Raven memóriakapcsolat, editor- és runtime-integráció nincs.",
+      [
+        "Knowledge-Builder/Builder-Experiment.md",
+        "Organization/examples/Movement-Dry-Run.json",
+        "DESIGN-HANDOFF.md"
+      ]
+    ],
+    [
+      "adapter",
+      "16",
+      "Adapter builder / bekötés",
+      "builders",
+      "⚙",
+      "Az eszközök beépítésének ellenőrzött menete.",
+      "A builder előbb felméri a célrendszert, megkeresi a hivatalos API/MCP dokumentációt és megadja a bemenet-kimenet szerződést. Adapter-jelöltet választ, engedélyt kér, izolált mintán teszteli a kapcsolatot és a rekord import–readback műveletet, majd csak bizonyított adaptert regisztrál. Python lehetséges első builder nyelv PMB/Crawl4AI és parser könyvtárak miatt; nyelvfüggetlen szerződések maradnak. Az integráció előtt kötelező a licenckapu: forrásverzió és actual LICENSE, hatókör, felhasználási mód és kötelezettségek.",
+      "PMB adapter: listázza a rendelkezésre álló képességeket, ellenőrzi a verziót, mintarekordot ír és visszaolvas jóváhagyott pilotban. Ha nem tudja a typed rekordot, saját kanonikus store-t tervez, nem találgat.",
+      "Scope, képességjegyzék, API verzió, szabály, tesztfixture",
+      "Adapter contract + capability status + import/readback proof",
+      "Csak kijelölt integráció-worker, külön telepítés/írás jóváhagyás után",
+      "Automatikus telepítés, hibás schema vagy költséges modellhívás.|Read-only discovery, verzió-pin, dry-run, explicit approval, minimál teszt, rollback.",
+      "Python és konkrét adapter csak javaslat; PMB tényleges interfésze és többgépes mód nincs ellenőrizve.",
+      [
+        "Knowledge-Builder/Builder-Experiment.md",
+        "Knowledge-Builder/Record-Contract.md",
+        "Organization/prompts/03-Knowledge-Mapper.md",
+        "Architecture/License-Tier-and-Gate.md"
+      ]
+    ],
+    [
+      "vector",
+      "17",
+      "Vektorindex / alternatív adatbázis",
+      "knowledge",
+      "◉",
+      "Egy index elég, amíg a mérés mást nem mutat.",
+      "SurrealDB az elsőként vizsgálandó egységes helyi többmodelles háttér PMB-logika mögött (exact, FTS, vektor, gráf). PGlite/pgvector/AGE és az eredeti SQLite + LanceDB cserélhető alternatívák, nem párhuzamos truth store-ok. Vektor = újraépíthető szemantikai index; pontos ID / scope / revision a kanonikus rekordé.",
+      "Keresés: „gyorsulás miért változik páncéltól”. A szemantikus találat visszaadja a releváns rekord ID-ját. Az exact és gráf ellenőrzi az aktuális forrást; hasonlóság önmagában nem bizonyíték.",
+      "Szöveg/pszeudokód, embeddingmodell-verzió, rekord ID",
+      "Vector + rekord ID, ranking, késleltetés",
+      "Embedding/index adapter; query a retrieval workertől, scope szűrés",
+      "Eltérő embeddingdimenzió, a szerver késik, duplikált index, sérült metaadat.|Egy modellverzió indexenként, scope és hash, pilot A/B, export és readback a váltás előtt.",
+      "Motorválasztás méréshez és kompatibilitáshoz kötött. SurrealDB BSL feltételei ellenőrzendők; cloud/Enterprise nem cél.",
+      [
+        "Knowledge-Builder/Memory-Fork-Comparison.md",
+        "Knowledge-Builder/Memory-Formats-and-Categories.md",
+        "Knowledge-Builder/Acquisition-and-RAG.md",
+        "Architecture/Database-Engine-Catalog.md",
+        "Knowledge-Builder/Local-Concurrency-Options.md",
+        "Architecture/License-Tier-and-Gate.md",
+        "Knowledge-Builder/SurrealDB-PMB-Integration.md"
+      ]
+    ],
+    [
+      "components",
+      "18",
+      "Három fő egység",
+      "builders",
+      "◇",
+      "Control Core · Pseudo Atlas · Memory Engine.",
+      "A 17 eredeti logikai szerep nem 17 külön futó program. A Raven vezérlője birtokolja a célokat és engedélyeket, a Pseudo Atlas source knowledge pipeline, a Memory Engine közös tárolás + retrieval; mindhárom verziózott adatszerződést használ. Saját standalone builder DB csak a saját scope vagy újraépíthető cache.",
+      "A builder PS/JSON rekordot ad; a Memory Engine importál, a kieső információt a vezérlő célzottan kéri vissza.",
+      "Cél, source snapshot, séma, jogosultság, keret",
+      "Tiszta modulhatár, adapter, kompatibilis rekordok",
+      "Közös contract; nincs külön szerver kötelezően",
+      "Felesleges repók és duplikált igazságforrás.|Szoros interfész, egységes ID, egy kanonikus memory, külön tesztek.",
+      "A Pseudo Atlas repo már létezik; Memory Engine és Control Core még tervezés.",
+      [
+        "Architecture/Module-Boundary-Review.md",
+        "References/README.md"
+      ]
+    ],
+    [
+      "queue",
+      "19",
+      "Írósor és konfliktuskezelés",
+      "operations",
+      "↳",
+      "Sok agent; célzott sorba állítás ugyanarra a rekordra vagy fájlra.",
+      "Helyi determinisztikus vezérlő az erőforrás ID, elvárt revision és writer lease alapján. Független feladatok mehetnek; ütköző írás vár, új verziót olvas és ellenőrzi a módosítást. PMB outbox már létezik; Huey jelölt általános task queue-ra, nem kötelező második memóriamentő. Tartós esemény, idempotens retry, release csak igazolt stop után.",
+      "A és B ugyanazt a Movement fájlt írná: B vár, míg A ment; C más fájlon dolgozik. B a friss változatot kapja.",
+      "Agent ID, task ID, resource ID, expected revision, lease, budget",
+      "Mentési nyugta, esemény, konfliktusjelzés a felelős CEO-nak",
+      "Helyi program, nem LLM; foglalt scope és eredmény",
+      "Elvesző írás, stale overwrite vagy végtelen lock.|Tranzakció / idempotencia, queue checkpoint, újraolvasás, failure report.",
+      "Huey és adatbázis-író valódi összekötése még nem készült el.",
+      [
+        "Knowledge-Builder/Local-Concurrency-Options.md",
+        "Organization/contracts/Control-Plane.md"
+      ]
+    ],
+    [
+      "context",
+      "20",
+      "Context Builder",
+      "knowledge",
+      "▤",
+      "Teljes JSON-ból kérdéshez illő kis adatcsomag.",
+      "A Memory Engine helyi resolver és mezőprojekció. Kérdés → scope/revision → exact, lexical, vector, hierarchy, graph → kötelező kapcsolatok → version-ID dedup → tömör JSON. A helyi script feldolgozza a nagy rekordhalmot. Csak a kiválasztott szöveg kerül a modellhez, forrásref és hiány mellett. Kevés bizonyítéknál célzott bővítés, nem automatikus teljes dump.",
+      "A default_tier_for_event_type kérdéshez elsőre elég: input event_type; ha fact → semantic, másként working; forrás-ID. A teljes fa elérhető külön kérésre.",
+      "Kérdés, engedély, scope, current revision, token cap",
+      "Tömör context packet, evidence IDs, unknowns",
+      "Agent kérdez, helyi resolver szűr; nem nyit korlátlan tooljogot",
+      "Tünet helyett rossz függvény találata vagy lényeges mező kimarad.|Exact és evidence closure, verziószűrés, progresszív disclosure.",
+      "Tényleges retrieval, context quality és tokenmegtakarítás még nem mért.",
+      [
+        "Knowledge-Builder/Deterministic-Linguistic-Converter.md",
+        "Knowledge-Builder/Acquisition-and-RAG.md",
+        "Knowledge-Builder/Record-Contract.md"
+      ]
+    ],
+    [
+      "license",
+      "21",
+      "Licenc- és beépítési kapu",
+      "operations",
+      "⚖",
+      "A külső kód beépítése, terjesztése és felhasználási módja külön ellenőrzött.",
+      "Forrás és pontos commit → LICENSE/NOTICE, transzitív függőségek, SPDX AND/OR/WITH → felhasználási mód (referencia, lokális, módosítás, beépítés, terjesztés, szolgáltatás) → kötelezettségek → jogosult döntés. S: MIT/BSD/Apache/PostgreSQL. A: weak copyleft. B: strong copyleft. C: BSL/SSPL/EULA/egyedi. D: nincs igazolt jog. Referencia nem engedély telepítésre. A tulajdonosnak a konkrét terjesztési feltételeket kell jóváhagynia.",
+      "Tree-sitter és hat választott grammar MIT; SurrealDB BSL: a belső adattár más, mint külső adatbázis-szolgáltatás.",
+      "Repo, pin, teljes licenc, felhasználási cél és komponenslista",
+      "READY_FOR_REVIEW / REVIEW / BLOCKED; forrás- és notice-nyilvántartás",
+      "Döntési kapu a control core-ban, nem automatikus jogi jóváhagyás",
+      "Nyilvános kódot szabadon felhasználhatónak tekint; licenc változik.|Teljes licencet olvas, hash, release előtt review, unknown=block.",
+      "A PDF+MD+JSON licencpolicy mentve, automatikus scanner nincs beépítve.",
+      [
+        "Architecture/License-Tier-and-Gate.md",
+        "Architecture/License-Policy.json",
+        "Architecture/Raven-Licenc-Tierlista.pdf"
+      ]
+    ]
+  ],
+  "edges": [
+    [
+      "owner",
+      "boards",
+      "cél, mandátum",
+      "Kötelező cél és engedély; vissza: döntési pont"
+    ],
+    [
+      "boards",
+      "ceo",
+      "prioritás, fókusz",
+      "Szakmai határ → helyi feladat; vissza: összegzés"
+    ],
+    [
+      "ceo",
+      "workshop",
+      "task contract",
+      "Kiosztás, állapot, evidence; vissza: státusz"
+    ],
+    [
+      "workshop",
+      "agent",
+      "feladat / eredmény",
+      "Szűrt rekord és bizonyíték; kétirányú"
+    ],
+    [
+      "agent",
+      "structure",
+      "új al-egység",
+      "Opcionális rekurzió, ha a részfeladat indokolja"
+    ],
+    [
+      "structure",
+      "boards",
+      "új scope / board",
+      "Opcionális visszatérés azonos szervezeti mintára"
+    ],
+    [
+      "structure",
+      "ceo",
+      "szerződés",
+      "Szűk szerep és feladat; az egységek száma konfigurálható"
+    ],
+    [
+      "owner",
+      "budget",
+      "véges keret",
+      "Teljes cap és hatáskör"
+    ],
+    [
+      "budget",
+      "boards",
+      "foglalás",
+      "Keret lefelé, igazolt maradék felfelé"
+    ],
+    [
+      "budget",
+      "agent",
+      "művelet előtt",
+      "Keret- és jogosultság gate; nem új kvóta"
+    ],
+    [
+      "agent",
+      "runtime",
+      "döntési ciklus",
+      "Action state, checkpoint, megállás"
+    ],
+    [
+      "devices",
+      "agent",
+      "futtatási képesség",
+      "Csak ellenőrzött platform és session"
+    ],
+    [
+      "runtime",
+      "retrieval",
+      "célzott recall",
+      "Csak ha információhiány indokolja"
+    ],
+    [
+      "agent",
+      "pseudo",
+      "forrásfeltárás",
+      "Kijelölt builder worker"
+    ],
+    [
+      "pseudo",
+      "rollup",
+      "pszeudokód → summary",
+      "Bottom-up gyermekrekordokból"
+    ],
+    [
+      "rollup",
+      "acquire",
+      "verzió / doc igény",
+      "Manifesztek és releváns dokumentáció"
+    ],
+    [
+      "acquire",
+      "rollup",
+      "docs evidence",
+      "Verziózott dokumentációs él; opcionális crawler"
+    ],
+    [
+      "rollup",
+      "memory",
+      "validált rekord",
+      "Fa, pszeudokód, gráfélek és forrás"
+    ],
+    [
+      "memory",
+      "retrieval",
+      "index / recall",
+      "Exact, lexical, vector, graph, tree"
+    ],
+    [
+      "retrieval",
+      "workshop",
+      "evidence packet",
+      "Csak a scope szerinti kompakt tudás"
+    ],
+    [
+      "workshop",
+      "memory",
+      "állapot / eredmény",
+      "Közös kanonikus gerinc, kétirányú"
+    ],
+    [
+      "runtime",
+      "proof",
+      "műveleti eredmény",
+      "Ellenőrizhető feedback és stop reason"
+    ],
+    [
+      "proof",
+      "memory",
+      "tanulság / tény",
+      "Bizonyított eredmény, procedural csak jóváhagyva"
+    ],
+    [
+      "proof",
+      "ceo",
+      "elfogadás / blocker",
+      "Összegzés és hivatkozás"
+    ],
+    [
+      "retrieval",
+      "pseudo",
+      "forráshivatkozás",
+      "Ha találat nem elég, célzott source check"
+    ],
+    [
+      "memory",
+      "structure",
+      "role / skill rekord",
+      "Az agent/board builder a meglévő bevált szerződésekre épít"
+    ],
+    [
+      "proof",
+      "budget",
+      "elszámolás",
+      "Igazolt fogyasztás, felszabadított maradék"
+    ],
+    [
+      "structure",
+      "adapter",
+      "capability szerződés",
+      "A builder megtervezi a bekötést és ellenőrzi az adaptert"
+    ],
+    [
+      "adapter",
+      "memory",
+      "validált import",
+      "Engedélyezett, idempotens adapter"
+    ],
+    [
+      "adapter",
+      "vector",
+      "index capability",
+      "Opcionális indexváltás mért hiány esetén"
+    ],
+    [
+      "memory",
+      "vector",
+      "rekord + embedding",
+      "Egy canonical ID; rebuildelhető derivált index"
+    ],
+    [
+      "vector",
+      "retrieval",
+      "közeli rekord ID",
+      "Jelentésalapú keresés, scope és aktuális verzió"
+    ],
+    [
+      "adapter",
+      "acquire",
+      "docs adapter",
+      "Opcionális Crawl4AI HTTP alternatíva"
+    ],
+    [
+      "components",
+      "structure",
+      "control core",
+      "A rekurzív szervezet közös vezérlőben"
+    ],
+    [
+      "components",
+      "pseudo",
+      "knowledge pipeline",
+      "Külön saját repó; adatmodell közös"
+    ],
+    [
+      "components",
+      "memory",
+      "memory engine",
+      "Egy közös memória API"
+    ],
+    [
+      "queue",
+      "workshop",
+      "állapot esemény",
+      "Tartós sor és értesítés"
+    ],
+    [
+      "queue",
+      "budget",
+      "erőforrás foglalás",
+      "Keret és backpressure"
+    ],
+    [
+      "queue",
+      "memory",
+      "írási kapu",
+      "Idempotens, verziózott rekord"
+    ],
+    [
+      "agent",
+      "context",
+      "kérdés + cap",
+      "Csak szükséges információ"
+    ],
+    [
+      "context",
+      "retrieval",
+      "lekérdezési stratégia",
+      "Exact / lexical / vector / graph / tree"
+    ],
+    [
+      "retrieval",
+      "context",
+      "találatok",
+      "Azonos version ID, összeválogatott mezők"
+    ],
+    [
+      "license",
+      "adapter",
+      "engedély",
+      "Külső függőség előtt"
+    ],
+    [
+      "license",
+      "owner",
+      "review / gate",
+      "Kiadás feltételeinek döntése"
+    ],
+    [
+      "license",
+      "acquire",
+      "forrásfeltétel",
+      "Csak engedélyezett felhasználás"
+    ]
+  ]
+}

@@ -1,36 +1,36 @@
-# 03 · CEO / helyi koordinátor
-[↑ Architecture index](../README.md) · [Fő README](../../README.md) · [Docusaurus visual view](../../Documentation/README.md)
+# 03 · CEO / local coordinator
+[↑ Architecture index](../README.md) · [Root README](../../README.md) · [Docusaurus visual view](../../Documentation/README.md)
 
-**DESIGN ONLY / NOT RUNNING.** Önálló munkacsomaggá alakítja az elvárt eredményt.
+**DESIGN ONLY / NOT RUNNING.** Turns the desired outcome into independent work packages.
 
-## Felelősség
-Minden helyi CEO célt kap, összeállítja a függőségi sorrendet és a részfeladat-promptokat. A worker is lehet egy új beágyazott egység vezetője. A szülő ellenőrzi és csak a számára szükséges összegzést kapja.
+## Responsibility
+Each local CEO receives a goal, plans dependency order and task prompts. A worker can lead a nested unit. The parent verifies results and receives only the necessary summary.
 
-## Bemenet és kimenet
-- Bemenet: Cél, task contract, keret, bizonyíték
-- Kimenet: Részfeladatok, függőségek, elfogadási tesztek
-- Eszköz / jogosultság: Feladatosztás, memórianézet, státusz; végrehajtó eszközök csak külön mandátummal
+## Inputs and outputs
+- Input: Goal, task contract, budget, evidence
+- Output: Subtasks, dependencies, acceptance tests
+- Tools / permissions: Task distribution, memory view, status; execution tools only with a separate mandate
 
-## Kapcsolatok
-- ← Bejövő [Stratégiai és szakmai board](boards.md): **prioritás, fókusz** — Szakmai határ → helyi feladat; vissza: összegzés
-- Kimenő → [Workshop / közös gerinc](workshop.md): **task contract** — Kiosztás, állapot, evidence; vissza: státusz
-- ← Bejövő [Szervezeti builder](structure.md): **szerződés** — Szűk szerep és feladat; az egységek száma konfigurálható
-- ← Bejövő [Bizonyíték, QA és pilot](proof.md): **elfogadás / blocker** — Összegzés és hivatkozás
+## Connections
+- ← Incoming [Strategic and technical boards](boards.md): **priority, focus** — Technical boundary → local task; return: summary
+- Outgoing → [Workshop / shared backbone](workshop.md): **task contract** — Assignment, state, evidence; return: status
+- ← Incoming [Organization builder](structure.md): **contract** — Narrow role and task; configurable unit count
+- ← Incoming [Evidence, QA and pilot](proof.md): **acceptance / blocker** — Summary and reference
 
-## Futási kérdésgráf (contract, not implementation)
-1. Is current, scoped input complete? (Cél, task contract, keret, bizonyíték) If no, exact targeted question; retrieve current canonical record before new model call.
+## Runtime question graph (contract, not implementation)
+1. Is current, scoped input complete? (Goal, task contract, budget, evidence) If no, exact targeted question; retrieve current canonical record before new model call.
 2. Is an approved deterministic procedure sufficient? If not, choose smallest authorized additional retrieval/reasoning/action with named evidence gap and reserved budget.
-3. Is the expected output verified? (Részfeladatok, függőségek, elfogadási tesztek) Save actual evidence, scope, revision, ID, status and resource accounting; no-progress, conflict, authority or budget stop/checkpoint.
+3. Is the expected output verified? (Subtasks, dependencies, acceptance tests) Save actual evidence, scope, revision, ID, status and resource accounting; no-progress, conflict, authority or budget stop/checkpoint.
 4. Escalate only unresolved necessary decisions to parent/actual owner. Do not copy entire histories or spawn a new unit to bypass a limit.
 
-## Példa (hipotetikus, nem lefuttatott)
-A CEO külön read-only kódvizsgálatot, Editor-asset ellenőrzést és bizonyíték-összesítést tervez; csak engedélyezett ágat indít.
+## Example (hypothetical, not executed)
+The CEO plans separate read-only source inspection, Editor asset verification and evidence aggregation; launches only authorized branches.
 
 ## Failure handling
-- Kockázat: Ugyanazt a feladatot több worker kapja; várakozás.
-- Kivédés: Egyedi task ID, egy író, függőségi sor, lease, ellenőrzött visszaadás.
-- OPEN / missing evidence: A tényleges Copilot/Codex/Ludus rendelkezésre állás nincs igazolva.
+- Risk: Multiple workers receive the same task; waiting.
+- Mitigation: Unique task ID, one writer, dependency queue, lease, verified handoff.
+- OPEN / missing evidence: Actual Copilot/Codex/Ludus availability is unverified.
 
-## Kapcsolódó források
+## Related sources
 - [Organization/prompts/01-CEO-Bootstrap.md](../../Organization/prompts/01-CEO-Bootstrap.md)
 - [Organization/contracts/Control-Plane.md](../../Organization/contracts/Control-Plane.md)

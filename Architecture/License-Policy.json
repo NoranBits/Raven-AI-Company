@@ -13,33 +13,33 @@
   "tiers": [
     {
       "id": "S",
-      "name": "Megengedő alap",
+      "name": "Permissive foundation",
       "examples": "MIT · BSD-2/3 · ISC · Apache-2.0 · PostgreSQL · Zlib",
-      "summary": "Általában szabad felhasználás, módosítás és terjesztés. Licenc, szerzői jelzés és az adott NOTICE/feltételek maradnak."
+      "summary": "Generally permits use, modification and distribution. Preserve license, copyright and applicable NOTICE/conditions."
     },
     {
       "id": "A",
-      "name": "Feltételes copyleft",
+      "name": "Conditional copyleft",
       "examples": "MPL-2.0 · LGPL-2.1/3 · EPL-2.0",
-      "summary": "A licencelt rész változtatásai és terjesztése feltételeket hoznak. A kapcsolódási mód számít."
+      "summary": "Modification and redistribution of covered components impose conditions; linking model matters."
     },
     {
       "id": "B",
-      "name": "Erősebb copyleft",
+      "name": "Stronger copyleft",
       "examples": "GPL-2.0/3.0 · AGPL-3.0 · EUPL-1.2",
-      "summary": "A terjesztett, lefedett kombinált műre forráskód- és licencfeltételek vonatkozhatnak. AGPL: hálózati használat is."
+      "summary": "Source/license conditions may apply to distributed covered combined works. AGPL includes network use."
     },
     {
       "id": "C",
-      "name": "Forráselérhető / egyedi",
+      "name": "Source-available / custom",
       "examples": "BSL-1.1 · Elastic-2.0 · SSPL-1.0 · egyedi EULA",
-      "summary": "A használati cél, változat, szolgáltatás és terjesztési jog konkrét ellenőrzést kíván."
+      "summary": "Review intended use, version, service and redistribution rights."
     },
     {
       "id": "D",
-      "name": "Nincs igazolt engedély",
-      "examples": "NOASSERTION · nincs licenc · tiltott felhasználás",
-      "summary": "Nem jelent szabad felhasználást attól, hogy nyilvános GitHubon van. Blokkolás beépítés előtt."
+      "name": "No verified permission",
+      "examples": "NOASSERTION · no license · prohibited use",
+      "summary": "Public GitHub visibility does not grant permission. Block before integration."
     }
   ],
   "license_rules": [
@@ -49,7 +49,7 @@
       "local_use": "generally_permitted",
       "modify": "generally_permitted",
       "distribution": "generally_permitted_with_obligations",
-      "obligations_summary": "Szerzői jog + licenc a másolatokkal.",
+      "obligations_summary": "Copyright and license accompany copies.",
       "source": "https://spdx.org/licenses/MIT.html",
       "default_gate": "READY_FOR_REVIEW"
     },
@@ -59,7 +59,7 @@
       "local_use": "generally_permitted",
       "modify": "generally_permitted",
       "distribution": "generally_permitted_with_obligations",
-      "obligations_summary": "Jelzések + felelősségkizárás forrásban és bináris csomaghoz.",
+      "obligations_summary": "Notices and disclaimer in source and binary distribution.",
       "source": "https://spdx.org/licenses/BSD-2-Clause.html",
       "default_gate": "READY_FOR_REVIEW"
     },
@@ -69,7 +69,7 @@
       "local_use": "generally_permitted",
       "modify": "generally_permitted",
       "distribution": "generally_permitted_with_obligations",
-      "obligations_summary": "Mint BSD-2; névvel támogatás nem sugallható.",
+      "obligations_summary": "As BSD-2; no unauthorized endorsement.",
       "source": "https://spdx.org/licenses/BSD-3-Clause.html",
       "default_gate": "READY_FOR_REVIEW"
     },
@@ -79,7 +79,7 @@
       "local_use": "generally_permitted",
       "modify": "generally_permitted",
       "distribution": "generally_permitted_with_obligations",
-      "obligations_summary": "Copyright + licenc megőrzése.",
+      "obligations_summary": "Preserve copyright and license.",
       "source": "https://spdx.org/licenses/ISC.html",
       "default_gate": "READY_FOR_REVIEW"
     },
@@ -89,7 +89,7 @@
       "local_use": "generally_permitted",
       "modify": "generally_permitted",
       "distribution": "generally_permitted_with_obligations",
-      "obligations_summary": "Licenc, NOTICE ha van, változások jelzése; patent grant/termination.",
+      "obligations_summary": "License, NOTICE if present, changes marked; patent grant/termination.",
       "source": "https://www.apache.org/licenses/LICENSE-2.0",
       "default_gate": "READY_FOR_REVIEW"
     },
@@ -99,7 +99,7 @@
       "local_use": "generally_permitted",
       "modify": "generally_permitted",
       "distribution": "generally_permitted_with_obligations",
-      "obligations_summary": "Szerzői és licencjelzés megőrzése; nincs támogatási garancia.",
+      "obligations_summary": "Preserve copyright/license; no support warranty.",
       "source": "https://www.postgresql.org/about/licence/",
       "default_gate": "READY_FOR_REVIEW"
     },
@@ -109,7 +109,7 @@
       "local_use": "generally_permitted",
       "modify": "generally_permitted",
       "distribution": "generally_permitted_with_obligations",
-      "obligations_summary": "Eredet nem hamisítható, módosítás jelölése, notice marad.",
+      "obligations_summary": "No misrepresentation of origin; mark changes; preserve notice.",
       "source": "https://spdx.org/licenses/Zlib.html",
       "default_gate": "READY_FOR_REVIEW"
     },
@@ -119,7 +119,7 @@
       "local_use": "generally_permitted",
       "modify": "generally_permitted",
       "distribution": "conditional",
-      "obligations_summary": "A terjesztett módosított, lefedett fájlok forrása MPL alatt.",
+      "obligations_summary": "Source of distributed modified covered files under MPL.",
       "source": "https://mozilla.org/MPL/2.0/",
       "default_gate": "REVIEW"
     },
@@ -129,7 +129,7 @@
       "local_use": "generally_permitted",
       "modify": "generally_permitted",
       "distribution": "conditional",
-      "obligations_summary": "Könyvtár forrása, licenc; újralinkelhetőség és egyéb feltételek.",
+      "obligations_summary": "Library source and license; relinking and other conditions.",
       "source": "https://www.gnu.org/licenses/lgpl-3.0.html",
       "default_gate": "REVIEW"
     },
@@ -139,7 +139,7 @@
       "local_use": "generally_permitted",
       "modify": "generally_permitted",
       "distribution": "conditional",
-      "obligations_summary": "Könyvtár forrása, licenc; újralinkelhetőség és egyéb feltételek.",
+      "obligations_summary": "Library source and license; relinking and other conditions.",
       "source": "https://www.gnu.org/licenses/lgpl-3.0.html",
       "default_gate": "REVIEW"
     },
@@ -149,7 +149,7 @@
       "local_use": "generally_permitted",
       "modify": "generally_permitted",
       "distribution": "conditional",
-      "obligations_summary": "Könyvtár forrása, licenc; újralinkelhetőség és egyéb feltételek.",
+      "obligations_summary": "Library source and license; relinking and other conditions.",
       "source": "https://www.gnu.org/licenses/lgpl-3.0.html",
       "default_gate": "REVIEW"
     },
@@ -159,7 +159,7 @@
       "local_use": "generally_permitted",
       "modify": "generally_permitted",
       "distribution": "conditional",
-      "obligations_summary": "Könyvtár forrása, licenc; újralinkelhetőség és egyéb feltételek.",
+      "obligations_summary": "Library source and license; relinking and other conditions.",
       "source": "https://www.gnu.org/licenses/lgpl-3.0.html",
       "default_gate": "REVIEW"
     },
@@ -169,7 +169,7 @@
       "local_use": "generally_permitted",
       "modify": "generally_permitted",
       "distribution": "conditional",
-      "obligations_summary": "Lefedett hozzájárulások forrása és EPL-feltételek.",
+      "obligations_summary": "Covered contribution source and EPL conditions.",
       "source": "https://www.eclipse.org/legal/epl-2.0/",
       "default_gate": "REVIEW"
     },
@@ -179,7 +179,7 @@
       "local_use": "generally_permitted",
       "modify": "generally_permitted",
       "distribution": "conditional",
-      "obligations_summary": "Terjesztett lefedett mű megfelelő forrása, GPL feltételek; kombináció vizsgálata.",
+      "obligations_summary": "Corresponding source of distributed covered work; GPL terms; evaluate combination.",
       "source": "https://www.gnu.org/licenses/gpl-3.0.html",
       "default_gate": "REVIEW"
     },
@@ -189,7 +189,7 @@
       "local_use": "generally_permitted",
       "modify": "generally_permitted",
       "distribution": "conditional",
-      "obligations_summary": "Terjesztett lefedett mű megfelelő forrása, GPL feltételek; kombináció vizsgálata.",
+      "obligations_summary": "Corresponding source of distributed covered work; GPL terms; evaluate combination.",
       "source": "https://www.gnu.org/licenses/gpl-3.0.html",
       "default_gate": "REVIEW"
     },
@@ -199,7 +199,7 @@
       "local_use": "generally_permitted",
       "modify": "generally_permitted",
       "distribution": "conditional",
-      "obligations_summary": "Terjesztett lefedett mű megfelelő forrása, GPL feltételek; kombináció vizsgálata.",
+      "obligations_summary": "Corresponding source of distributed covered work; GPL terms; evaluate combination.",
       "source": "https://www.gnu.org/licenses/gpl-3.0.html",
       "default_gate": "REVIEW"
     },
@@ -209,7 +209,7 @@
       "local_use": "generally_permitted",
       "modify": "generally_permitted",
       "distribution": "conditional",
-      "obligations_summary": "Terjesztett lefedett mű megfelelő forrása, GPL feltételek; kombináció vizsgálata.",
+      "obligations_summary": "Corresponding source of distributed covered work; GPL terms; evaluate combination.",
       "source": "https://www.gnu.org/licenses/gpl-3.0.html",
       "default_gate": "REVIEW"
     },
@@ -219,7 +219,7 @@
       "local_use": "generally_permitted",
       "modify": "generally_permitted",
       "distribution": "conditional",
-      "obligations_summary": "GPL-szerű; módosított program hálózati felhasználóinak forrásajánlat.",
+      "obligations_summary": "GPL-like; source availability for network users of modified program.",
       "source": "https://www.gnu.org/licenses/agpl-3.0.html",
       "default_gate": "REVIEW"
     },
@@ -229,7 +229,7 @@
       "local_use": "generally_permitted",
       "modify": "generally_permitted",
       "distribution": "conditional",
-      "obligations_summary": "GPL-szerű; módosított program hálózati felhasználóinak forrásajánlat.",
+      "obligations_summary": "GPL-like; source availability for network users of modified program.",
       "source": "https://www.gnu.org/licenses/agpl-3.0.html",
       "default_gate": "REVIEW"
     },
@@ -239,7 +239,7 @@
       "local_use": "generally_permitted",
       "modify": "generally_permitted",
       "distribution": "conditional",
-      "obligations_summary": "Lefedett mű kommunikálási és terjesztési feltételei; kompatibilitás vizsgálata.",
+      "obligations_summary": "Covered work communication/distribution terms; assess compatibility.",
       "source": "https://spdx.org/licenses/EUPL-1.2.html",
       "default_gate": "REVIEW"
     },
@@ -249,7 +249,7 @@
       "local_use": "conditional",
       "modify": "conditional",
       "distribution": "conditional",
-      "obligations_summary": "Production/Additional Use Grant, Change Date, Change License projektenként.",
+      "obligations_summary": "Production/Additional Use Grant, Change Date, Change License per project.",
       "source": "https://mariadb.com/bsl11/",
       "default_gate": "REVIEW"
     },
@@ -259,7 +259,7 @@
       "local_use": "conditional",
       "modify": "conditional",
       "distribution": "conditional",
-      "obligations_summary": "Hosted/managed service korlát, notice és licenckulcs-védelem.",
+      "obligations_summary": "Hosted/managed service restriction, notices and license-key protection.",
       "source": "https://www.elastic.co/licensing/elastic-license/",
       "default_gate": "REVIEW"
     },
@@ -269,7 +269,7 @@
       "local_use": "conditional",
       "modify": "conditional",
       "distribution": "conditional",
-      "obligations_summary": "Szolgáltatásnál széles service source-követelmény; GPL-szerű terjesztés.",
+      "obligations_summary": "Broad service-source requirement; GPL-like distribution.",
       "source": "https://www.mongodb.com/legal/licensing/server-side-public-license",
       "default_gate": "REVIEW"
     },
@@ -285,42 +285,42 @@
     {
       "tier": "S",
       "license": "CC0-1.0",
-      "summary": "Asset/adat: közkinccsé tételi eszköz; további jogokat ellenőrizd.",
+      "summary": "Public-domain dedication for assets/data; verify other rights.",
       "source": "https://creativecommons.org/publicdomain/zero/1.0/",
       "default_gate": "REVIEW"
     },
     {
       "tier": "A",
       "license": "CC BY 4.0",
-      "summary": "Kereskedelmi és módosítás lehetséges, szerző/forrás/licenc és változás jelzése.",
+      "summary": "Commercial use and modification possible; credit creator/source/license and changes.",
       "source": "https://creativecommons.org/licenses/by/4.0/",
       "default_gate": "REVIEW"
     },
     {
       "tier": "A",
       "license": "CC BY-SA 4.0",
-      "summary": "Mint BY; megosztott átdolgozás azonos vagy kompatibilis licenccel.",
+      "summary": "As BY; shared adaptations under same or compatible license.",
       "source": "https://creativecommons.org/licenses/by-sa/4.0/",
       "default_gate": "REVIEW"
     },
     {
       "tier": "C",
       "license": "CC BY-NC / ND",
-      "summary": "NC: nincs kereskedelmi használat. ND: átdolgozás megosztása tilos.",
+      "summary": "NC: no commercial use. ND: no distribution of adaptations.",
       "source": "https://creativecommons.org/share-your-work/cclicenses/",
       "default_gate": "REVIEW"
     },
     {
       "tier": "A",
       "license": "OFL-1.1",
-      "summary": "Betűtípus beágyazható, külön eladás nem; módosított név és notice szabályai.",
+      "summary": "Font embedding permitted, no standalone sale; modified names and notices rules.",
       "source": "https://spdx.org/licenses/OFL-1.1.html",
       "default_gate": "REVIEW"
     },
     {
       "tier": "C",
       "license": "Engine / Marketplace",
-      "summary": "EULA, asset-engedély, platform és nyers fájlok újraterjesztése külön ellenőrzendő.",
+      "summary": "Review EULA, asset permission, platform and raw-file redistribution separately.",
       "source": "https://www.unrealengine.com/en-US/eula/unreal",
       "default_gate": "REVIEW"
     }

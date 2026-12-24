@@ -1,36 +1,36 @@
-# 07 · Keret és eszközjog
-[↑ Architecture index](../README.md) · [Fő README](../../README.md) · [Docusaurus visual view](../../Documentation/README.md)
+# 07 · Budget and tool authority
+[↑ Architecture index](../README.md) · [Root README](../../README.md) · [Docusaurus visual view](../../Documentation/README.md)
 
-**DESIGN ONLY / NOT RUNNING.** A keret öröklődik; nem sokszorozódik.
+**DESIGN ONLY / NOT RUNNING.** Budget is inherited, not multiplied.
 
-## Felelősség
-A szülő saját költségét és tartalékát levonva foglal a gyermekeknek. Token, provider-kredit, idő, RAM/GPU külön mértékegység. Nincs automatikus top-up. Magasabb szint az eredményt látja, nem kap automatikusan operátori eszközt.
+## Responsibility
+The parent reserves its own cost and reserve before allocating to children. Tokens, provider credits, time and RAM/GPU are separate units. No automatic top-up. Higher levels see results, not automatic operator tools.
 
-## Bemenet és kimenet
-- Bemenet: Tulajdonosi maximum, mért/ismert használat
-- Kimenet: Foglalás, elszámolás, maradék, stop
-- Eszköz / jogosultság: Keretkezelő determinisztikus ledger; jogosultság külön gate
+## Inputs and outputs
+- Input: Owner maximum, measured/known usage
+- Output: Reservation, reconciliation, remainder, stop
+- Tools / permissions: Deterministic budget ledger; separate permission gate
 
-## Kapcsolatok
-- ← Bejövő [Tulajdonos](owner.md): **véges keret** — Teljes cap és hatáskör
-- Kimenő → [Stratégiai és szakmai board](boards.md): **foglalás** — Keret lefelé, igazolt maradék felfelé
-- Kimenő → [Agent / worker unit](agent.md): **művelet előtt** — Keret- és jogosultság gate; nem új kvóta
-- ← Bejövő [Bizonyíték, QA és pilot](proof.md): **elszámolás** — Igazolt fogyasztás, felszabadított maradék
+## Connections
+- ← Incoming [Owner](owner.md): **finite budget** — Total cap and authority
+- Outgoing → [Strategic and technical boards](boards.md): **reservation** — Budget downward, verified remainder upward
+- Outgoing → [Agent / worker unit](agent.md): **before action** — Budget and permission gate; not a new quota
+- ← Incoming [Evidence, QA and pilot](proof.md): **reconciliation** — Verified consumption, released remainder
 
-## Futási kérdésgráf (contract, not implementation)
-1. Is current, scoped input complete? (Tulajdonosi maximum, mért/ismert használat) If no, exact targeted question; retrieve current canonical record before new model call.
+## Runtime question graph (contract, not implementation)
+1. Is current, scoped input complete? (Owner maximum, measured/known usage) If no, exact targeted question; retrieve current canonical record before new model call.
 2. Is an approved deterministic procedure sufficient? If not, choose smallest authorized additional retrieval/reasoning/action with named evidence gap and reserved budget.
-3. Is the expected output verified? (Foglalás, elszámolás, maradék, stop) Save actual evidence, scope, revision, ID, status and resource accounting; no-progress, conflict, authority or budget stop/checkpoint.
+3. Is the expected output verified? (Reservation, reconciliation, remainder, stop) Save actual evidence, scope, revision, ID, status and resource accounting; no-progress, conflict, authority or budget stop/checkpoint.
 4. Escalate only unresolved necessary decisions to parent/actual owner. Do not copy entire histories or spawn a new unit to bypass a limit.
 
-## Példa (hipotetikus, nem lefuttatott)
-1000 egységből 100 stratégiára, 80 szakmai koordinációra, 100 CEO-ra, 120 tartalékra, 3×200 workerre. Gyerek nem kaphat új 1000-et. Csak szemléltető számok.
+## Example (hypothetical, not executed)
+From 1,000 units: 100 strategy, 80 technical coordination, 100 CEO, 120 reserve, 3×200 workers. No child receives a fresh 1,000. Illustrative only.
 
 ## Failure handling
-- Kockázat: Ismeretlen provider-usage, kettős foglalás, leállásban futó művelet.
-- Kivédés: Konzervatív limit, UNKNOWN jelölés, egyedi reservation ID, csak igazolt stop után felszabadítás.
-- OPEN / missing evidence: A tényleges platformonkénti usage telemetry és minimális hasznos művelet költsége nincs igazolva.
+- Risk: Unknown provider usage, double reservation, operation still stopping.
+- Mitigation: Conservative cap, UNKNOWN status, unique reservation ID, release only after verified stop.
+- OPEN / missing evidence: Actual provider-specific usage telemetry and minimum useful operation cost remain unverified.
 
-## Kapcsolódó források
+## Related sources
 - [Organization/Recursive-Company-and-Budget.md](../../Organization/Recursive-Company-and-Budget.md)
 - [Organization/contracts/Control-Plane.md](../../Organization/contracts/Control-Plane.md)

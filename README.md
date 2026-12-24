@@ -1,36 +1,37 @@
 # Raven AI Company
 
-**Interaktív, rekurzív AI-rendszerterv — a céltól a bizonyított eredményig.**  
-Privát, projektfüggetlen design repó. Raven az első lehetséges felhasználás. Nincs telepített vagy futó architektúra.
+**Interactive recursive AI-system design — from goal to verified outcome.**  
+Private, project-agnostic design repository. Raven's first potential host is the game project. No installed or running architecture yet.
 
-[![Raven AI Company – top-down térkép](Architecture/Raven-Map.svg)](Architecture/README.md)
+[![Raven AI Company – top-down architecture map](Architecture/Raven-Map.svg)](Architecture/README.md)
 
-### 🧭 Vizuális és AI-nézet
-- **[Docusaurus · elsődleges helyi vizuális dokumentáció](Documentation/README.md)** · 21 modul, 45 kapcsolat, kereshető helyi forráskönyvtár; az eredeti Markdown/JSON marad.
-- **[AI-nak szóló architektúra index (MD)](Architecture/README.md)** · 17 modul, 33 kapcsolat, bejövő/kimenő hivatkozások, példa, kérdésgráf, kockázat és hiány.
-- **[Builder működési szerződés](Architecture/Builder-Operating-Contract.md)** · a szervezeti és tudásépítő létrák, adapter, RAG, import és validáció.
-- **[Kanonikus tervezési összefoglaló](DESIGN-HANDOFF.md)** · teljes előzmény, elfogadott elvek, nyitott kérdések.
+### 🧭 Visual and AI views
+- **[Docusaurus · primary local visual documentation](Documentation/README.md)** · 21 modules, 45 connections, searchable local sources; Markdown/JSON remains authoritative.
+- **[AI-readable architecture index (MD)](Architecture/README.md)** · 17 modules, 33 connections, incoming/outgoing references, examples, question graph, risks and gaps.
+- **[Builder operating contract](Architecture/Builder-Operating-Contract.md)** · organizational and knowledge-builder pipelines, adapters, RAG, import and validation.
+- **[Canonical design handoff](DESIGN-HANDOFF.md)** · complete history, agreed principles and open questions.
 
-### Raven indítócsomag
-- [.raven/START.md](.raven/START.md) — egyetlen projektagnosztikus AI-indító prompt.
-- [.raven/](.raven/) — hordozható bootstrap szerződés, helyi memória és rekurzív szervezés.
+### Raven bootstrap package
+- [START.md](START.md) — a single project-agnostic AI launch prompt (as host `.raven/START.md`).
+- [.raven/](.raven/) — portable bootstrap contract, local memory and recursive organization.
 
-### Megvalósítás AI-agensekkel
-- [Mérésvezérelt implementációs szerződés](Architecture/Implementation-Runbook.md) — modulonkénti megvalósítás, időbélyeg, mérés, teszt és checkpoint.
-- [Projektfüggetlen belépési sablon](Architecture/Project-Entrypoint-Template.md) — későbbi befogadó projekthez, konkrét jóváhagyással.
+### Implementation by AI agents
+- [Raven development and attachment flowcharts](Architecture/AI-Development-Flow.md) · copy-ready AI design and self-test launch prompt.
+- [Measured implementation contract](Architecture/Implementation-Runbook.md) — incremental modules, timestamps, measurements, tests and checkpoints.
+- [Project-independent entrypoint template](Architecture/Project-Entrypoint-Template.md) — for later host integration, with explicit approval.
 
-### Lépj be egy részegységbe
-| Szervezet | Kontroll | Builder | Tudás |
+### Explore a subsystem
+| Organization | Control | Builder | Knowledge |
 |---|---|---|---|
-| [Tulajdonos](Architecture/Modules/owner.md) | [CoALA / ciklus](Architecture/Modules/runtime.md) | [Szervezeti builder](Architecture/Modules/structure.md) | [PMB / memória](Architecture/Modules/memory.md) |
-| [Boardok](Architecture/Modules/boards.md) | [Keret és tool-jog](Architecture/Modules/budget.md) | [Pszeudokód](Architecture/Modules/pseudo.md) | [Hibrid RAG](Architecture/Modules/retrieval.md) |
-| [CEO](Architecture/Modules/ceo.md) | [Futtató gépek](Architecture/Modules/devices.md) | [Mappaösszegzés](Architecture/Modules/rollup.md) | [Vektorindex](Architecture/Modules/vector.md) |
-| [Workshop](Architecture/Modules/workshop.md) | [Bizonyíték és QA](Architecture/Modules/proof.md) | [Dokumentáció, crawler](Architecture/Modules/acquire.md) | [Kategóriák, formátumok](Knowledge-Builder/Memory-Formats-and-Categories.md) |
-| [Agent / worker](Architecture/Modules/agent.md) | [Kérdésfák](Knowledge-Builder/Question-Trees.md) | [Adapter builder](Architecture/Modules/adapter.md) | [Memória-forkok](Knowledge-Builder/Memory-Fork-Comparison.md) |
+| [Owner](Architecture/Modules/owner.md) | [CoALA / cycle](Architecture/Modules/runtime.md) | [Organization builder](Architecture/Modules/structure.md) | [PMB / memory](Architecture/Modules/memory.md) |
+| [Boards](Architecture/Modules/boards.md) | [Budget and tool authority](Architecture/Modules/budget.md) | [Pseudocode](Architecture/Modules/pseudo.md) | [Hybrid RAG](Architecture/Modules/retrieval.md) |
+| [CEO](Architecture/Modules/ceo.md) | [Execution devices](Architecture/Modules/devices.md) | [Folder rollup](Architecture/Modules/rollup.md) | [Vector index](Architecture/Modules/vector.md) |
+| [Workshop](Architecture/Modules/workshop.md) | [Evidence and QA](Architecture/Modules/proof.md) | [Documentation and crawler](Architecture/Modules/acquire.md) | [Categories and formats](Knowledge-Builder/Memory-Formats-and-Categories.md) |
+| [Agent / worker](Architecture/Modules/agent.md) | [Question trees](Knowledge-Builder/Question-Trees.md) | [Adapter builder](Architecture/Modules/adapter.md) | [Memory forks](Knowledge-Builder/Memory-Fork-Comparison.md) |
 
 > Owner-approved design, not operational authorization. The HTML/MD describe the system, and do not dispatch agents, run models, change other repositories or install anything. All example flows are hypothetical, not tested Raven behavior. ElizaOS and RSS are deferred extras, not dependencies.
 
-## Korábbi részletes tervek és PDF-ek
+## Detailed designs and visual guides
 Private design repository for a project-agnostic, recursive AI organization and hierarchical semantic knowledge builder. Raven is the first proposed application, not a dependency.
 
 ## Start here
@@ -54,14 +55,14 @@ Owner-approved read-only inventory → small source sample → pseudocode and hi
 ## Current design handoff (read first for continuation)
 - [Consolidated design handoff](DESIGN-HANDOFF.md) — owner decisions, recursive topology, multi-device collaboration, builder, candidate skills, safeguards, pilot and open questions.
 - [Owner Agent as strategic board member](Organization/Owner-Agent-and-Strategic-Board.md) — owner agent in strategic board; recursive composition and inherited budget are further clarified in [Recursive Company and Budget](Organization/Recursive-Company-and-Budget.md).
-- [Hybrid acquisition and RAG](Knowledge-Builder/Acquisition-and-RAG.md) · [Builder experiment](Knowledge-Builder/Builder-Experiment.md) · [hybrid visual](Knowledge-Builder/01-Hibrid-memoria-es-RAG.pdf) · [crawler-builder visual](Knowledge-Builder/02-Crawler-es-Builder-integracio.pdf).
+- [Hybrid acquisition and RAG](Knowledge-Builder/Acquisition-and-RAG.md) · [Builder experiment](Knowledge-Builder/Builder-Experiment.md) · [hybrid visual](Knowledge-Builder/Hybrid-Memory-and-RAG.pdf) · [crawler-builder visual](Knowledge-Builder/Crawler-and-Builder-Integration.pdf).
 
 - [CoALA integration](Organization/CoALA-Integration.md) · [Runtime reference principles (Eliza deferred)](Organization/Runtime-Reference-Principles.md) · [Memory fork comparison](Knowledge-Builder/Memory-Fork-Comparison.md) · [Memory format matrix](Knowledge-Builder/Memory-Formats-and-Categories.md).
 
 ## Pinned source references
 - [Crawl4AI and PMB as Git submodules](References/README.md): pinned source references only. No installation or execution.
 
-- [Pseudo Atlas](References/Pseudo-Atlas) — saját, privát, determinisztikus nyelvi konverter almodul (első Python adapter, JSON és source map; teljes Raven-integráció még nincs).
+- [Pseudo Atlas](References/Pseudo-Atlas) — own private deterministic language converter submodule (first Python adapter, JSON and source map; full Raven integration not yet implemented).
 
 ## Licenckapu
-[Licenc-tierlista (PDF)](Architecture/Raven-Licenc-Tierlista.pdf) · [AI-ellenőrzési szerződés](Architecture/License-Tier-and-Gate.md) · [Gépi policy](Architecture/License-Policy.json).
+[License tier list (English visual PDF)](Architecture/License-Tier-List.pdf) · [AI review contract](Architecture/License-Tier-and-Gate.md) · [Machine-readable policy](Architecture/License-Policy.json).

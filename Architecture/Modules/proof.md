@@ -1,37 +1,37 @@
-# 15 · Bizonyíték, QA és pilot
-[↑ Architecture index](../README.md) · [Fő README](../../README.md) · [Docusaurus visual view](../../Documentation/README.md)
+# 15 · Evidence, QA and pilot
+[↑ Architecture index](../README.md) · [Root README](../../README.md) · [Docusaurus visual view](../../Documentation/README.md)
 
-**DESIGN ONLY / NOT RUNNING.** Az eredményt visszaellenőrizzük, mielőtt tudássá válik.
+**DESIGN ONLY / NOT RUNNING.** Verify results before treating them as knowledge.
 
-## Felelősség
-Külön forrás-, build-, runtime- és eszközbizonyíték. Pilot: kis mappa, feltétel, ciklus, interfile dependency és megfelelő hivatalos doksi. Import readback, keresési mérés, változtatás/törlés, ismételt import, pause/stop. Később növelhető csak mért érték alapján.
+## Responsibility
+Separate source, build, runtime and device evidence. Pilot: small folder, condition, loop, interfile dependency and matching official docs. Import readback, search timing, changes/deletion, repeat import, pause/stop. Expand only on measured value.
 
-## Bemenet és kimenet
-- Bemenet: Artifact, task acceptance, revízió, teszt körülményei
-- Kimenet: Verified / failed / partial / unknown; tanulság és új kérdés
-- Eszköz / jogosultság: Külön QA worker csak engedélyezett teszt; board csak bizonyítéklink
+## Inputs and outputs
+- Input: Artifact, task acceptance, revision, test conditions
+- Output: Verified / failed / partial / unknown; lesson and new question
+- Tools / permissions: Separate QA worker only for authorized test; board receives evidence reference
 
-## Kapcsolatok
-- ← Bejövő [Döntési ciklus / CoALA](runtime.md): **műveleti eredmény** — Ellenőrizhető feedback és stop reason
-- Kimenő → [Kanonikus memória / PMB](memory.md): **tanulság / tény** — Bizonyított eredmény, procedural csak jóváhagyva
-- Kimenő → [CEO / helyi koordinátor](ceo.md): **elfogadás / blocker** — Összegzés és hivatkozás
-- Kimenő → [Keret és eszközjog](budget.md): **elszámolás** — Igazolt fogyasztás, felszabadított maradék
+## Connections
+- ← Incoming [Decision cycle / CoALA](runtime.md): **operation result** — Verifiable feedback and stop reason
+- Outgoing → [Canonical memory / PMB](memory.md): **lesson / fact** — Proven result; procedural only if approved
+- Outgoing → [CEO / local coordinator](ceo.md): **acceptance / blocker** — Summary and reference
+- Outgoing → [Budget and tool authority](budget.md): **reconciliation** — Verified consumption, released remainder
 
-## Futási kérdésgráf (contract, not implementation)
-1. Is current, scoped input complete? (Artifact, task acceptance, revízió, teszt körülményei) If no, exact targeted question; retrieve current canonical record before new model call.
+## Runtime question graph (contract, not implementation)
+1. Is current, scoped input complete? (Artifact, task acceptance, revision, test conditions) If no, exact targeted question; retrieve current canonical record before new model call.
 2. Is an approved deterministic procedure sufficient? If not, choose smallest authorized additional retrieval/reasoning/action with named evidence gap and reserved budget.
-3. Is the expected output verified? (Verified / failed / partial / unknown; tanulság és új kérdés) Save actual evidence, scope, revision, ID, status and resource accounting; no-progress, conflict, authority or budget stop/checkpoint.
+3. Is the expected output verified? (Verified / failed / partial / unknown; lesson and new question) Save actual evidence, scope, revision, ID, status and resource accounting; no-progress, conflict, authority or budget stop/checkpoint.
 4. Escalate only unresolved necessary decisions to parent/actual owner. Do not copy entire histories or spawn a new unit to bypass a limit.
 
-## Példa (hipotetikus, nem lefuttatott)
-Sikeres forduló-clip megfigyelése csak az adott build/revízióhoz igazol. A multiplayer külön teszteset, nem következtethető egy képernyőképből.
+## Example (hypothetical, not executed)
+Successful turn clip proves only its build/revision. Multiplayer is a distinct test, not inferred from a screenshot.
 
 ## Failure handling
-- Kockázat: Teszt sikeres, de más build/asset vagy kliens; téves done.
-- Kivédés: Egyező revízió, replay/napló, accepted criteria, hiány jelölése, nem hamis siker.
-- OPEN / missing evidence: Még nincs működő builder prototípus, PMB teszt vagy live runtime.
+- Risk: Test passes for a different build/asset/client; false done.
+- Mitigation: Match revision, replay/log, acceptance criteria, missing evidence explicitly flagged.
+- OPEN / missing evidence: At the original design checkpoint there was no working builder prototype, PMB test or live runtime. Later isolated converter and code-record tests passed; end-to-end integration is still unverified.
 
-## Kapcsolódó források
+## Related sources
 - [Knowledge-Builder/Builder-Experiment.md](../../Knowledge-Builder/Builder-Experiment.md)
 - [Organization/examples/Movement-Dry-Run.json](../../Organization/examples/Movement-Dry-Run.json)
 - [DESIGN-HANDOFF.md](../../DESIGN-HANDOFF.md)

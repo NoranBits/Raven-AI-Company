@@ -1,37 +1,37 @@
-# 16 · Adapter builder / bekötés
-[↑ Architecture index](../README.md) · [Fő README](../../README.md) · [Docusaurus visual view](../../Documentation/README.md)
+# 16 · Adapter builder / integration
+[↑ Architecture index](../README.md) · [Root README](../../README.md) · [Docusaurus visual view](../../Documentation/README.md)
 
-**DESIGN ONLY / NOT RUNNING.** Az eszközök beépítésének ellenőrzött menete.
+**DESIGN ONLY / NOT RUNNING.** Verified process for incorporating tools.
 
-## Felelősség
-A builder előbb felméri a célrendszert, megkeresi a hivatalos API/MCP dokumentációt és megadja a bemenet-kimenet szerződést. Adapter-jelöltet választ, engedélyt kér, izolált mintán teszteli a kapcsolatot és a rekord import–readback műveletet, majd csak bizonyított adaptert regisztrál. Python lehetséges első builder nyelv PMB/Crawl4AI és parser könyvtárak miatt; nyelvfüggetlen szerződések maradnak.
+## Responsibility
+Inspect target, obtain official API/MCP docs, define input/output contract. Select candidate, seek authorization, test connection and record import/readback using isolated data, register only verified adapter. Python is one possible builder language due to PMB/Crawl4AI and parser libraries; contracts remain language-independent.
 
-## Bemenet és kimenet
-- Bemenet: Scope, képességjegyzék, API verzió, szabály, tesztfixture
-- Kimenet: Adapter contract + capability status + import/readback proof
-- Eszköz / jogosultság: Csak kijelölt integráció-worker, külön telepítés/írás jóváhagyás után
+## Inputs and outputs
+- Input: Scope, capability inventory, API version, rule, test fixture
+- Output: Adapter contract, capability status, import/readback proof
+- Tools / permissions: Designated integration worker only after approved installation/write
 
-## Kapcsolatok
-- ← Bejövő [Szervezeti builder](structure.md): **capability szerződés** — A builder megtervezi a bekötést és ellenőrzi az adaptert
-- Kimenő → [Kanonikus memória / PMB](memory.md): **validált import** — Engedélyezett, idempotens adapter
-- Kimenő → [Vektorindex / alternatív adatbázis](vector.md): **index capability** — Opcionális indexváltás mért hiány esetén
-- Kimenő → [Dokumentációs builder / crawler](acquire.md): **docs adapter** — Opcionális Crawl4AI HTTP alternatíva
+## Connections
+- ← Incoming [Organization builder](structure.md): **capability contract** — Builder plans integration and checks adapter
+- Outgoing → [Canonical memory / PMB](memory.md): **validated import** — Authorized idempotent adapter
+- Outgoing → [Vector index / alternative database](vector.md): **index capability** — Optional index replacement for measured gap
+- Outgoing → [Documentation builder / crawler](acquire.md): **docs adapter** — Optional Crawl4AI HTTP alternative
 
-## Futási kérdésgráf (contract, not implementation)
-1. Is current, scoped input complete? (Scope, képességjegyzék, API verzió, szabály, tesztfixture) If no, exact targeted question; retrieve current canonical record before new model call.
+## Runtime question graph (contract, not implementation)
+1. Is current, scoped input complete? (Scope, capability inventory, API version, rule, test fixture) If no, exact targeted question; retrieve current canonical record before new model call.
 2. Is an approved deterministic procedure sufficient? If not, choose smallest authorized additional retrieval/reasoning/action with named evidence gap and reserved budget.
-3. Is the expected output verified? (Adapter contract + capability status + import/readback proof) Save actual evidence, scope, revision, ID, status and resource accounting; no-progress, conflict, authority or budget stop/checkpoint.
+3. Is the expected output verified? (Adapter contract, capability status, import/readback proof) Save actual evidence, scope, revision, ID, status and resource accounting; no-progress, conflict, authority or budget stop/checkpoint.
 4. Escalate only unresolved necessary decisions to parent/actual owner. Do not copy entire histories or spawn a new unit to bypass a limit.
 
-## Példa (hipotetikus, nem lefuttatott)
-PMB adapter: listázza a rendelkezésre álló képességeket, ellenőrzi a verziót, mintarekordot ír és visszaolvas jóváhagyott pilotban. Ha nem tudja a typed rekordot, saját kanonikus store-t tervez, nem találgat.
+## Example (hypothetical, not executed)
+PMB adapter enumerates capabilities, verifies version, writes and reads a sample in an approved test. If typed records are unsupported, design a canonical store instead of guessing.
 
 ## Failure handling
-- Kockázat: Automatikus telepítés, hibás schema vagy költséges modellhívás.
-- Kivédés: Read-only discovery, verzió-pin, dry-run, explicit approval, minimál teszt, rollback.
-- OPEN / missing evidence: Python és konkrét adapter csak javaslat; PMB tényleges interfésze és többgépes mód nincs ellenőrizve.
+- Risk: Automatic installation, wrong schema, expensive model call.
+- Mitigation: Read-only discovery, version pin, dry run, explicit approval, minimal test, rollback.
+- OPEN / missing evidence: Python and concrete adapter design remain proposals; PMB interface and multi-device operation unverified.
 
-## Kapcsolódó források
+## Related sources
 - [Knowledge-Builder/Builder-Experiment.md](../../Knowledge-Builder/Builder-Experiment.md)
 - [Knowledge-Builder/Record-Contract.md](../../Knowledge-Builder/Record-Contract.md)
 - [Organization/prompts/03-Knowledge-Mapper.md](../../Organization/prompts/03-Knowledge-Mapper.md)

@@ -33,6 +33,8 @@ def main():
             if p.is_file() and p.suffix.lower() in ['.md','.json','.pdf','.svg'] and not any(rel.startswith('References/'+s+'/') for s in ['Crawl4AI','PMB','Pseudo-Atlas']):
                 paths.append(rel)
     paths+=['README.md','AGENTS.md','DESIGN-HANDOFF.md','Documentation/README.md']
+    paths += [p.relative_to(ROOT).as_posix() for p in (ROOT/'.raven').glob('*') if p.is_file() and p.suffix in ('.md','.json')]
+    if (ROOT/'START.md').is_file(): paths.append('START.md')
     paths=sorted(set(paths))
     assert len({path_id(p) for p in paths})==len(paths)
     if OUT.exists(): shutil.rmtree(OUT)
@@ -73,33 +75,33 @@ def main():
                 body='\x60\x60\x60json\n'+body+'\n\x60\x60\x60\n'
             else: body=rewrite(body,p)
             # Original source text stays in repo; local reader gets generated projection.
-            write(pathlib.Path('source')/(path_id(p)+'.md'),front(title,'/source/'+path_id(p))+'**Eredeti fájl:** \x60'+p+'\x60\n\n'+body)
-        grouped.setdefault(p.split('/')[0] if '/' in p else 'Projekt',[]).append((title,p))
+            write(pathlib.Path('source')/(path_id(p)+'.md'),front(title,'/source/'+path_id(p))+'**Original file:** \x60'+p+'\x60\n\n'+body)
+        grouped.setdefault(p.split('/')[0] if '/' in p else 'Project',[]).append((title,p))
         index.append({'title':title,'path':p,'url':link(p),'body':body})
-    lines=['A meglévő Markdown/JSON források változatlanok. Ez a könyvtár a helyi, automatikusan generált olvasói nézet.']
+    lines=['Canonical Markdown/JSON is authoritative. This library is its locally generated reader view.']
     for group, items in grouped.items():
         lines.append('## '+group)
         lines.extend(f'- [{t}]({link(p)}) — \x60{p}\x60' for t,p in items)
-    write(pathlib.Path('sources.md'),front('Forráskönyvtár','/sources',1)+'\n\n'.join(lines))
+    write(pathlib.Path('sources.md'),front('Source library','/sources',1)+'\n\n'.join(lines))
     ids={a[0] for a in MAP['data']}
     assert len(ids)==len(MAP['data'])
     assert all(a in ids and b in ids for a,b,*_ in MAP['edges'])
     for a in MAP['data']:
         i,n,t,c,icon,short,desc,example,inp,out,ctx,risk,unknown,refs=a
-        parts=[short,'## Működés',desc,'## Példa',example,'## Bemenet',inp,'## Kimenet',out,'## Agent kontextusa',ctx,'## Kockázat és védelem',risk.replace('|','\n\n'),'## Nyitott kérdés',unknown,'## Kapcsolatok']
+        parts=[short,'## Behavior',desc,'## Example',example,'## Input',inp,'## Output',out,'## Agent context',ctx,'## Risk and mitigation',risk.replace('|','\n\n'),'## Open question',unknown,'## Connections']
         for src,dst,label,detail in MAP['edges']:
             if src==i or dst==i:
                 other=dst if src==i else src
                 name=next(x[2] for x in MAP['data'] if x[0]==other)
                 parts.append(f'- {"→" if src==i else "←"} [{name}](/docs/modules/{other}/) · {label}: {detail}')
-        parts.append('## AI-források')
+        parts.append('## AI sources')
         for p in ([f'Architecture/Modules/{i}.md'] if f'Architecture/Modules/{i}.md' in lookup else [])+refs:
             if p not in lookup:
-                parts.append(f'- \x60{p}\x60 (nem található a helyi checkoutban)')
+                parts.append(f'- \x60{p}\x60 (not present in local checkout)')
             else: parts.append(f'- [{p}]({link(p)})')
         write(pathlib.Path('modules')/(i+'.md'),front(n+' · '+t,'/modules/'+i,int(n))+'\n\n'.join(parts))
-    write(pathlib.Path('modules/_category_.json'),json.dumps({'label':'21 modul','position':2},ensure_ascii=False))
-    write(pathlib.Path('source/_category_.json'),json.dumps({'label':'Kanonikus források','position':3},ensure_ascii=False))
+    write(pathlib.Path('modules/_category_.json'),json.dumps({'label':'21 modules','position':2},ensure_ascii=False))
+    write(pathlib.Path('source/_category_.json'),json.dumps({'label':'Canonical sources','position':3},ensure_ascii=False))
     (SITE/'src/data/search-index.json').write_text(json.dumps(index,ensure_ascii=False),encoding='utf-8')
     print(f'{len(ids)} modules, {len(MAP["edges"])} connections, {len(paths)} original source files')
 if __name__=='__main__': main()

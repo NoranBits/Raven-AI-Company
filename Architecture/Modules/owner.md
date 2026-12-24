@@ -1,34 +1,34 @@
-# 01 · Tulajdonos
-[↑ Architecture index](../README.md) · [Fő README](../../README.md) · [Docusaurus visual view](../../Documentation/README.md)
+# 01 · Owner
+[↑ Architecture index](../README.md) · [Root README](../../README.md) · [Docusaurus visual view](../../Documentation/README.md)
 
-**DESIGN ONLY / NOT RUNNING.** A cél és a tényleges döntési jog forrása.
+**DESIGN ONLY / NOT RUNNING.** The source of the goal and actual decision authority.
 
-## Felelősség
-Te megadod az elérendő eredményt és a keretet. Az Owner Agent a stratégiai boardban képvisel, de nem adhat magának új engedélyt.
+## Responsibility
+The owner defines the desired outcome and budget. The Owner Agent represents them on the strategic board but cannot grant itself new permissions.
 
-## Bemenet és kimenet
-- Bemenet: Cél, keret, jóváhagyási határok
-- Kimenet: Tulajdonosi célrekord, prioritás
-- Eszköz / jogosultság: Owner Agent: célok és döntések visszakeresése; nincs közvetlen fejlesztői tool
+## Inputs and outputs
+- Input: Goal, budget, approval boundaries
+- Output: Owner goal record and priority
+- Tools / permissions: Owner Agent: retrieve goals and decisions; no direct developer tools
 
-## Kapcsolatok
-- Kimenő → [Stratégiai és szakmai board](boards.md): **cél, mandátum** — Kötelező cél és engedély; vissza: döntési pont
-- Kimenő → [Keret és eszközjog](budget.md): **véges keret** — Teljes cap és hatáskör
+## Connections
+- Outgoing → [Strategic and technical boards](boards.md): **goal, mandate** — Required goal and authority; return: decision point
+- Outgoing → [Budget and tool authority](budget.md): **finite budget** — Total cap and authority
 
-## Futási kérdésgráf (contract, not implementation)
-1. Is current, scoped input complete? (Cél, keret, jóváhagyási határok) If no, exact targeted question; retrieve current canonical record before new model call.
+## Runtime question graph (contract, not implementation)
+1. Is current, scoped input complete? (Goal, budget, approval boundaries) If no, exact targeted question; retrieve current canonical record before new model call.
 2. Is an approved deterministic procedure sufficient? If not, choose smallest authorized additional retrieval/reasoning/action with named evidence gap and reserved budget.
-3. Is the expected output verified? (Tulajdonosi célrekord, prioritás) Save actual evidence, scope, revision, ID, status and resource accounting; no-progress, conflict, authority or budget stop/checkpoint.
+3. Is the expected output verified? (Owner goal record and priority) Save actual evidence, scope, revision, ID, status and resource accounting; no-progress, conflict, authority or budget stop/checkpoint.
 4. Escalate only unresolved necessary decisions to parent/actual owner. Do not copy entire histories or spawn a new unit to bypass a limit.
 
-## Példa (hipotetikus, nem lefuttatott)
-„A retargetelt forduló animáció legyen helyes, és legyen róla ellenőrizhető bizonyíték.” A tulajdonos engedélyezi a vizsgálatot, nem írja meg a C++-t.
+## Example (hypothetical, not executed)
+“The retargeted turn animation must work correctly, with verifiable evidence.” The owner authorizes investigation rather than writing C++.
 
 ## Failure handling
-- Kockázat: Nem egyértelmű szándék vagy elvárt eredmény.
-- Kivédés: Kérjen egy pontos elfogadási kritériumot; ne következtessen új jogosultságra.
-- OPEN / missing evidence: A board pontos felsőbb tagsága és mandátuma még alakítható.
+- Risk: Unclear intent or desired outcome.
+- Mitigation: Ask for one precise acceptance criterion; do not infer new authority.
+- OPEN / missing evidence: The board's exact membership and mandate remain adjustable.
 
-## Kapcsolódó források
+## Related sources
 - [Organization/Owner-Agent-and-Strategic-Board.md](../../Organization/Owner-Agent-and-Strategic-Board.md)
 - [Organization/Recursive-Company-and-Budget.md](../../Organization/Recursive-Company-and-Budget.md)

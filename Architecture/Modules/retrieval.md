@@ -1,38 +1,38 @@
-# 14 · Hibrid RAG / gráf / keresés
-[↑ Architecture index](../README.md) · [Fő README](../../README.md) · [Docusaurus visual view](../../Documentation/README.md)
+# 14 · Hybrid RAG / graph / search
+[↑ Architecture index](../README.md) · [Root README](../../README.md) · [Docusaurus visual view](../../Documentation/README.md)
 
-**DESIGN ONLY / NOT RUNNING.** A kérdéshez kiválasztja a legkisebb megfelelő kontextust.
+**DESIGN ONLY / NOT RUNNING.** Selects the smallest sufficient context for a question.
 
-## Felelősség
-Pontos névhez exact symbol/path; hibaszöveghez BM25; fogalomhoz vector; függőséghez graph; nagy téma esetén hierarchia. Szűrés scope+revision előtt, rangsor/dedup közös ID alapján. GraphRAG-szerű bejárás opcionális; RAG nem önálló adatbázis.
+## Responsibility
+Exact symbol/path for precise names; BM25 for errors; vector for concepts; graph for dependencies; hierarchy for broad subjects. Filter by scope and revision, rank/dedup by canonical ID. Optional GraphRAG traversal; RAG is not a database.
 
-## Bemenet és kimenet
-- Bemenet: Kérdés, projekt, revision, scope, context cap
-- Kimenet: Kis evidence packet + hivatkozás + unknown
-- Eszköz / jogosultság: Kijelölt retrieval worker vagy memóriaadapter; board csak a szűrt kivonatot kapja
+## Inputs and outputs
+- Input: Question, project, revision, scope, context cap
+- Output: Small evidence packet, reference, unknowns
+- Tools / permissions: Authorized retrieval worker or memory adapter; board receives only scoped summary
 
-## Kapcsolatok
-- ← Bejövő [Döntési ciklus / CoALA](runtime.md): **célzott recall** — Csak ha információhiány indokolja
-- ← Bejövő [Kanonikus memória / PMB](memory.md): **index / recall** — Exact, lexical, vector, graph, tree
-- Kimenő → [Workshop / közös gerinc](workshop.md): **evidence packet** — Csak a scope szerinti kompakt tudás
-- Kimenő → [Pszeudokód-builder](pseudo.md): **forráshivatkozás** — Ha találat nem elég, célzott source check
-- ← Bejövő [Vektorindex / alternatív adatbázis](vector.md): **közeli rekord ID** — Jelentésalapú keresés, scope és aktuális verzió
+## Connections
+- ← Incoming [Decision cycle / CoALA](runtime.md): **targeted recall** — Only when information gap warrants it
+- ← Incoming [Canonical memory / PMB](memory.md): **index / recall** — Exact, lexical, vector, graph, tree
+- Outgoing → [Workshop / shared backbone](workshop.md): **evidence packet** — Compact scoped knowledge only
+- Outgoing → [Pseudo Atlas / pseudocode builder](pseudo.md): **source reference** — Targeted source check if results insufficient
+- ← Incoming [Vector index / alternative database](vector.md): **nearby record ID** — Semantic search, scope and current version
 
-## Futási kérdésgráf (contract, not implementation)
-1. Is current, scoped input complete? (Kérdés, projekt, revision, scope, context cap) If no, exact targeted question; retrieve current canonical record before new model call.
+## Runtime question graph (contract, not implementation)
+1. Is current, scoped input complete? (Question, project, revision, scope, context cap) If no, exact targeted question; retrieve current canonical record before new model call.
 2. Is an approved deterministic procedure sufficient? If not, choose smallest authorized additional retrieval/reasoning/action with named evidence gap and reserved budget.
-3. Is the expected output verified? (Kis evidence packet + hivatkozás + unknown) Save actual evidence, scope, revision, ID, status and resource accounting; no-progress, conflict, authority or budget stop/checkpoint.
+3. Is the expected output verified? (Small evidence packet, reference, unknowns) Save actual evidence, scope, revision, ID, status and resource accounting; no-progress, conflict, authority or budget stop/checkpoint.
 4. Escalate only unresolved necessary decisions to parent/actual owner. Do not copy entire histories or spawn a new unit to bypass a limit.
 
-## Példa (hipotetikus, nem lefuttatott)
-„Mi hat a forduló animációra?” Előbb releváns mappaösszegzés és szemantikus keresés, majd pontos szimbólum és igazolt gráfélek. Csak a találati rekordokat adja át, nem a teljes projektet.
+## Example (hypothetical, not executed)
+“What affects the turn animation?” Start with relevant folder summaries and semantic search, then exact symbols and verified graph edges. Return relevant records, not the entire project.
 
 ## Failure handling
-- Kockázat: Hasonló vektor hamis bizonyítékot ad; minden kereső fut és drága.
-- Kivédés: Exact prioritás, version gate, fokozatos bővítés, top-k limit, no-progress stop.
-- OPEN / missing evidence: Az azonos fixture top-k pontosság, latencia, token és RAM összevetése még szükséges.
+- Risk: Similar vector gives false evidence; all search modes run at high cost.
+- Mitigation: Exact priority, version gate, progressive expansion, top-k limit, no-progress stop.
+- OPEN / missing evidence: Same-fixture top-k accuracy, latency, tokens and RAM still need comparison.
 
-## Kapcsolódó források
+## Related sources
 - [Knowledge-Builder/Acquisition-and-RAG.md](../../Knowledge-Builder/Acquisition-and-RAG.md)
 - [Knowledge-Builder/Question-Trees.md](../../Knowledge-Builder/Question-Trees.md)
-- [Knowledge-Builder/01-Hibrid-memoria-es-RAG.pdf](../../Knowledge-Builder/01-Hibrid-memoria-es-RAG.pdf)
+- [Knowledge-Builder/Hybrid-Memory-and-RAG.pdf](../../Knowledge-Builder/Hybrid-Memory-and-RAG.pdf)

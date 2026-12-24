@@ -1,25 +1,25 @@
-# PMB × SurrealDB — Raven helyi memória-adapter
+# PMB × SurrealDB — Raven local memory adapter
 
-**Állapot: elfogadott integrációs irány, tervezési szerződés.** A tulajdonos kéri a PMB agentmemória-logikájának és a SurrealDB többmodelles adatbázismotorjának összeillesztését. A tulajdonos a SurrealDB-t választotta az önálló Raven Memory Engine elsődleges helyi hibrid adatbázisának. PGlite és PMB eredeti SQLite + LanceDB kutatási alternatívák, nem kötelező implementációk. A választás nem igazolt futási teljesítmény. Nem bizonyított sebességelőny, nem végrehajtott migráció, nem működő adapter.
+**Status: selected integration direction, design contract.** The owner wants PMB-inspired agent memory and the multimodel SurrealDB engine integrated into an independent Raven Memory Engine. SurrealDB is the selected primary local hybrid backend; PGlite and original PMB SQLite + LanceDB are research alternatives, not mandatory implementations. This selection is not evidence of running performance, speed advantage, migration or a working adapter.
 
-## 0. Új tulajdonosi pontosítás: egy saját Raven Memory Engine
+## 0. Latest owner clarification: an independent Raven Memory Engine
 
-A cél nem a teljes PMB portolása két párhuzamos rendszerként. Saját Python csomag (`raven_memory`, munkanév), amelynek nyilvános belső interfészeit a Raven szabja meg. A PMB-ből kizárólag érdemi, auditált, kompatibilis újrafelhasználható algoritmusok, komponensek vagy csomagok kerülnek be; a SurrealDB motor és Python SDK kész függőség, nem saját újraírás. A lentebb leírt PMB factory-refaktor út **alternatív referencia**, nem kötelező. Az új Raven csomagban a PMB viselkedéséhez igazított saját policy, port, context builder és adapter a fő út. Egy kanonikus adatbázis per projekt. A forkok külön referenciák; nem importáljuk az egész PMB runtime-ot vagy dashboardot, ha nincs szükség rá. Közvetlenül átvett kódot még nem azonosítottunk és nem másoltunk; package-ek pontos verziója csak audit után rögzül.
+The goal is not to port all of PMB as two parallel systems. Create an independent Python package (`raven_memory`, working name), with internal public interfaces defined by Raven. Reuse only useful, audited, compatible PMB algorithms/components/packages; the SurrealDB engine and Python SDK are existing dependencies, not rewritten. The PMB factory-refactor below is an **alternative reference**, not mandatory. The primary approach is Raven's own PMB-inspired policy, port, context builder and adapter. One canonical database per project. Forks are separate references; do not import the full PMB runtime/dashboard without need. No copied source selected or copied yet; exact package versions follow audit.
 
-### Komponens- és licencátláthatóság (kötelező)
+### Mandatory component and license transparency
 
-| Forrás / szerep | Licencállapot | Használati mód |
+| Source / role | License status | Usage |
 |---|---|---|
-| Saját Raven Memory Engine policy, adapter, IR, queue, context builder, schema | Tulajdonosi licenc még nincs kiválasztva | Saját fejlesztés, saját jog, szerződést nem örökíti automatikusan a dependency licence. |
-| PMB forrás `0254fa12b6c0` | [Apache-2.0](https://github.com/NoranBits/pmb/blob/0254fa12b6c0918649743cebd7d1e629bcdf86f9/LICENSE) | Reuse csak tételes forrás- és licencellenőrzéssel; eredeti copyright/notices, licencszöveg, módosítás jelzése és releváns NOTICE marad; tranzitív dependency és modell licenc külön. |
-| SurrealDB motor `1b73f91bc12f` | [BSL-1.1 + konkrét Additional Use Grant](https://github.com/NoranBits/surrealdb/blob/1b73f91bc12f462ba6eb9cd792d3e8f3336fb619/LICENSE) | Elkülönült kész dependency, megmarad a teljes eredeti licenc; külső adatbázis-szolgáltatás korlátozása. Az SDK/embedded engine ténylegesen választott artifactjának licence és verziója külön ellenőrzendő. |
-| Python SDK, embeddingmodellek, parser/runtime könyvtárak | Nincs kiválasztott vagy telepített verzió | Pontos artifact + LICENSE + tranzitív értékelés szükséges. |
+| Own Raven Memory Engine policy, adapter, IR, queue, context builder, schema | Owner license not yet selected | Own development and rights; dependency license is not automatically inherited by independent code. |
+| PMB source `0254fa12b6c0` | [Apache-2.0](https://github.com/NoranBits/pmb/blob/0254fa12b6c0918649743cebd7d1e629bcdf86f9/LICENSE) | Reuse only with itemized source/license review; retain original copyright/notices, license, change markings and applicable NOTICE; separately assess transitive dependencies and model licenses. |
+| SurrealDB engine `1b73f91bc12f` | [BSL-1.1 + specific Additional Use Grant](https://github.com/NoranBits/surrealdb/blob/1b73f91bc12f462ba6eb9cd792d3e8f3336fb619/LICENSE) | Separate existing dependency, preserve complete original license; external database-service restriction. Verify exact selected SDK/embedded engine artifact and license separately. |
+| Python SDK, embedding models, parser/runtime libraries | No version selected or installed | Verify exact artifact, LICENSE and transitive dependencies. |
 
-Az átvétel módja külön osztály: `REFERENCE_ONLY` (ötlet/forrás megismerése), `DEPENDENCY` (külön package, lockfile), `VENDORED_COPY` (forrás átvétele), `MODIFIED_DERIVATIVE`, `OWN_IMPLEMENTATION`. Egy konkrét átvett fájlt ne jelöljünk saját eredeti kódként. Minden átvételnél: upstream repo + commit/package version + path/symbol + hatályos licence + copyright/NOTICE + módosítások + destination + terjesztési helyzet. Fájlban SPDX-License-Identifier és SPDX-FileCopyrightText ha alkalmazható, gyökérben `THIRD_PARTY_NOTICES.md`, `LICENSES/`, komponens-származási jegyzék, release előtt teljes tranzitív SBOM (SPDX vagy CycloneDX), és automatikus licenckapu kézi ellenőrzéssel. BSL engine-re nem kerülhet a Raven saját licence; a BSL pontos grant és verzió megmarad. Egy modulba foglalás nem írja felül a licencfeltételeket. Nem jogi engedélyező automata; ismeretlen vagy összeférhetetlen licenc esetén STOP.
+Classify reuse separately: `REFERENCE_ONLY` (learn ideas/source), `DEPENDENCY` (separate package, lockfile), `VENDORED_COPY` (copied source), `MODIFIED_DERIVATIVE`, `OWN_IMPLEMENTATION`. Never label a copied file as original own code. For each reuse record upstream repo, commit/package version, path/symbol, applicable license, copyright/NOTICE, changes, destination and distribution context. File-level SPDX-License-Identifier and SPDX-FileCopyrightText where applicable; root `THIRD_PARTY_NOTICES.md`, `LICENSES/`, provenance registry, complete transitive SBOM (SPDX or CycloneDX) before release and automated license gate with human review. Keep BSL engine under exact original grant/version; Raven's license cannot replace it. Combining components in one module does not override license terms. This is not an automatic legal authorization system; unknown/incompatible license means STOP.
 
-A jelenlegi [komponens-nyilvántartás](Memory-Component-Provenance.json) **referenciajegyzék**, nem teljes telepített SBOM. Források: [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0.html), [SurrealDB licenc FAQ](https://surrealdb.com/license), [SPDX fájllicencek](https://spdx.dev/learn/handling-license-info/), [Raven licenckapu](../Architecture/License-Tier-and-Gate.md).
+Current [component inventory](Memory-Component-Provenance.json) is a **reference inventory**, not a complete installed SBOM. Sources: [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0.html), [SurrealDB licensing FAQ](https://surrealdb.com/license), [SPDX file licensing](https://spdx.dev/learn/handling-license-info/), [Raven license gate](../Architecture/License-Tier-and-Gate.md).
 
-## 1. Felelősség: három réteg, egyetlen igazság
+## 1. Responsibility: three layers, one source of truth
 
 ```mermaid
 flowchart TD
@@ -34,29 +34,29 @@ flowchart TD
   C --> A
 ```
 
-- **Raven Control Core:** engedélyezett scope, feladat, agent-azonosító, tokenkeret, sorba állítás, lease, konfliktus és elfogadás. Helyi program, nem LLM.
-- **PMB-alapú Memory Engine:** record/remember, prepare, recall, memória kategóriák, érvényességi idő, tanulságok, állapot, RRF és context builder. A PMB szabályai csak akkor maradnak változatlanok, ha megfelelnek Raven szerződésének. A forrásból levezetett kódrekord nem olvasztható össze szemantikus hasonlóság alapján.
-- **SurrealDB-adapter:** egy kanonikus adattár, benne rekord, verzió, gráfkapcsolat, outbox, státusz és újraépíthető FTS/vektorindex. A rekordok, indexek és gráfélek ugyanarra a verzióazonosítóra mutatnak.
-- **Pseudo Atlas:** determinisztikus kódszerkezet JSON-IR, forrásmap, függőségek; a crawler külön dokumentációs rekordokat ad. Nem térképezünk újra mindent minden kérdésnél.
-- **Egy háttér aktív projektenként.** Nem kötelező egymás mellett SQLite, LanceDB, SurrealDB és PGlite. Ne legyen dual-write, kettős igazság vagy párhuzamos BSL motor.
+- **Raven Control Core:** authorized scope, task, agent ID, token budget, queue, lease, conflict and acceptance. Local deterministic program, not LLM.
+- **PMB-inspired Memory Engine:** record/remember, prepare, recall, categories, validity periods, lessons, state, RRF and context builder. Keep PMB rules only if they meet Raven contracts. Never merge source-derived code records by semantic similarity.
+- **SurrealDB adapter:** one canonical datastore with records, versions, graph relations, outbox, status and rebuildable FTS/vector indexes. Records, indexes and edges use the same version identity.
+- **Pseudo Atlas:** deterministic structural JSON IR, source map, dependencies; crawler provides separate documentation records. Do not remap everything for every question.
+- **One active backend per project.** No simultaneous mandatory SQLite, LanceDB, SurrealDB and PGlite. No dual writes, competing truth or duplicate BSL engine.
 
-## 2. A meglévő PMB valós bekötési pontjai — átvételi / alternatív port referencia
+## 2. Existing PMB integration points — reuse / alternative port reference
 
-PMB pin: [0254fa12b6c0](https://github.com/NoranBits/pmb/tree/0254fa12b6c0918649743cebd7d1e629bcdf86f9). Forrás ellenőrizve, a jelenlegi implementáció nem általános tárolóport:
+PMB pin: [0254fa12b6c0](https://github.com/NoranBits/pmb/tree/0254fa12b6c0918649743cebd7d1e629bcdf86f9). Source inspected; current implementation is not a generic storage port:
 
-| Forrás / osztály | Jelenlegi szerep | Helyettesítési feladat |
+| Source / class | Current role | Replacement work |
 |---|---|---|
-| [engine/base.py:97–127](https://github.com/NoranBits/pmb/blob/0254fa12b6c0918649743cebd7d1e629bcdf86f9/src/pmb/core/engine/base.py#L97-L127) | EventStore, HybridSearch, GraphStore konkrét példányok | Backend factory és explicit storage port. |
-| [events.py](https://github.com/NoranBits/pmb/blob/0254fa12b6c0918649743cebd7d1e629bcdf86f9/src/pmb/core/events.py) | Eseményrekordok és SQLite | Verziózott rekordok, kulcsok, tranzakciók, teljes read/write paritás. |
-| [engine/write.py](https://github.com/NoranBits/pmb/blob/0254fa12b6c0918649743cebd7d1e629bcdf86f9/src/pmb/core/engine/write.py) | remember, record_fact, keyed_fact, history, negation, semantic dedup | Kódrekordokra exact identity/version; history/supersession külön, általános dedup nem érintheti őket. |
-| [search.py](https://github.com/NoranBits/pmb/blob/0254fa12b6c0918649743cebd7d1e629bcdf86f9/src/pmb/core/search.py) | LanceDB index, text/vector, embeddingmodell, rank | Adapter candidate lists: exact, lexical, vector; az embedding provider külön marad. |
-| [engine/graph.py](https://github.com/NoranBits/pmb/blob/0254fa12b6c0918649743cebd7d1e629bcdf86f9/src/pmb/core/engine/graph.py) | Entitás és gráf | Natív typed edges, scope és evidence. |
-| [engine/embed.py](https://github.com/NoranBits/pmb/blob/0254fa12b6c0918649743cebd7d1e629bcdf86f9/src/pmb/core/engine/embed.py) | Tartós aszinkron embedding queue és rebuild | Atomi outbox + idempotens worker; hibagát, model ID/dim, restart. |
-| [engine/recall.py](https://github.com/NoranBits/pmb/blob/0254fa12b6c0918649743cebd7d1e629bcdf86f9/src/pmb/core/engine/recall.py) | Hibrid recall és rangsor | Megőrzi query semantic/policy; új tárolóból összeállítja a találatokat. |
+| [engine/base.py:97–127](https://github.com/NoranBits/pmb/blob/0254fa12b6c0918649743cebd7d1e629bcdf86f9/src/pmb/core/engine/base.py#L97-L127) | Concrete EventStore, HybridSearch, GraphStore instances | Backend factory and explicit storage port. |
+| [events.py](https://github.com/NoranBits/pmb/blob/0254fa12b6c0918649743cebd7d1e629bcdf86f9/src/pmb/core/events.py) | Event records and SQLite | Versioned records, keys, transactions, full read/write parity. |
+| [engine/write.py](https://github.com/NoranBits/pmb/blob/0254fa12b6c0918649743cebd7d1e629bcdf86f9/src/pmb/core/engine/write.py) | remember, record_fact, keyed_fact, history, negation, semantic dedup | Exact identity/version for code; separate history/supersession, excluded from generic dedup. |
+| [search.py](https://github.com/NoranBits/pmb/blob/0254fa12b6c0918649743cebd7d1e629bcdf86f9/src/pmb/core/search.py) | LanceDB index, text/vector, embedding model, rank | Adapter candidate lists: exact, lexical, vector; embedding provider remains separate. |
+| [engine/graph.py](https://github.com/NoranBits/pmb/blob/0254fa12b6c0918649743cebd7d1e629bcdf86f9/src/pmb/core/engine/graph.py) | Entity and graph | Native typed edges, scope and evidence. |
+| [engine/embed.py](https://github.com/NoranBits/pmb/blob/0254fa12b6c0918649743cebd7d1e629bcdf86f9/src/pmb/core/engine/embed.py) | Durable async embedding queue and rebuild | Atomic outbox and idempotent worker; failure handling, model ID/dim, restart. |
+| [engine/recall.py](https://github.com/NoranBits/pmb/blob/0254fa12b6c0918649743cebd7d1e629bcdf86f9/src/pmb/core/engine/recall.py) | Hybrid recall and ranking | Preserve query semantics/policy; assemble results from new storage. |
 
-Nem elegendő a LanceDB lecserélése: teljes háttércsere esetén minden közvetlen SQLite SQL-t, graph, queue, backup, stats, dashboard és maintenance hívást auditálni kell. Ha a teljes PMB-t portolnánk, az új portot egyetlen adapterhatáron kellene átvezetni. A saját modul fő útján csak a választott algoritmust/viselkedést kell ellenőrizni, nem az összes PMB tárolóhívást átírni. A PMB fork `structured-code-memory` ága helper + négy lokális teszt; még nem integrált.
+Replacing LanceDB alone is insufficient for a full port: audit all direct SQLite SQL, graph, queue, backup, stats, dashboard and maintenance calls. A full PMB port would need a single adapter boundary. The independent module only needs to audit chosen algorithms/behavior, not refactor every PMB storage call. PMB fork `structured-code-memory` branch is a helper with four local tests; not integrated.
 
-## 3. Backendfüggetlen adatszerződés
+## 3. Backend-independent data contract
 
 ```text
 StorageAdapter:
@@ -73,38 +73,38 @@ StorageAdapter:
   verify_snapshot(manifest) -> verification
 ```
 
-Ez interfészváz, nem Pythonban kész futó API. Minden kérés explicit project/workspace, agent/capability, authorized scope, revision és budget/run_id értéket kap; a port nem fogad delegált generikus, korlátlan SurrealQL szöveget. A controller ellenőrzi a jogosultságot.
+This is an interface sketch, not a running Python API. Every request carries explicit project/workspace, agent/capability, authorized scope, revision and budget/run_id; the port accepts no arbitrary delegated SurrealQL. Controller checks authority.
 
-Javasolt SurrealDB táblák/collectionök (logikai modell): `record_version` (immutable), `record_head` (current pointer), `evidence` (forrás), `relation` (typed graph edge), `embedding` (model/dim/hash/version), `outbox`, `write_request`, `task_state`, `lease`, `budget_ledger`. Egyedi verziókulcs: project + logical ID + source revision + content hash. Egyedi request_id. RecordHead conditional update; nem feltétel nélküli overwrite. Natív DB-key nem helyettesíti a kanonikus identitást.
+Proposed SurrealDB tables/collections (logical model): `record_version` (immutable), `record_head` (current pointer), `evidence` (source), `relation` (typed graph edge), `embedding` (model/dim/hash/version), `outbox`, `write_request`, `task_state`, `lease`, `budget_ledger`. Unique version key: project + logical ID + source revision + content hash. Unique request_id. Conditional RecordHead update, never unconditional overwrite. Native DB key does not replace canonical identity.
 
-## 4. Mentés és várakozás (tokenmentes helyi művelet)
+## 4. Writes and waiting (local, no LLM tokens)
 
-1. Pseudo Atlas elkészíti a szabályalapú JSON-t és forrásmapet. Worker leadja a mentését a controllernek, kap request_id-t.
-2. Sor per ütköző resource/version; független feladatok közben folytatódhatnak. Egy helyi adatbázis-tulajdonos folyamat kezelje a write queue-t, nem minden agent nyitja ugyanazt a könyvtárat.
-3. Ellenőrzés: owner/delegált scope, lease, expected_version, canonical identity, evidence. Stale -> konfliktus és friss rekord ref, a felelős CEO kap jelzést. Új AI-kör csak tényleges döntési szükség esetén.
-4. Egy tranzakció: immutable verzió, head pointer, typed edges + tartós outbox. Success után mentési nyugta. Az embedding számítása nem történik hosszú tranzakció alatt.
-5. Helyi embedding worker újrahasználható content hash + model fingerprint alapján számol, indexeli és `READY`-re állítja a verziót. Hiba esetén `PENDING/FAILED`, exact/lexical továbbra is használható; stale/hibás vektor kizárva. A queue eseményjelzést ad, nem LLM-poll.
-6. Source revision változásakor csak érintett blokk/fájl és függőségi roll-up frissül. Az előző verzió nem tűnik el némán.
+1. Pseudo Atlas produces rules-based JSON and source map. Worker submits write to controller, receives request_id.
+2. Queue per conflicting resource/version; independent tasks can continue. One local database-owner process handles the write queue; not every agent opens the same directory.
+3. Validate owner/delegated scope, lease, expected_version, canonical identity, evidence. Stale → conflict and fresh record ref; notify designated CEO. New AI round only for genuine decision need.
+4. Single transaction: immutable version, head pointer, typed edges and durable outbox. Write receipt after success. No long transaction while computing embedding.
+5. Local embedding worker caches by content hash + model fingerprint, calculates, indexes and marks version `READY`. Failures remain `PENDING/FAILED`; exact/lexical remain usable, stale/bad vectors excluded. Queue emits event, no LLM polling.
+6. When source revision changes, refresh affected blocks/files and dependency rollups only. Previous version never silently disappears.
 
-## 5. Keresés, példa és tokenkeret
+## 5. Retrieval, example and token budget
 
-Példa: „Mi módosítja a karakter gyorsulását, ha nehéz páncél van rajta?” A controller átadja az engedélyezett projektet, feladat scope-ot, revíziót és célkeretet. Exact/path/symbol találatok, lexical FTS, helyi query embedding + vector, majd typed dependency graph a bizonyított kapcsolatokig. Szűrés a találati ágon belül és újra materializálás előtt. RRF a rangsorolt listák összefésülésére; biztos forrás és kötelező függőségi rekord nem esik ki csak a vektor rank miatt. Dedup kizárólag azonos rekordverzió szerint. A Context Builder előbb csak cél, feltétel, művelet, forrás ID-t és kapcsolódó bizonyítékot ad, további mezőket kérésre. Hiány/konfliktus/stale explicit, nem találgatás. Embedding számítás, DB query és helyi rangsor nem LLM-token, az összeállított prompt és modellválasz igen. Token- és időkorlát külön.
+Example: “What modifies the character's acceleration while wearing heavy armor?” Controller supplies authorized project, task scope, revision and target budget. Exact/path/symbol, lexical FTS, local query embedding + vector, then typed dependency graph through proven edges. Filter within each candidate route and again before materialization. RRF merges ranked lists; verified sources and required dependencies cannot be excluded purely by vector rank. Dedup only identical record versions. Context Builder initially returns purpose, conditions, operation, source ID and evidence; further fields only on request. Explicit gaps/conflict/stale; no guesswork. Embedding calculation, database query and local ranking are not LLM usage; assembled prompt and model response are. Separate token and time caps.
 
-## 6. Helyi futás és pontos verzió
+## 6. Local runtime and exact version
 
-SurrealDB motor rögzített fork: [NoranBits/surrealdb @ 1b73f91bc12f](https://github.com/NoranBits/surrealdb/tree/1b73f91bc12f462ba6eb9cd792d3e8f3336fb619), licencszöveg: [LICENSE](https://github.com/NoranBits/surrealdb/blob/1b73f91bc12f462ba6eb9cd792d3e8f3336fb619/LICENSE). Forrásreferencia, nem telepítés. A jelenlegi dokumentáció Python SDK 3.0.0 beágyazott engine 4.0-t ír; a forrásfork LICENSE SurrealDB 3.0-t jelöl. Nem szabad az SDK 4.0 képességeit automatikusan a rögzített forráscommitnak tulajdonítani. Kiválasztott engine+SDK verzió és pontos licenc külön capability check.
+Pinned engine fork: [NoranBits/surrealdb @ 1b73f91bc12f](https://github.com/NoranBits/surrealdb/tree/1b73f91bc12f462ba6eb9cd792d3e8f3336fb619), license: [LICENSE](https://github.com/NoranBits/surrealdb/blob/1b73f91bc12f462ba6eb9cd792d3e8f3336fb619/LICENSE). Source reference, not installation. Current docs describe Python SDK 3.0.0 embedding engine 4.0; pinned source LICENSE identifies SurrealDB 3.0. Do not assume SDK/engine 4.0 capabilities for pinned source. Verify selected engine+SDK and exact license in capability check.
 
-A [Python embedded SDK](https://surrealdb.com/docs/reference/python/concepts/embedded-databases) dokumentált helyi lemezüzemmódja SurrealKV; egy alkalmazási folyamat tulajdonában, ellenőrzött lokális IPC vagy belső Python hívás. Embedded session teljes hozzáférésű, a Raven adapter enforce-olja agent scope-ot. Az SDK embedded módban nem ad külön live-query, client-side transaction, native SDK export/import API-t; tranzakcióhoz egy batch vagy egy lekérdezésbe kötött SurrealQL utasítások, eseményhez saját outbox, exporthoz saját ellenőrzött rekordexport kell. Ne függjön a canonikus verziózás kizárólag SurrealKV opcionális history funkciójától. Dokumentált [hibrid FTS/vector RRF](https://surrealdb.com/docs/learn/data-models/vector-search/hybrid-search), natív gráf; engine pinre újra ellenőrizendő. Nem Surreal Cloud, nem SurrealDS, nem külső Agent Memory szolgáltatás. BSL használati kapu terjesztés előtt; semmilyen privát Raven adatot nem küldünk a public forkba.
+The [Python embedded SDK](https://surrealdb.com/docs/reference/python/concepts/embedded-databases) documents persistent SurrealKV disk mode: owned by one application process, via checked local IPC or internal Python call. Embedded session has full access; Raven adapter enforces agent scope. Embedded SDK lacks live queries, client-side transaction objects and native SDK import/export; use a batch or SurrealQL transaction in one query, own outbox for events and verified canonical record export. Do not rely solely on optional SurrealKV history for canonical versions. Documented [hybrid FTS/vector RRF](https://surrealdb.com/docs/learn/data-models/vector-search/hybrid-search) and graph must be checked against engine pin. No cloud, SurrealDS or external Agent Memory service. BSL use gate before distribution; no private Raven data in public fork.
 
-## 7. Implementációs kapu, sorrend és elfogadás
+## 7. Implementation order and acceptance gate
 
-- Audit: a kiválasztott PMB-funkciók, fájl-/csomagszintű licenc és tesztek; a teljes port csak alternatíva; az adatbázis-driver/engine pontos verziója és licenc.
-- Saját Memory Engine interfész és kiválasztott memória policy: exact code_memory identity, verzió, scope és context builder. Opcionális eredeti PMB háttérhez kompatibilitási adapter, csak ha szükséges.
-- SurrealDB adapter ugyanahhoz a porthoz, schema + migration + exact/FTS/vector/graph + outbox. Elkülönített, generált fixture; nem élő projektadat.
-- Egyazon fixture mérés mindkét háttéren: rekord/él visszaolvasás, exact/path, negáció/ellentétes kódrekord külön marad, scope leakage 0, budget limit, idempotens retry/duplicate 0, régi verzió elfogadás nélkül nem írható felül, párhuzamos request queue, embedding crash/restart és index rebuild, tartós restart, export+restore, mért latency/RAM/disk/indexfogyasztás. Retrieval recall/evidence completeness és token input mennyiség.
-- Csak teljes parity/teszt és tulajdonosi jóváhagyás után aktív háttércsere; egyedi export, visszaolvasás manifest, rollback az eredeti sértetlen példányra. Nincs automatikus adatmigráció és nincs tesztelt sebességígéret.
+- Audit selected PMB functions, per-file/package licenses and tests; full port remains alternative. Verify exact DB driver/engine and license.
+- Own Memory Engine interface and selected memory policy: exact code_memory identity, version, scope and context builder. Optional compatibility adapter for original PMB backend only if necessary.
+- SurrealDB adapter for same port, schema + migration + exact/FTS/vector/graph + outbox. Isolated generated fixture, not live project data.
+- Same fixture comparison where applicable: record/edge readback, exact/path, negated/opposed code records stay distinct, zero scope leakage, budget cap, idempotent retry/zero duplicates, no stale overwrite without acceptance, concurrent request queue, embedding crash/restart and rebuild, persistence across restart, export/restore, measured latency/RAM/disk/index consumption. Retrieval recall/evidence completeness and context input tokens.
+- Activate a changed backend only after parity/tests and owner approval; unique export, readback manifest, rollback to intact original. No automatic migration or unmeasured performance claim.
 
-Kapcsolódó: [Record Contract](Record-Contract.md), [PMB Backend Adapter](PMB-Backend-Adapter.md), [database catalog](../Architecture/Database-Engine-Catalog.md), [Temporal Memory](Temporal-Agent-Memory-Pattern.md), [Reference pins](../References/README.md).
+Related: [Record Contract](Record-Contract.md), [PMB Backend Adapter](PMB-Backend-Adapter.md), [database catalog](../Architecture/Database-Engine-Catalog.md), [Temporal Memory](Temporal-Agent-Memory-Pattern.md), [Reference pins](../References/README.md).
 
 
-[Copilot megvalósítási és mérési szerződés](../Architecture/Implementation-Runbook.md).
+[AI-platform-independent implementation and measurement contract](../Architecture/Implementation-Runbook.md).
