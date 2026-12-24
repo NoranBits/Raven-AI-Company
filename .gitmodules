@@ -8,3 +8,7 @@
 [submodule "References/Pseudo-Atlas"]
 	path = References/Pseudo-Atlas
 	url = https://github.com/NoranBits/Pseudo-Atlas.git
+
+[submodule "References/SurrealDB"]
+	path = References/SurrealDB
+	url = https://github.com/NoranBits/surrealdb.git

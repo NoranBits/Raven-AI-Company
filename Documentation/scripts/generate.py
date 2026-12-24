@@ -28,7 +28,7 @@ def main():
     args=parser.parse_args()
     paths=[]
     for base in ['Architecture','Knowledge-Builder','Organization','References']:
-        for p in (ROOT/base).rglob('*'):
+        for p in ((ROOT/base).glob('*') if base == 'References' else (ROOT/base).rglob('*')):
             rel=p.relative_to(ROOT).as_posix()
             if p.is_file() and p.suffix.lower() in ['.md','.json','.pdf','.svg'] and not any(rel.startswith('References/'+s+'/') for s in ['Crawl4AI','PMB','Pseudo-Atlas']):
                 paths.append(rel)
