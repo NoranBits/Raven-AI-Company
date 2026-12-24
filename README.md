@@ -52,3 +52,5 @@ Owner-approved read-only inventory → small source sample → pseudocode and hi
 
 ## Pinned source references
 - [Crawl4AI and PMB as Git submodules](References/README.md): pinned source references only. No installation or execution.
+
+- [Pseudo Atlas](References/Pseudo-Atlas) — saját, privát, determinisztikus nyelvi konverter almodul (első Python adapter, JSON és source map; teljes Raven-integráció még nincs).

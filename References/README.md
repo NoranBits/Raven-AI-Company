@@ -12,3 +12,6 @@ The pinned fork commit is not necessarily the newer upstream revision studied in
 [Builder experiment](../Knowledge-Builder/Builder-Experiment.md) · [Adapter contract](../Architecture/Builder-Operating-Contract.md) · [Root](../README.md)
 
 PMB's source pin is a reference. Its SQLite/LanceDB architecture, adapter options and current lack of verified runtime connection remain in [PMB Backend Adapter](../Knowledge-Builder/PMB-Backend-Adapter.md).
+
+## Pseudo Atlas – own Raven module
+[Separate private repository](https://github.com/NoranBits/Pseudo-Atlas), native submodule at `References/Pseudo-Atlas`, pinned commit `36e305e331895ee99d56347ae0c2e9f233ab1f5e`. Initial deterministic Python AST→JSON converter, separate source map, registry, CLI, six local unit tests plus CLI passed. No LLM calls by converter, no live database or Raven runtime integration tested. Unlike other reference forks, this is our own independently developed module; pinned here on owner's request. Other-language converters, semantic summaries, dependency resolution, incremental rollup and memory adapter remain to build. No new external dependency or installation.

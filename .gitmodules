@@ -5,3 +5,6 @@
 [submodule "References/PMB"]
 	path = References/PMB
 	url = https://github.com/NoranBits/pmb.git
+[submodule "References/Pseudo-Atlas"]
+	path = References/Pseudo-Atlas
+	url = https://github.com/NoranBits/Pseudo-Atlas.git
