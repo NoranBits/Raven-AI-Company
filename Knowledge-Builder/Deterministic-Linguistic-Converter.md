@@ -35,7 +35,7 @@
 }
 ```
 
-This example is intentionally compact and not the full versioned record envelope; the real converter attaches full block spans, stable IDs/hashes and status, parser version, visibility and scope. The separately pinned [Pseudo Atlas module](../References/Pseudo-Atlas) now implements deterministic Python, C++ and TypeScript/TSX linguistic pseudocode via 55 categorized English templates and separate language dictionaries (28 isolated local tests passed at the preceding code-equivalent revision). Current BUSL-1.1 reference pin: `4efa859534c998af26b2dc3fca9512a9462ee52b`. Unknowns remain explicit. Full cross-file semantic resolution, incremental rollup and Memory Engine import are not yet implemented. See [module boundary review](../Architecture/Module-Boundary-Review.md) and [record contract](Record-Contract.md).
+This example is intentionally compact and not the full versioned record envelope; the real converter attaches full block spans, stable IDs/hashes and status, parser version, visibility and scope. The separately pinned [Pseudo Atlas module](../References/Pseudo-Atlas) now implements deterministic Python, C++ and TypeScript/TSX linguistic pseudocode via 55 categorized English templates and separate language dictionaries (28 isolated local tests passed at the preceding code-equivalent revision). Current BUSL-1.1 reference pin: `a89e0d29e6c6fb41c3da4f96e0f43b6079c0256a`. Unknowns remain explicit. Full cross-file semantic resolution, incremental rollup and Memory Engine import are not yet implemented. See [module boundary review](../Architecture/Module-Boundary-Review.md) and [record contract](Record-Contract.md).
 
 ## Linguistic fidelity: blind reconstruction
 

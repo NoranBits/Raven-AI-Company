@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "editions": [
+    {
+      "edition": "2026-12-24",
+      "source_commit": "7bc049fb9617f877f4efa3c793b7936b4c533302",
+      "change_date": "2030-12-24",
+      "change_license": "Apache-2.0"
+    }
+  ]
+}

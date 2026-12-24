@@ -16,9 +16,9 @@ These are product differentiators, not verified claims of legal novelty or exclu
 
 ## Selected licensing model (public release still requires approval)
 
-**BUSL-1.1 for each separately owned module.** The current Raven and Pseudo Atlas editions use distinct non-competing production-use grants and change to Apache-2.0 on 2030-12-24 or the applicable earlier fourth anniversary of first publicly available distribution. Each future version must specify its own immutable Change Date. Non-production use and redistribution are governed by the unmodified BSL terms; competing production use requires a distinct commercial license. Earlier valid license grants remain effective. No release or patent filing is authorized.
+**BUSL-1.1 for each separately owned module.** The current Raven and Pseudo Atlas editions use distinct non-competing production-use grants and change to Apache-2.0 on 2030-12-24 or the applicable earlier fourth anniversary of first publicly available distribution. Each future version must specify its own immutable Change Date. Use the [version-specific release preparation and automatic transition workflow](../LICENSES/README.md). Non-production use and redistribution are governed by the unmodified BSL terms; competing production use requires a distinct commercial license. Earlier valid license grants remain effective. No release or patent filing is authorized.
 
-[MariaDB BSL 1.1](https://mariadb.com/bsl11/) · [Raven LICENSE](../LICENSE) · [Pseudo Atlas LICENSE](https://github.com/NoranBits/Pseudo-Atlas/blob/4efa859534c998af26b2dc3fca9512a9462ee52b/LICENSE).
+[MariaDB BSL 1.1](https://mariadb.com/bsl11/) · [Raven LICENSE](../LICENSE) · [Pseudo Atlas LICENSE](https://github.com/NoranBits/Pseudo-Atlas/blob/a89e0d29e6c6fb41c3da4f96e0f43b6079c0256a/LICENSE).
 
 ## Component boundaries and disclosure
 
