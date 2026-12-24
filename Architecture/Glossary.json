@@ -1,0 +1,157 @@
+{
+  "schema_version": 1,
+  "purpose": "Reference index; authoritative definitions remain in linked contracts. Module responsibilities, gate acceptance and fixtures are derived from existing canonical sources.",
+  "terms": [
+    {
+      "id": "authority-mandate",
+      "term": "Authority mandate",
+      "modules": [
+        "owner",
+        "boards",
+        "ceo"
+      ],
+      "definition": "Organization/Owner-Agent-and-Strategic-Board.md#explicit-authority-transfer-and-succession"
+    },
+    {
+      "id": "agent-host",
+      "term": "Agent Host / Mock Agent Host",
+      "modules": [
+        "agent",
+        "adapter",
+        "devices"
+      ],
+      "definition": "Organization/contracts/Control-Plane.md#agent-host-contract-provider-neutral"
+    },
+    {
+      "id": "capability-grant",
+      "term": "Capability grant",
+      "modules": [
+        "agent",
+        "devices",
+        "adapter"
+      ],
+      "definition": "Architecture/Capability-Grants.md#one-permission-pipeline-and-regression-method"
+    },
+    {
+      "id": "budget-ledger",
+      "term": "Budget ledger",
+      "modules": [
+        "budget",
+        "ceo"
+      ],
+      "definition": "Organization/contracts/Task-and-Memory.md#canonical-budget-record-and-accounting"
+    },
+    {
+      "id": "usage-telemetry",
+      "term": "Usage telemetry",
+      "modules": [
+        "budget",
+        "adapter"
+      ],
+      "definition": "Architecture/Usage-Telemetry-and-Adaptive-Budget.md#ledger-linkage-and-deterministic-queries"
+    },
+    {
+      "id": "task-dag",
+      "term": "Task DAG",
+      "modules": [
+        "ceo",
+        "structure",
+        "runtime"
+      ],
+      "definition": "Organization/contracts/Task-and-Memory.md#task-dag"
+    },
+    {
+      "id": "decision-cycle",
+      "term": "Decision cycle",
+      "modules": [
+        "runtime"
+      ],
+      "definition": "Organization/CoALA-Integration.md"
+    },
+    {
+      "id": "checkpoint",
+      "term": "Checkpoint / resume",
+      "modules": [
+        "runtime",
+        "memory",
+        "proof"
+      ],
+      "definition": "Architecture/Generation-State-and-Handoff.md#resume-and-regression"
+    },
+    {
+      "id": "canonical-record",
+      "term": "Canonical record",
+      "modules": [
+        "memory",
+        "pseudo",
+        "rollup"
+      ],
+      "definition": "Knowledge-Builder/Record-Contract.md"
+    },
+    {
+      "id": "memory-cutover",
+      "term": "Memory cutover",
+      "modules": [
+        "memory",
+        "workshop"
+      ],
+      "definition": "Architecture/Generation-State-and-Handoff.md#g2-verified-transition-to-the-sole-canonical-memory"
+    },
+    {
+      "id": "module-status",
+      "term": "Module status / evidence",
+      "modules": [
+        "proof",
+        "runtime"
+      ],
+      "definition": "Organization/contracts/Task-and-Memory.md#module-status-and-evidence-projection"
+    },
+    {
+      "id": "retrieval",
+      "term": "Retrieval / context",
+      "modules": [
+        "retrieval",
+        "vector"
+      ],
+      "definition": "Architecture/Modules/retrieval.md"
+    },
+    {
+      "id": "source-fidelity",
+      "term": "Source fidelity / blind reconstruction",
+      "modules": [
+        "pseudo",
+        "proof"
+      ],
+      "definition": "Architecture/Regression-Fixtures.md"
+    },
+    {
+      "id": "license-gate",
+      "term": "License gate",
+      "modules": [
+        "adapter",
+        "acquire"
+      ],
+      "definition": "Architecture/License-Tier-and-Gate.md"
+    },
+    {
+      "id": "module-onboarding",
+      "term": "Module onboarding",
+      "modules": [
+        "structure",
+        "adapter",
+        "rollup"
+      ],
+      "definition": "Architecture/Module-Onboarding.md"
+    },
+    {
+      "id": "host-attachment",
+      "term": "Host attachment",
+      "modules": [
+        "adapter",
+        "devices",
+        "owner"
+      ],
+      "definition": "Architecture/Project-Entrypoint-Template.md"
+    }
+  ]
+}

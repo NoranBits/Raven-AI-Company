@@ -53,6 +53,21 @@
       "generator": "Documentation/scripts/generate_module_views.py",
       "canonical_graph": "Architecture/Architecture-Graph.json",
       "check": "python Documentation/scripts/generate_module_views.py --check"
+    },
+    "offline_preflight": {
+      "contract": "Organization/contracts/Control-Plane.md#agent-host-contract-provider-neutral",
+      "fixture": "tests/test_design_preflight.py",
+      "host": "MOCK_AGENT_HOST",
+      "evidence_scope": "ISOLATED_CONTRACT_ONLY",
+      "live_dispatch": false
+    },
+    "quality_reference": {
+      "glossary": "Architecture/Glossary.json",
+      "view": "Architecture/Quality-Guide.md",
+      "rules": "USE_EXISTING_GATE_ACCEPTANCE_AND_FIXTURES",
+      "pre_memory": "READ_VERSIONED_REPOSITORY",
+      "post_memory": "INDEX_SAME_EXACT_REVISION_IN_CANONICAL_MEMORY",
+      "verification": "AFFECTED_ONLY_NO_ADDITIONAL_MODEL_CALLS"
     }
   },
   "nodes": [
@@ -149,7 +164,10 @@
         "proof.verified_not_running",
         "proof.dependency_changed"
       ],
-      "display_title": "Canonical records"
+      "display_title": "Canonical records",
+      "cross_module_examples": {
+        "pseudo.canonical_import_identity": "Source export identity is verified by the shared record contract before memory integration."
+      }
     },
     {
       "id": "G2_memory",
@@ -299,7 +317,10 @@
         "pseudo.canonical_import_identity",
         "adapter.version_only_notice_stable"
       ],
-      "display_title": "Pseudo Atlas & knowledge"
+      "display_title": "Pseudo Atlas & knowledge",
+      "cross_module_examples": {
+        "adapter.version_only_notice_stable": "Parser dependency maintenance crosses the adapter and pseudocode boundary."
+      }
     },
     {
       "id": "G5_control",
@@ -490,7 +511,10 @@
         "adapter.missing_license",
         "owner.host_attachment_preserves_scope"
       ],
-      "display_title": "Host attachment"
+      "display_title": "Host attachment",
+      "cross_module_examples": {
+        "owner.host_attachment_preserves_scope": "Host attachment requires separate owner authorization."
+      }
     }
   ],
   "fixture_catalog": "Architecture/Regression-Fixtures.json"

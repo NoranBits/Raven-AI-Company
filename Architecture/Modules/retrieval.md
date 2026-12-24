@@ -39,3 +39,7 @@ Exact symbol/path for precise names; BM25 for errors; vector for concepts; graph
 - [Knowledge-Builder/Acquisition-and-RAG.md](../../Knowledge-Builder/Acquisition-and-RAG.md)
 - [Knowledge-Builder/Question-Trees.md](../../Knowledge-Builder/Question-Trees.md)
 - [Knowledge-Builder/Hybrid-Memory-and-RAG.pdf](../../Knowledge-Builder/Hybrid-Memory-and-RAG.pdf)
+
+<!-- BEGIN GENERATED QUALITY LINK -->
+[Module quality checks](../Quality-Guide.md#module-retrieval)
+<!-- END GENERATED QUALITY LINK -->

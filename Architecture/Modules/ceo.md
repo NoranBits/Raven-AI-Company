@@ -39,3 +39,7 @@ The CEO plans separate read-only source inspection, Editor asset verification an
 ## Related sources
 - [Organization/prompts/01-CEO-Bootstrap.md](../../Organization/prompts/01-CEO-Bootstrap.md)
 - [Organization/contracts/Control-Plane.md](../../Organization/contracts/Control-Plane.md)
+
+<!-- BEGIN GENERATED QUALITY LINK -->
+[Module quality checks](../Quality-Guide.md#module-ceo)
+<!-- END GENERATED QUALITY LINK -->

@@ -35,3 +35,7 @@ Desktop could perform UE runtime inspection, laptop documentation and code mappi
 ## Related sources
 - [Organization/Board-and-Workshop.md](../../Organization/Board-and-Workshop.md)
 - [Organization/contracts/Control-Plane.md](../../Organization/contracts/Control-Plane.md)
+
+<!-- BEGIN GENERATED QUALITY LINK -->
+[Module quality checks](../Quality-Guide.md#module-devices)
+<!-- END GENERATED QUALITY LINK -->

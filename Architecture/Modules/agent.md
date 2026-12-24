@@ -44,3 +44,7 @@ The source worker locates the relevant animation data path; the Editor worker ex
 - [Organization/prompts/02-Node-Execution.md](../../Organization/prompts/02-Node-Execution.md)
 - [Organization/CoALA-Integration.md](../../Organization/CoALA-Integration.md)
 - [Organization/Runtime-Reference-Principles.md](../../Organization/Runtime-Reference-Principles.md)
+
+<!-- BEGIN GENERATED QUALITY LINK -->
+[Module quality checks](../Quality-Guide.md#module-agent)
+<!-- END GENERATED QUALITY LINK -->

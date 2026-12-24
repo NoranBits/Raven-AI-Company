@@ -253,10 +253,12 @@ def company(root, authority_title):
     wrap(30, 758, "Log actual usage locally without extra model calls; keep unlike units separate. Unknown usage stays unknown. Return verified unused reservations.", 540, 10.5, 15)
     end()
     page(9, '09 / PRACTICAL START', 'From one goal to the next step', 'Read START.md and CONTINUE.md. BUILD_RAVEN is distinct from ACTIVATE_HOST; this guide does not launch either.')
-    steps = [('0','Verify owner mandate','Inventory exact capability, scope, revision and budget.',blue,bc), ('1','Follow generation gates','Read the dependency plan and generate only ready modules.',pu,pc), ('2','Verify each handoff','Run independent positive and negative checks; keep evidence.',gr,gc), ('3','Validate the memory cutover','After G2 succeeds, resume the same run in canonical memory.',te,tc), ('4','Dry-run the controller','Synthetic duplicates, budget stops, conflicts and offline devices.',sl,sc), ('5','Separate host activation','Only after acceptance and explicit host scope; no assumed access.',pu,pc)]
+    steps = [('0','Verify owner mandate','Inventory exact capability, scope, revision and budget.',blue,bc), ('1','Follow generation gates','Read the dependency plan and generate only ready modules.',pu,pc), ('2','Verify each handoff','Use the reusable Quality Check prompt and relevant gate examples.',gr,gc), ('3','Validate the memory cutover','After G2 succeeds, resume the same run in canonical memory.',te,tc), ('4','Dry-run the controller','Synthetic duplicates, budget stops, conflicts and offline devices.',sl,sc), ('5','Separate host activation','Only after acceptance and explicit host scope; no assumed access.',pu,pc)]
     y = 125
     for n, l, d, col, st in steps:
         card(30, y, 540, 78, n, l, d, col, st)
+        if n == '2':
+            C.linkURL('https://github.com/NoranBits/Raven-AI-Company/blob/main/Architecture/Quality-Guide.md',(30,H-y-78,570,H-y),relative=0)
         y += 87
     box(30, 665, 540, 121, '#102E25', gc)
     txt(47, 688, 'ONE AUTHORIZED GOAL', 13, 'B', gc)

@@ -12,6 +12,8 @@ import posixpath
 import subprocess
 from urllib.parse import unquote
 
+from quality_views import GLOSSARY, VIEW, render_quality
+
 ROOT = Path(__file__).resolve().parents[2]
 CORE = "Architecture/Architecture-Graph.json"
 EXTRAS = "Documentation/src/data/architecture-visual-extras.json"
@@ -35,7 +37,7 @@ def project_graph(core, extras, translations):
         raise ValueError("Unknown connection endpoint")
     if len({(e[0],e[1]) for e in edges})!=len(edges):
         raise ValueError("Duplicate directed connection; combine the relation contract")
-    en={"data":rows,"edges":edges}
+    en={"data":rows,"edges":edges,"logical_module_count":len(core["data"])}
     # Translate only display strings whose English baseline still matches.
     # Structural fields are always inherited; stale/missing translations fall
     # back to the current English text instead of retaining incorrect meaning.
@@ -50,7 +52,7 @@ def project_graph(core, extras, translations):
     for e in edges:
         t=translations["edges"].get(e[0]+"->"+e[1])
         he.append(e[:2]+t["text"] if t and t["source"]==e[2:] else list(e))
-    return en,{"data":translated,"edges":he}
+    return en,{"data":translated,"edges":he,"logical_module_count":len(core["data"])}
 
 def validate(core, plan, fixtures, exists, read):
     """Static contract coverage, not runtime proof."""
@@ -89,6 +91,13 @@ def validate(core, plan, fixtures, exists, read):
     if linked!=set(cases) or {f["module"] for f in cases.values()}!=modules:
         raise ValueError("Regression fixture coverage mismatch")
     for n in gates.values():
+        local = n["example_tests"]
+        if len(set(local)) != len(local):
+            raise ValueError(f"Duplicate fixture within gate: {n['id']}")
+        foreign = {f for f in local if cases[f]["module"] not in n["modules"]}
+        exceptions = n.get("cross_module_examples", {})
+        if foreign != set(exceptions) or any(not isinstance(v,str) or not v.strip() for v in exceptions.values()):
+            raise ValueError(f"Gate-local fixture mismatch: {n['id']}: {sorted(foreign ^ set(exceptions))}")
         for p in n["contracts"]+n.get("reuse",[]):
             if not exists(p) and not p.startswith("References/"):raise ValueError(f"Missing gate source: {p}")
     return {"modules":len(ids),"connections":len(edges),"gates":len(gates),"fixtures":len(cases)}
@@ -129,13 +138,18 @@ def render_connections(original, core, module):
 def build_outputs(read,exists):
     core=json.loads(read(CORE))
     en,hu=project_graph(core,json.loads(read(EXTRAS)),json.loads(read(TRANSLATIONS)))
-    stats=validate(core,json.loads(read(".raven/generation-plan.json")),json.loads(read("Architecture/Regression-Fixtures.json")),exists,read)
+    plan=json.loads(read(".raven/generation-plan.json"))
+    fixtures=json.loads(read("Architecture/Regression-Fixtures.json"))
+    stats=validate(core,plan,fixtures,exists,read)
     outputs={EN:json.dumps(en,ensure_ascii=False,indent=2)+"\n",
              HU:json.dumps(hu,ensure_ascii=False,indent=2)+"\n",
              "Architecture/README.md":render_index(read("Architecture/README.md"),core)}
+    outputs[VIEW]=render_quality(core,plan,fixtures,json.loads(read(GLOSSARY)),exists,read)
     for n in core["data"]:
         p=f"Architecture/Modules/{n[0]}.md"
-        outputs[p]=render_connections(read(p),core,n[0])
+        body=render_connections(read(p),core,n[0])
+        body=re.sub(r"\n?<!-- BEGIN GENERATED QUALITY LINK -->.*?<!-- END GENERATED QUALITY LINK -->\n?", "",body,flags=re.S)
+        outputs[p]=body.rstrip()+"\n\n<!-- BEGIN GENERATED QUALITY LINK -->\n[Module quality checks](../Quality-Guide.md#module-"+n[0]+")\n<!-- END GENERATED QUALITY LINK -->\n"
     return outputs,stats
 
 def check_links(paths, read, exists, submodules=()):

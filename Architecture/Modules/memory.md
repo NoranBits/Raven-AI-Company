@@ -45,3 +45,7 @@ Save what failed in a retarget trial, at what revision and with what evidence. A
 
 ## PMB–SurrealDB integration
 [Adapter contract](../../Knowledge-Builder/SurrealDB-PMB-Integration.md): PMB-inspired memory policy with selective component reuse; SurrealDB selected local backend; other backends selectable, never duplicate canonical truth. Design only.
+
+<!-- BEGIN GENERATED QUALITY LINK -->
+[Module quality checks](../Quality-Guide.md#module-memory)
+<!-- END GENERATED QUALITY LINK -->

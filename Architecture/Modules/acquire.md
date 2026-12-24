@@ -37,3 +37,7 @@ Start from the actual Unreal version and associate the corresponding Chooser/Pos
 - [Knowledge-Builder/Documentation-Binding.md](../../Knowledge-Builder/Documentation-Binding.md)
 - [Knowledge-Builder/Acquisition-and-RAG.md](../../Knowledge-Builder/Acquisition-and-RAG.md)
 - [Knowledge-Builder/Builder-Experiment.md](../../Knowledge-Builder/Builder-Experiment.md)
+
+<!-- BEGIN GENERATED QUALITY LINK -->
+[Module quality checks](../Quality-Guide.md#module-acquire)
+<!-- END GENERATED QUALITY LINK -->

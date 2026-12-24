@@ -37,3 +37,7 @@ Search: “why does armor affect acceleration?” Semantic result returns releva
 - [Knowledge-Builder/Memory-Fork-Comparison.md](../../Knowledge-Builder/Memory-Fork-Comparison.md)
 - [Knowledge-Builder/Memory-Formats-and-Categories.md](../../Knowledge-Builder/Memory-Formats-and-Categories.md)
 - [Knowledge-Builder/Acquisition-and-RAG.md](../../Knowledge-Builder/Acquisition-and-RAG.md)
+
+<!-- BEGIN GENERATED QUALITY LINK -->
+[Module quality checks](../Quality-Guide.md#module-vector)
+<!-- END GENERATED QUALITY LINK -->

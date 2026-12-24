@@ -36,3 +36,7 @@ Example: read weight; if missing, flag it or use a fallback; follow actual code 
 ## Related sources
 - [Knowledge-Builder/Builder-Prompt.md](../../Knowledge-Builder/Builder-Prompt.md)
 - [Knowledge-Builder/Record-Contract.md](../../Knowledge-Builder/Record-Contract.md)
+
+<!-- BEGIN GENERATED QUALITY LINK -->
+[Module quality checks](../Quality-Guide.md#module-pseudo)
+<!-- END GENERATED QUALITY LINK -->

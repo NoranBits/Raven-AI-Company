@@ -10,13 +10,15 @@ For implementation of Raven itself, see [CONTINUE.md](CONTINUE.md) for the curre
 - `BUILD_RAVEN`: generate and implement the complete reusable Raven AI Company using the [full-system generation contract](Architecture/Full-System-Generation.md), [machine-readable generation plan](.raven/generation-plan.json) and [CONTINUE.md](CONTINUE.md). Follow the [generation-state handoff](Architecture/Generation-State-and-Handoff.md), dependency gates and [example regression fixtures](Architecture/Regression-Fixtures.md); generate tests, compare observed to expected behavior and correct within the launch scope. Do not attach an external project by default.
 - `ACTIVATE_HOST`: run the installed, pinned package inside a separately authorized host project, following the operating procedure below. If implementation is not yet capable of a stage, use its generation contract and verify it rather than pretending the stage already works.
 
+For gate and module checks, open the [quality reference](Architecture/Quality-Guide.md). The [glossary](Architecture/Glossary.json) points to canonical contracts; use only relevant checks and do not duplicate them.
+
 For new modules use the [module onboarding template](Architecture/Module-Onboarding.md). For authorized later changes, use the same [change-driven maintenance procedure](Architecture/Generation-State-and-Handoff.md#change-driven-maintenance), including affected regressions, dependency and license review, and derived-file regeneration.
 
 The actual human owner is the ultimate authority; a designated lead may take over scoped decisions under the [explicit authority mandate](Organization/Owner-Agent-and-Strategic-Board.md#explicit-authority-transfer-and-succession). Any compatible authorized agent or deterministic worker may serve as executor; no mandatory named provider.
 
-## Compatible agent host
+## Compatible Agent Host
 
-Agent/model/provider independent: any authorized AI that can read the project and call the Raven interfaces may use this entrypoint. Detect actual host capabilities and adapt; no Copilot-specific assumption or mandatory MCP connection. A host without code or tool access can only reason/report, not pretend to execute.
+Agent/model/provider independent: any authorized AI that can read the project and call the Raven interfaces may use this entrypoint. Detect actual host capabilities and adapt; no Copilot-specific assumption or mandatory MCP connection. A host without code or tool access can only reason/report, not pretend to execute. Use the [Agent Host Contract](Organization/contracts/Control-Plane.md#agent-host-contract-provider-neutral); the Mock Agent Host is a test-only substitute, never a live adapter.
 
 ## Mission
 

@@ -39,3 +39,7 @@ A worker records actual test results and revision. The CEO sees status and a lin
 ## Related sources
 - [Organization/contracts/Task-and-Memory.md](../../Organization/contracts/Task-and-Memory.md)
 - [Knowledge-Builder/Memory-Formats-and-Categories.md](../../Knowledge-Builder/Memory-Formats-and-Categories.md)
+
+<!-- BEGIN GENERATED QUALITY LINK -->
+[Module quality checks](../Quality-Guide.md#module-workshop)
+<!-- END GENERATED QUALITY LINK -->

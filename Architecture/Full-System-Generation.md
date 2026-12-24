@@ -21,6 +21,8 @@ Build the complete Raven AI Company from this pinned repository. Read START.md, 
 
 Use [example regression fixtures](Regression-Fixtures.md) and their [JSON catalogue](Regression-Fixtures.json) to generate runnable tests per module. Positive feedback means independent expected behavior matches observed behavior with evidence, including expected denial. Examples are not proof of execution.
 
+The [quality reference](Quality-Guide.md) is a derived view of the existing gate acceptance and fixture catalog. Check the selected gate and affected dependencies; it is not a second gate system.
+
 ## Coverage check
 
 The generation plan has eight dependency gates covering all 17 architecture modules. At creation, all 43 unique referenced repository paths were verified to exist and the dependency graph was acyclic. This is a static completeness check of the generation inventory, not proof that the generated code or live integration works. The existing isolated implementation is the baseline; do not replace current evidence with design claims.

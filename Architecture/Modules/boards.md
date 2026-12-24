@@ -39,3 +39,7 @@ The strategic board prioritizes working movement. The technical board coordinate
 ## Related sources
 - [Organization/Board-and-Workshop.md](../../Organization/Board-and-Workshop.md)
 - [Organization/Recursive-Company-and-Budget.md](../../Organization/Recursive-Company-and-Budget.md)
+
+<!-- BEGIN GENERATED QUALITY LINK -->
+[Module quality checks](../Quality-Guide.md#module-boards)
+<!-- END GENERATED QUALITY LINK -->

@@ -6,6 +6,8 @@ Markdown describes responsibility, inputs/outputs, authority, failure
 handling and evidence. The graph owns module IDs and directed relationships.
 Generated lists, connection sections and visual maps are not independent edits.
 
+Register the new module and its gate/fixture links; add a glossary entry only for a genuinely new concept. The generated [quality reference](Quality-Guide.md) derives module and gate checklists automatically.
+
 ## Reusable template
 
 Create `Architecture/Modules/<id>.md` with these sections (replace placeholders,

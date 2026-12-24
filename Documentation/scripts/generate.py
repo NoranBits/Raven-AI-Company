@@ -29,6 +29,11 @@ def main():
     args=parser.parse_args()
     global MAP
     projected,_=build_outputs(lambda p:(ROOT/p).read_text(encoding='utf-8'),lambda p:(ROOT/p).exists())
+    if args.check:
+        stale=[p for p,body in projected.items() if not (ROOT/p).is_file() or (ROOT/p).read_text(encoding="utf-8")!=body]
+        if stale: raise SystemExit("Stale generated views: "+", ".join(stale))
+        print("Canonical generated projections are current; no files rewritten.")
+        return
     MAP=json.loads(projected[EN])
     for key in ('Documentation/src/data/architecture-map.json','Documentation/src/data/architecture-map.hu.json'):
         (ROOT/key).write_text(projected[key],encoding='utf-8')
@@ -133,5 +138,5 @@ def main():
     write(pathlib.Path('modules/_category_.json'),json.dumps({'label':f'{len(ids)} modules','position':2},ensure_ascii=False))
     write(pathlib.Path('source/_category_.json'),json.dumps({'label':'Canonical sources','position':3},ensure_ascii=False))
     (SITE/'src/data/search-index.json').write_text(json.dumps(index,ensure_ascii=False),encoding='utf-8')
-    print(f'{len(ids)} modules, {len(MAP["edges"])} connections, {len(paths)} original source files')
+    print(f'{MAP["logical_module_count"]} logical modules, {len(ids)-MAP["logical_module_count"]} visual annotations, {len(MAP["edges"])} connections, {len(paths)} original source files')
 if __name__=='__main__': main()

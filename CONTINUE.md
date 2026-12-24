@@ -8,7 +8,7 @@ All logical modules have [concrete example test specifications](Architecture/Reg
 
 ## Current evidence and next gates
 
-Repository audit: 17 logical architecture modules, four pinned reference submodules. These are three code boundaries (Control Core, Pseudo Atlas, own Memory Engine) plus shared contracts, not 17 services. The four reference sources are independent: Crawl4AI v0.9.6, PMB, Pseudo Atlas, SurrealDB. Existing runtime evidence is isolated; no full Raven startup, storage, host game, actual agents or paid calls tested.
+Repository audit: [generated architecture index](Architecture/README.md) and [pinned references](References/README.md) provide the current module and reference counts. These are three code boundaries (Control Core, Pseudo Atlas, own Memory Engine) plus shared contracts, not independent services. The reference sources are independent: Crawl4AI v0.9.6, PMB, Pseudo Atlas, SurrealDB. Existing runtime evidence is isolated; no full Raven startup, storage, host game, actual agents or paid calls tested.
 
 | Gate / capability | Status | Continue with |
 |---|---|---|

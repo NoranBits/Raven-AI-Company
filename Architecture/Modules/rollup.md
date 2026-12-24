@@ -38,3 +38,7 @@ Hypothetical: Movement summarizes CMC state, Animation summarizes animation inpu
 - [Knowledge-Builder/README.md](../../Knowledge-Builder/README.md)
 - [Knowledge-Builder/Record-Contract.md](../../Knowledge-Builder/Record-Contract.md)
 - [Knowledge-Builder/Builder-Experiment.md](../../Knowledge-Builder/Builder-Experiment.md)
+
+<!-- BEGIN GENERATED QUALITY LINK -->
+[Module quality checks](../Quality-Guide.md#module-rollup)
+<!-- END GENERATED QUALITY LINK -->

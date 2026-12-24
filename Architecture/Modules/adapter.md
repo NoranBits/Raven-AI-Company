@@ -34,7 +34,14 @@ PMB adapter enumerates capabilities, verifies version, writes and reads a sample
 - Mitigation: Read-only discovery, version pin, dry run, explicit approval, minimal test, rollback.
 - OPEN / missing evidence: Python and concrete adapter design remain proposals; PMB interface and multi-device operation unverified.
 
+## Agent Host boundary
+Use the [Agent Host Contract](../../Organization/contracts/Control-Plane.md#agent-host-contract-provider-neutral) for real and mock host implementations. Register a live host only after its own independent positive and negative capability tests; mock success is not live proof.
+
 ## Related sources
 - [Knowledge-Builder/Builder-Experiment.md](../../Knowledge-Builder/Builder-Experiment.md)
 - [Knowledge-Builder/Record-Contract.md](../../Knowledge-Builder/Record-Contract.md)
 - [Organization/prompts/03-Knowledge-Mapper.md](../../Organization/prompts/03-Knowledge-Mapper.md)
+
+<!-- BEGIN GENERATED QUALITY LINK -->
+[Module quality checks](../Quality-Guide.md#module-adapter)
+<!-- END GENERATED QUALITY LINK -->

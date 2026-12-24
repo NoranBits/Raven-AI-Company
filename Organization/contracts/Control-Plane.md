@@ -8,6 +8,13 @@
 - Tablet/phone: dashboard, input and decisions if supported.
 Actual device capabilities, connectivity, checkout and permissions are verified per task. Exclusive tool or resource control remains leased to one actor.
 
+## Agent Host Contract (provider-neutral)
+An **Agent Host** is the authorized execution port, independent of logical role and model/provider. A real Agent Host implements supported discovery, grant enforcement, task dispatch, cancellation and result/usage evidence. A **Mock Agent Host** is a deterministic offline test double: fixed requests/results, no AI calls, no tool execution, no account, database, network or host-project access. Both use the same contract. A mock pass is isolated contract evidence, never actual provider compatibility or runtime acceptance.
+
+For a handoff, correlate run/task/attempt ID, project/workspace/revision, authority mandate reference, capability grant ID, budget reservation ID, expected result and evidence tier. Host readback acknowledges the exact request identity before a result can be accepted; verify returned scope, grant, expected result and measured/UNKNOWN usage. Correlation hashes are not cryptographic authorization signatures. A real host must independently authenticate the issuer, enforce the grant, and expose confirmed stop/settlement. Mock fixtures identify themselves as MOCK and must not register as an available live host.
+
+The [offline handoff tests](../../tests/test_design_preflight.py) exercise existing source conversion, record identity/scope, capability checks and simulated host acknowledgment without executing source or starting Raven. Actual durable queue, authority transfer, budget settlement and live host enforcement remain later gates.
+
 ## Per-task capability grant
 [Least-privilege grant contract](../../Architecture/Capability-Grants.md): assign only required devices, file-read and file-write roots, exact tools and CLI argv, network destinations, task/project/revision and parent grant. Child grants cannot widen scope. Grant generation, narrowing, an isolated POSIX broker read/create boundary and independent regression harness are tested. Actual host enforcement, OS isolation, executable/MCP/network and leases remain implementation gates.
 

@@ -778,5 +778,6 @@
       "scoped context packet",
       "Return minimal relevant fields, source evidence, unknowns and token size estimate"
     ]
-  ]
+  ],
+  "logical_module_count": 17
 }

@@ -41,3 +41,7 @@ From 1,000 units: 100 strategy, 80 technical coordination, 100 CEO, 120 reserve,
 
 ## Canonical schema and retrieval
 See [Budget-Ledger JSON Schema](../../Organization/contracts/Budget-Ledger.json) and [task ledger contract](../../Organization/contracts/Task-and-Memory.md#canonical-budget-record-and-accounting). Every task/attempt has explicit resource reservations; deterministic queries provide per-agent own consumption, per-task remaining allowance and root/subtree accounting without duplicated totals. G5 must generate and test the ledger and provider-adapter linkage.
+
+<!-- BEGIN GENERATED QUALITY LINK -->
+[Module quality checks](../Quality-Guide.md#module-budget)
+<!-- END GENERATED QUALITY LINK -->

@@ -41,3 +41,7 @@ Successful turn clip proves only its build/revision. Multiplayer is a distinct t
 - [DESIGN-HANDOFF.md](../../DESIGN-HANDOFF.md)
 
 [Module status and evidence](../../Organization/contracts/Task-and-Memory.md#module-status-and-evidence-projection): runtime RUNNING is not verification, and verified isolated code is not an integrated runtime. Check current evidence, scope, revision and dependency fingerprint before changing any status badge.
+
+<!-- BEGIN GENERATED QUALITY LINK -->
+[Module quality checks](../Quality-Guide.md#module-proof)
+<!-- END GENERATED QUALITY LINK -->

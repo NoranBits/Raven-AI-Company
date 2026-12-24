@@ -39,3 +39,7 @@ For a new animation task, reuse the known worker contract. Do not create a new b
 - [Organization/Recursive-Company-and-Budget.md](../../Organization/Recursive-Company-and-Budget.md)
 - [Organization/prompts/01-CEO-Bootstrap.md](../../Organization/prompts/01-CEO-Bootstrap.md)
 - [DESIGN-HANDOFF.md](../../DESIGN-HANDOFF.md)
+
+<!-- BEGIN GENERATED QUALITY LINK -->
+[Module quality checks](../Quality-Guide.md#module-structure)
+<!-- END GENERATED QUALITY LINK -->

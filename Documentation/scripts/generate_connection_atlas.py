@@ -79,7 +79,7 @@ def render(d,p):
      for ref in n[13]+(['Architecture/Modules/'+n[0]+'.md'] if 'Architecture/Modules/'+n[0]+'.md' in docs else []):
       out['module:'+n[0]].add(ref);back[ref].add('module:'+n[0])
     for g in gates:
-     for ref in g['contracts']+g['modules']+g.get('reuse',[]):
+     for ref in g['contracts']+g['modules']+g.get('reuse',[])+[d['plan']['execution']['quality_reference'][k] for k in ('view','glossary') if d['plan'].get('execution',{}).get('quality_reference',{}).get(k)]:
       out['gate:'+g['id']].add(ref);back[ref].add('gate:'+g['id'])
     d['links']={k:sorted(v) for k,v in out.items()};d['backlinks']={k:sorted(v) for k,v in back.items()}
     d['stats']={'docs':len(docs),'md':sum(x.endswith('.md') for x in docs),'links':sum(len(v) for v in out.values()),'fixtures':len(json.loads(docs['Architecture/Regression-Fixtures.json'])['cases'])}

@@ -4,6 +4,8 @@
 
 Design-only snapshot. **Markdown is the AI-readable design contract; Docusaurus is the primary visual projection.** No deployment or authorization.
 
+[Quality reference and glossary](Quality-Guide.md) · [Machine-readable glossary](Glossary.json)
+
 <!-- BEGIN GENERATED MODULE INDEX -->
 
 ## 01 · Organizational hierarchy

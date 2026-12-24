@@ -1,12 +1,12 @@
 # Local concurrency options — memory vs live state
-Historical comparison of concurrent storage patterns. **Current decision: one project-local SurrealDB backend under Raven Memory Engine, verified through G2; no parallel canonical SQLite/LanceDB/PGlite/PostgreSQL runtime.** The previous engine research below is preserved as alternatives, not an instruction to install them. See [selected integration contract](SurrealDB-PMB-Integration.md).
+Historical comparison of concurrent storage patterns. **Current decision: one project-local SurrealDB backend under Raven Memory Engine, must be verified during G2; no parallel canonical SQLite/LanceDB/PGlite/PostgreSQL runtime.** The previous engine research below is preserved as alternatives, not an instruction to install them. See [selected integration contract](SurrealDB-PMB-Integration.md).
 
 | Option | Relevant property | Decision |
 |---|---|---|
-| SQLite WAL | Concurrent readers with one writer; short transactions, queue, no network share of WAL file | Minimal current PMB path / pilot; real lock latency must be measured |
+| SQLite WAL | Concurrent readers with one writer; short transactions, queue, no network share of WAL file | Historical PMB pilot option; not the selected Raven backend |
 | [libSQL](https://github.com/tursodatabase/libsql) | SQLite fork with remote/replica support, inherits single writer constraints | Not a solution by itself to many concurrent writers |
 | [Turso](https://github.com/tursodatabase/turso), distinct Rust SQLite-compatible engine | Experimental MVCC and BEGIN CONCURRENT; distinct connections | Interesting embedded candidate, immature feature and no PMB compatibility proof |
-| PostgreSQL | Concurrent transactions, multiple writers on disjoint rows; server process can run locally | Preferred long-term shared transactional memory if workload justifies it; no need public exposure |
+| PostgreSQL | Concurrent transactions, multiple writers on disjoint rows; server process can run locally | Historical candidate; reconsider only on measured need |
 | [SpacetimeDB](https://github.com/clockworklabs/SpacetimeDB) | Relational DB/runtime, server-side modules/reducers, subscriptions, commit log and reactive clients | Interesting for real-time Workshop state; not a proven replacement for hybrid memory/vector index or concurrent writes |
 
 ## SpacetimeDB source evidence

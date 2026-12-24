@@ -37,3 +37,7 @@ The human approves a bounded goal and priority policy, then transfers covered de
 ## Related sources
 - [Organization/Owner-Agent-and-Strategic-Board.md](../../Organization/Owner-Agent-and-Strategic-Board.md)
 - [Organization/Recursive-Company-and-Budget.md](../../Organization/Recursive-Company-and-Budget.md)
+
+<!-- BEGIN GENERATED QUALITY LINK -->
+[Module quality checks](../Quality-Guide.md#module-owner)
+<!-- END GENERATED QUALITY LINK -->

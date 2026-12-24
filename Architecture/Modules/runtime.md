@@ -38,3 +38,7 @@ If the retarget checklist and fresh proof are available, do not search again. If
 - [Organization/CoALA-Integration.md](../../Organization/CoALA-Integration.md)
 - [Organization/Runtime-Reference-Principles.md](../../Organization/Runtime-Reference-Principles.md)
 - [Knowledge-Builder/Question-Trees.md](../../Knowledge-Builder/Question-Trees.md)
+
+<!-- BEGIN GENERATED QUALITY LINK -->
+[Module quality checks](../Quality-Guide.md#module-runtime)
+<!-- END GENERATED QUALITY LINK -->
