@@ -27,3 +27,7 @@ The `build` folder is a standalone static edition. Serve without Node/npm from `
 
 ## Offline Connection Atlas
 [Download the generated connection audit snapshot and diagrams](Visual/README.md). Select nodes to explore references and backlinks; the snapshot is distinct from live runtime status.
+
+### Refresh the generated Atlas
+
+Run `python Documentation/scripts/generate_connection_atlas.py` from the repository root (Python 3 and Graphviz `dot`). It reads the exact committed Git revision, verifies the core/visual relationships and generates only `Documentation/Visual/` output. No LLM, memory engine, agent, or Raven runtime is invoked. The dedicated workflow refreshes it after approved public default-branch source changes; private repository CI is deliberately skipped to avoid automatic Actions-minute spending. For private work, regenerate locally after source changes and commit the derived visual output if desired. Neither path publishes the repository or changes canonical contracts.

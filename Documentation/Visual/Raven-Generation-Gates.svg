@@ -24,11 +24,11 @@
 <!-- G1_shared -->
 <g id="node2" class="node">
 <title>G1_shared</title>
-<g id="a_node2"><a xlink:href="#gate=G1_shared" xlink:title="G1 &#160;Canonical records\nPARTIAL TESTED\n3 linked contracts">
+<g id="a_node2"><a xlink:href="#gate=G1_shared" xlink:title="G1 &#160;Canonical records\nPARTIAL TESTED\n4 linked contracts">
 <path fill="#192335" stroke="#5bcfc3" stroke-width="1.6" d="M340,-119C340,-119 221,-119 221,-119 215,-119 209,-113 209,-107 209,-107 209,-77 209,-77 209,-71 215,-65 221,-65 221,-65 340,-65 340,-65 346,-65 352,-71 352,-77 352,-77 352,-107 352,-107 352,-113 346,-119 340,-119"/>
 <text text-anchor="middle" x="280.5" y="-101.2" font-family="DejaVu Sans" font-size="11.00" fill="#eef4ff">G1 &#160;Canonical records</text>
 <text text-anchor="middle" x="280.5" y="-89.2" font-family="DejaVu Sans" font-size="11.00" fill="#eef4ff">PARTIAL TESTED</text>
-<text text-anchor="middle" x="280.5" y="-77.2" font-family="DejaVu Sans" font-size="11.00" fill="#eef4ff">3 linked contracts</text>
+<text text-anchor="middle" x="280.5" y="-77.2" font-family="DejaVu Sans" font-size="11.00" fill="#eef4ff">4 linked contracts</text>
 </a>
 </g>
 </g>
@@ -75,11 +75,11 @@
 <!-- G5_control -->
 <g id="node6" class="node">
 <title>G5_control</title>
-<g id="a_node6"><a xlink:href="#gate=G5_control" xlink:title="G5 &#160;Control Core &amp; budgets\nPARTIAL TESTED\n6 linked contracts">
+<g id="a_node6"><a xlink:href="#gate=G5_control" xlink:title="G5 &#160;Control Core &amp; budgets\nPARTIAL TESTED\n7 linked contracts">
 <path fill="#192335" stroke="#5bcfc3" stroke-width="1.6" d="M827,-119C827,-119 677,-119 677,-119 671,-119 665,-113 665,-107 665,-107 665,-77 665,-77 665,-71 671,-65 677,-65 677,-65 827,-65 827,-65 833,-65 839,-71 839,-77 839,-77 839,-107 839,-107 839,-113 833,-119 827,-119"/>
 <text text-anchor="middle" x="752" y="-101.2" font-family="DejaVu Sans" font-size="11.00" fill="#eef4ff">G5 &#160;Control Core &amp; budgets</text>
 <text text-anchor="middle" x="752" y="-89.2" font-family="DejaVu Sans" font-size="11.00" fill="#eef4ff">PARTIAL TESTED</text>
-<text text-anchor="middle" x="752" y="-77.2" font-family="DejaVu Sans" font-size="11.00" fill="#eef4ff">6 linked contracts</text>
+<text text-anchor="middle" x="752" y="-77.2" font-family="DejaVu Sans" font-size="11.00" fill="#eef4ff">7 linked contracts</text>
 </a>
 </g>
 </g>
@@ -115,11 +115,11 @@
 <!-- G6_integrate -->
 <g id="node7" class="node">
 <title>G6_integrate</title>
-<g id="a_node7"><a xlink:href="#gate=G6_integrate" xlink:title="G6 &#160;Integrated Raven\nDESIGN\n4 linked contracts">
+<g id="a_node7"><a xlink:href="#gate=G6_integrate" xlink:title="G6 &#160;Integrated Raven\nDESIGN\n5 linked contracts">
 <path fill="#192335" stroke="#f9b561" stroke-width="1.6" d="M1028,-119C1028,-119 912,-119 912,-119 906,-119 900,-113 900,-107 900,-107 900,-77 900,-77 900,-71 906,-65 912,-65 912,-65 1028,-65 1028,-65 1034,-65 1040,-71 1040,-77 1040,-77 1040,-107 1040,-107 1040,-113 1034,-119 1028,-119"/>
 <text text-anchor="middle" x="970" y="-101.2" font-family="DejaVu Sans" font-size="11.00" fill="#eef4ff">G6 &#160;Integrated Raven</text>
 <text text-anchor="middle" x="970" y="-89.2" font-family="DejaVu Sans" font-size="11.00" fill="#eef4ff">DESIGN</text>
-<text text-anchor="middle" x="970" y="-77.2" font-family="DejaVu Sans" font-size="11.00" fill="#eef4ff">4 linked contracts</text>
+<text text-anchor="middle" x="970" y="-77.2" font-family="DejaVu Sans" font-size="11.00" fill="#eef4ff">5 linked contracts</text>
 </a>
 </g>
 </g>

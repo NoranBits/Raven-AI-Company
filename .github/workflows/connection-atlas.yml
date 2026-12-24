@@ -1,0 +1,54 @@
+name: Refresh visual Connection Atlas
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'Architecture/**'
+      - 'Organization/**'
+      - 'Knowledge-Builder/**'
+      - 'References/**'
+      - 'README.md'
+      - 'AGENTS.md'
+      - 'START.md'
+      - 'CONTINUE.md'
+      - 'LICENSE'
+      - 'NOTICE'
+      - 'LICENSING.md'
+      - 'THIRD_PARTY_NOTICES.md'
+      - 'LICENSES/RELEASES.json'
+      - '.raven/**'
+      - 'Documentation/src/data/architecture-map*.json'
+      - 'Documentation/scripts/generate_connection_atlas.py'
+      - 'Documentation/scripts/connection_atlas.template.html'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: visual-atlas-main
+  cancel-in-progress: true
+jobs:
+  visual:
+    # Only public GitHub-hosted runners: no automatic private Actions-minute spend.
+    if: ${{ toJSON(github.event.repository.private) == 'false' && github.ref_name == github.event.repository.default_branch }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73cf27597364c9af683
+        with:
+          submodules: false
+      - name: Graphviz visual build dependency
+        run: |
+          if ! command -v dot >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends graphviz
+          fi
+      - name: Regenerate from committed canonical sources
+        run: python3 Documentation/scripts/generate_connection_atlas.py
+      - name: Commit only generated visual files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Documentation/Visual/README.md Documentation/Visual/Raven-Connection-Atlas.html Documentation/Visual/Raven-Company-Connections.svg Documentation/Visual/Raven-Generation-Gates.svg
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Refresh generated Connection Atlas"
+          git push origin HEAD:main
