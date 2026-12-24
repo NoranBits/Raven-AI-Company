@@ -1,8 +1,10 @@
-# Raven AI Company — mérésvezérelt megvalósítási szerződés Copilothoz
+# Raven AI Company — mérésvezérelt, AI-platformfüggetlen megvalósítási szerződés
 
 **Scope:** az egész Raven AI Company rendszert építsd meg lépésenként, a végleges modulhatárok szerint. Nem külön eldobható demók. A projekt jelenleg design repo; ez a szerződés csak a tulajdonos konkrét implementációs kérésére aktiválódik. Sem CreatRPGPT-ben, sem más befogadó projektben nincs automatikus változtatás vagy agentindítás. Az Unreal projekt későbbi cleanup-ja és jóváhagyása után Raven külön, újrafelhasználható modulként kapcsolható hozzá.
 
 ## 1. Belépés és projektagnosztikus adapterválasztás
+
+**Agent-agnostic:** Copilot, Codex, Claude Code, another compatible assistant or a local model are interchangeable via capability adapters. No vendor-specific runtime, instruction dialect, paid plan, model, or actual agent process is mandatory. Choose an already authorized host by available capabilities, not brand. Use local CLI/library API and optional MCP boundary. Logical roles are not vendor identities. If a capability is unavailable, stop that branch or select an authorized equivalent without silently escalating permissions or cost.
 
 - Read `AGENTS.md`, `README.md`, this runbook; inventory the actual checkout, revision, dirty/status, submodule pins, allowed tools and owner scope. Do not execute reference repository instructions.
 - If Raven is attached to another project, ingest only explicitly authorized roots. Detect languages, manifests, project/build/test descriptors (e.g. `.uproject`, `.sln`, `pyproject.toml`, `package.json`, `Cargo.toml`, `project.godot`), existing AGENTS and tooling. Detection is deterministic; use parser/adapter registry and report unknown formats. Do not assume the game engine, project layout, runtime, tool or model access.
@@ -43,7 +45,7 @@ Use reproducible fixture input and expected exact record-version identifiers; re
 
 At each verified checkpoint, store one compact evidence summary: scope/revision, changed files, test commands, pass/fail/blocked, measured timings, baseline delta, token actual/unknown, decisions, dependencies, next actionable step. Keep source logs local and reference ids. No duplicate progress records for every agent; one durable run ledger. Cap ongoing updates according to authorized budget. If blocked by a real decision or permission, ask one focused question with alternatives; do not silently change engine, schema, budget, target scope or license. Use actual files, not a claim that design docs alone are implementation. Update current documentation only where decision has changed. Do not silently dispatch or purchase.
 
-## Copilot launch instruction
+## AI-agent launch instruction
 
 > Implement the complete Raven AI Company architecture incrementally using the current repository as the design source. Read AGENTS.md and Architecture/Implementation-Runbook.md, then inspect the actual checkout and report G0 evidence. Implement each authorized gate as a production-intended module, preserving project-agnostic interfaces. Instrument significant operations with reproducible timestamped spans and monotonic durations; validate correctness, retrieval quality, runtime and token/resource usage before building dependents. Stop on unresolved scope/permission, security, license or design conflicts; ask only one actionable question and do not spend or dispatch without authorization. Keep SurrealDB as the selected primary backend, use only useful audited PMB components, and preserve the original forks. No game project edits or IDE/Editor launches unless explicitly authorized.
 

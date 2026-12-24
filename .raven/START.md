@@ -3,6 +3,10 @@
 **Entrypoint for an AI agent after the project owner explicitly launches Raven.**
 This is the single bootstrap prompt for a future installed Raven package. Reading it does not itself execute a program, grant permission, or create an agent. The owner invokes this entrypoint with a goal and approved execution budget. From that point, automate approved deterministic stages without asking the owner at every step. Before actual runtime exists, report unimplemented capability honestly and implement it only within the authorized implementation scope.
 
+## Compatible agent host
+
+Agent/model/provider independent: any authorized AI that can read the project and call the Raven interfaces may use this entrypoint. Detect actual host capabilities and adapt; no Copilot-specific assumption or mandatory MCP connection. A host without code or tool access can only reason/report, not pretend to execute.
+
 ## Mission
 
 Turn the host project into an evidence-linked, project-agnostic Raven workspace. Discover its technologies, create or validate its own local memory database, build the reusable knowledge structure, and organize an appropriate recursive company for the owner's goal. Do not copy the host's whole source into the model context. No fixed number or hierarchy depth of agents/CEOs is required.

@@ -15,7 +15,7 @@ Privát, projektfüggetlen design repó. Raven az első lehetséges felhasznál�
 - [.raven/START.md](.raven/START.md) — egyetlen projektagnosztikus AI-indító prompt.
 - [.raven/](.raven/) — hordozható bootstrap szerződés, helyi memória és rekurzív szervezés.
 
-### Megvalósítás Copilottal
+### Megvalósítás AI-agensekkel
 - [Mérésvezérelt implementációs szerződés](Architecture/Implementation-Runbook.md) — modulonkénti megvalósítás, időbélyeg, mérés, teszt és checkpoint.
 - [Projektfüggetlen belépési sablon](Architecture/Project-Entrypoint-Template.md) — későbbi befogadó projekthez, konkrét jóváhagyással.
 
