@@ -1,0 +1,348 @@
+{
+  "schema_version": 1,
+  "name": "Raven AI Company generation plan",
+  "status": "GENERATION_CONTRACT_NOT_RUNTIME",
+  "host": "ANY_AUTHORIZED_CAPABLE_AI_AGENT_OR_DETERMINISTIC_WORKER",
+  "entrypoint": "START.md",
+  "implementation_handoff": "CONTINUE.md",
+  "mode": "BUILD_RAVEN",
+  "authority": {
+    "activation": "EXPLICIT_OWNER_REQUEST",
+    "routine_steps_within_scope": "AUTO_CONTINUE",
+    "never_infer_new_permissions": true,
+    "no_vendor_default": true,
+    "external_host_attachment": "SEPARATE_AUTHORIZED_SCOPE"
+  },
+  "execution": {
+    "ordering": "DEPENDENCY_DAG",
+    "select_ready_gate": "FIRST_UNVERIFIED_READY_NODE",
+    "retain_working_implementation": true,
+    "on_fail": "DIAGNOSE_REVISE_MINIMAL_RERUN_AND_DEFER_ON_BOUNDED_NO_PROGRESS",
+    "on_block": "RECORD_REASON_CONTINUE_INDEPENDENT_READY_NODES",
+    "on_missing": "VERIFY_OFFICIAL_REFERENCE_OR_IMPLEMENT_AUTHORIZED_ADAPTER",
+    "stop": [
+      "ALL_APPROVED_GATES_VERIFIED",
+      "BUDGET_EXHAUSTED",
+      "OWNER_CANCELLED",
+      "NO_PROGRESS_OR_REAL_BLOCKER"
+    ],
+    "evidence": "UTC_AND_MONOTONIC_DURATIONS_EXACT_REVISIONS_TEST_COMMANDS_RESULTS_ACTUAL_USAGE_OR_UNKNOWN",
+    "no_automatic_extra_model_calls_for_deterministic_tasks": true
+  },
+  "nodes": [
+    {
+      "id": "G0_discovery",
+      "depends_on": [],
+      "state": "DESIGN",
+      "modules": [
+        "Architecture/Modules/owner.md",
+        "Architecture/Modules/adapter.md",
+        "Architecture/Modules/devices.md"
+      ],
+      "inputs": [
+        "owner goal",
+        "approved roots and capability scope",
+        "budget and current checkout"
+      ],
+      "contracts": [
+        "START.md",
+        ".raven/bootstrap.json",
+        "Architecture/Project-Entrypoint-Template.md",
+        "Architecture/License-Tier-and-Gate.md"
+      ],
+      "generate": [
+        "versioned project manifest validation",
+        "runtime and dependency inventory",
+        "capability and reference pin inventory",
+        "license/approval check"
+      ],
+      "acceptance": [
+        "reject absent scope; no implicit access",
+        "exact source and dependency versions",
+        "register only confirmed host capabilities",
+        "no unapproved installs, requests or execution"
+      ]
+    },
+    {
+      "id": "G1_shared",
+      "depends_on": [
+        "G0_discovery"
+      ],
+      "state": "PARTIAL_TESTED",
+      "modules": [
+        "Architecture/Modules/agent.md",
+        "Architecture/Modules/memory.md",
+        "Architecture/Modules/proof.md"
+      ],
+      "contracts": [
+        "Knowledge-Builder/Record-Contract.md",
+        "Organization/contracts/Task-and-Memory.md",
+        "Architecture/Capability-Grants.md"
+      ],
+      "inputs": [
+        "approved source identity",
+        "capability inventory"
+      ],
+      "reuse": [
+        "raven_core/records.py",
+        "raven_core/capabilities.py"
+      ],
+      "generate": [
+        "shared versioned schema/export fixtures",
+        "source-to-canonical import adapter",
+        "expected-version and idempotency contract",
+        "task/evidence/authority and grant packet schema"
+      ],
+      "acceptance": [
+        "same source yields same identity",
+        "opposite meanings not merged",
+        "reject mismatched revision/scope and tampered record",
+        "child grant cannot widen",
+        "positive and negative capability retest"
+      ]
+    },
+    {
+      "id": "G2_memory",
+      "depends_on": [
+        "G1_shared"
+      ],
+      "state": "DESIGN",
+      "modules": [
+        "Architecture/Modules/memory.md",
+        "Architecture/Modules/workshop.md"
+      ],
+      "contracts": [
+        "Knowledge-Builder/SurrealDB-PMB-Integration.md",
+        "Knowledge-Builder/Memory-Component-Provenance.json",
+        "Architecture/License-Tier-and-Gate.md"
+      ],
+      "inputs": [
+        "canonical schemas",
+        "selected SurrealDB source/license",
+        "verified compatible SDK/engine"
+      ],
+      "generate": [
+        "provider-neutral memory port",
+        "one local SurrealDB adapter",
+        "schema/migration",
+        "atomic records/head/edges/outbox and idempotency",
+        "record readback and backup/export",
+        "bounded write queue"
+      ],
+      "acceptance": [
+        "exact engine and SDK license/capability verified",
+        "write/read/close/reopen",
+        "atomic abort and stale expected-version rejection",
+        "cross-scope denial",
+        "replay idempotent",
+        "single canonical store; no dual write"
+      ]
+    },
+    {
+      "id": "G3_search",
+      "depends_on": [
+        "G2_memory"
+      ],
+      "state": "PARTIAL_TESTED",
+      "modules": [
+        "Architecture/Modules/retrieval.md",
+        "Architecture/Modules/vector.md"
+      ],
+      "contracts": [
+        "Knowledge-Builder/Acquisition-and-RAG.md",
+        "Knowledge-Builder/Memory-Formats-and-Categories.md",
+        "Knowledge-Builder/SurrealDB-PMB-Integration.md"
+      ],
+      "inputs": [
+        "persisted fixture records",
+        "authorized embedding provider and scope"
+      ],
+      "reuse": [
+        "raven_core/records.py"
+      ],
+      "generate": [
+        "exact and lexical queries",
+        "versioned local embedding adapter",
+        "vector index and graph traversal",
+        "ranking and exact-ID fusion",
+        "context projection and budget-aware progressive expansion"
+      ],
+      "acceptance": [
+        "known results with exact scopes/versions",
+        "exclude stale and unauthorized hits",
+        "no duplicate exact record-version",
+        "measure comparable recall/precision latency and tokens",
+        "derived indexes rebuild; no new canonical store"
+      ]
+    },
+    {
+      "id": "G4_atlas",
+      "depends_on": [
+        "G1_shared"
+      ],
+      "state": "PARTIAL_TESTED",
+      "modules": [
+        "Architecture/Modules/pseudo.md",
+        "Architecture/Modules/rollup.md",
+        "Architecture/Modules/acquire.md"
+      ],
+      "contracts": [
+        "Knowledge-Builder/Deterministic-Linguistic-Converter.md",
+        "Knowledge-Builder/Documentation-Binding.md",
+        "Architecture/Builder-Operating-Contract.md",
+        "References/README.md"
+      ],
+      "inputs": [
+        "authorized source snapshot",
+        "official versioned documentation",
+        "verified parser grammars"
+      ],
+      "reuse": [
+        "References/Pseudo-Atlas",
+        "References/Crawl4AI"
+      ],
+      "generate": [
+        "source inventory and coverage",
+        "versioned language adapters/dictionaries",
+        "if needed, bounded dictionary onboarding and blind reconstruction",
+        "symbol/dependency resolution",
+        "bottom-up file/folder summaries",
+        "incremental invalidation and canonical export",
+        "bounded official docs acquisition"
+      ],
+      "acceptance": [
+        "known language converts without extra model calls",
+        "unsupported language/construct explicitly tracked",
+        "held-out reconstruction and behavior check for claimed fidelity",
+        "one changed source invalidates only affected nodes",
+        "source spans and documentation anchors verified",
+        "no original source modifications or duplicate store"
+      ]
+    },
+    {
+      "id": "G5_control",
+      "depends_on": [
+        "G1_shared",
+        "G2_memory"
+      ],
+      "state": "PARTIAL_TESTED",
+      "modules": [
+        "Architecture/Modules/owner.md",
+        "Architecture/Modules/agent.md",
+        "Architecture/Modules/boards.md",
+        "Architecture/Modules/budget.md",
+        "Architecture/Modules/ceo.md",
+        "Architecture/Modules/devices.md",
+        "Architecture/Modules/structure.md",
+        "Architecture/Modules/runtime.md",
+        "Architecture/Modules/workshop.md",
+        "Architecture/Modules/proof.md",
+        "Architecture/Modules/adapter.md"
+      ],
+      "contracts": [
+        "Organization/Recursive-Company-and-Budget.md",
+        "Organization/contracts/Control-Plane.md",
+        "Organization/contracts/Task-and-Memory.md",
+        "Architecture/Capability-Grants.md",
+        "Architecture/Usage-Telemetry-and-Adaptive-Budget.md"
+      ],
+      "inputs": [
+        "approved goal and budget",
+        "shared schemas and persisted task state",
+        "actual host capability registry"
+      ],
+      "reuse": [
+        "raven_core/capabilities.py",
+        "raven_telemetry/usage.py",
+        "raven_telemetry/summary.py"
+      ],
+      "generate": [
+        "recursive role and task DAG compiler",
+        "capability-matched task grants",
+        "verified host/tool adapters plus actual enforcement",
+        "atomic hierarchical budget reservation and settlement",
+        "leases, queue, cancellation, checkpoint",
+        "automatic model usage collection and deterministic reports",
+        "bottom-up estimates and top-down budgets; learning only after comparable samples"
+      ],
+      "acceptance": [
+        "any eligible agent can fill any role; no mandatory vendor",
+        "DAG acyclic, recursion bounded, no double dispatch",
+        "grant narrowing actually enforced at host boundary",
+        "positive and negative adapter probes",
+        "parent/child budget never multiplied",
+        "cancel/retry/idempotency and offline host",
+        "actual telemetry or explicit unknown, no extra LLM calls for logging"
+      ]
+    },
+    {
+      "id": "G6_integrate",
+      "depends_on": [
+        "G3_search",
+        "G4_atlas",
+        "G5_control"
+      ],
+      "state": "DESIGN",
+      "modules": [
+        "Architecture/Modules/runtime.md",
+        "Architecture/Modules/proof.md",
+        "Architecture/Modules/workshop.md"
+      ],
+      "contracts": [
+        "Architecture/Implementation-Runbook.md",
+        "Architecture/Builder-Operating-Contract.md",
+        "Architecture/Module-Boundary-Review.md"
+      ],
+      "inputs": [
+        "all preceding tested capability gates",
+        "authorized disposable fixture project"
+      ],
+      "generate": [
+        "local bootstrap runnable entrypoint",
+        "registry of verified modules and adapters",
+        "end-to-end fixture and evidence manifest",
+        "resume and incremental refresh",
+        "optional visual view"
+      ],
+      "acceptance": [
+        "source-to-record-to-memory-to-context-to-task-to-evidence run",
+        "all permissions and actual costs reconciled",
+        "restart/resume with unchanged hashes and correct invalidation",
+        "deterministic regression; no manufactured success",
+        "report blocked capabilities and exact tested revision"
+      ]
+    },
+    {
+      "id": "G7_attach",
+      "depends_on": [
+        "G6_integrate"
+      ],
+      "state": "NOT_INSTALLED",
+      "modules": [
+        "Architecture/Modules/adapter.md",
+        "Architecture/Modules/devices.md"
+      ],
+      "contracts": [
+        "Architecture/Project-Entrypoint-Template.md",
+        "START.md",
+        ".raven/bootstrap.json"
+      ],
+      "inputs": [
+        "explicitly authorized external host project root and revision",
+        "approved package version"
+      ],
+      "generate": [
+        "pinned .raven attachment",
+        "project-specific adapter and settings",
+        "local ignored memory and run state",
+        "host-specific capability verification and acceptance fixtures"
+      ],
+      "acceptance": [
+        "existing host instructions preserved",
+        "no surprise host code edits or paid calls",
+        "one project-local memory store",
+        "host-specific actual evidence before declaring usable"
+      ]
+    }
+  ]
+}

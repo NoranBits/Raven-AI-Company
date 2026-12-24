@@ -6,7 +6,19 @@
     "can_auto_progress_within_approved_scope": true,
     "read_only_if_missing_authorization": true,
     "installation_method": "PINNED_GIT_SUBMODULE_RECURSIVE",
-    "installer_requires_owner_approval": true
+    "installer_requires_owner_approval": true,
+    "modes": {
+      "BUILD_RAVEN": {
+        "plan": ".raven/generation-plan.json",
+        "entry": "START.md",
+        "scope": "RAVEN_REPOSITORY_ONLY"
+      },
+      "ACTIVATE_HOST": {
+        "entry": "START.md",
+        "scope": "SEPARATELY_APPROVED_HOST_PROJECT"
+      }
+    },
+    "generation_contract": "Architecture/Full-System-Generation.md"
   },
   "paths": {
     "root": ".raven",

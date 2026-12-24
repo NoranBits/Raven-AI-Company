@@ -7,3 +7,5 @@ When the owner explicitly requests implementation, read [Architecture/Implementa
 
 
 For an explicitly activated Raven host-project run, use root `START.md` as the single bootstrap entrypoint (host `.raven/START.md`) and `.raven/bootstrap.json` as stage metadata. Reading a file alone is not activation or permission. Once authorized, advance verified deterministic stages automatically within approved scope.
+
+For an explicit full-system generation request (`BUILD_RAVEN`), use [the generation plan](.raven/generation-plan.json) and [full-system generation contract](Architecture/Full-System-Generation.md). Do not confuse generation readiness with a running host integration. No vendor-specific provider is required.

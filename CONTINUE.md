@@ -2,6 +2,8 @@
 
 This is the model-neutral implementation handoff, not a prompt that grants authority. Activate only when the owner requests work. Read [START.md](START.md), [implementation runbook](Architecture/Implementation-Runbook.md), then only the relevant contracts. Codex, Copilot, Claude Code or another compatible host can continue; provider-specific behavior belongs in adapters, never in Raven's core or organizational hierarchy. The objective is the complete production-intended system, using small, verifiable checkpoints rather than an untested one-shot generation.
 
+For a complete system-generation request, use [the full generation contract](Architecture/Full-System-Generation.md) and [machine-readable dependency plan](.raven/generation-plan.json). `BUILD_RAVEN` builds the reusable package; `ACTIVATE_HOST` is a later, separately approved phase.
+
 ## Current evidence and next gates
 
 Repository audit: 17 logical architecture modules, four pinned reference submodules. These are three code boundaries (Control Core, Pseudo Atlas, own Memory Engine) plus shared contracts, not 17 services. The four reference sources are independent: Crawl4AI v0.9.6, PMB, Pseudo Atlas, SurrealDB. Existing runtime evidence is isolated; no full Raven startup, storage, host game, actual agents or paid calls tested.

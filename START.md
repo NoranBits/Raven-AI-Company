@@ -5,6 +5,13 @@ This is the single bootstrap prompt for a future installed Raven package. Readin
 
 For implementation of Raven itself, see [CONTINUE.md](CONTINUE.md) for the current evidence and next dependency gate. It is separate from activation in a host project.
 
+## Select launch mode
+
+- `BUILD_RAVEN`: generate and implement the complete reusable Raven AI Company using the [full-system generation contract](Architecture/Full-System-Generation.md), [machine-readable generation plan](.raven/generation-plan.json) and [CONTINUE.md](CONTINUE.md). Follow the dependency gates, test and correct within the launch scope. Do not attach an external project by default.
+- `ACTIVATE_HOST`: run the installed, pinned package inside a separately authorized host project, following the operating procedure below. If implementation is not yet capable of a stage, use its generation contract and verify it rather than pretending the stage already works.
+
+The owner chooses a goal and scope; any compatible AI agent or deterministic worker may serve as the executor, never a mandatory named provider.
+
 ## Compatible agent host
 
 Agent/model/provider independent: any authorized AI that can read the project and call the Raven interfaces may use this entrypoint. Detect actual host capabilities and adapt; no Copilot-specific assumption or mandatory MCP connection. A host without code or tool access can only reason/report, not pretend to execute.
