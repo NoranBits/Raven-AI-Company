@@ -2,6 +2,8 @@
 2026-12-23. **Design, not execution**. The user corrected scope: do not manually translate the entire upstream repository into pseudocode now. The future builder itself must generate and store structured knowledge. PDFs are for human explanation, not memory input. No vendor installation, cloud subscriptions, agent dispatch on project machines or source changes.
 
 ## Pinned Crawl4AI reference observation
+
+Current fork pin: [v0.9.6 stable release](https://github.com/NoranBits/crawl4ai/commit/7fc14a5a715636cebb0cb1620be55b292f3db910) (previous v0.7.2). The observations below retain their original immutable research SHA; the release pin has not been runtime-tested.
 [Source snapshot](https://github.com/unclecode/crawl4ai/tree/67b33bd827ca110c171d1e28100c26c03de0946f), version 0.9.6, commit 2026-12-14. Read-only inspection: Git tree 1,151 entries, 1,007 blobs; main package 86 blobs including 80 Python files; 14 central files fetched. Selected core flow reviewed; not a full semantic audit, runtime test or complete source mirror. All paths below are under crawl4ai/ at that immutable snapshot.
 
 | Observed source | Pattern transferable to the builder |

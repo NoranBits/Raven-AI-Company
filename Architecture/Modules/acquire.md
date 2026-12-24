@@ -28,7 +28,7 @@ Start from the actual Unreal version and associate the corresponding Chooser/Pos
 ## Failure handling
 - Risk: Version mismatch, endless traversal, bad cache, prompt injection.
 - Mitigation: Allowlist, limit, exact version, source hash, stop on denial; careful concise paraphrase.
-- OPEN / missing evidence: Selected Crawl4AI core source inspected; full builder integration has not run.
+- OPEN / missing evidence: Crawl4AI v0.9.6 stable source fork pinned; earlier core source inspection used a separate upstream snapshot. Full builder integration has not run.
 
 ## Related sources
 - [Knowledge-Builder/Documentation-Binding.md](../../Knowledge-Builder/Documentation-Binding.md)

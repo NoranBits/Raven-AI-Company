@@ -60,9 +60,9 @@ Owner-approved read-only inventory → small source sample → pseudocode and hi
 - [CoALA integration](Organization/CoALA-Integration.md) · [Runtime reference principles (Eliza deferred)](Organization/Runtime-Reference-Principles.md) · [Memory fork comparison](Knowledge-Builder/Memory-Fork-Comparison.md) · [Memory format matrix](Knowledge-Builder/Memory-Formats-and-Categories.md).
 
 ## Pinned source references
-- [Crawl4AI and PMB as Git submodules](References/README.md): pinned source references only. No installation or execution.
+- [Crawl4AI and PMB as Git submodules](References/README.md): pinned source references only (Crawl4AI v0.9.6). No installation or execution.
 
-- [Pseudo Atlas](References/Pseudo-Atlas) — own private deterministic language converter submodule (Python, C++ and TypeScript/TSX; categorized natural-language pseudocode dictionary, JSON and source map; 22 local tests passed; full Raven integration not yet implemented).
+- [Pseudo Atlas](References/Pseudo-Atlas) — own private deterministic language converter submodule (Python, C++ and TypeScript/TSX; shared and per-language natural-language pseudocode dictionaries, bounded onboarding controller, JSON and source map; 28 local tests passed; full Raven integration not yet implemented).
 
 ## Licenckapu
 [License tier list (English visual PDF)](Architecture/License-Tier-List.pdf) · [AI review contract](Architecture/License-Tier-and-Gate.md) · [Machine-readable policy](Architecture/License-Policy.json).

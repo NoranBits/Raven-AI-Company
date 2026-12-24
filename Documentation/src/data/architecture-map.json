@@ -181,7 +181,7 @@
       "builders",
       "⌘",
       "Local parser → structured JSON, source map, pseudocode.",
-      "Python AST and Tree-sitter C++/TypeScript/TSX converters use a shared categorized English pseudocode dictionary (55 templates) with source bindings. 22 local tests pass. Source → syntax IR → JSON → natural-language pseudocode; unknown syntax is flagged, original source untouched. Private pinned References submodule; semantic inference and Raven runtime integration remain open.",
+      "Python AST and Tree-sitter C++/TypeScript/TSX converters use a shared categorized English pseudocode dictionary (55 templates) and separate language dictionaries with source bindings. 28 local tests pass. Source → syntax IR → JSON → natural-language pseudocode; unknown syntax is flagged, original source untouched. Private pinned References submodule; semantic inference and Raven runtime integration remain open.",
       "Example: read weight; if missing, flag it or use a fallback; follow actual code conditions. Do not invent a Raven formula.",
       "Source snapshot, blocks, language, parser, exact span",
       "Structured pseudocode record, evidence, status",
@@ -229,7 +229,7 @@
       "Documentation record: URL, section, date, hash, limitations",
       "Documentation worker reads public sources; does not send private projects to crawler services",
       "Version mismatch, endless traversal, bad cache, prompt injection.|Allowlist, limit, exact version, source hash, stop on denial; careful concise paraphrase.",
-      "Selected Crawl4AI core source inspected; full builder integration has not run.",
+      "Crawl4AI v0.9.6 stable pinned; earlier source inspection used a separate snapshot. Full builder integration has not run.",
       [
         "Knowledge-Builder/Documentation-Binding.md",
         "Knowledge-Builder/Acquisition-and-RAG.md",
@@ -294,7 +294,7 @@
       "Verified / failed / partial / unknown; lesson and new question",
       "Separate QA worker only for authorized test; board receives evidence reference",
       "Test passes for a different build/asset/client; false done.|Match revision, replay/log, acceptance criteria, missing evidence explicitly flagged.",
-      "Pseudo Atlas: 22 isolated converter and dictionary tests pass; PMB code memory: four isolated tests pass. No full Raven memory, Editor or runtime integration.",
+      "Pseudo Atlas: 28 isolated converter, dictionary and controller tests pass; PMB code memory: four isolated tests pass. No full Raven memory, Editor or runtime integration.",
       [
         "Knowledge-Builder/Builder-Experiment.md",
         "Organization/examples/Movement-Dry-Run.json",

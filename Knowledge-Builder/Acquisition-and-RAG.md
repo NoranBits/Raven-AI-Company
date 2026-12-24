@@ -6,7 +6,7 @@ Design extension, 2026-12-23. **Candidates only; no installation, purchase, mode
 |---|---|---|---|
 | Source inventory | Discover files, packages, manifests, versions, exclusions | Git snapshot and deterministic inventory | Required |
 | Structural extraction | Preserve nesting, branch/loop syntax, source ranges | [Tree-sitter](https://github.com/tree-sitter/tree-sitter); compiler/language-specific symbol adapters for semantic resolution | Candidate; syntax alone cannot resolve all references |
-| Documentation acquisition | Fetch relevant public official docs, links, clean content | [Crawl4AI](https://github.com/unclecode/crawl4ai), Apache-2.0, self-hostable | Optional; ordinary HTTP/Markdown acquisition first |
+| Documentation acquisition | Fetch relevant public official docs, links, clean content | [Crawl4AI v0.9.6](https://github.com/NoranBits/crawl4ai/commit/7fc14a5a715636cebb0cb1620be55b292f3db910), Apache-2.0, self-hostable | Optional; ordinary HTTP/Markdown acquisition first |
 | Knowledge builder | Explain source as hierarchical pseudocode, bind official docs and evidence, typed dependency graph | HHKB contracts | Required |
 | Durable memory | Records, validated lessons, versions, hierarchy and provenance | [PMB](https://github.com/oleksiijko/pmb), SQLite-backed local memory and hybrid retrieval; evaluate canonical schema fit | Preferred pilot candidate |
 | Exact search | Names, paths, signatures, configuration keys | Canonical metadata/symbol index | Required |

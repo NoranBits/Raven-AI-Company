@@ -181,7 +181,7 @@
       "builders",
       "⌘",
       "Helyi parser → strukturált JSON, forrástérkép, pszeudokód.",
-      "A Python AST és Tree-sitter C++/TypeScript/TSX konverter közös, kategorizált angol pszeudokód-szótárat használ (55 sablon), forráshivatkozásokkal. 22 helyi teszt sikeres. Forrás → szintaxis IR → JSON → természetes nyelvű pszeudokód; ismeretlen szintaxis jelölve, forrás érintetlen. Privát, rögzített References almodul; a teljes szemantikai és Raven-integráció még nyitott.",
+      "A Python AST és Tree-sitter C++/TypeScript/TSX konverter közös, kategorizált angol pszeudokód-szótárat használ (55 sablon) és külön nyelvi szótárakat, forráshivatkozásokkal. 28 helyi teszt sikeres. Forrás → szintaxis IR → JSON → természetes nyelvű pszeudokód; ismeretlen szintaxis jelölve, forrás érintetlen. Privát, rögzített References almodul; a teljes szemantikai és Raven-integráció még nyitott.",
       "Példa: beolvassa a súlyt; ha hiányzik az adat, jelzi vagy fallbacket használ; a tényleges kód szerint követi a feltételeket. Nem talál ki Raven-formulát.",
       "Forrás snapshot, blokkok, nyelv, parser, pontos span",
       "Strukturált pseudocode record + evidence + status",
@@ -229,7 +229,7 @@
       "Dokumentációs rekord: URL, fejezet, dátum, hash, korlát",
       "Dokumentáció-worker publikus olvasás; nem küld privát projektet crawler szolgáltatásnak",
       "Eltérő verzió, végtelen bejárás, hibás cache, prompt injection.|Allowlist, limit, exact verzió, forráshash, stop tiltásnál; óvatos rövid kivonat.",
-      "Crawl4AI kiválasztott magforrása vizsgált, teljes builder-integráció nem futott.",
+      "Crawl4AI v0.9.6 stabil verzió rögzítve; a régi forrásvizsgálat másik snapshotra vonatkozik. Teljes builder-integráció nem futott.",
       [
         "Knowledge-Builder/Documentation-Binding.md",
         "Knowledge-Builder/Acquisition-and-RAG.md",
@@ -294,7 +294,7 @@
       "Verified / failed / partial / unknown; tanulság és új kérdés",
       "Külön QA worker csak engedélyezett teszt; board csak bizonyítéklink",
       "Teszt sikeres, de más build/asset vagy kliens; téves done.|Egyező revízió, replay/napló, accepted criteria, hiány jelölése, nem hamis siker.",
-      "Pseudo Atlas: 22 izolált konverter- és szótárteszt sikeres; PMB kódrekord: 4 izolált teszt sikeres. Teljes Raven memóriakapcsolat, editor- és runtime-integráció nincs.",
+      "Pseudo Atlas: 28 izolált konverter-, szótár- és vezérlőteszt sikeres; PMB kódrekord: 4 izolált teszt sikeres. Teljes Raven memóriakapcsolat, editor- és runtime-integráció nincs.",
       [
         "Knowledge-Builder/Builder-Experiment.md",
         "Organization/examples/Movement-Dry-Run.json",
