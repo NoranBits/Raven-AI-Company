@@ -49,3 +49,6 @@ Owner-approved read-only inventory → small source sample → pseudocode and hi
 - [Hybrid acquisition and RAG](Knowledge-Builder/Acquisition-and-RAG.md) · [Builder experiment](Knowledge-Builder/Builder-Experiment.md) · [hybrid visual](Knowledge-Builder/01-Hibrid-memoria-es-RAG.pdf) · [crawler-builder visual](Knowledge-Builder/02-Crawler-es-Builder-integracio.pdf).
 
 - [CoALA integration](Organization/CoALA-Integration.md) · [Runtime reference principles (Eliza deferred)](Organization/Runtime-Reference-Principles.md) · [Memory fork comparison](Knowledge-Builder/Memory-Fork-Comparison.md) · [Memory format matrix](Knowledge-Builder/Memory-Formats-and-Categories.md).
+
+## Pinned source references
+- [Crawl4AI fork as a Git submodule](References/README.md): pinned source reference only. No installation or execution.

@@ -1,0 +1,3 @@
+[submodule "References/Crawl4AI"]
+	path = References/Crawl4AI
+	url = https://github.com/NoranBits/crawl4ai.git
