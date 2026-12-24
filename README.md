@@ -2,7 +2,6 @@
 
 **Interactive recursive AI-system design — from goal to verified outcome.**
 
-Raven's own eligible material: [PolyForm Shield 1.0.0](LICENSE). Pseudo Atlas remains proprietary and separately private; third-party source retains original licenses. [Required notice](NOTICE) · [Licensing guide](LICENSING.md) · [Third-party notices](THIRD_PARTY_NOTICES.md). License selection is not authorization to publish.  
 Private, project-agnostic design repository. Raven's first potential host is the game project. No installed or running architecture yet.
 
 [![Raven AI Company – top-down architecture map](Architecture/Raven-Map.svg)](Architecture/README.md)
@@ -66,8 +65,6 @@ Owner-approved read-only inventory → small source sample → pseudocode and hi
 
 - [Pseudo Atlas](References/Pseudo-Atlas) — own private deterministic language converter submodule (Python, C++ and TypeScript/TSX; shared and per-language natural-language pseudocode dictionaries, bounded onboarding controller, JSON and source map; 28 local tests passed; full Raven integration not yet implemented).
 
-## License gate
-[License tier list (English visual PDF)](Architecture/License-Tier-List.pdf) · [AI review contract](Architecture/License-Tier-and-Gate.md) · [Machine-readable policy](Architecture/License-Policy.json).
 
 ## Usage and adaptive budget
 [Automatic usage telemetry](Architecture/Usage-Telemetry-and-Adaptive-Budget.md) — local deterministic Codex/Copilot/Claude event adapters and summarizer, eight fixture tests. Live host connections and adaptive ledger remain open; no model calls for logging.
@@ -75,3 +72,9 @@ Owner-approved read-only inventory → small source sample → pseudocode and hi
 [Continue implementing the complete Raven system](CONTINUE.md) — model-neutral handoff and current gate evidence. [Canonical record contract](Knowledge-Builder/Record-Contract.md) — shared identity/fusion helpers and seven isolated tests; storage integration still open.
 
 [**Raven Connection Atlas**](Documentation/Visual/README.md) — clickable, offline design snapshot with complete module and gate links, source library and static diagrams.
+
+## License
+
+Raven AI Company: [PolyForm Shield 1.0.0](LICENSE). Pseudo Atlas: [proprietary license](https://github.com/NoranBits/Pseudo-Atlas/blob/main/LICENSE).
+
+[NOTICE](NOTICE) · [Third-party notices](THIRD_PARTY_NOTICES.md) · [Licensing scope](LICENSING.md) · [License policy](Architecture/License-Tier-and-Gate.md) · [License tier list](Architecture/License-Tier-List.pdf)
