@@ -30,6 +30,7 @@ Observe → targeted recall → propose → evaluate → choose → authorized a
 If the retarget checklist and fresh proof are available, do not search again. If runtime evidence is missing, flag it and request only an authorized test.
 
 ## Failure handling
+Use the [central progress and resource guard](../../Organization/contracts/Control-Plane.md#progress-and-resource-guard) to distinguish heartbeat, new evidence, repeated attempts, authority loss and usage rate. Do not build a parallel watchdog.
 - Risk: Repeated loop, stale feedback, pause fails to stop.
 - Mitigation: Check limits before each action, checkpoint, no-progress stop, STOPPING until actually stopped.
 - OPEN / missing evidence: Cost efficiency is unmeasured; original Agentloop stepping is not reused.

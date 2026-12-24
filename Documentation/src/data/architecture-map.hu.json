@@ -190,7 +190,7 @@
       "Strukturált pseudocode record + evidence + status",
       "Forrásolvasható worker, parser; LLM csak a szemantikai magyarázathoz",
       "Elveszik egy ciklus vagy mellékhatás; dinamikus hívás nem feloldható.|Ágankénti forrásellenőrzés, parser/semantic külön, UNKNOWN a nem igazolt kapcsolat.",
-      "További nyelvek, szimbólumfeloldás, blokkjelentés, inkrementális mappabuilder és memóriaimport nincs igazolva.",
+      "Az izolált konverter, a kommentek sorrendi nézete és a karbantartási kérdésleltár tesztelt; a teljes szemantikai pontosság, vak rekonstrukció és memória-integráció nem igazolt.",
       [
         "Knowledge-Builder/Builder-Prompt.md",
         "Knowledge-Builder/Record-Contract.md",

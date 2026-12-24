@@ -226,7 +226,7 @@
         "Structured pseudocode record, evidence, status",
         "Source-readable worker, parser; LLM only for semantic explanation",
         "Lost loop or side effect; unresolved dynamic call.|Branch-level source checks, separate parser and semantics, UNKNOWN for unproven links.",
-        "Additional languages, symbol resolution, block semantics, incremental rollup and memory import remain unverified."
+        "Isolated converter, comment layout and maintenance issue inventory tested; full semantic fidelity, blind reconstruction and canonical memory integration remain unverified."
       ],
       "text": [
         "Pseudo Atlas / kódértelmezés",
@@ -237,7 +237,7 @@
         "Strukturált pseudocode record + evidence + status",
         "Forrásolvasható worker, parser; LLM csak a szemantikai magyarázathoz",
         "Elveszik egy ciklus vagy mellékhatás; dinamikus hívás nem feloldható.|Ágankénti forrásellenőrzés, parser/semantic külön, UNKNOWN a nem igazolt kapcsolat.",
-        "További nyelvek, szimbólumfeloldás, blokkjelentés, inkrementális mappabuilder és memóriaimport nincs igazolva."
+        "Az izolált konverter, a kommentek sorrendi nézete és a karbantartási kérdésleltár tesztelt; a teljes szemantikai pontosság, vak rekonstrukció és memória-integráció nem igazolt."
       ]
     },
     "rollup": {

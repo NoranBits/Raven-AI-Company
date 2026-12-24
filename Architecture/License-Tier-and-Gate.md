@@ -4,7 +4,7 @@
 
 [Human PDF tierlist](License-Tier-List.pdf) · [machine policy](License-Policy.json) · [SPDX license list](https://spdx.org/licenses/) · [Architecture](README.md)
 
-Raven's own eligible material uses [BUSL-1.1](../LICENSE); Pseudo Atlas has a separate [BUSL-1.1 license](https://github.com/NoranBits/Pseudo-Atlas/blob/dd2d5710f1513a2d01b8d67192a7db6086662f8d/LICENSE). Each has its own Additional Use Grant and Change Date; the current editions convert to Apache-2.0. See the actual [third-party notices](../THIRD_PARTY_NOTICES) and [release policy](IP-and-Release-Strategy.md). Neither choice changes third-party terms or authorizes publication.
+Raven's own eligible material uses [BUSL-1.1](../LICENSE); Pseudo Atlas has a separate [BUSL-1.1 license](https://github.com/NoranBits/Pseudo-Atlas/blob/d4d2b68c1cb11cc148a68b1c760551661dc2fb89/LICENSE). Each has its own Additional Use Grant and Change Date; the current editions convert to Apache-2.0. See the actual [third-party notices](../THIRD_PARTY_NOTICES) and [release policy](IP-and-Release-Strategy.md). Neither choice changes third-party terms or authorizes publication.
 
 ## Tiers
 - **S — Permissive foundation**: MIT · BSD-2/3 · ISC · Apache-2.0 · PostgreSQL · Zlib. Generally permits use, modification and distribution. Preserve license, copyright and applicable NOTICE/conditions.

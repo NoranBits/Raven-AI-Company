@@ -39,7 +39,7 @@ This example is intentionally compact and not the full versioned record envelope
 
 ## Source comments and documented intent
 
-During G4, the existing Python orchestration calls the appropriate syntax-aware adapter (Python AST plus tokenizer, Tree-sitter comment nodes for supported languages). Export source comments in a separate metadata field linked by actual span and immutable source version; keep structural instructions separate. The [canonical comment and intent contract](Record-Contract.md#searchable-code-comments) defines source attribution, references, uncertainty, downstream search and blind-evaluator separation. Do not invent a separate cross-language parser or require a database during local extraction. G6 verifies search integration only after G2/G3; no live integration is claimed here.
+The pinned Pseudo Atlas now implements isolated source-order comment extraction: the Python orchestration calls the appropriate syntax-aware adapter (Python AST plus tokenizer, Tree-sitter comment nodes for supported languages). The versioned pseudocode export carries a structural instructions tree and chronological COMMENT events with exact spans, original raw and delimiter-free text, linked to the immutable source version; keep structural instructions separate. The [canonical comment and intent contract](Record-Contract.md#searchable-code-comments) defines source attribution, references, uncertainty, downstream search and blind-evaluator separation. Do not invent a separate cross-language parser or require a database during local extraction. G6 verifies search integration only after G2/G3; no live integration is claimed here.
 
 ## Linguistic fidelity: blind reconstruction
 

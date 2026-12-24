@@ -31,6 +31,7 @@ Reusable prompt: [Quality Check](../Organization/prompts/05-Quality-Check.md). O
 | Generated code and comments | [Definition](../AGENTS.md#generated-code-and-comments) | [Agent / worker unit](#module-agent), [Evidence, QA and pilot](#module-proof) |
 | Searchable comment markers | [Definition](../Knowledge-Builder/Record-Contract.md#searchable-code-comments) | [Agent / worker unit](#module-agent), [Pseudo Atlas / code interpretation](#module-pseudo), [Hybrid RAG / graph / search](#module-retrieval), [Evidence, QA and pilot](#module-proof) |
 | Pseudo Atlas maintenance responsibility | [Definition](Generation-State-and-Handoff.md#reusable-pseudo-atlas-maintenance-knowledge) | [Pseudo Atlas / code interpretation](#module-pseudo), [Decision cycle / CoALA](#module-runtime), [Raven Memory Engine](#module-memory) |
+| Progress and resource guard | [Definition](../Organization/contracts/Control-Plane.md#progress-and-resource-guard) | [Decision cycle / CoALA](#module-runtime), [Budget and tool authority](#module-budget), [Ultimate authority](#module-owner), [Evidence, QA and pilot](#module-proof) |
 
 ## Generation gates
 
@@ -193,6 +194,8 @@ Acceptance (read against actual evidence):
 - [ ] cancel/retry/idempotency and offline host
 - [ ] actual telemetry or explicit unknown, no extra LLM calls for logging
 - [ ] every task/resource snapshot conserves allocation; nested settlement and unknown holds tested; query totals do not double count
+- [ ] distinguish live heartbeat from meaningful progress; stop repeated or stalled work, revoked authority, hard cap and anomalous metered rate; retain lease/reservation until confirmed stop
+- [ ] deliver one targeted incident after durable commit; deduplicate, replay missed alerts after reconnect, never depend on an embedded SDK supporting LIVE SELECT or on AI polling
 
 Contracts and templates: [Organization/Recursive-Company-and-Budget.md](../Organization/Recursive-Company-and-Budget.md), [Organization/contracts/Control-Plane.md](../Organization/contracts/Control-Plane.md), [Organization/contracts/Task-and-Memory.md](../Organization/contracts/Task-and-Memory.md), [Architecture/Capability-Grants.md](Capability-Grants.md), [Architecture/Usage-Telemetry-and-Adaptive-Budget.md](Usage-Telemetry-and-Adaptive-Budget.md), [Organization/contracts/Budget-Ledger.json](../Organization/contracts/Budget-Ledger.json), [Organization/contracts/Module-Status.json](../Organization/contracts/Module-Status.json), [Organization/Owner-Agent-and-Strategic-Board.md](../Organization/Owner-Agent-and-Strategic-Board.md)
 
@@ -230,6 +233,10 @@ Example IDs (expected results in the [fixture catalog](Regression-Fixtures.json)
 - `proof.running_not_verified`
 - `proof.verified_not_running`
 - `proof.dependency_changed`
+- `owner.authority_revoked_or_widened`
+- `runtime.heartbeat_without_progress`
+- `budget.usage_rate_guard`
+- `runtime.notification_replay`
 
 ### Gate g6-integrate
 
@@ -300,7 +307,7 @@ Outputs: Owner goal record and priority
 
 Gate checks: [Discovery & scope](#gate-g0-discovery), [Control Core & budgets](#gate-g5-control)
 
-Relevant definitions: [Authority mandate](../Organization/Owner-Agent-and-Strategic-Board.md#explicit-authority-transfer-and-succession), [Host attachment](Project-Entrypoint-Template.md)
+Relevant definitions: [Authority mandate](../Organization/Owner-Agent-and-Strategic-Board.md#explicit-authority-transfer-and-succession), [Host attachment](Project-Entrypoint-Template.md), [Progress and resource guard](../Organization/contracts/Control-Plane.md#progress-and-resource-guard)
 
 Example IDs: `owner.specify_goal`, `owner.missing_scope`, `owner.host_attachment_preserves_scope`, `owner.scoped_authority_transfer`, `owner.authority_revoked_or_widened`
 
@@ -380,9 +387,9 @@ Outputs: One verified step or stop
 
 Gate checks: [Control Core & budgets](#gate-g5-control), [Integrated Raven](#gate-g6-integrate)
 
-Relevant definitions: [Task DAG](../Organization/contracts/Task-and-Memory.md#task-dag), [Decision cycle](../Organization/CoALA-Integration.md), [Checkpoint / resume](Generation-State-and-Handoff.md#resume-and-regression), [Module status / evidence](../Organization/contracts/Task-and-Memory.md#module-status-and-evidence-projection), [Pseudo Atlas maintenance responsibility](Generation-State-and-Handoff.md#reusable-pseudo-atlas-maintenance-knowledge)
+Relevant definitions: [Task DAG](../Organization/contracts/Task-and-Memory.md#task-dag), [Decision cycle](../Organization/CoALA-Integration.md), [Checkpoint / resume](Generation-State-and-Handoff.md#resume-and-regression), [Module status / evidence](../Organization/contracts/Task-and-Memory.md#module-status-and-evidence-projection), [Pseudo Atlas maintenance responsibility](Generation-State-and-Handoff.md#reusable-pseudo-atlas-maintenance-knowledge), [Progress and resource guard](../Organization/contracts/Control-Plane.md#progress-and-resource-guard)
 
-Example IDs: `runtime.checkpoint_resume`, `runtime.repeat_stop`, `runtime.resume_verified_generation`, `runtime.resume_pseudo_maintenance`
+Example IDs: `runtime.checkpoint_resume`, `runtime.repeat_stop`, `runtime.resume_verified_generation`, `runtime.resume_pseudo_maintenance`, `runtime.heartbeat_without_progress`, `runtime.notification_replay`
 
 Related sources: [Organization/CoALA-Integration.md](../Organization/CoALA-Integration.md), [Organization/Runtime-Reference-Principles.md](../Organization/Runtime-Reference-Principles.md), [Knowledge-Builder/Question-Trees.md](../Knowledge-Builder/Question-Trees.md)
 
@@ -396,9 +403,9 @@ Outputs: Reservation, reconciliation, remainder, stop
 
 Gate checks: [Control Core & budgets](#gate-g5-control)
 
-Relevant definitions: [Budget ledger](../Organization/contracts/Task-and-Memory.md#canonical-budget-record-and-accounting), [Usage telemetry](Usage-Telemetry-and-Adaptive-Budget.md#ledger-linkage-and-deterministic-queries)
+Relevant definitions: [Budget ledger](../Organization/contracts/Task-and-Memory.md#canonical-budget-record-and-accounting), [Usage telemetry](Usage-Telemetry-and-Adaptive-Budget.md#ledger-linkage-and-deterministic-queries), [Progress and resource guard](../Organization/contracts/Control-Plane.md#progress-and-resource-guard)
 
-Example IDs: `budget.conserve`, `budget.deny_overallocation`, `budget.settle_once`, `budget.nested_settlement`, `budget.unknown_hold`, `budget.duplicate_usage_sources`, `budget.query_agent_and_subtree`
+Example IDs: `budget.conserve`, `budget.deny_overallocation`, `budget.settle_once`, `budget.nested_settlement`, `budget.unknown_hold`, `budget.duplicate_usage_sources`, `budget.query_agent_and_subtree`, `budget.usage_rate_guard`
 
 Related sources: [Organization/Recursive-Company-and-Budget.md](../Organization/Recursive-Company-and-Budget.md), [Organization/contracts/Control-Plane.md](../Organization/contracts/Control-Plane.md), [Organization/contracts/Budget-Ledger.json](../Organization/contracts/Budget-Ledger.json), [Architecture/Usage-Telemetry-and-Adaptive-Budget.md](Usage-Telemetry-and-Adaptive-Budget.md), [Architecture/Regression-Fixtures.json](Regression-Fixtures.json)
 
@@ -524,7 +531,7 @@ Outputs: Verified / failed / partial / unknown; lesson and new question
 
 Gate checks: [Canonical records](#gate-g1-shared), [Control Core & budgets](#gate-g5-control), [Integrated Raven](#gate-g6-integrate)
 
-Relevant definitions: [Checkpoint / resume](Generation-State-and-Handoff.md#resume-and-regression), [Module status / evidence](../Organization/contracts/Task-and-Memory.md#module-status-and-evidence-projection), [Source fidelity / blind reconstruction](Regression-Fixtures.md), [Generated code and comments](../AGENTS.md#generated-code-and-comments), [Searchable comment markers](../Knowledge-Builder/Record-Contract.md#searchable-code-comments)
+Relevant definitions: [Checkpoint / resume](Generation-State-and-Handoff.md#resume-and-regression), [Module status / evidence](../Organization/contracts/Task-and-Memory.md#module-status-and-evidence-projection), [Source fidelity / blind reconstruction](Regression-Fixtures.md), [Generated code and comments](../AGENTS.md#generated-code-and-comments), [Searchable comment markers](../Knowledge-Builder/Record-Contract.md#searchable-code-comments), [Progress and resource guard](../Organization/contracts/Control-Plane.md#progress-and-resource-guard)
 
 Example IDs: `proof.matching_revision`, `proof.wrong_revision`, `proof.integrated_source_to_evidence`, `proof.running_not_verified`, `proof.verified_not_running`, `proof.dependency_changed`, `proof.unreviewed_dependency_blocked`
 

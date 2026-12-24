@@ -182,6 +182,17 @@
         "memory"
       ],
       "definition": "Architecture/Generation-State-and-Handoff.md#reusable-pseudo-atlas-maintenance-knowledge"
+    },
+    {
+      "id": "progress-resource-guard",
+      "term": "Progress and resource guard",
+      "modules": [
+        "runtime",
+        "budget",
+        "owner",
+        "proof"
+      ],
+      "definition": "Organization/contracts/Control-Plane.md#progress-and-resource-guard"
     }
   ]
 }

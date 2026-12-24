@@ -1376,6 +1376,76 @@
       "test_method": "Generate isolated persistence/replay test with verified G2 state; after a new session, reopen the same issue and preserve prior attempts, procedure revision, scope and remaining budget. Do not retry unchanged deferred work.",
       "failure_action": "Preserve failing sample and evidence, block dependent gate, correct minimal implementation and rerun relevant regression suite.",
       "positive_feedback": "PASS only if observed result matches all independent expected fields and evidence is present; expected rejection is also positive feedback."
+    },
+    {
+      "id": "runtime.heartbeat_without_progress",
+      "module": "Architecture/Modules/runtime.md",
+      "class": "negative",
+      "input": {
+        "heartbeat_fresh": true,
+        "meaningful_progress_age_seconds": 181,
+        "allowed_no_progress_seconds": 180,
+        "same_candidate_fingerprint": true,
+        "stop_confirmed": false
+      },
+      "expected": {
+        "state": "STOPPING",
+        "reason": "NO_PROGRESS",
+        "new_dispatches": 0,
+        "lease_retained": true,
+        "reservation_retained": true
+      },
+      "evidence_status": "SPEC_ONLY_NOT_EXECUTED",
+      "test_method": "Feed a deterministic synthetic monotonic event series. Contrast live heartbeat with genuinely new verified evidence; verify one scoped cancellation and no duplicate retry or release before confirmed stop.",
+      "failure_action": "Preserve failing sample and evidence, block dependent gate, correct minimal implementation and rerun relevant regression suite.",
+      "positive_feedback": "PASS only if observed result matches all independent expected fields and evidence is present; expected rejection is also positive feedback."
+    },
+    {
+      "id": "budget.usage_rate_guard",
+      "module": "Architecture/Modules/budget.md",
+      "class": "negative",
+      "input": {
+        "unit": "token",
+        "measured_delta": 900,
+        "elapsed_seconds": 10,
+        "configured_rate_guard_per_second": 60,
+        "remaining_reservation": 1000,
+        "usage_known": true,
+        "stop_confirmed": false
+      },
+      "expected": {
+        "new_paid_dispatches": 0,
+        "rate_anomaly": true,
+        "cap_increase": 0,
+        "reservation_retained": true
+      },
+      "evidence_status": "SPEC_ONLY_NOT_EXECUTED",
+      "test_method": "Feed normalized compatible-unit usage events and monotonic clock values, plus an unknown-usage comparison. Check rate anomaly, hard-cap denial, pause of new spend and retained hold until confirmed settlement.",
+      "failure_action": "Preserve failing sample and evidence, block dependent gate, correct minimal implementation and rerun relevant regression suite.",
+      "positive_feedback": "PASS only if observed result matches all independent expected fields and evidence is present; expected rejection is also positive feedback."
+    },
+    {
+      "id": "runtime.notification_replay",
+      "module": "Architecture/Modules/runtime.md",
+      "class": "positive",
+      "input": {
+        "incident_id": "fixture-stalled-1",
+        "outbox_sequence": 10,
+        "consumer_checkpoint": 9,
+        "duplicate_signal": true,
+        "notification_delivery": "DISCONNECTED",
+        "committed": true
+      },
+      "expected": {
+        "recover_incident_from_outbox": true,
+        "accepted_alerts_after_reconnect": 1,
+        "new_ai_calls_for_polling": 0,
+        "unverified_stop_releases": 0
+      },
+      "evidence_status": "SPEC_ONLY_NOT_EXECUTED",
+      "test_method": "Simulate an incident committed to the outbox, a lost notification and repeated delivery; resume from durable cursor. Verify exactly one accepted incident and retained leases/holds until verified stop. With actual selected SDK/host, test local notification and reconnection behavior.",
+      "failure_action": "Preserve failing sample and evidence, block dependent gate, correct minimal implementation and rerun relevant regression suite.",
+      "positive_feedback": "PASS only if observed result matches all independent expected fields and evidence is present; expected rejection is also positive feedback."
     }
   ]
 }

@@ -17,6 +17,7 @@ ATLAS = pathlib.Path(os.environ.get("RAVEN_ATLAS_FIXTURE_ROOT", ROOT / "Referenc
 if (ATLAS / "pseudo_atlas/python_converter.py").is_file():
     sys.path.insert(0, str(ATLAS))
     from pseudo_atlas.python_converter import convert_python
+    from pseudo_atlas.linguistic import project_pseudocode
 else:
     convert_python = None
 
@@ -67,6 +68,19 @@ class AtlasHandoff(unittest.TestCase):
         raw="é = 1; x = é\n".encode();p=self.convert(raw)
         r=file_specimen(p,raw,project="fixture",workspace="local",revision="r1",path=self.path)
         self.assertIn([1,8,1,14],r.to_json()["payload"]["atlas_provenance"]["source_map"].values())
+    def test_comment_projection_can_be_linked_to_canonical_record(self):
+        raw=b'# WHY: keep bound\nvalue=3\n'
+        packet=self.convert(raw)
+        projection=project_pseudocode(packet,raw.decode())
+        record=file_specimen(packet,raw,project="fixture",workspace="local",revision="r1",path=self.path)
+        notes=[e for e in projection["source_order"] if e["kind"]=="COMMENT"]
+        self.assertEqual(len(notes),1)
+        self.assertEqual(notes[0]["text"]," WHY: keep bound")
+        self.assertEqual(notes[0]["source_span"],[1,0,1,17])
+        self.assertEqual(projection["record_version_id"],record.to_json()["payload"]["atlas_provenance"]["version_id"])
+        self.assertEqual(record.to_json()["source"]["content_sha256"],hashlib.sha256(raw).hexdigest())
+        # Test-only provenance match; no database, vector, or production importer.
+
     def test_wrong_hash_and_not_parsed_block(self):
         p=self.convert(self.raw)
         for bad,raw in ((p,self.raw+b"\n"),(dict(p,status="PARSE_ERROR"),self.raw),(dict(p,revision="wrong"),self.raw)):
