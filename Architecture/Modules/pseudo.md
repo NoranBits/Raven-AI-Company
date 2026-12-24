@@ -1,7 +1,7 @@
 # 10 · Pseudo Atlas / pseudocode builder
 [↑ Architecture index](../README.md) · [Root README](../../README.md) · [Docusaurus visual view](../../Documentation/README.md)
 
-**DESIGN ONLY / NOT RUNNING.** The lowest-level knowledge builder, deriving semantics from syntax.
+**ISOLATED CONVERTER TESTED / RAVEN RUNTIME NOT RUNNING.** The lowest-level knowledge builder derives structured linguistic pseudocode from syntax. Python AST and Tree-sitter C++/TypeScript/TSX use an English dictionary with 55 categorized templates; 22 isolated local tests passed. Unknowns remain explicit; deeper semantics require evidence.
 
 ## Responsibility
 Capture a fixed snapshot, then parse each file and symbol (e.g. Tree-sitter or language parser). Block pseudocode preserves order, conditions, branches, loops, early exits, error states, side effects and source spans. It does not generate executable game code.
@@ -28,7 +28,7 @@ Example: read weight; if missing, flag it or use a fallback; follow actual code 
 ## Failure handling
 - Risk: Lost loop or side effect; unresolved dynamic call.
 - Mitigation: Branch-level source checks, separate parser and semantics, UNKNOWN for unproven links.
-- OPEN / missing evidence: Parser adapters, complete source coverage and quality thresholds remain to be measured.
+- OPEN / missing evidence: Complete source coverage, additional adapters, semantic fidelity, rollup and memory integration remain to be measured.
 
 ## Related sources
 - [Knowledge-Builder/Builder-Prompt.md](../../Knowledge-Builder/Builder-Prompt.md)

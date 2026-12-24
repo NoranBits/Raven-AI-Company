@@ -1,6 +1,6 @@
 # Deterministic linguistic converter — JSON intermediate representation
 
-2026-12-24, design direction developed in discussion. **Not a complete working converter or execution permission.** Goal: traverse an authorized project's source in one launch with as few paid LLM calls as possible. Do not rewrite or lose original code; generate a separate mirror. This is not translation into Hungarian: it is a precise language-independent machine-readable behavioral representation.
+2026-12-24, design direction developed in discussion. **Isolated converter tested; full Raven integration is not implemented or authorized for execution.** Goal: traverse an authorized project's source in one launch with as few paid LLM calls as possible. Do not rewrite or lose original code; generate a separate mirror. This is not translation into Hungarian: it is a precise language-independent machine-readable behavioral representation.
 
 ## One source, multiple views
 
@@ -35,4 +35,4 @@
 }
 ```
 
-This example is intentionally compact and not the full versioned record envelope; the real converter attaches full block spans, stable IDs/hashes and status, parser version, visibility and scope. No code change in either repository. The separate Linguistic Pseudocode Builder repo is a proposal only. See [module boundary review](../Architecture/Module-Boundary-Review.md) and [record contract](Record-Contract.md).
+This example is intentionally compact and not the full versioned record envelope; the real converter attaches full block spans, stable IDs/hashes and status, parser version, visibility and scope. The separately pinned [Pseudo Atlas module](../References/Pseudo-Atlas) now implements deterministic Python, C++ and TypeScript/TSX linguistic pseudocode via 55 categorized English templates (22 isolated local tests passed). Version: `407dd47af901dbb2a226cefee936fff7d8965201`. Unknowns remain explicit. Full cross-file semantic resolution, incremental rollup and Memory Engine import are not yet implemented. See [module boundary review](../Architecture/Module-Boundary-Review.md) and [record contract](Record-Contract.md).

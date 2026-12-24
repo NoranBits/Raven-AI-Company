@@ -62,7 +62,7 @@ Owner-approved read-only inventory → small source sample → pseudocode and hi
 ## Pinned source references
 - [Crawl4AI and PMB as Git submodules](References/README.md): pinned source references only. No installation or execution.
 
-- [Pseudo Atlas](References/Pseudo-Atlas) — own private deterministic language converter submodule (first Python adapter, JSON and source map; full Raven integration not yet implemented).
+- [Pseudo Atlas](References/Pseudo-Atlas) — own private deterministic language converter submodule (Python, C++ and TypeScript/TSX; categorized natural-language pseudocode dictionary, JSON and source map; 22 local tests passed; full Raven integration not yet implemented).
 
 ## Licenckapu
 [License tier list (English visual PDF)](Architecture/License-Tier-List.pdf) · [AI review contract](Architecture/License-Tier-and-Gate.md) · [Machine-readable policy](Architecture/License-Policy.json).
