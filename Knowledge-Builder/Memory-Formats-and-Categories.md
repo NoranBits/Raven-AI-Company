@@ -39,6 +39,6 @@ A local unit sees permitted tasks, instructions and source/knowledge records tie
 ## Conversation decisions captured
 Owner (translated): organize the entire system into smaller shared workshop canonical memories — organize task state/result/evidence under one canonical shared authority; local scopes are filtered views.
 Owner (translated): decide how everything should be used — classify records and define mode/format/retrieval rules.
-Owner: "PMB AI" — memory candidate identified. "Legyen az MD" — choose Markdown for human-readable knowledge; asked to compare places for HTML and JSON.
+Owner (translated): PMB AI was identified as a memory candidate. Choose Markdown for human-readable knowledge; compare appropriate uses of HTML and JSON.
 Owner (translated): determine when HTML, Markdown and JSON are appropriate — matrix above. Further method/link to be provided later; do not invent it or install anything.
 Owner (translated): everything is saved; no extra work needed — save agreed design context only, no more execution. Maintain continuity from the handoff and this document.
