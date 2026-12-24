@@ -55,13 +55,24 @@ def main():
     pins={}
     try:
         config=configparser.ConfigParser();config.read(ROOT/'.gitmodules',encoding='utf-8')
+        reference_text=(ROOT/'References/README.md').read_text(encoding='utf-8')
         for section in config.sections():
             subpath=config.get(section,"path")
             upstream=config.get(section,"url").removesuffix(".git")
-            row=subprocess.check_output(["git","-C",str(ROOT),"ls-tree","HEAD","--",subpath],stderr=subprocess.DEVNULL).decode().split()
-            if row and row[0]=="160000" and upstream.startswith("https://github.com/"):
+            if not upstream.startswith("https://github.com/"):continue
+            try:
+                row=subprocess.check_output(["git","-C",str(ROOT),"ls-tree","HEAD","--",subpath],stderr=subprocess.DEVNULL).decode().split()
+            except (OSError,subprocess.CalledProcessError):
+                row=[]
+            if row and row[0]=="160000":
                 pins[subpath]=(upstream,row[2])
-    except (OSError,subprocess.CalledProcessError,configparser.Error):
+            else:
+                # A source export has no .git. Recover only an unambiguous exact
+                # pin from its existing versioned reference document; never
+                # create a second maintained pin list or a floating main link.
+                matches=set(re.findall(re.escape(upstream)+r"/(?:commit|blob|tree)/([0-9a-f]{40})(?:[/#)\s]|$)",reference_text))
+                if len(matches)==1:pins[subpath]=(upstream,next(iter(matches)))
+    except (OSError,configparser.Error):
         pass
     lookup=set(paths)
     def link(p): return '/generated/'+p if p.endswith(('.pdf','.svg')) else route(p)
@@ -84,7 +95,8 @@ def main():
                     tail=rel[len(sub):].lstrip('/')
                     dest=repo+('/blob/'+sha+'/'+tail if tail else '/tree/'+sha)
                 elif rel.startswith('References/') and rel!='References/README.md':
-                    dest=route('References/README.md')
+                    # No exact pin available in an exported source snapshot.
+                    dest=route('References/README.md');anchor=''
                 else:
                     dest='https://github.com/NoranBits/Raven-AI-Company/blob/main/'+rel
             return ']('+dest+anchor+')'
