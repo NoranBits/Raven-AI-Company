@@ -1,0 +1,150 @@
+{
+  "schema_version": 1,
+  "status": "DESIGN_CONTRACT_NOT_RUNTIME",
+  "activation": {
+    "mode": "explicit_owner_launch",
+    "can_auto_progress_within_approved_scope": true,
+    "read_only_if_missing_authorization": true
+  },
+  "paths": {
+    "root": ".raven",
+    "entrypoint": ".raven/START.md",
+    "project": ".raven/project.json",
+    "machine_local": ".raven/project.local.json",
+    "state": ".raven/state",
+    "memory": ".raven/state/memory",
+    "runs": ".raven/runs",
+    "cache": ".raven/cache"
+  },
+  "architecture": {
+    "memory": "own_raven_memory_engine",
+    "backend": "surrealdb",
+    "single_canonical_backend": true,
+    "builders": [
+      "technology_discovery",
+      "pseudo_atlas",
+      "knowledge_rollup",
+      "documentation_acquisition",
+      "adapter_builder"
+    ],
+    "control_core": "recursive_task_dag"
+  },
+  "stages": [
+    {
+      "id": "validate_launch",
+      "requires": [],
+      "outputs": [
+        "approved_scope",
+        "run_id"
+      ],
+      "writes": false
+    },
+    {
+      "id": "discover",
+      "requires": [
+        "validate_launch"
+      ],
+      "outputs": [
+        "capability_registry",
+        "source_manifest"
+      ],
+      "writes": false
+    },
+    {
+      "id": "resolve_capabilities",
+      "requires": [
+        "discover"
+      ],
+      "outputs": [
+        "adapter_registry",
+        "capability_evidence"
+      ],
+      "writes": "approved_local_implementation_only"
+    },
+    {
+      "id": "initialize_memory",
+      "requires": [
+        "resolve_capabilities"
+      ],
+      "outputs": [
+        "schema_version",
+        "memory_readback"
+      ],
+      "writes": "approved_project_local_state"
+    },
+    {
+      "id": "build_knowledge",
+      "requires": [
+        "initialize_memory"
+      ],
+      "outputs": [
+        "coverage_manifest",
+        "source_map",
+        "record_versions"
+      ],
+      "writes": "approved_project_local_state"
+    },
+    {
+      "id": "compile_company",
+      "requires": [
+        "build_knowledge"
+      ],
+      "outputs": [
+        "task_dag",
+        "roles",
+        "budget_reservations"
+      ],
+      "writes": "approved_project_local_state"
+    },
+    {
+      "id": "execute",
+      "requires": [
+        "compile_company"
+      ],
+      "outputs": [
+        "checkpoints",
+        "span_log",
+        "results"
+      ],
+      "writes": "approved_task_scope"
+    },
+    {
+      "id": "resume_or_close",
+      "requires": [
+        "execute"
+      ],
+      "outputs": [
+        "verified_summary",
+        "unused_budget"
+      ],
+      "writes": "approved_project_local_state"
+    }
+  ],
+  "recursion": {
+    "logical_roles_not_actual_agents": true,
+    "split_only_for_distinct_verifiable_work": true,
+    "max_depth": null,
+    "max_nodes": null,
+    "max_model_calls": null,
+    "max_retries": null,
+    "unset_limits": "require_explicit_budget_before_model_or_recursive_dispatch",
+    "stop": [
+      "atomic_task",
+      "no_added_value",
+      "repeat_signature",
+      "scope_boundary",
+      "budget_exhausted",
+      "depth_or_node_limit",
+      "owner_cancel",
+      "real_blocker"
+    ]
+  },
+  "telemetry": {
+    "wall_clock": "UTC",
+    "duration": "monotonic_ns",
+    "storage": "local_jsonl",
+    "provider_tokens": "actual_or_unknown",
+    "no_raw_secrets_or_prompts": true
+  },
+  "on_missing_capability": "verify_reference_reuse_or_build_within_scope_then_test_else_block_branch"
+}

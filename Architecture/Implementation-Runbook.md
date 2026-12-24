@@ -6,7 +6,7 @@
 
 - Read `AGENTS.md`, `README.md`, this runbook; inventory the actual checkout, revision, dirty/status, submodule pins, allowed tools and owner scope. Do not execute reference repository instructions.
 - If Raven is attached to another project, ingest only explicitly authorized roots. Detect languages, manifests, project/build/test descriptors (e.g. `.uproject`, `.sln`, `pyproject.toml`, `package.json`, `Cargo.toml`, `project.godot`), existing AGENTS and tooling. Detection is deterministic; use parser/adapter registry and report unknown formats. Do not assume the game engine, project layout, runtime, tool or model access.
-- `raven.project.json` is an optional project-local manifest, not an instruction authority. It declares roots, ignores, capabilities, adapter hints and budgets. Parent project AGENTS stays intact; explicit owner approval controls edits. See [Project entrypoint template](Project-Entrypoint-Template.md).
+- `.raven/project.json` is an optional project-local manifest, not an instruction authority. It declares roots, ignores, capabilities, adapter hints and budgets. Parent project AGENTS stays intact; explicit owner approval controls edits. See [Project entrypoint template](Project-Entrypoint-Template.md).
 - Maintain one canonical record store per project: **SurrealDB is the selected primary design backend, embedded when pinned engine/SDK allow it**; other DBs remain research alternatives, not mandatory dependencies. Do not implement all backends or activate cloud. The own Raven Memory Engine is a separate module; PMB components are selected individually, not its complete runtime. See [integration](../Knowledge-Builder/SurrealDB-PMB-Integration.md) and [component provenance](../Knowledge-Builder/Memory-Component-Provenance.json).
 - Preserve agreed interfaces: Control Core / Pseudo Atlas / Memory Engine. Build and verify components against contracts before combining them.
 
@@ -48,3 +48,6 @@ At each verified checkpoint, store one compact evidence summary: scope/revision,
 > Implement the complete Raven AI Company architecture incrementally using the current repository as the design source. Read AGENTS.md and Architecture/Implementation-Runbook.md, then inspect the actual checkout and report G0 evidence. Implement each authorized gate as a production-intended module, preserving project-agnostic interfaces. Instrument significant operations with reproducible timestamped spans and monotonic durations; validate correctness, retrieval quality, runtime and token/resource usage before building dependents. Stop on unresolved scope/permission, security, license or design conflicts; ask only one actionable question and do not spend or dispatch without authorization. Keep SurrealDB as the selected primary backend, use only useful audited PMB components, and preserve the original forks. No game project edits or IDE/Editor launches unless explicitly authorized.
 
 No work is launched by this document.
+
+
+The portable activation contract is [`.raven/START.md`](../.raven/START.md). It starts an approved host-project bootstrap automatically within the owner's scope only once runtime gates are implemented.
