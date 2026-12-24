@@ -1,0 +1,20 @@
+# PMB vector backend: what can actually be replaced?
+2026-12-24. Read-only inspection of upstream PMB main tree 0254fa12b6c0918649743cebd7d1e629bcdf86f9. No modification, installation or test. User wants optional PostgreSQL/pgvector and other vector backends without duplicate stores.
+
+## Evidence
+- [workspace.py](https://github.com/oleksiijko/pmb/blob/main/src/pmb/core/workspace.py#L79-L83): canonical events.sqlite and vectors.lance paths.
+- [engine/base.py](https://github.com/oleksiijko/pmb/blob/main/src/pmb/core/engine/base.py#L98-L129): EventStore receives SQLite path, HybridSearch receives vector path and embedding backend/model, GraphStore receives same SQLite path.
+- [search.py](https://github.com/oleksiijko/pmb/blob/main/src/pmb/core/search.py#L344-L446): HybridSearch owns LanceDB lazy connection and open/create table. Configurable embedding backend is distinct from vector database backend.
+- [search.py add/remove/reindex](https://github.com/oleksiijko/pmb/blob/main/src/pmb/core/search.py#L560-L652): direct Lance table add, batch, delete, drop/rebuild; [BM25 reload](https://github.com/oleksiijko/pmb/blob/main/src/pmb/core/search.py#L734-L765) reads Lance table; [search](https://github.com/oleksiijko/pmb/blob/main/src/pmb/core/search.py#L849-L912) direct vector query. No supported pgvector switch identified in inspected files.
+- [embed.py](https://github.com/oleksiijko/pmb/blob/main/src/pmb/core/engine/embed.py#L148-L154) preload opens Lance table. [config.py](https://github.com/oleksiijko/pmb/blob/main/src/pmb/config.py#L1245-L1266) selects embedding model/backend; it does not establish a PostgreSQL storage option.
+- [pgvector](https://github.com/pgvector/pgvector) PostgreSQL extension provides vector similarity queries and approximate index options (HNSW/IVFFlat). This is only a technology candidate; no automatic compatibility.
+
+## Choices
+A. Keep upstream PMB as-is; first verify its actual MCP read/write/recall, IDs, scoping, import, persistence and memory costs. Best initial reversible path.
+B. Swap only vector backend through a future PMB-compatible abstraction or separate Raven adapter. Keep SQLite as canonical truth. A vector adapter must expose version-aware upsert/batch/delete/search/count/rebuild, model ID/dimension, index health/readback, scope/filter contract and checkpoint. Refactor direct Lance dependencies and BM25 rebuild behavior, warm-up, refresh, health, backup and tests. PG vector index must preserve stable record IDs and vector model compatibility; verify recall/correctness vs existing Lance. Not a current config toggle or file replacement.
+C. Adopt PostgreSQL + pgvector as canonical record store and vector index for distributed use, if proven needed. This is a broader port/reimplementation: event, graph, queue, transactions, SQLite SQL, schema/migrations, snapshots, access control, locks, sync and telemetry. A PostgreSQL-capable Raven adapter may be cleaner than forking PMB internals. Do not copy SQLite and Postgres as competing sources of truth.
+D. For tiny local test, evaluate sqlite-vec as an optional embedded SQLite vector extension; still needs an adapter and evidence on latency, recall, CPU/RAM and data migration.
+
+## Rules and migration
+Keep original canonical record IDs/project/revision/hash/provenance; vectors are derived. Export canonical data/manifest, snapshot, validate schema, create isolated target index, rebuild embeddings of same model/version or explicitly re-embed entire affected index, compare exact ground truth and hybrid query set, measure latency/read and write throughput, peak RAM/disk, maintenance, freshness and costs. Test deletion/update, partial import/resume, index failure and rollback. Only switch after user-approved pilot and revalidation; never use concurrent separate authoritative stores. No credentials or private game source sent to public service. 
+See [adapter builder](../Architecture/Modules/adapter.md), [vector index](../Architecture/Modules/vector.md), [alternative comparison](../Architecture/Research-Alternatives.md).
