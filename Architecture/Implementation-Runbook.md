@@ -20,12 +20,16 @@
 | G1 | Shared canonical record schema and deterministic IDs, source map/revisions, project manifest, agent/tool permission inputs and typed errors. | Unit tests: idempotency, exact identity, scopes, stale rejection, opposite meanings remain distinct. |
 | G2 | Own Memory Engine + chosen SurrealDB adapter, persistent record/edge/outbox, atomic expected-version writes; use local authorized SDK/engine and fixture data. | Integration tests: write/read, close/reopen, relation traversal, transaction abort, concurrency and recovery; version/license verified. |
 | G3 | Embedding provider, exact/lexical/vector/graph retrieval, deterministic RRF, ranked IDs + evidence, context projection. | Controlled expected-result dataset; warm/cold timing, recall/precision, missing edges, token budget, stale/scope exclusions. |
-| G4 | Pseudo Atlas parser registry and incremental builder, source dependency graph/rollups, Crawl4AI/documentation adapters as authorized. | Change one file, rebuild only affected records; source map round-trip; no duplicate identity or unnecessary LLM calls. |
+| G4 | Pseudo Atlas parser registry and incremental builder, source dependency graph/rollups, Crawl4AI/documentation adapters as authorized. | Change one file, rebuild only affected records; source map round-trip; language-onboarding blind reconstruction evidence for claimed supported constructs (see below); no duplicate identity or unnecessary LLM calls. |
 | G5 | Control Core: task tree, bounded budget ledger, role/lease/queue, deterministic tool dispatch contract, event feedback, CEO escalation. | Queue and budget invariant tests; conflict, crash/retry, authorization denial, unspent budget return. |
 | G6 | End-to-end walk-through from project discovery → task → retrieval → controlled write → evidence → owner report; local visualization. | One complete reproducible run with version pins, measurement profile, artifact hashes, failures and explicit limitations. |
 | G7 | Add approved project integration (e.g. cleaned CreatRPGPT): read-only discovery first, propose adapter/configuration, test independently, obtain owner acceptance. | No surprise target repo changes, no game/Editor/build activity unless expressly authorized. |
 
 Gates are dependency checks, not a rigid waterfall. If evidence disproves a design, stop the dependent path, retain the evidence, propose smallest reversible correction; change only affected contracts and rerun their dependent tests. No huge one-shot code generation. Human decision when architecture, scope, cost, data or acceptance changes. If a question has an answer in the project/read-only sources, find it before asking.
+
+### G4 language onboarding and fidelity gate
+
+Use the pinned [Pseudo Atlas language onboarding and blind reconstruction contract](../References/Pseudo-Atlas/docs/LANGUAGE-ONBOARDING-AND-BLIND-VALIDATION.md). Reuse existing dictionary templates, add missing versioned rules with evidence, and validate held-out fixtures. Reconstruct code from only linguistic pseudocode in an isolated AI context, then compare compiled/runtime behavior against the original in an independent authorized evaluator. Distinguish tested equivalence from universal proof; no blind claim without isolation, no automatic model spend. Revise failed rules based on diagnosis, rerun regressions and stop on budget or owner decision. Update the Raven submodule pin and related contracts after approved changes. Current blind benchmark: not run.
 
 ## 3. Continuous deterministic instrumentation (debugger-like, not extra AI)
 
