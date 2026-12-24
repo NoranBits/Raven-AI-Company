@@ -1,5 +1,28 @@
 # Raven AI Company
 
+**Interaktív, rekurzív AI-rendszerterv — a céltól a bizonyított eredményig.**  
+Privát, projektfüggetlen design repó. Raven az első lehetséges felhasználás. Nincs telepített vagy futó architektúra.
+
+[![Raven AI Company – top-down térkép](Architecture/Raven-Map.svg)](Architecture/README.md)
+
+### 🧭 Vizuális és AI-nézet
+- **[Kattintható HTML térkép](Architecture/Raven-AI-Company-Architecture.html)** · letöltve böngészőben nyitható meg (a GitHub fájlnézete nem futtatja a HTML-t).
+- **[AI-nak szóló architektúra index (MD)](Architecture/README.md)** · 17 modul, 33 kapcsolat, bejövő/kimenő hivatkozások, példa, kérdésgráf, kockázat és hiány.
+- **[Builder működési szerződés](Architecture/Builder-Operating-Contract.md)** · a szervezeti és tudásépítő létrák, adapter, RAG, import és validáció.
+- **[Kanonikus tervezési összefoglaló](DESIGN-HANDOFF.md)** · teljes előzmény, elfogadott elvek, nyitott kérdések.
+
+### Lépj be egy részegységbe
+| Szervezet | Kontroll | Builder | Tudás |
+|---|---|---|---|
+| [Tulajdonos](Architecture/Modules/owner.md) | [CoALA / ciklus](Architecture/Modules/runtime.md) | [Szervezeti builder](Architecture/Modules/structure.md) | [PMB / memória](Architecture/Modules/memory.md) |
+| [Boardok](Architecture/Modules/boards.md) | [Keret és tool-jog](Architecture/Modules/budget.md) | [Pszeudokód](Architecture/Modules/pseudo.md) | [Hibrid RAG](Architecture/Modules/retrieval.md) |
+| [CEO](Architecture/Modules/ceo.md) | [Futtató gépek](Architecture/Modules/devices.md) | [Mappaösszegzés](Architecture/Modules/rollup.md) | [Vektorindex](Architecture/Modules/vector.md) |
+| [Workshop](Architecture/Modules/workshop.md) | [Bizonyíték és QA](Architecture/Modules/proof.md) | [Dokumentáció, crawler](Architecture/Modules/acquire.md) | [Kategóriák, formátumok](Knowledge-Builder/Memory-Formats-and-Categories.md) |
+| [Agent / worker](Architecture/Modules/agent.md) | [Kérdésfák](Knowledge-Builder/Question-Trees.md) | [Adapter builder](Architecture/Modules/adapter.md) | [Memória-forkok](Knowledge-Builder/Memory-Fork-Comparison.md) |
+
+> Owner-approved design, not operational authorization. The HTML/MD describe the system, and do not dispatch agents, run models, change other repositories or install anything. All example flows are hypothetical, not tested Raven behavior. ElizaOS and RSS are deferred extras, not dependencies.
+
+## Korábbi részletes tervek és PDF-ek
 Private design repository for a project-agnostic, recursive AI organization and hierarchical semantic knowledge builder. Raven is the first proposed application, not a dependency.
 
 ## Start here
@@ -22,5 +45,7 @@ Owner-approved read-only inventory → small source sample → pseudocode and hi
 
 ## Current design handoff (read first for continuation)
 - [Consolidated design handoff](DESIGN-HANDOFF.md) — owner decisions, recursive topology, multi-device collaboration, builder, candidate skills, safeguards, pilot and open questions.
-- [Owner Agent as strategic board member](Organization/Owner-Agent-and-Strategic-Board.md) — latest confirmed concept; exact superior board topology remains open.
+- [Owner Agent as strategic board member](Organization/Owner-Agent-and-Strategic-Board.md) — owner agent in strategic board; recursive composition and inherited budget are further clarified in [Recursive Company and Budget](Organization/Recursive-Company-and-Budget.md).
 - [Hybrid acquisition and RAG](Knowledge-Builder/Acquisition-and-RAG.md) · [Builder experiment](Knowledge-Builder/Builder-Experiment.md) · [hybrid visual](Knowledge-Builder/01-Hibrid-memoria-es-RAG.pdf) · [crawler-builder visual](Knowledge-Builder/02-Crawler-es-Builder-integracio.pdf).
+
+- [CoALA integration](Organization/CoALA-Integration.md) · [Runtime reference principles (Eliza deferred)](Organization/Runtime-Reference-Principles.md) · [Memory fork comparison](Knowledge-Builder/Memory-Fork-Comparison.md) · [Memory format matrix](Knowledge-Builder/Memory-Formats-and-Categories.md).
