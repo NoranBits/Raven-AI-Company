@@ -18,7 +18,8 @@
         "scope": "SEPARATELY_APPROVED_HOST_PROJECT"
       }
     },
-    "generation_contract": "Architecture/Full-System-Generation.md"
+    "generation_contract": "Architecture/Full-System-Generation.md",
+    "clarification_contract": "Knowledge-Builder/Question-Trees.md#launch-clarification-shared-owner-questions"
   },
   "paths": {
     "root": ".raven",

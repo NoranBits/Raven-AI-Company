@@ -2,6 +2,17 @@
 
 Question trees are structured, finite inquiry plans with evidence and stop conditions. They are not unlimited conversational prompts or hidden model reasoning. There are two complementary trees.
 
+## Launch clarification (shared owner questions)
+
+Use this compact entry check before either launch mode. Read the actual repository identity, roots, branch/revision, dirty state, existing manifest, accepted owner decisions and host capabilities first. Reuse verified answers; ask the actual owner only for unresolved facts or authority.
+
+1. **Mode and target:** BUILD_RAVEN (this Raven checkout only), ACTIVATE_HOST (a separately approved target project), or discovery-only if identity, scope or permission is missing. Confirm the specific repository/root if ambiguous; never infer permission from its presence or a fork/submodule relationship.
+2. **Goal and acceptance:** What result is wanted, and what observable evidence will count as done?
+3. **Scope and authority:** Which roots, read/write/tool/network operations and consequential decisions are approved? External project activation or installation is a separate approval; unknown permission blocks affected actions.
+4. **Budget and stop conditions:** What spending, model-call/time, recursion and retry limits apply? Missing limits block paid/recursive dispatch; retain an approved read-only path where available.
+
+When a material decision remains, offer concise selectable alternatives (normally two to four, including a recommendation, impact, and cost if relevant), plus free text. Record the confirmed answer with scope, revision, provenance and approval reference in the existing question/decision record; do not ask again unless evidence or authority changes. Resolve safe technical evidence questions independently. This is a shared entry check, not a new mode, agent, or separate database.
+
 ## A. Builder understanding tree (bottom-up coverage)
 
 Start with the project purpose; recursively inspect only eligible children.
