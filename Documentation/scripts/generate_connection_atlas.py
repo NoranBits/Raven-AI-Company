@@ -30,7 +30,7 @@ def load_git(root):
     docs={}
     for mode,kind,sha,path in rows:
         if kind!="blob" or path.startswith(("Archive/","Documentation/Visual/","Documentation/src/data/")) or path.endswith((".hu.json","package-lock.json")):continue
-        if path.endswith((".md",".json")) or path in ("LICENSE","NOTICE"):
+        if path.endswith((".md",".json")) or path in ("LICENSE","NOTICE","THIRD_PARTY_NOTICES.txt"):
             docs[path]=read(path)
     return {"revision":revision,"docs":docs,"graph":graph,"plan":json.loads(read(".raven/generation-plan.json")),"sourcePaths":[x[3] for x in rows],"pins":[{"path":path,"sha":sha,"repo":repos.get(path,"")} for mode,kind,sha,path in rows if mode=="160000"]}
 def render(d,p):
@@ -53,7 +53,7 @@ def render(d,p):
     for a,b,l,detail in edges:
      g.append(f'{a} -> {b} [label={q(wrap(l,24))}, tooltip={q(detail)}, color={q(colors[next(n[3] for n in nodes if n[0]==a)])}, fontcolor="#b7c3d6"];')
     g.append('}')
-    (p/'modules.dot').write_text('\n'.join(g))
+    (p/'modules.dot').write_text('\n'.join(g),encoding='utf-8')
     gatecolors={'DESIGN':'#f9b561','PARTIAL_TESTED':'#5bcfc3','NOT_INSTALLED':'#8893aa'}
     g=['digraph Gates {',base,'rankdir=LR; labelloc=t; label="GENERATION GATES  /  DEPENDENCY ORDER"; fontsize=23;']
     titles=['Discovery & scope','Canonical records','Memory Engine','Hybrid retrieval','Pseudo Atlas & knowledge','Control Core & budgets','Integrated Raven','Host attachment']
@@ -61,7 +61,7 @@ def render(d,p):
      g.append(f'{n["id"]} [label={q("G"+str(i)+"  "+titles[i]+"\n"+n["state"].replace("_"," ")+"\n"+str(len(n["contracts"]))+" linked contracts")}, color={q(gatecolors[n["state"]])}, URL={q("#gate="+n["id"])}];')
      for parent in n['depends_on']:g.append(f'{parent} -> {n["id"]};')
     g.append('}')
-    (p/'gates.dot').write_text('\n'.join(g))
+    (p/'gates.dot').write_text('\n'.join(g),encoding='utf-8')
     for name in ['modules','gates']:
      subprocess.run(['dot','-Tsvg',str(p/(name+'.dot')),'-o',str(p/(name+'.svg'))],check=True)
     

@@ -1,0 +1,21 @@
+THIRD-PARTY NOTICES
+
+Reference-only components (original license files remain authoritative):
+
+PMB — Apache-2.0
+https://github.com/NoranBits/pmb/blob/0254fa12b6c0918649743cebd7d1e629bcdf86f9/LICENSE
+
+Crawl4AI — Apache-2.0
+https://github.com/NoranBits/crawl4ai/blob/7fc14a5a715636cebb0cb1620be55b292f3db910/LICENSE
+
+SurrealDB — BUSL-1.1 + Additional Use Grant
+https://github.com/NoranBits/surrealdb/blob/1b73f91bc12f462ba6eb9cd792d3e8f3336fb619/LICENSE
+
+Separate first-party module:
+
+Pseudo Atlas — BUSL-1.1
+https://github.com/NoranBits/Pseudo-Atlas/blob/9ce784495f46ccaf30e4ef7d078918a3bb7b6652/LICENSE
+Parser notices:
+https://github.com/NoranBits/Pseudo-Atlas/blob/9ce784495f46ccaf30e4ef7d078918a3bb7b6652/THIRD_PARTY_NOTICES.txt
+
+Redistributed components require their original notices and an artifact-specific inventory.

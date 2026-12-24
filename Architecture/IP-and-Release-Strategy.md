@@ -18,7 +18,7 @@ These are product differentiators, not verified claims of legal novelty or exclu
 
 **BUSL-1.1 for each separately owned module.** The current Raven and Pseudo Atlas editions use distinct non-competing production-use grants and change to Apache-2.0 on 2030-12-24 or the applicable earlier fourth anniversary of first publicly available distribution. Each future version must specify its own immutable Change Date. Use the [version-specific release preparation and automatic transition workflow](../LICENSES/README.md). Non-production use and redistribution are governed by the unmodified BSL terms; competing production use requires a distinct commercial license. Earlier valid license grants remain effective. No release or patent filing is authorized.
 
-[MariaDB BSL 1.1](https://mariadb.com/bsl11/) · [Raven LICENSE](../LICENSE) · [Pseudo Atlas LICENSE](https://github.com/NoranBits/Pseudo-Atlas/blob/a89e0d29e6c6fb41c3da4f96e0f43b6079c0256a/LICENSE).
+[MariaDB BSL 1.1](https://mariadb.com/bsl11/) · [Raven LICENSE](../LICENSE) · [Pseudo Atlas LICENSE](https://github.com/NoranBits/Pseudo-Atlas/blob/9ce784495f46ccaf30e4ef7d078918a3bb7b6652/LICENSE).
 
 ## Component boundaries and disclosure
 
@@ -31,7 +31,7 @@ These are product differentiators, not verified claims of legal novelty or exclu
 | Parser grammars, fonts, media, code examples and transitive dependencies | File/package-level license, provenance and release obligations; unknowns block redistribution. |
 | Raven AI Company, Pseudo Atlas names/logos | Brand separate from software license. Check availability and similar software/service marks through [EUIPO/TMview](https://www.euipo.europa.eu/en/trade-marks/before-applying/availability); no claim of registration or clearance. Obtain owner's choice before any trademark application. |
 
-Raven's own license must not terminate rights that downstream users already have under an independent third-party license. Maintain `LICENSE`, `THIRD_PARTY_NOTICES.md`, `LICENSES/`, copyright/notice identifiers by material scope, exact pins, modification history and an artifact-specific SPDX/CycloneDX inventory. The current [provenance registry](../Knowledge-Builder/Memory-Component-Provenance.json) is a reference inventory, not a release SBOM. Review actual linkage and redistribution, including the native embedded engine ([SurrealDB SDK installation](https://surrealdb.com/docs/reference/python/installation), [BSL compatibility FAQ](https://mariadb.com/bsl-faq-adopting/)). No automatic compatibility claim.
+Raven's own license must not terminate rights that downstream users already have under an independent third-party license. Maintain `LICENSE`, `THIRD_PARTY_NOTICES.txt`, `LICENSES/`, copyright/notice identifiers by material scope, exact pins, modification history and an artifact-specific SPDX/CycloneDX inventory. The current [provenance registry](../Knowledge-Builder/Memory-Component-Provenance.json) is a reference inventory, not a release SBOM. Review actual linkage and redistribution, including the native embedded engine ([SurrealDB SDK installation](https://surrealdb.com/docs/reference/python/installation), [BSL compatibility FAQ](https://mariadb.com/bsl-faq-adopting/)). No automatic compatibility claim.
 
 ## Safe release sequence
 

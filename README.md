@@ -63,7 +63,7 @@ Owner-approved read-only inventory → small source sample → pseudocode and hi
 ## Pinned source references
 - [Pinned components and source references](References/README.md): pinned source references only (Crawl4AI v0.9.6). No installation or execution.
 
-- [Pseudo Atlas](References/Pseudo-Atlas) — own private deterministic language converter submodule (Python, C++ and TypeScript/TSX; shared and per-language natural-language pseudocode dictionaries, bounded onboarding controller, JSON and source map; 28 local tests passed; full Raven integration not yet implemented).
+- [Pseudo Atlas](References/Pseudo-Atlas) — own private deterministic language converter submodule (Python, C++ and TypeScript/TSX; shared and per-language natural-language pseudocode dictionaries, bounded onboarding controller, JSON and source map; 34 local tests passed; full Raven integration not yet implemented).
 
 
 ## Usage and adaptive budget
@@ -77,4 +77,4 @@ Owner-approved read-only inventory → small source sample → pseudocode and hi
 
 Raven AI Company: [Business Source License 1.1](LICENSE). Pseudo Atlas: [Business Source License 1.1](https://github.com/NoranBits/Pseudo-Atlas/blob/main/LICENSE). Separate [Apache-2.0 change licenses](LICENSING.md).
 
-[NOTICE](NOTICE) · [Third-party notices](THIRD_PARTY_NOTICES.md) · [Licensing scope](LICENSING.md) · [License policy](Architecture/License-Tier-and-Gate.md) · [License tier list](Architecture/License-Tier-List.pdf)
+[NOTICE](NOTICE) · [Third-party notices](THIRD_PARTY_NOTICES.txt) · [Licensing scope](LICENSING.md) · [License policy](Architecture/License-Tier-and-Gate.md) · [License tier list](Architecture/License-Tier-List.pdf)
