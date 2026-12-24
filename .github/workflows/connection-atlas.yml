@@ -1,64 +1,30 @@
-name: Refresh visual Connection Atlas
+name: Validate Raven documentation
 on:
+  pull_request:
+    branches: [main]
   push:
     branches: [main]
-    paths:
-      - 'Architecture/**'
-      - 'Organization/**'
-      - 'Knowledge-Builder/**'
-      - 'References/**'
-      - 'README.md'
-      - 'AGENTS.md'
-      - 'START.md'
-      - 'CONTINUE.md'
-      - 'LICENSE'
-      - 'NOTICE'
-      - 'THIRD_PARTY_NOTICES'
-      - 'LICENSES/RELEASES.json'
-      - '.raven/**'
-      - 'Documentation/src/data/architecture-map*.json'
-      - 'Documentation/scripts/generate_connection_atlas.py'
-      - 'Documentation/scripts/generate_module_views.py'
-      - 'Documentation/src/data/architecture-visual-extras.json'
-      - 'Documentation/src/data/architecture-translations.hu.json'
-      - 'Documentation/scripts/connection_atlas.template.html'
   workflow_dispatch:
 permissions:
-  contents: write
+  contents: read
 concurrency:
-  group: visual-atlas-main
+  group: raven-docs-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   visual:
-    # Only public GitHub-hosted runners: no automatic private Actions-minute spend.
-    if: ${{ toJSON(github.event.repository.private) == 'false' && github.ref_name == github.event.repository.default_branch }}
+    # Only public runners; avoid automatic private Actions-minute spending.
+    if: ${{ github.event.repository.private == false }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73cf27597364c9af683
         with:
           submodules: false
-      - name: Graphviz visual build dependency
+          persist-credentials: false
+      - name: Validate committed canonical views
         run: |
-          if ! command -v dot >/dev/null; then
-            sudo apt-get update -qq
-            sudo apt-get install -y --no-install-recommends graphviz
-          fi
-      - name: Regenerate and validate Markdown and visual projections
-        run: |
-          python3 Documentation/scripts/generate_module_views.py
           python3 Documentation/scripts/generate_module_views.py --check --links
-          python3 Documentation/scripts/test_module_views.py
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add Architecture/README.md Architecture/Modules/*.md Documentation/src/data/architecture-map.json Documentation/src/data/architecture-map.hu.json
-          if ! git diff --cached --quiet; then git commit -m "Refresh derived module views"; fi
-      - name: Regenerate from committed canonical sources
-        run: python3 Documentation/scripts/generate_connection_atlas.py
-      - name: Commit only generated visual files
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add Documentation/Visual/README.md Documentation/Visual/Raven-Connection-Atlas.html Documentation/Visual/Raven-Company-Connections.svg Documentation/Visual/Raven-Generation-Gates.svg
-          if ! git diff --cached --quiet; then git commit -m "Refresh generated Connection Atlas"; fi
-          git push origin HEAD:main
+          python3 Documentation/scripts/generate_progress_matrix.py --check
+          python3 -m unittest discover -s Documentation/scripts -p 'test*.py'
+      - name: Validate license transition logic
+        run: python3 -m unittest discover -s LICENSES -p 'test_transition.py'

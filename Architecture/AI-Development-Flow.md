@@ -1,6 +1,6 @@
 # Raven AI Company: development and attachment flows
 
-Design and implement Raven itself first using an authorized coding AI (for example Claude Opus 5.6, not a mandatory provider). A host project later receives the complete pinned package under `.raven/` and supplies its own technology, goal, memory and local state.
+Design and implement Raven itself first using any authorized capable coding agent. A host project later receives the complete pinned package under `.raven/` and supplies its own technology, goal, memory and local state.
 
 ## Phase A — Build Raven itself
 
@@ -41,6 +41,16 @@ flowchart TD
  K -->|continue| I
  K -->|stop| L[Evidence, checkpoint, owner handoff]
 ```
+
+## Versioned Git delivery after the first design alpha
+
+Keep one canonical `main` branch as the accepted, reproducible project state. The development process uses production discipline; this does not imply the experimental product is a finished runtime.
+
+- Create a scoped issue/task and a short-lived `feature/`, `fix/`, `docs/` or `exp/` working branch from the verified main revision. An optional `experimental` integration branch may host explicitly authorized, isolated experiments; it is not a second release source. Use distinct worktrees or one writer per affected path for concurrent agents.
+- Each agent reads the same versioned entrypoint and records its task, base commit, scope, changed files, commands, actual/unknown usage, positive and negative test results, and blockers. Keep credentials, live databases, personal data and raw run logs outside Git.
+- Submit a small PR with evidence and linked issue; regenerate derived views on the working branch. Validate affected dependencies and deterministic checks; require review appropriate to scope before merge. A failed or undocumented experiment stays outside main. Do not force-push main or auto-merge unverified changes.
+- Use GitHub rulesets/branch protection and required PR status checks once those checks are verified. No routine bot direct pushes to main; documentation CI validates without writing. Review exceptions and consequential scope with the actual owner.
+- Tag explicitly approved releases from the tested source; use the [immutable release and license convention](../LICENSES/README.md#raven-git-version-and-tag-convention). Keep submodules pinned; new dependency releases are reviewed before updating their pins. Never rewrite issued tags. No paid AI or new cloud requirement is introduced by this workflow.
 
 ## Copy-ready AI prompt for Phase A
 
