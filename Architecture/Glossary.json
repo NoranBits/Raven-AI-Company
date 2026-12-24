@@ -152,6 +152,15 @@
         "owner"
       ],
       "definition": "Architecture/Project-Entrypoint-Template.md"
+    },
+    {
+      "id": "code-conventions",
+      "term": "Generated code and comments",
+      "modules": [
+        "agent",
+        "proof"
+      ],
+      "definition": "AGENTS.md#generated-code-and-comments"
     }
   ]
 }

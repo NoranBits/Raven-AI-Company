@@ -9,3 +9,8 @@ When the owner explicitly requests implementation, read [Architecture/Implementa
 For an explicitly activated Raven host-project run, use root `START.md` as the single bootstrap entrypoint (host `.raven/START.md`) and `.raven/bootstrap.json` as stage metadata. Reading a file alone is not activation or permission. Once authorized, advance verified deterministic stages automatically within approved scope.
 
 For an explicit full-system generation request (`BUILD_RAVEN`), use [the generation plan](.raven/generation-plan.json) and [full-system generation contract](Architecture/Full-System-Generation.md). Do not confuse generation readiness with a running host integration. No vendor-specific provider is required.
+
+
+## Generated code and comments
+
+Follow the target project's established formatting, linting and language-native documentation conventions first. For new Raven-owned code without a local convention, use idiomatic code and concise English comments. Explain non-obvious intent, invariants, boundary conditions, security or concurrency assumptions, workarounds and units; do not narrate obvious statements. Document public interfaces where the language convention calls for it. Keep comments accurate when behavior changes; never claim an untested result. Preserve upstream license headers and intentional generated markers. Avoid rewriting unrelated code or comments for style alone. Use the existing formatter or linter when available, and verify only changed or affected code.

@@ -1,6 +1,6 @@
 # Quality Check
 
-Reusable, provider-neutral prompt fragment. Supply the task, acceptance criteria, authorized scope and exact revision or artifact. Load only relevant definitions, contracts and examples from the [quality reference](../../Architecture/Quality-Guide.md), if available.
+Reusable, provider-neutral prompt fragment. Supply the task, acceptance criteria, authorized scope and exact revision or artifact. Load only relevant definitions, contracts and examples from the [quality reference](../../Architecture/Quality-Guide.md), if available. For code changes, include the applicable [code and comment convention](../../AGENTS.md#generated-code-and-comments) only when relevant.
 
 ```text
 Check the given output against its acceptance criteria and scope.

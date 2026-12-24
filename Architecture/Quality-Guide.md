@@ -28,6 +28,7 @@ Reusable prompt: [Quality Check](../Organization/prompts/05-Quality-Check.md). O
 | License gate | [Definition](License-Tier-and-Gate.md) | [Adapter builder / integration](#module-adapter), [Documentation builder / crawler](#module-acquire) |
 | Module onboarding | [Definition](Module-Onboarding.md) | [Organization builder](#module-structure), [Adapter builder / integration](#module-adapter), [File, folder and project builder](#module-rollup) |
 | Host attachment | [Definition](Project-Entrypoint-Template.md) | [Adapter builder / integration](#module-adapter), [Execution devices and platforms](#module-devices), [Ultimate authority](#module-owner) |
+| Generated code and comments | [Definition](../AGENTS.md#generated-code-and-comments) | [Agent / worker unit](#module-agent), [Evidence, QA and pilot](#module-proof) |
 
 ## Generation gates
 
@@ -354,7 +355,7 @@ Outputs: Result, evidence, status, unknowns
 
 Gate checks: [Canonical records](#gate-g1-shared), [Control Core & budgets](#gate-g5-control)
 
-Relevant definitions: [Agent Host / Mock Agent Host](../Organization/contracts/Control-Plane.md#agent-host-contract-provider-neutral), [Capability grant](Capability-Grants.md#one-permission-pipeline-and-regression-method)
+Relevant definitions: [Agent Host / Mock Agent Host](../Organization/contracts/Control-Plane.md#agent-host-contract-provider-neutral), [Capability grant](Capability-Grants.md#one-permission-pipeline-and-regression-method), [Generated code and comments](../AGENTS.md#generated-code-and-comments)
 
 Example IDs: `agent.narrow_grant`, `agent.deny_widening`
 
@@ -514,7 +515,7 @@ Outputs: Verified / failed / partial / unknown; lesson and new question
 
 Gate checks: [Canonical records](#gate-g1-shared), [Control Core & budgets](#gate-g5-control), [Integrated Raven](#gate-g6-integrate)
 
-Relevant definitions: [Checkpoint / resume](Generation-State-and-Handoff.md#resume-and-regression), [Module status / evidence](../Organization/contracts/Task-and-Memory.md#module-status-and-evidence-projection), [Source fidelity / blind reconstruction](Regression-Fixtures.md)
+Relevant definitions: [Checkpoint / resume](Generation-State-and-Handoff.md#resume-and-regression), [Module status / evidence](../Organization/contracts/Task-and-Memory.md#module-status-and-evidence-projection), [Source fidelity / blind reconstruction](Regression-Fixtures.md), [Generated code and comments](../AGENTS.md#generated-code-and-comments)
 
 Example IDs: `proof.matching_revision`, `proof.wrong_revision`, `proof.integrated_source_to_evidence`, `proof.running_not_verified`, `proof.verified_not_running`, `proof.dependency_changed`, `proof.unreviewed_dependency_blocked`
 
