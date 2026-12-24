@@ -37,3 +37,5 @@ Successful turn clip proves only its build/revision. Multiplayer is a distinct t
 - [Knowledge-Builder/Builder-Experiment.md](../../Knowledge-Builder/Builder-Experiment.md)
 - [Organization/examples/Movement-Dry-Run.json](../../Organization/examples/Movement-Dry-Run.json)
 - [DESIGN-HANDOFF.md](../../DESIGN-HANDOFF.md)
+
+[Module status and evidence](../../Organization/contracts/Task-and-Memory.md#module-status-and-evidence-projection): runtime RUNNING is not verification, and verified isolated code is not an integrated runtime. Check current evidence, scope, revision and dependency fingerprint before changing any status badge.

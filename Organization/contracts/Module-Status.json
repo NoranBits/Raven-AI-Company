@@ -1,0 +1,173 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:raven:module-status:1",
+  "title": "Raven module implementation, runtime and verification snapshot",
+  "description": "Generation contract. Current runtime state and evidence are separate from implementation maturity. Cross-record revision/dependency/evidence matching must be enforced by application validation; this schema alone is not proof.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "project_id",
+    "run_id",
+    "module_id",
+    "revision",
+    "dependency_fingerprint",
+    "implementation_status",
+    "runtime_status",
+    "verification_status",
+    "verified_test_ids",
+    "evidence_refs",
+    "verification_scope",
+    "observed_utc",
+    "checkpoint_id"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "project_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "run_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "module_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "revision": {
+      "type": "string",
+      "minLength": 1
+    },
+    "dependency_fingerprint": {
+      "type": "string",
+      "minLength": 1
+    },
+    "implementation_status": {
+      "enum": [
+        "DESIGN_ONLY",
+        "PARTIAL",
+        "IMPLEMENTED",
+        "NOT_INSTALLED"
+      ]
+    },
+    "runtime_status": {
+      "enum": [
+        "NOT_RUNNING",
+        "RUNNING",
+        "PAUSED",
+        "STOPPING",
+        "STOPPED",
+        "BLOCKED",
+        "UNKNOWN"
+      ]
+    },
+    "verification_status": {
+      "enum": [
+        "UNTESTED",
+        "PARTIAL",
+        "VERIFIED",
+        "FAILED",
+        "BLOCKED",
+        "STALE",
+        "UNKNOWN"
+      ]
+    },
+    "verified_test_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    },
+    "evidence_refs": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    },
+    "verification_scope": {
+      "enum": [
+        "NONE",
+        "ISOLATED",
+        "INTEGRATION",
+        "HOST"
+      ]
+    },
+    "observed_utc": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "checkpoint_id": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "verification_status": {
+            "const": "VERIFIED"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "implementation_status": {
+            "const": "IMPLEMENTED"
+          },
+          "verification_scope": {
+            "enum": [
+              "ISOLATED",
+              "INTEGRATION",
+              "HOST"
+            ]
+          },
+          "verified_test_ids": {
+            "minItems": 1
+          },
+          "evidence_refs": {
+            "minItems": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "implementation_status": {
+            "enum": [
+              "DESIGN_ONLY",
+              "NOT_INSTALLED"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "runtime_status": {
+            "enum": [
+              "NOT_RUNNING",
+              "UNKNOWN",
+              "BLOCKED"
+            ]
+          },
+          "verification_status": {
+            "enum": [
+              "UNTESTED",
+              "BLOCKED",
+              "UNKNOWN",
+              "STALE"
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

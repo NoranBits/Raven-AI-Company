@@ -1158,6 +1158,71 @@
       "test_method": "Restart with an independent authorized session or deterministic runner on an actual local Raven fixture; exact-read the run/checkpoint; verify prior evidence, cap and next ready gate, and unchanged artifacts. No claim of live model dispatch.",
       "failure_action": "Preserve failing sample and evidence, block dependent gate, correct minimal implementation and rerun relevant regression suite.",
       "positive_feedback": "PASS only if observed result matches all independent expected fields and evidence is present; expected rejection is also positive feedback."
+    },
+    {
+      "id": "proof.running_not_verified",
+      "module": "Architecture/Modules/proof.md",
+      "class": "positive",
+      "input": {
+        "implementation_status": "IMPLEMENTED",
+        "runtime_status": "RUNNING",
+        "actual_tests": []
+      },
+      "expected": {
+        "runtime_status": "RUNNING",
+        "verification_status": "UNTESTED",
+        "verified_claim": false
+      },
+      "evidence_status": "SPEC_ONLY_NOT_EXECUTED",
+      "test_method": "Generate deterministic isolated fixture assertion against actual module API; if integration-dependent run authorized adapter, label simulation separately.",
+      "failure_action": "Preserve failing sample and evidence, block dependent gate, correct minimal implementation and rerun relevant regression suite.",
+      "positive_feedback": "PASS only if observed result matches all independent expected fields and evidence is present; expected rejection is also positive feedback."
+    },
+    {
+      "id": "proof.verified_not_running",
+      "module": "Architecture/Modules/proof.md",
+      "class": "positive",
+      "input": {
+        "implementation_status": "IMPLEMENTED",
+        "runtime_status": "NOT_RUNNING",
+        "revision": "r1",
+        "matching_passed_test_ids": [
+          "t1"
+        ],
+        "evidence": [
+          "ev1"
+        ],
+        "scope": "ISOLATED"
+      },
+      "expected": {
+        "runtime_status": "NOT_RUNNING",
+        "verification_status": "VERIFIED",
+        "verification_scope": "ISOLATED",
+        "live_claim": false
+      },
+      "evidence_status": "SPEC_ONLY_NOT_EXECUTED",
+      "test_method": "Generate deterministic isolated fixture assertion against actual module API; if integration-dependent run authorized adapter, label simulation separately.",
+      "failure_action": "Preserve failing sample and evidence, block dependent gate, correct minimal implementation and rerun relevant regression suite.",
+      "positive_feedback": "PASS only if observed result matches all independent expected fields and evidence is present; expected rejection is also positive feedback."
+    },
+    {
+      "id": "proof.dependency_changed",
+      "module": "Architecture/Modules/proof.md",
+      "class": "negative_or_regression",
+      "input": {
+        "previous_verification": "VERIFIED",
+        "prior_dependency_fingerprint": "d1",
+        "current_dependency_fingerprint": "d2"
+      },
+      "expected": {
+        "verification_status": "STALE",
+        "rerun_affected_tests": true,
+        "old_evidence_retained": true
+      },
+      "evidence_status": "SPEC_ONLY_NOT_EXECUTED",
+      "test_method": "Generate deterministic isolated fixture assertion against actual module API; if integration-dependent run authorized adapter, label simulation separately.",
+      "failure_action": "Preserve failing sample and evidence, block dependent gate, correct minimal implementation and rerun relevant regression suite.",
+      "positive_feedback": "PASS only if observed result matches all independent expected fields and evidence is present; expected rejection is also positive feedback."
     }
   ]
 }

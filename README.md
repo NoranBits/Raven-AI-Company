@@ -48,7 +48,7 @@ Private design repository for a project-agnostic, recursive AI organization and 
 - [Question trees](Knowledge-Builder/Question-Trees.md)
 
 ## Status
-Generation-ready design and isolated tested code. Full live runtime and host integration are not verified; no background agents or infrastructure have been deployed. Do not treat this repository as permission to operate on other repos or devices. No Raven source code or secrets are included. The organization and builder can be adopted independently.
+Generation-ready design and isolated tested code. Full live runtime and host integration are not verified; no background agents or infrastructure have been deployed. Do not treat this repository as permission to operate on other repos or devices. No external host-project source code or secrets are intended to be included. The organization and builder can be adopted independently.
 
 ### Next milestone
 Owner-approved read-only inventory → small source sample → pseudocode and hierarchy validation → compare hybrid retrieval → selected SurrealDB integration and audited PMB component review. Scale incrementally only when useful.
@@ -61,7 +61,7 @@ Owner-approved read-only inventory → small source sample → pseudocode and hi
 - [CoALA integration](Organization/CoALA-Integration.md) · [Runtime reference principles (Eliza deferred)](Organization/Runtime-Reference-Principles.md) · [Memory fork comparison](Knowledge-Builder/Memory-Fork-Comparison.md) · [Memory format matrix](Knowledge-Builder/Memory-Formats-and-Categories.md).
 
 ## Pinned source references
-- [Crawl4AI and PMB as Git submodules](References/README.md): pinned source references only (Crawl4AI v0.9.6). No installation or execution.
+- [Pinned components and source references](References/README.md): pinned source references only (Crawl4AI v0.9.6). No installation or execution.
 
 - [Pseudo Atlas](References/Pseudo-Atlas) — own private deterministic language converter submodule (Python, C++ and TypeScript/TSX; shared and per-language natural-language pseudocode dictionaries, bounded onboarding controller, JSON and source map; 28 local tests passed; full Raven integration not yet implemented).
 

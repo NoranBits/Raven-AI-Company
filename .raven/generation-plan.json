@@ -92,7 +92,8 @@
       "contracts": [
         "Knowledge-Builder/Record-Contract.md",
         "Organization/contracts/Task-and-Memory.md",
-        "Architecture/Capability-Grants.md"
+        "Architecture/Capability-Grants.md",
+        "Organization/contracts/Module-Status.json"
       ],
       "inputs": [
         "approved source identity",
@@ -106,7 +107,8 @@
         "shared versioned schema/export fixtures",
         "source-to-canonical import adapter",
         "expected-version and idempotency contract",
-        "task/evidence/authority and grant packet schema"
+        "task/evidence/authority and grant packet schema",
+        "versioned independent implementation/runtime/verification status snapshot"
       ],
       "acceptance": [
         "same source yields same identity",
@@ -120,7 +122,10 @@
         "agent.deny_widening",
         "proof.matching_revision",
         "proof.wrong_revision",
-        "pseudo.canonical_import_identity"
+        "pseudo.canonical_import_identity",
+        "proof.running_not_verified",
+        "proof.verified_not_running",
+        "proof.dependency_changed"
       ]
     },
     {
@@ -295,7 +300,8 @@
         "Organization/contracts/Task-and-Memory.md",
         "Architecture/Capability-Grants.md",
         "Architecture/Usage-Telemetry-and-Adaptive-Budget.md",
-        "Organization/contracts/Budget-Ledger.json"
+        "Organization/contracts/Budget-Ledger.json",
+        "Organization/contracts/Module-Status.json"
       ],
       "inputs": [
         "approved goal and budget",
@@ -315,7 +321,8 @@
         "leases, queue, cancellation, checkpoint",
         "automatic model usage collection and deterministic reports",
         "bottom-up estimates and top-down budgets; learning only after comparable samples",
-        "canonical per-task/resource reservation snapshots, idempotent usage reconciliation and scoped root/subtree/agent queries"
+        "canonical per-task/resource reservation snapshots, idempotent usage reconciliation and scoped root/subtree/agent queries",
+        "canonical evidence-backed task and module status transitions and dependency invalidation"
       ],
       "acceptance": [
         "any eligible agent can fill any role; no mandatory vendor",
@@ -354,7 +361,10 @@
         "budget.nested_settlement",
         "budget.unknown_hold",
         "budget.duplicate_usage_sources",
-        "budget.query_agent_and_subtree"
+        "budget.query_agent_and_subtree",
+        "proof.running_not_verified",
+        "proof.verified_not_running",
+        "proof.dependency_changed"
       ]
     },
     {
@@ -374,7 +384,8 @@
         "Architecture/Implementation-Runbook.md",
         "Architecture/Builder-Operating-Contract.md",
         "Architecture/Module-Boundary-Review.md",
-        "Architecture/Generation-State-and-Handoff.md"
+        "Architecture/Generation-State-and-Handoff.md",
+        "Organization/contracts/Module-Status.json"
       ],
       "inputs": [
         "all preceding tested capability gates",
@@ -386,7 +397,8 @@
         "end-to-end fixture and evidence manifest",
         "resume and incremental refresh",
         "optional visual view",
-        "resume by run/gate/checkpoint from verified canonical memory without regeneration of unchanged work"
+        "resume by run/gate/checkpoint from verified canonical memory without regeneration of unchanged work",
+        "derive status projection from current authorized canonical evidence"
       ],
       "acceptance": [
         "source-to-record-to-memory-to-context-to-task-to-evidence run",
@@ -403,7 +415,10 @@
         "proof.matching_revision",
         "proof.wrong_revision",
         "proof.integrated_source_to_evidence",
-        "runtime.resume_verified_generation"
+        "runtime.resume_verified_generation",
+        "proof.running_not_verified",
+        "proof.verified_not_running",
+        "proof.dependency_changed"
       ]
     },
     {

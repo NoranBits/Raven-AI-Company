@@ -1,6 +1,6 @@
 # Example regression fixtures and positive feedback
 
-[Machine-readable fixture examples](Regression-Fixtures.json) provide 47 concrete input → expected output cases for all 17 logical Raven modules, linked from the eight [generation gates](../.raven/generation-plan.json). They are illustrative success/failure examples, not a restriction or a claim that tests ran. Use as seed fixtures and add real discovered language, tool, project and runtime cases. Do not hardcode production logic around examples.
+[Machine-readable fixture examples](Regression-Fixtures.json) provide 50 concrete input → expected output cases for all 17 logical Raven modules, linked from the eight [generation gates](../.raven/generation-plan.json). They are illustrative success/failure examples, not a restriction or a claim that tests ran. Use as seed fixtures and add real discovered language, tool, project and runtime cases. Do not hardcode production logic around examples.
 
 **Positive feedback** is observed behavior matching independent expected output with correct revision, scope and evidence. A forbidden operation that is actually denied is a successful positive feedback event. Missing evidence or unavailable environment is BLOCKED/UNKNOWN, not PASS; unexpected permission success is FAIL. Syntactically correct pseudocode is not proof of behavioral fidelity; use blind held-out reconstruction.
 
@@ -23,8 +23,11 @@
 | Bootstrap import interrupted, then replayed | Each event imported once, usage preserved, cutover verified. |
 | New session after verified G2 | Resume from canonical run/checkpoint, no new DB or root budget. |
 | Attach to separately authorized disposable host | Existing instructions/source unchanged, pinned references and ignored local state verified. |
+| Running module with no executed tests | RUNNING and UNTESTED; no verified claim. |
+| Implemented offline module with matching isolated evidence | NOT_RUNNING and VERIFIED for ISOLATED scope only. |
+| Dependency fingerprint changes after verification | STALE; preserve evidence and rerun affected tests. |
 | Inject failure in atomic record-edge-outbox write | No partly committed version, edge or outbox; live engine evidence required. |
 
 Generate runnable tests from these examples and task-specific fixtures; record stable test ID, expected/observed result, status, actual revision and adapter/engine version, UTC and monotonic duration, evidence and actual usage or unknown. Deterministic checks require no extra model calls. Preserve failures for regression and aggregate accepted comparable evidence for later cost calibration. Stop dependent operations on unexpected results; continue independent ready gates. Retest affected and dependent cases after correction.
 
-Coverage: 17/17 modules, 47 example specifications assigned to generation gates. These examples have **not** been executed as a complete suite; separately tested implementation remains documented in [CONTINUE.md](../CONTINUE.md).
+Coverage: 17/17 modules, 50 example specifications assigned to generation gates. These examples have **not** been executed as a complete suite; separately tested implementation remains documented in [CONTINUE.md](../CONTINUE.md).
