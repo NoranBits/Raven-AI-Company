@@ -4,7 +4,7 @@
 **DESIGN ONLY / NOT RUNNING.** Egy index elég, amíg a mérés mást nem mutat.
 
 ## Felelősség
-A szöveg embedding vektorrá alakul; a kérdés ugyanolyan embeddingmodellből új vektort kap; közeli vektorok ID-jait kérjük vissza. PMB saját LanceDB vektorindex első jelölt. PostgreSQL+pgvector több gépes közös szerverhez; ChromaDB/Qdrant/Weaviate alternatívák, nem együtt futtatandó kötelező rétegek. Egy canonical ID és source revision, rebuildelhető index.
+A szöveg embedding vektorrá alakul; a kérdés ugyanolyan embeddingmodellből új vektort kap; közeli vektorok ID-jait kérjük vissza. Tulajdonosi cél: helyi PGlite, PostgreSQL-kompatibilis adatmodell és szabályozott írási sor. Elsődleges javasolt index a PGlite pgvector-bővítménye; a PMB LanceDB indexe opcionális tartalék. PostgreSQL+pgvector több gépes közös szerverhez; ChromaDB/Qdrant/Weaviate alternatívák, nem együtt futtatandó kötelező rétegek. Egy canonical ID és source revision, rebuildelhető index.
 
 ## Bemenet és kimenet
 - Bemenet: Szöveg/pszeudokód, embeddingmodell-verzió, rekord ID
@@ -28,7 +28,7 @@ Keresés: „gyorsulás miért változik páncéltól”. A szemantikus találat
 ## Failure handling
 - Kockázat: Eltérő embeddingdimenzió, a szerver késik, duplikált index, sérült metaadat.
 - Kivédés: Egy modellverzió indexenként, scope és hash, pilot A/B, export és readback a váltás előtt.
-- OPEN / missing evidence: Melyik gyorsabb a Raven-fixture-n? Nem mért. PMB és PostgreSQL/pgvector választás méréshez kötött.
+- OPEN / missing evidence: Melyik gyorsabb a Raven-fixture-n? Nem mért. A PGlite a választott helyi cél; a pgvector-integráció, migráció, teljesítmény és kompatibilitás még nem igazolt.
 
 ## Kapcsolódó források
 - [Knowledge-Builder/Memory-Fork-Comparison.md](../../Knowledge-Builder/Memory-Fork-Comparison.md)
