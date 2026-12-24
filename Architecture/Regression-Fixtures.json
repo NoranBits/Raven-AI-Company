@@ -1318,6 +1318,38 @@
       "test_method": "Generate isolated deterministic authority-mandate fixtures; verify transfer, scope, revision, revocation and evidence; no actual authority or external agent changes.",
       "failure_action": "Preserve failing sample and evidence, block dependent gate, correct minimal implementation and rerun relevant regression suite.",
       "positive_feedback": "PASS only if observed result matches all independent expected fields and evidence is present; expected rejection is also positive feedback."
+    },
+    {
+      "id": "pseudo.comment_marker_extraction",
+      "module": "Architecture/Modules/pseudo.md",
+      "class": "positive",
+      "input": {
+        "language": "python",
+        "source": "# INVARIANT: keep parent bound\nexample = \"# INVARIANT: decoy\"\n# REF: budget-ledger\n",
+        "known_references": [
+          "budget-ledger"
+        ]
+      },
+      "expected": {
+        "markers": [
+          {
+            "marker": "INVARIANT",
+            "line": 1,
+            "text": "keep parent bound"
+          },
+          {
+            "marker": "REF",
+            "line": 3,
+            "target": "budget-ledger"
+          }
+        ],
+        "string_literal_markers": 0,
+        "unresolved_references": 0
+      },
+      "evidence_status": "SPEC_ONLY_NOT_EXECUTED",
+      "test_method": "Generate an isolated syntax-aware extraction check; verify spans, source revision, target resolution and exclusion of string literals. Repeat with supported language-native delimiters. Actual indexing needs verified G2 and retrieval.",
+      "failure_action": "Preserve failing sample and evidence, block dependent gate, correct minimal implementation and rerun relevant regression suite.",
+      "positive_feedback": "PASS only if observed result matches all independent expected fields and evidence is present; expected rejection is also positive feedback."
     }
   ]
 }

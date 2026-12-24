@@ -14,3 +14,15 @@ For an explicit full-system generation request (`BUILD_RAVEN`), use [the generat
 ## Generated code and comments
 
 Follow the target project's established formatting, linting and language-native documentation conventions first. For new Raven-owned code without a local convention, use idiomatic code and concise English comments. Explain non-obvious intent, invariants, boundary conditions, security or concurrency assumptions, workarounds and units; do not narrate obvious statements. Document public interfaces where the language convention calls for it. Keep comments accurate when behavior changes; never claim an untested result. Preserve upstream license headers and intentional generated markers. Avoid rewriting unrelated code or comments for style alone. Use the existing formatter or linter when available, and verify only changed or affected code.
+
+
+Use the same optional searchable markers across languages, with the target language's native comment delimiter:
+
+- `WHY:` non-obvious intent or trade-off.
+- `INVARIANT:` a condition that must remain true.
+- `BOUNDARY:` a scope, authorization, input or resource limit.
+- `WORKAROUND:` a necessary temporary compatibility measure and its removal condition.
+- `REF:` a stable canonical contract, qualified code symbol or logical record ID, when a real cross-reference helps.
+- `TODO:` / `FIXME:` pending improvement / known defect; never an authorization or completed task.
+
+Use one marker only where useful, not on every statement. For example, `# INVARIANT: Child allocation cannot exceed its parent.`, `// INVARIANT: Child allocation cannot exceed its parent.`, or `-- INVARIANT: Child allocation cannot exceed its parent.` mean the same thing. Do not invent references or scan string literals as comments.

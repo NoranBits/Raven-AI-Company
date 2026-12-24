@@ -161,6 +161,17 @@
         "proof"
       ],
       "definition": "AGENTS.md#generated-code-and-comments"
+    },
+    {
+      "id": "comment-markers",
+      "term": "Searchable comment markers",
+      "modules": [
+        "agent",
+        "pseudo",
+        "retrieval",
+        "proof"
+      ],
+      "definition": "Knowledge-Builder/Record-Contract.md#searchable-code-comments"
     }
   ]
 }

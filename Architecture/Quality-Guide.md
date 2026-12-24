@@ -29,6 +29,7 @@ Reusable prompt: [Quality Check](../Organization/prompts/05-Quality-Check.md). O
 | Module onboarding | [Definition](Module-Onboarding.md) | [Organization builder](#module-structure), [Adapter builder / integration](#module-adapter), [File, folder and project builder](#module-rollup) |
 | Host attachment | [Definition](Project-Entrypoint-Template.md) | [Adapter builder / integration](#module-adapter), [Execution devices and platforms](#module-devices), [Ultimate authority](#module-owner) |
 | Generated code and comments | [Definition](../AGENTS.md#generated-code-and-comments) | [Agent / worker unit](#module-agent), [Evidence, QA and pilot](#module-proof) |
+| Searchable comment markers | [Definition](../Knowledge-Builder/Record-Contract.md#searchable-code-comments) | [Agent / worker unit](#module-agent), [Pseudo Atlas / code interpretation](#module-pseudo), [Hybrid RAG / graph / search](#module-retrieval), [Evidence, QA and pilot](#module-proof) |
 
 ## Generation gates
 
@@ -172,6 +173,7 @@ Example IDs (expected results in the [fixture catalog](Regression-Fixtures.json)
 - `rollup.unresolved_edge`
 - `pseudo.canonical_import_identity`
 - `adapter.version_only_notice_stable` — Parser dependency maintenance crosses the adapter and pseudocode boundary.
+- `pseudo.comment_marker_extraction`
 
 ### Gate g5-control
 
@@ -355,7 +357,7 @@ Outputs: Result, evidence, status, unknowns
 
 Gate checks: [Canonical records](#gate-g1-shared), [Control Core & budgets](#gate-g5-control)
 
-Relevant definitions: [Agent Host / Mock Agent Host](../Organization/contracts/Control-Plane.md#agent-host-contract-provider-neutral), [Capability grant](Capability-Grants.md#one-permission-pipeline-and-regression-method), [Generated code and comments](../AGENTS.md#generated-code-and-comments)
+Relevant definitions: [Agent Host / Mock Agent Host](../Organization/contracts/Control-Plane.md#agent-host-contract-provider-neutral), [Capability grant](Capability-Grants.md#one-permission-pipeline-and-regression-method), [Generated code and comments](../AGENTS.md#generated-code-and-comments), [Searchable comment markers](../Knowledge-Builder/Record-Contract.md#searchable-code-comments)
 
 Example IDs: `agent.narrow_grant`, `agent.deny_widening`
 
@@ -435,9 +437,9 @@ Outputs: Structured pseudocode record, evidence, status
 
 Gate checks: [Pseudo Atlas & knowledge](#gate-g4-atlas)
 
-Relevant definitions: [Canonical record](../Knowledge-Builder/Record-Contract.md), [Source fidelity / blind reconstruction](Regression-Fixtures.md)
+Relevant definitions: [Canonical record](../Knowledge-Builder/Record-Contract.md), [Source fidelity / blind reconstruction](Regression-Fixtures.md), [Searchable comment markers](../Knowledge-Builder/Record-Contract.md#searchable-code-comments)
 
-Example IDs: `pseudo.reconstruct_condition`, `pseudo.unknown_construct`, `pseudo.canonical_import_identity`
+Example IDs: `pseudo.reconstruct_condition`, `pseudo.unknown_construct`, `pseudo.canonical_import_identity`, `pseudo.comment_marker_extraction`
 
 Related sources: [Knowledge-Builder/Builder-Prompt.md](../Knowledge-Builder/Builder-Prompt.md), [Knowledge-Builder/Record-Contract.md](../Knowledge-Builder/Record-Contract.md), [Knowledge-Builder/Deterministic-Linguistic-Converter.md](../Knowledge-Builder/Deterministic-Linguistic-Converter.md), [References/README.md](../References/README.md)
 
@@ -499,7 +501,7 @@ Outputs: Small evidence packet, reference, unknowns
 
 Gate checks: [Hybrid retrieval](#gate-g3-search)
 
-Relevant definitions: [Retrieval / context](Modules/retrieval.md)
+Relevant definitions: [Retrieval / context](Modules/retrieval.md), [Searchable comment markers](../Knowledge-Builder/Record-Contract.md#searchable-code-comments)
 
 Example IDs: `retrieval.exact_fusion`, `retrieval.stale_scope_filter`
 
@@ -515,7 +517,7 @@ Outputs: Verified / failed / partial / unknown; lesson and new question
 
 Gate checks: [Canonical records](#gate-g1-shared), [Control Core & budgets](#gate-g5-control), [Integrated Raven](#gate-g6-integrate)
 
-Relevant definitions: [Checkpoint / resume](Generation-State-and-Handoff.md#resume-and-regression), [Module status / evidence](../Organization/contracts/Task-and-Memory.md#module-status-and-evidence-projection), [Source fidelity / blind reconstruction](Regression-Fixtures.md), [Generated code and comments](../AGENTS.md#generated-code-and-comments)
+Relevant definitions: [Checkpoint / resume](Generation-State-and-Handoff.md#resume-and-regression), [Module status / evidence](../Organization/contracts/Task-and-Memory.md#module-status-and-evidence-projection), [Source fidelity / blind reconstruction](Regression-Fixtures.md), [Generated code and comments](../AGENTS.md#generated-code-and-comments), [Searchable comment markers](../Knowledge-Builder/Record-Contract.md#searchable-code-comments)
 
 Example IDs: `proof.matching_revision`, `proof.wrong_revision`, `proof.integrated_source_to_evidence`, `proof.running_not_verified`, `proof.verified_not_running`, `proof.dependency_changed`, `proof.unreviewed_dependency_blocked`
 

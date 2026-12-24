@@ -315,7 +315,8 @@
         "rollup.incremental_change",
         "rollup.unresolved_edge",
         "pseudo.canonical_import_identity",
-        "adapter.version_only_notice_stable"
+        "adapter.version_only_notice_stable",
+        "pseudo.comment_marker_extraction"
       ],
       "display_title": "Pseudo Atlas & knowledge",
       "cross_module_examples": {
