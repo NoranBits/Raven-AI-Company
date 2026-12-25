@@ -8,6 +8,33 @@ from raven_telemetry.summary import summarize
 S=Scope("proj","rev","run","task","session","stream",model="actual-model")
 
 class UsageTests(unittest.TestCase):
+    def test_g0_baseline_delta_and_missing_usage(self):
+        baseline_payload={"type":"usage_metrics_snapshot","baseline":True,"data":{
+            "totalNanoAiu":2000000,"modelMetrics":{"actual-model":{"usage":{
+                "inputTokens":1000,"outputTokens":100,"cacheReadTokens":800},"totalNanoAiu":2000000}}}}
+        baseline=normalize("copilot",baseline_payload,S,"baseline-1")
+        call=normalize("copilot",{"type":"assistant.usage","data":{
+            "model":"actual-model","apiCallId":"call-1","inputTokens":10,"outputTokens":4,
+            "cacheReadTokens":8,"cost":1}},S,"call-1")
+        missing=normalize("copilot",{"type":"assistant.usage","data":{
+            "model":"actual-model","apiCallId":"call-missing"}},S,"call-missing")[0]
+        report=summarize(baseline+call+[missing])
+        self.assertEqual(report["deduplicated_events"],4)
+        self.assertEqual(report["g0_baseline"][0]["event_kind"],"g0_baseline_snapshot")
+        self.assertEqual(report["incremental_groups"][0]["tokens"]["input"]["known_sum"],10)
+        self.assertTrue(any(r["tokens"]["input"] is None for r in [missing]))
+
+    def test_g0_baseline_duplicate_and_restart(self):
+        payload={"type":"usage_metrics_snapshot","baseline":True,"data":{
+            "totalNanoAiu":2000000,"modelMetrics":{"actual-model":{"usage":{
+                "inputTokens":100,"outputTokens":20},"totalNanoAiu":2000000}}}}
+        first=normalize("copilot",payload,S,"baseline-1")
+        replay=normalize("copilot",payload,S,"baseline-1")
+        report=summarize(first+replay)
+        self.assertEqual(report["deduplicated_events"],2)
+        self.assertEqual(len(report["g0_baseline"]),2)
+        self.assertEqual(report["latest_session_snapshots"],report["g0_baseline"])
+
     def test_raven_g0_span(self):
         a=normalize("raven",{"type":"g0_span","id":"g0-1","operation":"inventory","status":"OK",
             "started_at_utc":"2026-12-25T00:49:55Z","ended_at_utc":"2026-12-25T00:50:00Z",

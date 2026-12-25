@@ -38,8 +38,11 @@ def summarize(records):
         reports.append({"group":list(ident),"events":len(items),"tokens":sums})
     # A snapshot stream is ordered by arrival in input; do not sum snapshots.
     latest=[items[-1] for items in snapshots.values()]
+    baseline_records=[r for r in unique.values() if r["event_kind"] in {"g0_baseline_snapshot","g0_baseline_model_snapshot"}]
+    baseline=[r for r in latest if r["event_kind"] in {"g0_baseline_snapshot","g0_baseline_model_snapshot"}] or baseline_records
     return {"deduplicated_events":len(unique),"incremental_groups":reports,
             "latest_session_snapshots":latest,
+            "g0_baseline":baseline,
             "warning":"Do not add cumulative snapshots to incremental call/turn groups. Unknown and overlapping coverage are not zero."}
 
 def main():

@@ -102,12 +102,16 @@ def normalize(provider: str, payload: dict, scope: Scope, event_id: str) -> list
                      "basis":"provider_reported_not_credits"})]
     if provider == "copilot" and payload.get("type") == "usage_metrics_snapshot":
         d = payload.get("data") or {}
-        result = [event_record(provider,scope,event_id,"copilot_sdk_usage_metrics","session_cost",
+        baseline = payload.get("baseline") is True
+        source = "copilot_sdk_g0_baseline" if baseline else "copilot_sdk_usage_metrics"
+        kind = "g0_baseline_snapshot" if baseline else "session_cost"
+        model_kind = "g0_baseline_model_snapshot" if baseline else "model_snapshot"
+        result = [event_record(provider,scope,event_id,source,kind,
             layer="session_snapshot",measure={"unit":"nano_aiu","value":number(d.get("totalNanoAiu")),
                                              "basis":"provider_reported"})]
         for model, metric in (d.get("modelMetrics") or {}).items():
             u = metric.get("usage") or {}
-            result.append(event_record(provider,scope,event_id,"copilot_sdk_usage_metrics","model_snapshot",
+            result.append(event_record(provider,scope,event_id,source,model_kind,
                 model,"session_snapshot",tokens(u,"inputTokens"),tokens(u,"outputTokens"),
                 measure={"unit":"nano_aiu","value":number(metric.get("totalNanoAiu")),
                          "basis":"provider_reported"}))
