@@ -49,11 +49,12 @@ def clean_id(value):
 
 def event_record(provider, scope, event_id, source, kind, model=None, layer="call",
                  input_tokens=None, output_tokens=None, cache_read=None, cache_write=None,
-                 reasoning=None, input_basis="provider_defined", measure=None, outcome=None):
+                 reasoning=None, input_basis="provider_defined", measure=None, outcome=None,
+                 span=None):
     model = clean_id(model)
     ident = [provider, scope.provider_account_ref, scope.session_id, scope.stream_id, event_id, kind, model]
     uid = hashlib.sha256(json.dumps(ident, separators=(",", ":")).encode()).hexdigest()
-    return {"schema_version": 1, "record_id": uid, "provider": provider,
+    record={"schema_version": 1, "record_id": uid, "provider": provider,
             "source": source, "event_kind": kind, "accounting_scope": layer,
             "observed_at_utc": datetime.now(timezone.utc).isoformat(),
             "scope": {k: clean_id(v) if isinstance(v, str) else v for k,v in asdict(scope).items()},
@@ -63,10 +64,27 @@ def event_record(provider, scope, event_id, source, kind, model=None, layer="cal
             "cost": measure or {"unit": None, "value": None, "basis": "not_reported"},
             "outcome": outcome, "task_attribution": "session_only" if layer == "session_snapshot" else "host_scope",
             "model_call_by_logger": False}
+    if span is not None:
+        record["span"] = span
+    return record
 
 
 def normalize(provider: str, payload: dict, scope: Scope, event_id: str) -> list[dict]:
     """One event produces minimal normalized records. No cumulative snapshots are deltas."""
+    if provider == "raven" and payload.get("type") == "g0_span":
+        duration = payload.get("duration_ns")
+        if duration is not None:
+            duration = number(duration, integer=True)
+        span = {
+            "operation": clean_id(payload.get("operation")) or "g0",
+            "status": payload.get("status") if payload.get("status") in {"OK","FAIL","BLOCKED","UNKNOWN"} else "UNKNOWN",
+            "started_at_utc": clean_id(payload.get("started_at_utc")),
+            "ended_at_utc": clean_id(payload.get("ended_at_utc")),
+            "duration_ns": duration,
+        }
+        eid = clean_id(payload.get("id")) or event_id
+        return [event_record(provider, scope, eid, "supplied_raven_span", "g0_span",
+            layer="bootstrap_span", outcome=span["status"], span=span)]
     if provider == "codex" and payload.get("type") in {"turn.completed", "turn.failed"}:
         u = payload.get("usage") or {}
         return [event_record(provider, scope, event_id, "codex_exec_json", "turn_usage",
@@ -112,7 +130,7 @@ def normalize(provider: str, payload: dict, scope: Scope, event_id: str) -> list
 
 def main():
     p = argparse.ArgumentParser(description="Normalize explicitly provided provider JSONL; no model calls.")
-    p.add_argument("--provider", choices=["codex", "copilot", "claude"], required=True)
+    p.add_argument("--provider", choices=["codex", "copilot", "claude", "raven"], required=True)
     p.add_argument("--input", type=Path, help="An explicitly authorized usage export. Otherwise stdin.")
     for k in ("project","revision","run_id","task_id","session_id","stream_id"):
         p.add_argument("--"+k.replace("_","-"), required=True)
