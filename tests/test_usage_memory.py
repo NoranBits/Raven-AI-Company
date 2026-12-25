@@ -12,29 +12,68 @@ from raven_memory.usage import aggregate, cost_per_accepted, evaluation_packet, 
 RUN_JOURNAL = Path(__file__).resolve().parent.parent / ".raven" / "runs" / "g2-measure-1" / "bootstrap.jsonl"
 
 
-def call(rid, model="m1", value=100, inp=10, out=5, provider="copilot", kind="persisted_call_usage"):
+def call(rid, model="m1", value=100, inp=10, out=5, provider="copilot",
+         kind="persisted_call_usage", session_id="s1", run_id="r1"):
     return {"record_id": rid, "event_kind": kind, "provider": provider, "model_id": model,
             "cost": {"value": value, "unit": "nano_aiu"}, "tokens": {"input": inp, "output": out,
-            "cache_read": None, "cache_write": None, "reasoning": None}}
+            "cache_read": None, "cache_write": None, "reasoning": None},
+            "scope": {"project": "p", "run_id": run_id, "session_id": session_id,
+                      "stream_id": "stream1", "provider_account_ref": "account1"}}
+
+
+def series(groups, *, model="m1", kind="persisted_call_usage"):
+    return groups[f"copilot/{model}"]["event_series"][kind]
 
 
 class AggregationTests(unittest.TestCase):
     def test_positive_sums_per_model(self):
         got = aggregate([call("a", value=100, inp=10), call("b", value=50, inp=20), call("c", model="m2", value=7)])
+        self.assertEqual(got["copilot/m1"]["events"], 2)
         self.assertEqual(got["copilot/m1"]["cost_nano_aiu"]["known_sum"], 150)
-        self.assertEqual(got["copilot/m1"]["tokens"]["input"]["known_sum"], 30)
-        self.assertEqual(got["copilot/m2"]["events"], 1)
+        self.assertEqual(series(got)["cost_nano_aiu"]["known_sum"], 150)
+        self.assertEqual(series(got)["tokens"]["input"]["known_sum"], 30)
+        self.assertEqual(series(got, model="m2")["events"], 1)
 
     def test_duplicates_are_counted_once(self):
-        self.assertEqual(aggregate([call("a"), call("a")])["copilot/m1"]["events"], 1)
+        self.assertEqual(series(aggregate([call("a"), call("a")]))["events"], 1)
 
     def test_snapshots_never_count_as_incremental(self):
         snap = call("s", kind="session_cost", value=10**12)
-        self.assertEqual(aggregate([snap, call("a", value=5)])["copilot/m1"]["cost_nano_aiu"]["known_sum"], 5)
+        got = aggregate([snap, call("a", value=5)])
+        self.assertEqual(series(got)["cost_nano_aiu"]["known_sum"], 5)
+        self.assertEqual(len(got), 1)
+
+    def test_call_and_compaction_series_remain_separate(self):
+        calls = [call("a", value=100), call("b", value=200)]
+        compaction = call("c", kind="compaction_usage", value=25)
+        got = aggregate([*calls, compaction, call("snapshot", kind="session_cost", value=9999)])
+        self.assertEqual(series(got)["events"], 2)
+        self.assertEqual(series(got)["cost_nano_aiu"]["known_sum"], 300)
+        self.assertEqual(got["copilot/m1"]["cost_nano_aiu"]["known_sum"], 325)
+        self.assertEqual(series(got, kind="compaction_usage")["events"], 1)
+        self.assertEqual(series(got, kind="compaction_usage")["cost_nano_aiu"]["known_sum"], 25)
+        self.assertEqual(cost_per_accepted([*calls, compaction], accepted=1)["nano_aiu_per_accepted"], 325)
+
+    def test_accounting_windows_do_not_merge(self):
+        got = aggregate([
+            call("a", value=10, session_id="session-a"),
+            call("b", value=20, session_id="session-b"),
+        ])["copilot/m1"]["accounting_windows"]
+        self.assertEqual(len(got), 2)
+        self.assertEqual(sorted(w["persisted_call_usage"]["cost_nano_aiu"]["known_sum"] for w in got.values()),
+                         [10, 20])
+
+    def test_unscoped_events_are_not_merged(self):
+        first, second = call("a", value=10), call("b", value=20)
+        first.pop("scope")
+        second.pop("scope")
+        got = aggregate([first, second])["copilot/m1"]["accounting_windows"]
+        self.assertEqual(len(got), 2)
+        self.assertTrue(all(window.startswith("UNKNOWN:") for window in got))
 
     def test_missing_values_are_unknown_not_zero(self):
         got = aggregate([call("a", value=None), call("b", value=40)])
-        cost = got["copilot/m1"]["cost_nano_aiu"]
+        cost = series(got)["cost_nano_aiu"]
         self.assertEqual((cost["known_sum"], cost["unknown_count"]), (40, 1))
         self.assertEqual(cost_per_accepted([call("a", value=None)], accepted=1)["nano_aiu_per_accepted"], "UNKNOWN")
 

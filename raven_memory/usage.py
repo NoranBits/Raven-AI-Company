@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from raven_core.records import build_record
+from raven_core.records import build_record, digest
 
 SNAPSHOT_KINDS = frozenset({"g0_baseline_snapshot", "g0_baseline_model_snapshot", "session_cost", "model_snapshot"})
 INCREMENTAL_KINDS = frozenset({"persisted_call_usage", "compaction_usage"})
@@ -51,8 +51,27 @@ def _sum_known(values: list[Any]) -> dict[str, Any]:
     return {"known_sum": sum(known) if known else None, "unknown_count": len(values) - len(known)}
 
 
+def _window_id(record: dict[str, Any]) -> str:
+    scope = record.get("scope")
+    fields = ("project", "run_id", "session_id", "stream_id", "provider_account_ref")
+    if isinstance(scope, dict) and all(isinstance(scope.get(key), str) and scope[key] for key in fields):
+        return digest({key: scope[key] for key in fields})[:16]
+    return "UNKNOWN:" + record["record_id"]
+
+
+def _usage_metrics(items: list[dict[str, Any]]) -> dict[str, Any]:
+    tokens = {k: _sum_known([(r.get("tokens") or {}).get(k) for r in items])
+              for k in ("input", "output", "cache_read", "cache_write", "reasoning")}
+    costs = [(r.get("cost") or {}).get("value") for r in items]
+    return {"events": len(items), "tokens": tokens, "cost_nano_aiu": _sum_known(costs)}
+
+
 def aggregate(records: list[dict[str, Any]]) -> dict[str, Any]:
-    """Incremental call usage grouped by provider and model. Duplicates and snapshots never count."""
+    """Incremental usage by provider/model, with separate event series and accounting windows.
+
+    The original provider/model totals remain available for compatibility. Cumulative snapshots
+    never count as increments; unscoped events stay in individual UNKNOWN windows.
+    """
     seen, groups = set(), {}
     for rec in records:
         if rec["record_id"] in seen or rec.get("event_kind") in SNAPSHOT_KINDS:
@@ -60,15 +79,24 @@ def aggregate(records: list[dict[str, Any]]) -> dict[str, Any]:
         seen.add(rec["record_id"])
         if rec.get("event_kind") not in INCREMENTAL_KINDS:
             continue
-        key = (rec.get("provider"), rec.get("model_id") or "UNKNOWN")
-        groups.setdefault(key, []).append(rec)
+        window = _window_id(rec)
+        group = groups.setdefault((rec.get("provider"), rec.get("model_id") or "UNKNOWN"), [])
+        group.append((rec["event_kind"], window, rec))
     out = {}
-    for (provider, model), items in sorted(groups.items(), key=lambda kv: str(kv[0])):
-        tokens = {k: _sum_known([(r.get("tokens") or {}).get(k) for r in items])
-                  for k in ("input", "output", "cache_read", "cache_write", "reasoning")}
-        costs = [(r.get("cost") or {}).get("value") for r in items]
-        out[f"{provider}/{model}"] = {"events": len(items), "tokens": tokens,
-                                      "cost_nano_aiu": _sum_known(costs)}
+    for (provider, model), entries in sorted(groups.items(), key=lambda kv: str(kv[0])):
+        by_kind, by_window = {}, {}
+        all_records = [record for _, _, record in entries]
+        for kind, window, record in entries:
+            by_kind.setdefault(kind, []).append(record)
+            by_window.setdefault(window, {}).setdefault(kind, []).append(record)
+        out[f"{provider}/{model}"] = {
+            **_usage_metrics(all_records),
+            "event_series": {kind: _usage_metrics(items) for kind, items in sorted(by_kind.items())},
+            "accounting_windows": {
+                window: {kind: _usage_metrics(items) for kind, items in sorted(series.items())}
+                for window, series in sorted(by_window.items())
+            },
+        }
     return out
 
 

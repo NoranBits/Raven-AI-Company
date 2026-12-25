@@ -2,10 +2,10 @@
 
 ## State
 
-- Base checkpoint: `9c3be2201d699a6140a917662470d4e75afd0758` on `noranbits-exp/telemetry-bootstrap`.
+- Original G3 milestone base: `9c3be2201d699a6140a917662470d4e75afd0758` on `noranbits-exp/telemetry-bootstrap`.
 - G2 remains accepted locally on the pinned engine. No engine rebuild, package installation, push, merge or production activation occurred.
 - G3 is **MOSTLY COMPLETE for local/internal scope**, not a full G3 or production acceptance. The owner accepted this scope without an external check.
-- Current source base: `e942a2ea520dffa7f817658648bf037e5ca3a0cb` on `noranbits-exp/telemetry-bootstrap`; local G3 edits are in the working tree. No push, merge or production activation was performed in this acceptance.
+- Original G3 source base: `e942a2ea520dffa7f817658648bf037e5ca3a0cb`. The focused continuation started from local checkpoint `df0bdcb79dc788370f9e67fe67a45dee7b3c32dd`, above the requested `0a9da37513d9ee696ada7159de5aec42cf18fca3`. No push, merge or production activation was performed.
 - Structured data and route detail: `g3-live-retrieval-main-memory.json`. Run-level reports and logs are local under `.raven/runs/` (ignored).
 
 ## Decisions
@@ -26,7 +26,7 @@
 - Latest Python 3.11 regression after the replay-stability fix and plain-source baseline: 174 run, 0 failures, 70 skipped. Focused usage/record/budget suite: 33 run, 0 failures, 8 skipped. The new usage-packet test proves that collector-clock changes do not change a replayed event version; the existing G2 live suite was exercised before the server was stopped.
 - Historical initial seven G0 windows had 111 calls and 103,029,200,000 nano-AIU; those window totals are not the full-session aggregate. Their earlier cumulative snapshots are retained in the JSON as historical context, not summed with the full-cursor scan.
 - Across the prefix-verified scan, the source was Copilot/GPT-6 Luna. Input includes cached tokens and must not be added to cache a second time. nano-AIU is a provider unit, not USD/billed cost. Agent/role, effort, exact per-call task attribution, CPU/RAM/GPU, and cost per accepted model answer are UNKNOWN; retrieval itself made zero model calls.
-- A final read-only G0 scan resumed from the first lifecycle cursor and verified its stored log-prefix hash. At cursor offset `25508678`, it found 325 complete call events (349,982,487,000 nano-AIU; input 156,373,072, output 389,975, cache-read 155,855,434, cache-write 516,627, reasoning 257,850), one separate compaction event (3,216,993,000 nano-AIU), two checkpoint records, and zero duplicate, foreign-session or malformed events. The call and compaction series are not combined. This full-cursor scan is not yet backfilled to G2: the loopback server was already stopped and its existing data-directory/connection configuration was unavailable, so no replacement database was created.
+- At the original G3 checkpoint, the final read-only G0 scan had not yet been backfilled. The focused continuation below reproduced and imported that exact set into the verified existing G2 database, then reopened and replayed it. The two usage series remain separate.
 - Five current shared main-memory records passed the curation gate and replayed without duplicate records. Six hardening lessons include unknown vector candidates, descendant citations, CAS conflict retry, expected-head evaluation updates, exact telemetry session identity, and matching tool side effect to requested outcome. Main-memory records contain 0 raw usage records and 0 fixture source contents.
 - The accidental idle session/worktree caused by using a session-creation action for a local file task was archived before dispatch; its orphan branch was removed. Its generalized, host-scoped lesson is recorded in `g3-tool-effect-alignment.md`.
 
@@ -36,13 +36,13 @@
 2. The G5 durable reducer/gate is not wired to an authenticated host dispatcher or owner grant; it does not enforce global AI spend.
 3. Durable notification records are not delivered to a coordinator until an authorized host delivery adapter exists.
 4. No external repository or host process was activated. The local Raven source slice is evidence for this repository only, not external-project acceptance.
-5. Full-cursor G0 events are source-verified but not durably backfilled to G2; task/agent attribution, billed USD, hardware metrics and cost per accepted model answer remain UNKNOWN.
+5. At this initial milestone, full-cursor G0 events were not durably backfilled. The follow-up below completed that import and replay; task/agent attribution, billed USD, hardware metrics and cost per accepted model answer remain UNKNOWN.
 
 ## Next three steps
 
-1. For full G3 acceptance, approve the minimal inference runtime in the isolated G2 environment, reuse the already cached 384-dimensional MiniLM weights, and run the semantic quality/staleness/scope tests; do not treat the hash route as semantic.
-2. Provide the existing authenticated host dispatch/notification adapter and owner-authorized budget capability so the persisted gate and outbox can be tested at the actual host boundary.
-3. Reopen the existing G2 store and persist/replay the full-cursor G0 backfill, then rerun the focused live suite; retain MOSTLY COMPLETE until all mandatory external boundaries pass.
+1. Approve the revised 231,425,450-byte CPU-only inference dependency set before installing it in an isolated environment; then measure available RAM and run the semantic quality/staleness/scope tests with the cached MiniLM weights.
+2. Keep host integration BLOCKED until an authenticated dispatch/notification adapter and owner-authorized budget capability are available.
+3. Keep G3 MOSTLY COMPLETE until semantic retrieval and host integration pass; external-project generalization remains separate and is not required for this local milestone.
 
 ## Internal technical acceptance attempt from `0a9da37513d9ee696ada7159de5aec42cf18fca3`
 
@@ -57,3 +57,29 @@ The checkout was clean on `noranbits-exp/telemetry-bootstrap`. No source code or
 Focused local command: `C:\Users\nono\AppData\Roaming\uv\python\cpython-3.11.18-windows-x86_64-none\python.exe -m unittest discover -s tests -p "test_usage_*.py" -v` — 14 run, 12 passed, 0 failed, 2 skipped because the loopback server and SDK were unavailable. This covers deterministic usage aggregation, replay identity, missing-data behavior and budget-unit/scope checks only; it does not establish live G2 or host acceptance. Current-run model/token/provider usage attribution is UNKNOWN.
 
 No engine rebuild, package installation, database creation, test service startup, push, merge, external repository access or production activation occurred.
+
+## G3 focused continuation
+
+The continuation resumed on `noranbits-exp/telemetry-bootstrap` from local documentation checkpoint `df0bdcb79dc788370f9e67fe67a45dee7b3c32dd`, directly above the requested `0a9da37513d9ee696ada7159de5aec42cf18fca3`. The two usage source/test edits were preserved. G3 remains **MOSTLY COMPLETE**, not PASS.
+
+### Usage aggregation
+
+- `raven_memory.usage.aggregate` retains the existing `provider/model` keys and total fields for compatibility, while adding event-kind series and accounting-window subgroups. Duplicate record IDs count once, cumulative snapshots remain excluded, and unscoped records receive separate UNKNOWN windows.
+- Focused command: `C:\Users\nono\AppData\Roaming\uv\python\cpython-3.11.18-windows-x86_64-none\python.exe -m unittest discover -s tests -p "test_usage_*.py" -v` — 17 run, 15 passed, 0 failed, 2 live persistence tests skipped because the global Python 3.11 environment lacks the SDK/server. The G2-backed import and reopen were separately exercised using the original Python 3.10.6 G2 venv.
+
+### G0 usage import through the existing G2 store
+
+- The original authorized G0 lifecycle journal bound the event-log path and start cursor (`offset=5823477`); that saved prefix verified. The bounded target prefix ends at byte offset `25508678`, SHA256 `cc3577d2bbbb5066a37a0dcc2375ba2e978d9a35dfe6c03f499fdbc119906a4f`, and reproduces the previously reported event set: 325 calls, one separate compaction event, and two normalized checkpoint records. Duplicates, foreign-session events and malformed events: 0.
+- Calls total 349,982,487,000 nano-AIU; input 156,373,072 (inclusive of cache), output 389,975, cache-read 155,855,434, cache-write 516,627, reasoning 257,850. Compaction totals 3,216,993,000 nano-AIU and remain a separate series. These are provider units, not billed USD. Per-event task attribution is SESSION_ONLY; agent/role, billed USD and current-run usage are UNKNOWN.
+- The exact existing G2 store was identified from the original run artifacts: SurrealKV at `.raven/state/g2-dependency-probe/run-20261225-205112/data2`, loopback `127.0.0.1:8011`, namespace `raven_internal_dev`, database `builder_maintainer`, pinned engine 4.1.0-nightly and SDK `surrealdb==3.0.0`. Read-only preflight verified schema version 2 and a nonempty store before writes. The local `credential.txt` is ignored by `.raven/.gitignore` (`/state/`); credentials stayed in the environment/file mechanism, not arguments or logs.
+- The original G2 script had a non-root username and the expected `{username, password}` sign-in shape, with its password sourced from the local credential file. A first diagnostic used the wrong `root` username and failed; one retry with the original script's username and same credential succeeded. The credential file was readable, nonempty and ignored by Git. No password reset or authentication bypass occurred.
+- 328 normalized usage packets cover the exact set. Of these, 48 existing call heads had different version IDs only because `observed_at_utc` differed; their stable event content, IDs and receipts matched. They were preserved, not rewritten. The remaining 280 packets were committed. Readback found 328 target G0 heads; 12 older G0 span heads are outside this target set.
+- A separate Python process reopened the database, replayed all 328 stored canonical heads, and confirmed the record-version count did not change. The normalized checkpoint records include one cumulative `639,733,093,500` nano-AIU checkpoint that reconciles to cumulative call usage with status `MATCH_NO_COMPACTION_YET`; this snapshot is not added to the incremental call or compaction totals. The stored evaluation EVENT links all 328 effective versions and records PASS for the usage-import criterion. Record-ID set SHA256 `16ef7647aa81c1c9e007c824a27bf630a1d3de64c0d0fd1538821f8fff8ad92f`; incoming packet-version set SHA256 `6a7e6a1ea787fc580e4827ed15a9cb1373b7fa87b06b700b2a529e76b905b237`; effective stored-version set SHA256 `31d1fdcad2ac0d39b077bfc705f4b54b2d6b35c8dae46c6638f6e3d4fbca944b`. Compact machine-readable result: ignored `.raven/runs/g3-retrieval-1/usage-import-result.json`.
+- The disposable service was stopped after verification. No replacement database was created, and no raw event log, credentials or packet staging file is committed.
+
+### Remaining G3 gates
+
+- Semantic inference: no model runtime was installed. The cached 384-dimensional MiniLM weights remain 470,641,600 bytes, Apache-2.0. The CPU-only `sentence-transformers==5.6.1` wheel is 596,677 bytes; its 47-package dependency set totals 231,425,450 bytes (220.7 MiB), exceeding the previously approved 172,500,000-byte estimate by 58,925,450 bytes. It includes `torch==2.16.0+cpu` (132,022,918 bytes) and no CUDA/NVIDIA packages. All 47 license records were checked: 41 provide license expressions and six missing expressions were checked against official PyPI OSI classifiers (Apache, BSD and MIT). No distribution-license opinion is implied. No model inference tests ran.
+- Authenticated Agent Host dispatch, cancellation/settlement and coordinator delivery remain BLOCKED because the adapter is unavailable. No mock is presented as live enforcement.
+
+The only requested decision is approval or decline of the revised 231,425,450-byte CPU-only dependency download. If approved, installation remains isolated, the cached model weights are reused without download, and semantic tests will run only after checking available RAM. G3 stays MOSTLY COMPLETE meanwhile.
