@@ -213,6 +213,9 @@ def report(entries, external=()):
         "status": "UNKNOWN" if None in (summed, delta.get("value")) else "MATCH" if summed == delta["value"] else "MISMATCH"}
     checks = [e["checkpoint_reconciliation"] for e in entries if "checkpoint_reconciliation" in e]
     summary["checkpoint_reconciliation"] = [c for group in checks if isinstance(group, list) for c in group] or "UNKNOWN"
+    finishes = [e for e in entries if e.get("action") == FINISH]
+    summary["finish_checkpoint_reconciliation"] = (
+        finishes[-1]["checkpoint_reconciliation"] if finishes else "UNKNOWN")
     return summary
 
 

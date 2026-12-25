@@ -31,13 +31,70 @@ python -m unittest discover -s tests -v
 
 Run from Raven's repository root. Feed the allowed metadata stream through stdin or an explicitly named file; persist normalized JSONL under ignored `runs/<run_id>/`. No model, third-party library, network, database, or account credential is required for these stages. The CLI writes normalized records to stdout for the caller to capture. A future host subscribes to its own usage event stream automatically; one owner of the local log, stable stream identifiers and sequence, deduplicated record IDs. Do not replay multiple overlapping sources for the same underlying request; keep per-call versus session/model snapshot series separate. For cumulative snapshots, latest snapshot in an ordered accounting epoch replaces previous; record unknown coverage if gaps/crashes, don't sum snapshots, don't mix parent/child model totals. No raw provider events, prompt text, source, responses or reasoning in telemetry. Record estimated and actual units separately; do not hardcode pricing or sum unrelated credit units.
 
-## Budget learning: collect first, calibrate later
+## One real G0 collection (2026-12-25)
+
+The Windows local collector ran `start`/baseline, then `finish` for this session
+only against its explicitly supplied Copilot `events.jsonl`. It did not subscribe
+to the host SDK and did not read other sessions. The finished local journal is
+`runs/g0-real-1/bootstrap.jsonl`; it contains hashes, scope and normalized
+metadata, not message content.
+
+- Finished with 39 new `session.usage_record` calls, three separate compaction
+  usage records, 52 deduplicated journal events, zero duplicates, malformed
+  records or other-session records.
+- `claude-opus-5.6` call records reported 5,587,122 input, 100,699 output,
+  5,292,320 cache-read, 294,718 cache-write tokens and 454,637,000,000
+  nano-AIU. These are host-reported units, not dollars.
+- The sum of the 39 calls matches the session cost delta exactly:
+  454,637,000,000 nano-AIU (`run_consistency=MATCH`). Three compaction records
+  (58,486,340,000 nano-AIU) stay in their own series and are not added to that
+  call-vs-delta comparison.
+- For this bounded run, the two non-overlapping measured event categories sum
+  to 513,123,340,000 nano-AIU (calls plus compactions); they are shown
+  separately so later snapshots or duplicate sources cannot be counted twice.
+- No later checkpoint was present at finish, so checkpoint reconciliation is
+  `UNKNOWN_NO_NEW_CHECKPOINT`; the earlier baseline checkpoint matches do not
+  prove compaction coverage.
+- `ccusage` was not installed or run. The optional JSON importer was not tested
+  against a real export. Reading the app's displayed usage was blocked by the
+  Computer Use safety policy, so UI-to-journal comparison remains UNKNOWN.
+- A static HTML report generated from the saved PMB coverage/evaluation and G0
+  journal opened in the in-app browser; its visible counts match the JSON. It
+  labels storage as rebuildable/non-durable and the hash vectors non-semantic.
+
+This validates one bounded event-log collection path, not an always-on live
+host connector, billing statement, durable budget ledger, or database-backed
+usage service. `finish` closes this run; a later checkpoint or new bounded run
+must use its own new run ID and authorization.
+
+## Budget learning: collect first, calibrate only after memory and usage gates
+
+Owner directive: “after both memory and usage are working properly we can start
+learn, and count”. Preserve measured usage events and reconciliation now, but do
+not start adaptive learning or operational budget counting/calibration until
+both G0 usage collection and G2 durable memory have passed their real
+integration/reopen checks. A local usage event log alone is not a completed
+usage service, and a rebuildable knowledge index is not durable memory.
+Synthetic fixture medians are tests, not learned production policy.
+
+After both gates pass, the acceptance target is to measure every provider-
+reported usage/credit event by the actual model and task, and to distinguish
+`FIX` from `DEVELOP` work. Keep input, output, cached input, provider-reported
+credit unit, call/compaction series and source event IDs distinct; reconcile
+session snapshots without adding them to per-call usage. Use a task's existing
+ID and category plus the actual host correlation where available. If model,
+task, category, cost unit or event correlation is missing or ambiguous, mark
+that slice UNKNOWN and do not claim it stayed under a token ceiling. The
+threshold `X` is an owner-set limit, not a value to guess; enforce it before
+dispatch with the canonical reservation ledger, then compare actual measured
+usage to the same unit/limit. Current `g0-real-1` evidence is session-only and
+does not yet prove `FIX`/`DEVELOP` attribution or a per-task under-X claim.
 
 1. Decompose from goal top-down to meaningful leaf tasks. Estimate leaf demands from comparable completed runs (task class, actual model, provider, task complexity, context/cache, revision, role/depth, toolchain and acceptance); sum bottom-up with actual coordination overhead and protected reserve. Allocate top-down within owner cap. No duplicated descendant consumption.
 2. Keep each run's task DAG, parent/child and node role, allocated/reserved/settled amounts, estimator revision, predicted and metered consumption, timestamps/monotonic durations, measured result/quality, retry and stop reason. Use deterministic validation outcome, not an extra AI grader by default. Map actual event IDs to the task or declare unattributed. Never record unknown usage as zero.
 3. Accumulate comparable samples; no per-task AI feedback loop. Periodically compute deterministic median/p95 and prediction error grouped by provider/model/task class and hierarchy structure, only once enough comparable verified accepted runs exist (sample threshold configurable and owner-controlled). Compare direct, shallow and nested versions under the same fixture and acceptance criteria. Keep uncertainty, failure and censored runs separate, account for context caching, and use conservative reserve. Cost efficiency cannot justify lower correctness or unauthorized changes.
 4. Persist aggregate statistics and candidate allocation-policy revisions; adopt only tested improvements, reject regressions and roll back, retain the original evidence. No automatic cap increase, model spend or self-edit controlling instructions. Unknown credits require conservative reserve or a block, not a fake estimate.
-5. No LLM tokens for deterministic normalization, logging and aggregation. The original model execution still consumes its own provider usage. Runtime integration, durable transactional ledger, calibration sample collection and acceptance-quality comparisons remain open.
+5. No LLM tokens for deterministic normalization, logging and aggregation. The original model execution still consumes its own provider usage. Until both gates pass, retain raw measured data and mark learning/calibration NOT_STARTED; do not make automated policy decisions or claim trained estimates. Afterward, treat any unattributed or unreported usage as UNKNOWN and block a below-X claim. Runtime integration, durable transactional ledger, per-task attribution, calibration sample collection and acceptance-quality comparisons remain open.
 
 See [recursive budget](../Organization/Recursive-Company-and-Budget.md) and [implementation runbook](Implementation-Runbook.md).
 
@@ -50,5 +107,5 @@ Group only comparable task types, acceptance criteria, project/fixture revision 
 Cache and update these compact statistics only when meaningful new comparable evidence accumulates or a price/model/host/fixture changes. Query the derived aggregate by task class instead of rereading full histories or asking an AI to estimate every allocation. Initial allocations use conservative approved defaults or block when evidence is insufficient. Calibrated estimates never replace measured usage or authorize spending: keep cheap host events for reconciliation, reserve for uncertainty, hold unknown usage, and cap actual allocations. The estimator and ranking are derived views of the one ledger, not duplicate balances or a second datastore. No extra model call, continuous polling or self-increased budget is required.
 
 ## Ledger linkage and deterministic queries
-The [central progress and resource guard](../Organization/contracts/Control-Plane.md#progress-and-resource-guard) consumes these normalized events and compatible time/usage deltas for bounded stop decisions; it does not estimate unknown credits or use a separate monitoring AI.
+The [central progress and resource guard](../Organization/contracts/Control-Plane.md#progress-and-resource-guard) consumes these normalized events and compatible time/usage deltas for bounded stop decisions; it does not estimate unknown credits or use a separate monitoring AI. `raven_core/budget.py` now has a pure, replayable reducer for the canonical budget invariant, including idempotent usage, UNKNOWN holds, overrun incidents, nested settlement and a deterministic estimator. Its fixture-driven tests are isolated code evidence; it does not yet persist, authorize or control dispatch. Durable ledger operation remains blocked on G2.
 The authoritative per-task balances follow the [canonical task/ledger contract](../Organization/contracts/Task-and-Memory.md#canonical-budget-record-and-accounting) and [Budget-Ledger schema](../Organization/contracts/Budget-Ledger.json). Telemetry event IDs support reconciliation, not issuance of new quota; only attribution to a uniquely identified reservation and compatible resource permits settlement. A session aggregate or ccusage import with ambiguous task attribution remains session/unknown; it must not be counted again alongside the same model calls. Query root, scope/subtree and agent-own usage separately, never add overlapping totals. Queries and rollups run in ordinary code against the one canonical ledger. No live ccusage integration is required, and no new provider calls are authorized.

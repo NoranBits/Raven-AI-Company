@@ -76,9 +76,11 @@ class InMemoryG2Port:
             if self.heads.get(key)!=expected_version:
                 raise ValueError("Stale expected version")
             receipt={"request_id":request_id,"logical_id":record.logical_id,"version_id":version}
+            # The outbox write is the only fallible publication step in this test
+            # double; perform it before publishing the version and head.
+            self.outbox.append(receipt)
             self.versions[version]=packet
             self.heads[key]=version
-            self.outbox.append(receipt)
             if request_id is not None:
                 self.requests[request_id]=receipt
             return receipt
@@ -132,6 +134,17 @@ class MemoryPortContract:
         won=[r for r in results if r]
         self.assertEqual((len(results),len(won),len(self.port.outbox)),(2,1,2))
         self.assertEqual(self.port.heads[self.key],won[0]["version_id"])
+
+    def test_failed_outbox_does_not_publish_partial_state(self):
+        class FailingOutbox(list):
+            def append(self, value):
+                raise OSError("injected outbox failure")
+
+        self.port.outbox=FailingOutbox()
+        with self.assertRaises(OSError):
+            self.port.commit(self.packet,request_id="req-failed")
+        self.assertEqual((self.port.versions,self.port.heads,self.port.requests,list(self.port.outbox)),
+                         ({},{},{},[]))
 
 
 class InMemoryPortTests(MemoryPortContract,unittest.TestCase):

@@ -35,6 +35,7 @@ class LedgerTests(unittest.TestCase):
         return self.do("USAGE", reservation_id=name, call_id=f"c{self.count}", actual=amount)
 
     def settle(self, name, **fields):
+        self.do("STOP", reservation_id=name, reason="TEST_VERIFIED_STOP")
         return self.do("SETTLE", reservation_id=name, stop_evidence="stopped", **fields)
 
     def test_conservation(self):
@@ -60,6 +61,7 @@ class LedgerTests(unittest.TestCase):
         self.open("root", 10000)
         self.open("child", given["reserved"], "root")
         self.spend("child", given["actual"])
+        self.do("STOP", reservation_id="child", reason="TEST_VERIFIED_STOP")
         event = {"event_id": given["settlement_id"], "utc": "2026-01-01T00:00:00Z", "type": "SETTLE",
                  "reservation_id": "child", "stop_evidence": "stopped"}
         first, again = self.ledger.apply(event), self.ledger.apply(event)
@@ -170,6 +172,13 @@ class LedgerTests(unittest.TestCase):
         with self.assertRaises(LedgerError):
             self.ledger.apply({"event_id": "z", "utc": "u", "type": "STOP", "reservation_id": "d0", "reason": "x"},
                               expected_sequence=0)
+
+    def test_active_child_cannot_be_settled_from_a_claim_alone(self):
+        self.open("root", 1000)
+        self.open("child", 100, "root")
+        result = self.do("SETTLE", reservation_id="child", stop_evidence="claimed")
+        self.assertEqual(result["reasons"], ["NOT_STOPPING"])
+        self.assertEqual(self.ledger.snapshot("root")["active_child_reserved"], 100)
 
     def test_replay_and_contract_shape(self):
         self.open("root", 1000)

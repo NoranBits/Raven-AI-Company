@@ -181,6 +181,7 @@ class Ledger:
         # BOUNDARY: Without proof that work stopped, the hold must stay.
         blockers = [name for name, blocked in (
             ("STOP_NOT_VERIFIED", not event.get("stop_evidence")),
+            ("NOT_STOPPING", account["state"] not in {"STOPPING", "BLOCKED"}),
             ("ACTIVE_CHILDREN", any(a["parent_reservation_id"] == account["reservation_id"]
                                     and a["state"] != "SETTLED" for a in self.accounts.values())),
             ("UNSETTLED_CALLS", any(c["actual"] is None and c["reservation_id"] == account["reservation_id"]

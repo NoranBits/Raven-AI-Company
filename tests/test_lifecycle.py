@@ -60,6 +60,7 @@ class LifecycleTests(unittest.TestCase):
         result = finish(self.journal, self.log)
         self.assertEqual(result["run_consistency"],
                          {"summed_call_nano_aiu": 35, "baseline_delta_nano_aiu": 35, "status": "MATCH"})
+        self.assertEqual(result["finish_checkpoint_reconciliation"], "UNKNOWN_NO_NEW_CHECKPOINT")
         call = next(g for g in result["incremental_groups"] if g["group"][5] == "persisted_call_usage")
         self.assertEqual((call["events"], call["tokens"]["input"]["known_sum"]), (2, 200))
         self.assertNotIn("PRIVATE", self.journal.path.read_text(encoding="utf-8"))
@@ -72,6 +73,8 @@ class LifecycleTests(unittest.TestCase):
         result = finish(self.journal, self.log)
         self.assertEqual([c["status"] for c in result["checkpoint_reconciliation"]],
                          ["MATCH_NO_COMPACTION_YET", "MATCH_INCLUDING_COMPACTION", "MISMATCH"])
+        self.assertEqual([c["status"] for c in result["finish_checkpoint_reconciliation"]],
+                         ["MATCH_INCLUDING_COMPACTION", "MISMATCH"])
         self.assertEqual(result["run_consistency"]["summed_call_nano_aiu"], 10)
 
     def test_partial_line_waits_and_rewritten_log_is_refused(self):

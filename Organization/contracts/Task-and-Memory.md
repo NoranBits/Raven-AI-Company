@@ -24,6 +24,8 @@ Owner fixes allowed total before execution. Reserve parent and children atomical
 ### Canonical budget record and accounting
 The versioned [Budget-Ledger JSON Schema](Budget-Ledger.json) is the single field definition for one task/attempt/reservation/resource snapshot. A task references its reservation IDs rather than copying balances into instructions or knowledge records. Every logical worker, including a coordinator using the same physical agent, has a distinct task/reservation identity. One owner-approved root per resource and accounting scope; incomparable units never sum. Use integer atomic units (e.g. tokens or currency micros) without rounding provider credit values to invented units.
 
+After both G0 usage collection and G2 durable memory/reopen are verified, each task must carry a bounded work category (`FIX` or `DEVELOP`), actual provider/model identity and an owner-approved token ceiling `X`. Meter every provider-reported usage/credit event against the exact task/resource reservation; use existing task IDs and source event IDs, not a second accounting store. Keep input/output/cache and provider credit units distinct, and never sum snapshots with their component calls. Missing model/task/category/cost attribution is UNKNOWN and prevents a claim that work stayed under `X`; do not fill gaps with estimates or zeros. Until both gates pass, retain measured telemetry for reconciliation but do not start operational counting or adaptive learning.
+
 At every ledger sequence, enforce:
 ```
 allocated_cap = own_accounted_spend + settled_child_accounted_spend
