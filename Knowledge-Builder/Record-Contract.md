@@ -24,6 +24,14 @@ Documentation-node fields: technology, version, platform, publisher, URL and sec
 
 Question record: stable question ID, parent question, linked canonical node, revision, normalized intent, required evidence, scope, answer summary, evidence refs, status (OPEN/ANSWERED/UNKNOWN/CONFLICT/BLOCKED/STALE), reserved budget, next question or stop. Deduplicate visits per intent+record+revision; do not retain private reasoning traces.
 
+## Curated cross-project main memory
+
+The local Raven maintainer memory uses a separate G2 namespace/database from both the disposable G3 fixture and any real project package. It is not a second canonical store for project source or live task state. Its sole purpose is to offer a small set of source-backed, reusable Raven procedures and lessons to a future authorized repository process.
+
+Admission requires a canonical `LESSON` or `PROCEDURE` record in the fixed main-memory scope, a canonical Raven contract/source hash, `reuse_scope=CROSS_PROJECT`, `data_class=RAVEN_REUSABLE`, an explicit curation-gate pass and a hash of positive, negative and boundary quality evidence. Reject project/run/session/task/provider usage records, raw event logs, external project source, private content, hypotheses, stale or excluded records. Keep synthetic fixture metrics labeled as fixture-local; they must not become production budgets, semantic quality claims or performance targets. Shared memory does not grant external-repository access or host authorization; each reader still needs its own authenticated, scoped capability.
+
+This is a curated derived knowledge view. The project-local G2 memory remains the authority for project-specific records; external processes receive only the reusable procedure/lesson subset after their own access gate. See `raven_memory/main_memory.py` and the G3 curation evidence for the current local implementation.
+
 ## Structured code-memory extension (fork development)
 The generic PMB codec is saved on [NoranBits/pmb structured-code-memory](https://github.com/NoranBits/pmb/tree/f4088634f84c31f29b5329b04a18e3a12c332472); see [contract](https://github.com/NoranBits/pmb/blob/f4088634f84c31f29b5329b04a18e3a12c332472/docs/structured-source-knowledge.md). Four isolated Python unit tests passed (identity, metadata, source validation, cross-workspace/version hit merging). This is not a deployed PMB feature; no persistence or MCP path is changed. Upstream PMB uses native event ULIDs plus metadata and can perform write-time semantic dedup and maintenance dedup sweeps. Dedicated code-memory records must bypass similarity-based merge/archive, maintain exact unique workspace/version identity, protect current source evidence from decay, and verify durable writes and all index/readback paths. The existing PMB submodule remains pinned to the upstream-equivalent commit until integration is reviewed. No private project data is in the public fork.
 

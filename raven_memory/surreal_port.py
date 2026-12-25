@@ -204,6 +204,24 @@ class SurrealMemoryPort:
                           {"hk": _head_key(logical_id, revision, workspace)})
         return rows[0] if rows else None
 
+    def current_records(self, scope: ReadScope, *, limit: int = 1000) -> list[dict[str, Any]]:
+        """Read verified current heads for one exact scope; refuse rather than silently truncate."""
+        if type(limit) is not int or not 1 <= limit <= 10000:
+            raise ValueError("limit must be an integer from 1 through 10000")
+        ids = self._rows(
+            "SELECT VALUE version_id FROM record_head WHERE project = $p AND workspace = $w "
+            "AND revision = $r ORDER BY version_id LIMIT $n",
+            {"p": scope.project, "w": scope.workspace, "r": scope.revision, "n": limit + 1},
+        )
+        if len(ids) > limit:
+            raise ValueError(f"Scoped memory contains more than the requested limit ({limit})")
+        rows = []
+        for version_id in ids:
+            packet = self.get_version(scope, version_id)
+            if isinstance(packet, dict) and scope.permits(packet):
+                rows.append(packet)
+        return rows
+
     def search_exact(self, scope: ReadScope, anchor: str, include_history: bool = False) -> list[dict[str, Any]]:
         """Exact lookup by anchor. Default returns only current heads; history needs include_history=True."""
         where = "project = $p AND workspace = $w AND revision = $r AND anchor = $a"
@@ -219,6 +237,44 @@ class SurrealMemoryPort:
             if isinstance(got, dict) and scope.permits(got):
                 out.append(got)
         return out
+
+    def search_lexical(self, scope: ReadScope, term: str, include_history: bool = False) -> list[dict[str, Any]]:
+        """Substring match over canonical record text, scoped to heads unless history is explicit."""
+        if not isinstance(term, str) or not term:
+            raise ValueError("term must be a non-empty string")
+        where = "project = $p AND workspace = $w AND revision = $r"
+        params = {"p": scope.project, "w": scope.workspace, "r": scope.revision, "t": term}
+        if include_history:
+            ids = self._rows(f"SELECT VALUE version_id FROM record_version WHERE {where} "
+                             "AND status NOT IN ['STALE', 'EXCLUDED'] AND string::contains(canonical, $t) "
+                             "ORDER BY version_id", params)
+        else:
+            heads = self._rows(f"SELECT VALUE version_id FROM record_head WHERE {where}", params)
+            ids = self._rows(f"SELECT VALUE version_id FROM record_version WHERE {where} "
+                             "AND version_id IN $heads AND string::contains(canonical, $t) ORDER BY version_id",
+                             {**params, "heads": heads}) if heads else []
+        out = []
+        for version_id in ids:
+            packet = self.get_version(scope, version_id)
+            if isinstance(packet, dict) and scope.permits(packet):
+                out.append(packet)
+        return out
+
+
+def citation(packet: dict[str, Any]) -> dict[str, Any]:
+    """Provenance for a retrieved record: immutable version, revision, exact source span and content hash."""
+    source = packet.get("source") or {}
+    return {
+        "version_id": packet["version_id"],
+        "logical_id": packet["logical_id"],
+        "revision": packet["revision"],
+        "status": packet["status"],
+        "path": source.get("path"),
+        "symbol": source.get("symbol"),
+        "start_line": source.get("start_line"),
+        "end_line": source.get("end_line"),
+        "content_sha256": source.get("content_sha256"),
+    }
 
 
 def connect_from_env() -> SurrealMemoryPort:

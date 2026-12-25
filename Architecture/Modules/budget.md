@@ -1,7 +1,7 @@
 # 07 · Budget and tool authority
 [↑ Architecture index](../README.md) · [Root README](../../README.md) · [Docusaurus visual view](../../Documentation/README.md)
 
-**ISOLATED USAGE NORMALIZER TESTED / BUDGET LEDGER NOT RUNNING.** Budget is inherited, not multiplied.
+**LOCAL G2-BACKED BUDGET REDUCER TESTED / HOST DISPATCH ENFORCEMENT NOT RUNNING.** Budget is inherited, not multiplied.
 
 ## Responsibility
 The parent reserves its own cost and reserve before allocating to children. Tokens, provider credits, time and RAM/GPU are separate units. No automatic top-up. Higher levels see results, not automatic operator tools.
@@ -33,15 +33,15 @@ From 1,000 units: 100 strategy, 80 technical coordination, 100 CEO, 120 reserve,
 ## Failure handling
 Use the [central estimator and model comparison](../Usage-Telemetry-and-Adaptive-Budget.md#central-budget-estimator-and-model-comparison) from measured usage and verified outcomes; no separate agent budgets or estimation services beyond inherited reservations.
 - Risk: Unknown provider usage, double reservation, operation still stopping.
-- Mitigation: Conservative cap, UNKNOWN status, unique reservation ID, release only after verified stop.
-- OPEN / missing evidence: Local normalized usage and summary fixtures pass (8 tests); live provider hooks, actual calibration and transactional reservation/settlement remain unverified.
+- Mitigation: Require an explicit root grant, persist reducer events through G2 CAS, deny unknown/exhausted holds, preserve idempotency and release only after verified stop.
+- OPEN / missing evidence: Durable local ledger gate has five live tests; host capability validation, automatic pre-dispatch enforcement, coordinator delivery, actual owner cap and calibration remain unverified. Synthetic caps are test-only.
 
 ## Related sources
 - [Organization/Recursive-Company-and-Budget.md](../../Organization/Recursive-Company-and-Budget.md)
 - [Organization/contracts/Control-Plane.md](../../Organization/contracts/Control-Plane.md)
 
 ## Canonical schema and retrieval
-See [Budget-Ledger JSON Schema](../../Organization/contracts/Budget-Ledger.json) and [task ledger contract](../../Organization/contracts/Task-and-Memory.md#canonical-budget-record-and-accounting). Every task/attempt has explicit resource reservations; deterministic queries provide per-agent own consumption, per-task remaining allowance and root/subtree accounting without duplicated totals. G5 must generate and test the ledger and provider-adapter linkage.
+See [Budget-Ledger JSON Schema](../../Organization/contracts/Budget-Ledger.json) and [task ledger contract](../../Organization/contracts/Task-and-Memory.md#canonical-budget-record-and-accounting). Every task/attempt has explicit resource reservations; deterministic queries provide per-agent own consumption, per-task remaining allowance and root/subtree accounting without duplicated totals. The local durable reducer is implemented; provider/host dispatch linkage remains a separate G5 acceptance requirement.
 
 <!-- BEGIN GENERATED QUALITY LINK -->
 [Module quality checks](../Quality-Guide.md#module-budget)
