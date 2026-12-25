@@ -28,7 +28,7 @@ class DurableRetriever:
         self.port, self.scope = port, scope
         self.packets = port.current_records(scope, limit=record_limit)
         self.packet_by_version = {p["version_id"]: p for p in self.packets}
-        self.index = KnowledgeIndex(self.packets, scope)
+        self.index = KnowledgeIndex(self.packets, scope, build_vectors=False)
         self._children: dict[str, list[dict[str, Any]]] = {}
         for packet in self.packets:
             if packet.get("parent_id"):
@@ -61,11 +61,17 @@ class DurableRetriever:
         }
 
     def search(self, query: str, *, routes: Iterable[str] | None = None, limit: int = 8) -> dict[str, Any]:
+        """Search requested routes, or progressively expand from exact/lexical by default."""
+        if routes is None:
+            return self.search_progressive(query, limit=limit)
+        return self._search_routes(query, routes=routes, limit=limit)
+
+    def _search_routes(self, query: str, *, routes: Iterable[str], limit: int) -> dict[str, Any]:
         if not isinstance(query, str) or not query.strip():
             raise ValueError("query must be non-empty")
         if type(limit) is not int or not 1 <= limit <= 100:
             raise ValueError("limit must be an integer from 1 through 100")
-        requested = list(routes) if routes is not None else list(ALL_ROUTES)
+        requested = list(routes)
         if not requested or any(route not in ROUTE_MAP for route in requested):
             raise ValueError("routes must be a non-empty subset of exact, lexical, graph, hierarchy, vector_nonsemantic")
         started = perf_counter_ns()
@@ -95,6 +101,7 @@ class DurableRetriever:
             "sufficient": adequate,
             "answer_status": "EVIDENCE_FOUND" if adequate else "UNKNOWN",
             "index_build_ns": self.index_build_ns,
+            "vector_build_ns": self.index.vector_build_ns,
             "query_ns": perf_counter_ns() - started,
             "record_count": len(self.packets),
             "vector": self.vector_status,
@@ -102,6 +109,40 @@ class DurableRetriever:
             "token_usage": "NOT_APPLICABLE",
             "provider_cost": "NOT_APPLICABLE",
         }
+
+    def search_progressive(self, query: str, *, limit: int = 8, route_hint: str = "auto") -> dict[str, Any]:
+        """Try exact/lexical before graph, hierarchy and the NON_SEMANTIC hash-vector fallback."""
+        plans = {
+            "auto": [["exact"], ["exact", "lexical"],
+                     ["exact", "lexical", "graph", "hierarchy"], list(ALL_ROUTES)],
+            "graph": [["exact"], ["exact", "lexical"], ["exact", "lexical", "graph"],
+                      ["exact", "lexical", "graph", "hierarchy"], list(ALL_ROUTES)],
+            "hierarchy": [["exact"], ["exact", "lexical"],
+                          ["exact", "lexical", "hierarchy"], list(ALL_ROUTES)],
+            "concept": [["exact"], ["exact", "lexical"],
+                        ["exact", "lexical", "graph", "hierarchy"], list(ALL_ROUTES)],
+        }
+        if route_hint not in plans:
+            raise ValueError("route_hint must be auto, graph, hierarchy or concept")
+        trace = []
+        result = None
+        for stage in plans[route_hint]:
+            result = self._search_routes(query, routes=stage, limit=limit)
+            trace.append({
+                "routes": list(stage),
+                "answer_status": result["answer_status"],
+                "candidate_count": len(result["candidate_version_ids"]),
+                "query_ns": result["query_ns"],
+                "vector_build_ns": result["vector_build_ns"],
+            })
+            required_route = route_hint if route_hint in {"graph", "hierarchy"} else None
+            if result["sufficient"] and (required_route is None or required_route in stage):
+                result["progressive"] = {"route_hint": route_hint, "stages": trace, "stopped": "SUFFICIENT"}
+                return result
+        assert result is not None
+        result["progressive"] = {"route_hint": route_hint, "stages": trace,
+                                 "stopped": "INSUFFICIENT_EVIDENCE"}
+        return result
 
     def compare(self, query: str, expected_version_ids: Iterable[str], *, k: int = 8) -> dict[str, Any]:
         """Compare each route over the exact same immutable packet set and scope."""
@@ -124,11 +165,12 @@ class DurableRetriever:
                 "accepted": bool(expected) and expected <= found,
                 "query_ns": result["query_ns"],
                 "index_build_ns": result["index_build_ns"],
+                "vector_build_ns": result["vector_build_ns"],
                 "record_count": result["record_count"],
                 "model_calls": 0,
                 "provider_cost": "NOT_APPLICABLE",
             }
-        hybrid = self.search(query, limit=k)
+        hybrid = self._search_routes(query, routes=ALL_ROUTES, limit=k)
         hybrid_found = {hit["version_id"] for hit in hybrid["hits"]}
         hybrid_correct = hybrid_found & expected
         hybrid.update({

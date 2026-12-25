@@ -132,6 +132,21 @@ class DurableRetrievalTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.port.current_records(self.scope, limit=1)
 
+    def test_progressive_query_stops_before_hash_vector_when_exact_or_lexical_is_sufficient(self):
+        retriever = DurableRetriever(self.port, self.scope)
+        exact = retriever.search("calculate_discount")
+        self.assertEqual(exact["progressive"]["stopped"], "SUFFICIENT")
+        self.assertEqual(exact["progressive"]["stages"][0]["routes"], ["exact"])
+        self.assertIsNone(retriever.index.vector_build_ns)
+        lexical = retriever.search("discounts apply to subtotal before tax")
+        self.assertEqual(lexical["progressive"]["stopped"], "SUFFICIENT")
+        self.assertNotIn("vector_nonsemantic", lexical["routes"])
+        self.assertIsNone(retriever.index.vector_build_ns)
+        unknown = retriever.search("quantum oscillator calibration")
+        self.assertEqual(unknown["answer_status"], "UNKNOWN")
+        self.assertIn("vector_nonsemantic", unknown["progressive"]["stages"][-1]["routes"])
+        self.assertIsNotNone(retriever.index.vector_build_ns)
+
 
 if __name__ == "__main__":
     unittest.main()

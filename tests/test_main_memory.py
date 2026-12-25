@@ -2,12 +2,13 @@
 import json
 import os
 from pathlib import Path
+import tempfile
 import unittest
 
 from raven_core.records import build_record
 from raven_memory.main_memory import (
-    PROJECT, REVISION, WORKSPACE, curated_seed, find_reusable, quality_metrics_from_report,
-    scope, validate_reusable,
+    MainMemoryStale, PROJECT, REVISION, WORKSPACE, curated_seed, find_reusable,
+    quality_metrics_from_report, revalidate_reusable, scope, validate_reusable,
 )
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -70,6 +71,18 @@ class MainMemoryPolicyTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "outside the curated shared scope"):
             validate_reusable(wrong)
 
+    def test_source_revalidation_detects_changed_contract(self):
+        packet = curated_seed(ROOT, quality_metrics=example_metrics())[0]
+        source_path = packet["source"]["path"]
+        with tempfile.TemporaryDirectory() as temp:
+            copied = Path(temp) / Path(*source_path.split("/"))
+            copied.parent.mkdir(parents=True)
+            copied.write_bytes((ROOT / Path(*source_path.split("/"))).read_bytes())
+            self.assertEqual(revalidate_reusable(packet, temp)["version_id"], packet["version_id"])
+            copied.write_text("changed contract", encoding="utf-8")
+            with self.assertRaises(MainMemoryStale):
+                revalidate_reusable(packet, temp)
+
 
 try:
     from raven_memory.main_memory import publish_curated
@@ -111,9 +124,10 @@ class LiveMainMemoryTests(unittest.TestCase):
         records = self.port.current_records(scope())
         self.assertEqual(len(records), 5)
         self.assertTrue(all(r["payload"]["reuse_scope"] == "CROSS_PROJECT" for r in records))
+        self.assertTrue(all(revalidate_reusable(r, ROOT)["version_id"] == r["version_id"] for r in records))
         self.assertTrue(all("run_id" not in json.dumps(r["payload"]) for r in records))
-        self.assertTrue(find_reusable(self.port, "unknown budget dispatch"))
-        self.assertTrue(find_reusable(self.port, "graph descendant citation"))
+        self.assertTrue(find_reusable(self.port, "unknown budget dispatch", repo_root=ROOT))
+        self.assertTrue(find_reusable(self.port, "graph descendant citation", repo_root=ROOT))
 
 
 if __name__ == "__main__":

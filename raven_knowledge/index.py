@@ -10,6 +10,7 @@ from collections import Counter, defaultdict
 from hashlib import blake2b
 from math import log, sqrt
 import re
+from time import perf_counter_ns
 
 from raven_core.records import digest, fuse_ranked
 
@@ -95,19 +96,22 @@ class HashedTfidf:
 class KnowledgeIndex:
     """In-memory routes over already verified packets of one exact scope."""
 
-    def __init__(self, packets, scope, *, embedder=None, vectors=None):
+    def __init__(self, packets, scope, *, embedder=None, vectors=None, build_vectors=True):
         self.scope = scope
         self.packets = {p["version_id"]: p for p in packets if scope.permits(p)}
         self.order = sorted(self.packets)
         self.by_logical = {self.packets[v]["logical_id"]: v for v in self.order}
-        texts = [record_text(self.packets[v]) for v in self.order]
+        self.texts = [record_text(self.packets[v]) for v in self.order]
         self.embedder = embedder or HashedTfidf()
-        fitted = self.embedder.fit(texts)
-        self.vectors = dict(zip(self.order, fitted)) if vectors is None else vectors
-        if set(self.vectors) != set(self.order):
-            raise ValueError("Stored vectors do not match the records")
-        self._build_lexical(texts)
+        self.vectors = None
+        self.vector_build_ns = None
+        self.slots = defaultdict(list)
+        self._build_lexical(self.texts)
         self._build_links()
+        if vectors is not None:
+            self._set_vectors(vectors)
+        elif build_vectors:
+            self._fit_vectors()
 
     def _build_lexical(self, texts):
         self.postings, self.lengths = defaultdict(dict), {}
@@ -119,10 +123,22 @@ class KnowledgeIndex:
             for term, count in counts.items():
                 self.postings[term][version] = count
         self.average = (sum(self.lengths.values()) / len(self.lengths)) if self.lengths else 1.0
+
+    def _set_vectors(self, vectors):
+        if set(vectors) != set(self.order):
+            raise ValueError("Stored vectors do not match the records")
+        self.vectors = dict(vectors)
         self.slots = defaultdict(list)
         for version, vector in self.vectors.items():
             for slot, weight in vector.items():
                 self.slots[slot].append((version, weight))
+
+    def _fit_vectors(self):
+        if self.vectors is None:
+            started = perf_counter_ns()
+            fitted = self.embedder.fit(self.texts)
+            self._set_vectors(dict(zip(self.order, fitted)))
+            self.vector_build_ns = perf_counter_ns() - started
 
     def _build_links(self):
         self.neighbors, self.names = defaultdict(set), defaultdict(set)
@@ -169,6 +185,7 @@ class KnowledgeIndex:
         return scores
 
     def vector(self, question):
+        self._fit_vectors()
         scores = Counter()
         for slot, weight in self.embedder.embed(question).items():
             for version, other in self.slots.get(slot, ()):
@@ -209,13 +226,26 @@ class KnowledgeIndex:
 
     def search(self, question, *, routes=None):
         """Fused hits plus an explicit sufficiency decision; no generated answer."""
-        lexical = self.lexical_scores(question)
-        exact, ranked = self.exact(question), self._ranked(lexical)
-        produced = {"exact": exact, "lexical": ranked, "vector": self.vector(question),
-                    "graph": self.graph(list(dict.fromkeys([*exact[:5], *ranked[:5]])), [*exact, *lexical]),
-                    "hierarchy": self.hierarchy(lexical)}
-        if routes is not None:
-            produced = {name: produced[name] for name in routes}
+        all_routes = {"exact", "lexical", "vector", "graph", "hierarchy"}
+        selected = all_routes if routes is None else set(routes)
+        if not selected or not selected <= all_routes:
+            raise ValueError("Unknown or empty retrieval route set")
+        exact = self.exact(question)
+        needs_lexical = bool(selected & {"lexical", "graph", "hierarchy"})
+        lexical = self.lexical_scores(question) if needs_lexical else Counter()
+        ranked = self._ranked(lexical) if needs_lexical else []
+        produced = {}
+        if "exact" in selected:
+            produced["exact"] = exact
+        if "lexical" in selected:
+            produced["lexical"] = ranked
+        if "vector" in selected:
+            produced["vector"] = self.vector(question)
+        if "graph" in selected:
+            produced["graph"] = self.graph(list(dict.fromkeys([*exact[:5], *ranked[:5]])),
+                                           [*exact, *lexical])
+        if "hierarchy" in selected:
+            produced["hierarchy"] = self.hierarchy(lexical)
         hits = fuse_ranked({n: [self.packets[v] for v in found] for n, found in produced.items()}, self.scope)
         for hit in hits:
             hit["coverage"] = round(self.coverage(question, hit["version_id"]), 4)

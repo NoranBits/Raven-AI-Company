@@ -34,6 +34,10 @@ DENIED_KEYS = frozenset({
 })
 
 
+class MainMemoryStale(RuntimeError):
+    """The canonical source for a reusable main-memory record changed or is unavailable."""
+
+
 def scope() -> ReadScope:
     return ReadScope(PROJECT, WORKSPACE, REVISION)
 
@@ -166,6 +170,19 @@ def validate_reusable(packet: dict[str, Any]) -> dict[str, Any]:
     return record
 
 
+def revalidate_reusable(packet: dict[str, Any], repo_root: str | Path) -> dict[str, Any]:
+    """Re-hash the cited canonical Raven source before a consumer reuses the lesson."""
+    record = validate_reusable(packet)
+    source_path = record["source"]["path"]
+    root = Path(repo_root)
+    source = root / Path(*source_path.split("/"))
+    if source.is_symlink() or not source.is_file():
+        raise MainMemoryStale(f"Canonical source is unavailable: {source_path}")
+    if sha256(source.read_bytes()).hexdigest() != record["source"]["content_sha256"]:
+        raise MainMemoryStale(f"Canonical source changed since the lesson was curated: {source_path}")
+    return record
+
+
 def publish_curated(port: SurrealMemoryPort, packets: list[dict[str, Any]]) -> dict[str, int]:
     """CAS-publish only validated reusable records into the dedicated main-memory scope."""
     published = replayed = 0
@@ -181,7 +198,8 @@ def publish_curated(port: SurrealMemoryPort, packets: list[dict[str, Any]]) -> d
     return {"published": published, "replayed": replayed}
 
 
-def find_reusable(port: SurrealMemoryPort, query: str, *, limit: int = 20) -> list[dict[str, Any]]:
+def find_reusable(port: SurrealMemoryPort, query: str, *, limit: int = 20,
+                  repo_root: str | Path | None = None) -> list[dict[str, Any]]:
     """Small deterministic lexical lookup over curated shared records; no model/vector dependency."""
     if not query or not query.strip():
         raise ValueError("query must be non-empty")
@@ -189,7 +207,8 @@ def find_reusable(port: SurrealMemoryPort, query: str, *, limit: int = 20) -> li
     wanted = {token.lower() for token in query.split() if len(token) > 1}
     ranked = []
     for record in records:
-        checked = validate_reusable(record)
+        checked = (revalidate_reusable(record, repo_root) if repo_root is not None
+                   else validate_reusable(record))
         payload = checked["payload"]
         text = " ".join([checked["anchor"], payload.get("title", ""),
                          payload.get("trigger", ""), *payload.get("steps", []),

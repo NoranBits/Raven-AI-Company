@@ -178,29 +178,77 @@
     "normalized_g0_records_persisted_to_isolated_g2_dev_store": 189,
     "usage_replay_duplicates_added": 0,
     "cpu_ram_gpu_per_route": "UNKNOWN",
-    "cost_per_accepted_model_answer": "UNKNOWN_NOT_APPLICABLE_NO_RETRIEVAL_MODEL_CALLS"
+    "cost_per_accepted_model_answer": "UNKNOWN_NOT_APPLICABLE_NO_RETRIEVAL_MODEL_CALLS",
+    "latest_full_cursor_scan": {
+      "baseline_run": "g3-retrieval-1",
+      "source_prefix_verified": true,
+      "cursor_offset": 25508678,
+      "normalized_records": 328,
+      "persisted_call_events": 325,
+      "call_cost": {"unit": "nano_aiu", "value": 349982487000, "billed_usd": "UNKNOWN"},
+      "call_tokens": {
+        "input_inclusive_of_cache": 156373072,
+        "output": 389975,
+        "cache_read": 155855434,
+        "cache_write": 516627,
+        "reasoning": 257850
+      },
+      "compaction_events": 1,
+      "compaction_cost": {"unit": "nano_aiu", "value": 3216993000, "billed_usd": "UNKNOWN"},
+      "checkpoint_records": 2,
+      "duplicates": 0,
+      "other_session_records": 0,
+      "malformed_records": 0,
+      "task_agent_hardware_attribution": "UNKNOWN",
+      "full_scan_backfill_persisted_to_g2": false,
+      "reason_not_persisted": "Existing loopback server was stopped; its existing data-directory and connection configuration were unavailable. No replacement database was created."
+    }
   },
   "regression": {
     "focused_live": {
       "durable_budget": {"passed": 5, "failed": 0},
-      "notifications": {"passed": 2, "failed": 0},
-      "g3_retrieval": {"passed": 6, "failed": 0},
-      "curated_main_memory": {"passed": 5, "failed": 0}
+      "notifications": {"passed": 4, "failed": 0},
+      "g3_retrieval": {"passed": 7, "failed": 0},
+      "real_repository": {"passed": 4, "failed": 0},
+      "curated_main_memory": {"passed": 6, "failed": 0}
     },
-    "full_python311": {"run": 164, "passed": 164, "failed": 0, "skipped": 63},
+    "full_python311": {"run": 174, "passed": 104, "failed": 0, "skipped": 70},
+    "focused_usage_records_budget": {"run": 33, "passed": 25, "failed": 0, "skipped": 8},
+    "plain_source_baseline": {"run": 1, "passed": 1, "failed": 0, "source_paths_recalled_at_8": "4/4"},
     "compileall": "PASS"
+  },
+  "current_local_acceptance": {
+    "status": "MOSTLY_COMPLETE",
+    "scope": "local/internal only; accepted without external check",
+    "source_base_revision": "e942a2ea520dffa7f817658648bf037e5ca3a0cb",
+    "real_repository_manifest_revision": "sha256:dae9ddc24359728403659a6a914da254befd97f0c25cdae48d0507b20ae6daec",
+    "real_repository_files": 8,
+    "real_repository_canonical_records": 22,
+    "real_repository_fixed_questions": 4,
+    "designated_route_questions_passed": "4/4",
+    "route_acceptance": {
+      "exact": "1/4",
+      "lexical": "3/4",
+      "graph": "1/4",
+      "hierarchy": "3/4",
+      "vector_nonsemantic": "3/4",
+      "hybrid": "4/4"
+    },
+    "plain_allowlisted_keyword_baseline_expected_paths_in_top_8": "4/4",
+    "not_full_g3_pass": true
   },
   "known_boundaries": [
     "No authorized semantic embedding provider is available; hashed vectors are explicitly NON_SEMANTIC.",
-    "G3 fixture data is synthetic; external repository quality and performance remain unverified.",
+    "Synthetic fixture results are not transferable; the Raven-source slice is not an external-project evaluation.",
     "The durable G5 gate is not connected to the Copilot host dispatcher and has no owner-approved live AI cap.",
     "Coordinator notification delivery is not integrated; G2 notification EVENT/outbox records are durable only.",
     "Per-route CPU/RAM/GPU and billed USD are unavailable.",
-    "Windowed call events and first-to-last cumulative snapshots differ; inter-window provider units cannot be attributed to call IDs/tasks."
+    "The latest full-cursor G0 scan is prefix-verified but not yet durably backfilled to G2; task-level attribution remains unknown.",
+    "No external repository or host process was activated."
   ],
   "next_steps": [
-    "Bind durable budget authorization and completion/failure notifications to an authenticated host dispatch/observer interface before any additional metered agent work.",
-    "Use an already approved semantic embedding capability, or keep that route BLOCKED; rerun the same fixed-fixture evaluation with no synthetic semantic substitute.",
-    "After explicit external-project scope approval, run the same evidence, negative, boundary and cost/resource matrix on a non-sensitive real repository before changing G3 or production status."
+    "For full G3 acceptance, approve an isolated inference runtime for the cached MiniLM weights and run semantic quality, dimension, staleness and scope tests.",
+    "Provide the authenticated host dispatcher/notification adapter and owner-authorized budget capability before claiming host-level enforcement or delivery.",
+    "Reopen the existing G2 store to persist and replay the prefix-verified full-cursor G0 backfill; retain MOSTLY COMPLETE until these boundaries pass."
   ]
 }

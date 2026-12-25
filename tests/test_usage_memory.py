@@ -50,6 +50,16 @@ class AggregationTests(unittest.TestCase):
         self.assertEqual(len(first), 2)
         self.assertEqual([p["version_id"] for p in first], [p["version_id"] for p in second])
 
+    def test_observation_clock_does_not_break_replay_identity(self):
+        first = call("stable")
+        first["observed_at_utc"] = "collector-time-1"
+        first["host_event"] = {"event_at_utc": "2026-12-25T00:00:00Z"}
+        again = {**first, "observed_at_utc": "collector-time-2"}
+        p1 = usage_packets([first], project="p", run_id="r", revision="rev")[0]
+        p2 = usage_packets([again], project="p", run_id="r", revision="rev")[0]
+        self.assertEqual(p1["version_id"], p2["version_id"])
+        self.assertEqual(p1["payload"]["observed_at_utc"], "2026-12-25T00:00:00Z")
+
     def test_evaluation_without_evidence_is_unknown(self):
         ok = evaluation_packet(project="p", run_id="r", revision="rev", name="g2", outcome="PASS",
                                evidence=["e1"], measures={"tests": 13})

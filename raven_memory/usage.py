@@ -22,9 +22,17 @@ def usage_packets(records: list[dict[str, Any]], *, project: str, run_id: str, r
         if rid in seen:
             continue
         seen.add(rid)
+        stable = dict(rec)
+        # Collector observation time changes on replay; preserve the host event time when supplied,
+        # otherwise omit the volatile field so the same source event has the same canonical version.
+        event_time = (rec.get("host_event") or {}).get("event_at_utc")
+        if isinstance(event_time, str) and event_time:
+            stable["observed_at_utc"] = event_time
+        else:
+            stable.pop("observed_at_utc", None)
         out.append(build_record(
             project=project, workspace=run_id, kind="EVENT", anchor=rid, revision=revision,
-            adapter="g0-lifecycle", extractor_version="1", payload=rec, status="OBSERVED").to_json())
+            adapter="g0-lifecycle", extractor_version="1", payload=stable, status="OBSERVED").to_json())
     return out
 
 
