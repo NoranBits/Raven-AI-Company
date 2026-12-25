@@ -198,6 +198,10 @@ Acceptance (read against actual evidence):
 - [ ] distinguish live heartbeat from meaningful progress; stop repeated or stalled work, revoked authority, hard cap and anomalous metered rate; retain lease/reservation until confirmed stop
 - [ ] deliver one targeted incident after durable commit; deduplicate, replay missed alerts after reconnect, never depend on an embedded SDK supporting LIVE SELECT or on AI polling
 - [ ] use comparable accepted samples and conservative estimates to allocate within the same root cap; do not merge incompatible resource units or treat estimates as actual usage
+- [ ] after G0/G2 pass, reconcile each provider-reported usage/credit event to actual model, task and resource; keep missing attribution UNKNOWN, not zero
+- [ ] enforce owner-approved token ceiling before dispatch; compare measured usage in the same unit, and never claim under-limit when any required measurement is unknown
+- [ ] evaluate task success from the applicable gate/check matrix and its evidence; keep task outcome separate from model/provider cost and avoid a universal blended score
+- [ ] keep adaptive learning/calibration NOT_STARTED until both G0 usage integration and G2 durable memory/reopen pass
 
 Contracts and templates: [Organization/Recursive-Company-and-Budget.md](../Organization/Recursive-Company-and-Budget.md), [Organization/contracts/Control-Plane.md](../Organization/contracts/Control-Plane.md), [Organization/contracts/Task-and-Memory.md](../Organization/contracts/Task-and-Memory.md), [Architecture/Capability-Grants.md](Capability-Grants.md), [Architecture/Usage-Telemetry-and-Adaptive-Budget.md](Usage-Telemetry-and-Adaptive-Budget.md), [Organization/contracts/Budget-Ledger.json](../Organization/contracts/Budget-Ledger.json), [Organization/contracts/Module-Status.json](../Organization/contracts/Module-Status.json), [Organization/Owner-Agent-and-Strategic-Board.md](../Organization/Owner-Agent-and-Strategic-Board.md)
 
@@ -254,6 +258,8 @@ Acceptance (read against actual evidence):
 - [ ] report blocked capabilities and exact tested revision
 - [ ] after G2/G3 verification, retrieve exact scoped author-comment evidence and resolved references through existing memory/search; invalidate on source revision change; optional measured vector indexing, no second store
 - [ ] resume a maintenance issue with the same scope, checkpoint, prior attempts and budget; reuse accepted rules, not a new unbounded learning loop
+- [ ] report each gate-matrix check with revision-bound evidence and measured model/task/resource usage; keep FIX/DEVELOP (or other goal-specific work class) as task metadata, not a fixed vendor policy
+- [ ] pass an under-X claim only when the owner-set X and all relevant usage measurements use the same compatible token/resource unit
 
 Contracts and templates: [Architecture/Implementation-Runbook.md](Implementation-Runbook.md), [Architecture/Builder-Operating-Contract.md](Builder-Operating-Contract.md), [Architecture/Module-Boundary-Review.md](Module-Boundary-Review.md), [Architecture/Generation-State-and-Handoff.md](Generation-State-and-Handoff.md), [Organization/contracts/Module-Status.json](../Organization/contracts/Module-Status.json)
 

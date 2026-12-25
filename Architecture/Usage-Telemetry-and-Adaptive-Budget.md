@@ -79,7 +79,8 @@ Synthetic fixture medians are tests, not learned production policy.
 
 After both gates pass, the acceptance target is to measure every provider-
 reported usage/credit event by the actual model and task, and to distinguish
-`FIX` from `DEVELOP` work. Keep input, output, cached input, provider-reported
+goal-derived work classes. `FIX` and `DEVELOP` are the current requested labels,
+not a closed global taxonomy. Keep input, output, cached input, provider-reported
 credit unit, call/compaction series and source event IDs distinct; reconcile
 session snapshots without adding them to per-call usage. Use a task's existing
 ID and category plus the actual host correlation where available. If model,

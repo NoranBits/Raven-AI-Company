@@ -177,7 +177,7 @@
     "live_host_subscription": "NOT_VERIFIED",
     "adaptive_learning": "NOT_STARTED_UNTIL_G0_USAGE_AND_G2_MEMORY_VERIFIED",
     "measurement_scope": "CURRENT_EVIDENCE_SESSION_ONLY",
-    "post_gate_measurement": "PER_MODEL_TASK_AND_FIX_DEVELOP_CATEGORY",
+    "post_gate_measurement": "PER_MODEL_TASK_AND_GOAL_DERIVED_WORK_CLASS",
     "token_limit_x": "OWNER_VALUE_REQUIRED",
     "unattributed_usage": "UNKNOWN_BLOCKS_BELOW_LIMIT_CLAIM",
     "real_validation_run": "g0-real-1",
