@@ -42,6 +42,12 @@ def path_validate(path):
     return path
 
 
+def logical_id_for(*, project, workspace, kind, anchor, path=None):
+    """Identity of a record before it is built, so links can point at it."""
+    return digest(["raven.logical.v1",{"project":project,"workspace":workspace,"kind":kind,
+                                       "anchor":anchor,"path":path}])
+
+
 @dataclass(frozen=True)
 class Source:
     path: str
@@ -104,7 +110,7 @@ def build_record(*, project, workspace, kind, anchor, revision, adapter,
     # lines are evidence, not identity. Move/rename resolution is a separate gate.
     identity={"project":project,"workspace":workspace,"kind":kind,"anchor":anchor,
               "path":src["path"] if src else None}
-    logical_id=digest(["raven.logical.v1",identity])
+    logical_id=logical_id_for(**identity)
     body={"schema_version":SCHEMA_VERSION,"logical_id":logical_id,**identity,
           "revision":revision,"adapter":adapter,"extractor_version":extractor_version,
           "source":src,"parent_id":parent_id,"payload":dict(payload),"status":status,

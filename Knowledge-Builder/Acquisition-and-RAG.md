@@ -1,5 +1,5 @@
 # Acquisition, hybrid memory and retrieval (RAG)
-Design extension, 2026-12-23. **Candidates only; no installation, purchase, model training or actual project scan.** Language/engine/vendor agnostic. Keep [record contract](Record-Contract.md), [documentation binding](Documentation-Binding.md) and [question trees](Question-Trees.md) authoritative.
+Design extension, 2026-12-23. **The selected engine/vector model and full runtime remain unverified.** A separate local, source-backed ingest and retrieval slice has been implemented and measured on the pinned PMB reference. No installation, model training, public documentation crawl, durable memory, or new external project activation is implied. Language/engine/vendor agnostic. Keep [record contract](Record-Contract.md), [documentation binding](Documentation-Binding.md) and [question trees](Question-Trees.md) authoritative.
 
 ## One pipeline, distinct responsibilities
 | Layer | Role | Candidate / primary reference | Decision |
@@ -49,3 +49,36 @@ Start with version-confirmed official URL/heading from the manifest or verified 
 
 ## Low-resource pilot
 First validate the selected SurrealDB adapter behind Raven's own canonical Memory Engine on the same small fixture. PMB's native retrieval is a reference/isolated benchmark only; do not add a redundant datastore, vector or graph service. Separately test a small permitted documentation crawl, no LLM by default. Measure coverage, correctness of source/version links, retrieval relevance, context tokens, wall time, peak RAM, disk size and model calls, including index refresh and zero-result queries. Compare exact, lexical, vector, hierarchy and hybrid variants; validate graph/RAG claims rather than assuming improvement. Stop at budget, failure or sufficient evidence. Scale to another folder only after quality and resource gates pass. No code, installation, agent dispatch or spending is authorized by this design.
+
+### Current isolated ingest evidence (not a G2/G6 pass)
+
+The local Python flow `raven_knowledge.flow` inventories the authorized source
+root, records per-folder coverage, withholds suspected secret content, converts
+Python through the pinned Pseudo Atlas submodule, segments Markdown by headings,
+and preserves supported data/text as source-linked records. Records contain
+content hashes and line ranges; relative imports are marked OBSERVED, while
+uncertain non-relative links remain HYPOTHESIS. Unsupported formats are
+PARTIAL, binary or excluded content is reported, and folder totals include
+descendants. The index offers exact, lexical, deterministic hash-TF-IDF,
+bounded graph and folder hierarchy routes. Its vectors are explicitly
+NON_SEMANTIC. The local artifacts are hash-checked and reloaded against the
+live source, but remain `LOCAL_REBUILDABLE_ARTIFACT_NOT_DURABLE_MEMORY`.
+
+On the pinned PMB source snapshot, 532 inventory entries (531 tracked files
+plus the `.git` marker) were accounted for: 472 converted, 49 partial, eight
+metadata-only and three excluded. There are 5,156 records and 42,838 pseudocode
+instructions. Of 12 pre-registered answerable questions, the expected source
+was in the fused top 8 for 10, and first for five (MRR 0.5174); all six
+pre-registered unanswerable questions returned UNKNOWN. One answerable
+circuit-breaker question also returned UNKNOWN despite its expected file at
+rank 6. The redaction question's expected file was withheld for suspected
+secret content, and the backup question did not place its expected guide in
+the fused top 8. `EVIDENCE_FOUND` is not a correctness verdict.
+
+The fixed question set was committed before its first PMB ingest; a second
+ingest produced identical record, vector and index fingerprints. This is
+reference-project evidence, not proof that arbitrary new repositories can be
+acquired safely or that every discovered material can be structurally
+converted. The emitted per-folder coverage and omitted/partial reasons are the
+acceptance surface; unsupported files must not be silently promoted to
+complete pseudocode.

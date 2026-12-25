@@ -1,3 +1,4 @@
+from threading import Barrier, Lock, Thread
 import unittest
 from raven_core.records import Source, build_record, verify_packet, ReadScope, fuse_ranked
 
@@ -50,5 +51,110 @@ class RecordTests(unittest.TestCase):
 
     def test_no_evidence_verified_edge(self):
         with self.assertRaises(ValueError):make(relations=[{"type":"CALLS","target_logical_id":"x","status":"VERIFIED"}])
+
+
+class InMemoryG2Port:
+    """Test double for G2 commit semantics; not a database or canonical store."""
+    def __init__(self):
+        self.lock=Lock()
+        self.versions={}
+        self.heads={}
+        self.requests={}
+        self.outbox=[]
+
+    def commit(self, packet, expected_version=None, request_id=None):
+        """Compare-and-set the head; `None` means that no head may exist yet."""
+        record=verify_packet(packet)
+        key=(record.logical_id,packet["revision"],packet["workspace"])
+        version=record.version_id
+        with self.lock:
+            known=self.requests.get(request_id)
+            if known:
+                if known["version_id"]!=version:
+                    raise ValueError("Request ID was reused with different content")
+                return known
+            if self.heads.get(key)!=expected_version:
+                raise ValueError("Stale expected version")
+            receipt={"request_id":request_id,"logical_id":record.logical_id,"version_id":version}
+            # The outbox write is the only fallible publication step in this test
+            # double; perform it before publishing the version and head.
+            self.outbox.append(receipt)
+            self.versions[version]=packet
+            self.heads[key]=version
+            if request_id is not None:
+                self.requests[request_id]=receipt
+            return receipt
+
+
+class MemoryPortContract:
+    """Commit rules that every G2 port must meet; subclasses supply the port."""
+    def setUp(self):
+        self.port=self.make_port()
+        self.packet=make().to_json()
+        self.other=make(payload={"returns":False}).to_json()
+        self.key=(self.packet["logical_id"],self.packet["revision"],self.packet["workspace"])
+
+    def test_commit_readback_and_idempotent_retry(self):
+        first=self.port.commit(self.packet,request_id="req-1")
+        self.assertEqual(first,self.port.commit(self.packet,request_id="req-1"))
+        self.assertEqual(self.port.versions[first["version_id"]],self.packet)
+        self.assertEqual(len(self.port.outbox),1)
+
+    def test_correct_expected_version_advances_the_head(self):
+        first=self.port.commit(self.packet,request_id="req-1")
+        second=self.port.commit(self.other,expected_version=first["version_id"],request_id="req-2")
+        self.assertEqual(self.port.heads[self.key],second["version_id"])
+        self.assertEqual(self.port.versions[first["version_id"]],self.packet)
+
+    def test_stale_or_missing_expected_version_changes_nothing(self):
+        first=self.port.commit(self.packet,request_id="req-1")
+        for expected in ("not-current",None):
+            with self.assertRaises(ValueError):
+                self.port.commit(self.other,expected_version=expected,request_id="req-2")
+        self.assertEqual(self.port.heads[self.key],first["version_id"])
+        self.assertNotIn(self.other["version_id"],self.port.versions)
+        self.assertEqual(len(self.port.outbox),1)
+
+    def test_request_id_cannot_carry_other_content(self):
+        self.port.commit(self.packet,request_id="req-1")
+        with self.assertRaises(ValueError):
+            self.port.commit(self.other,request_id="req-1")
+
+    def test_one_of_two_concurrent_writers_wins(self):
+        first=self.port.commit(self.packet,request_id="req-1")
+        gate,results=Barrier(2),[]
+        def write(name):
+            packet=make(payload={"writer":name}).to_json()
+            gate.wait()
+            try:results.append(self.port.commit(packet,expected_version=first["version_id"],request_id=name))
+            except ValueError:results.append(None)
+        threads=[Thread(target=write,args=(n,)) for n in ("a","b")]
+        for thread in threads:thread.start()
+        for thread in threads:thread.join()
+        won=[r for r in results if r]
+        self.assertEqual((len(results),len(won),len(self.port.outbox)),(2,1,2))
+        self.assertEqual(self.port.heads[self.key],won[0]["version_id"])
+
+    def test_failed_outbox_does_not_publish_partial_state(self):
+        class FailingOutbox(list):
+            def append(self, value):
+                raise OSError("injected outbox failure")
+
+        self.port.outbox=FailingOutbox()
+        with self.assertRaises(OSError):
+            self.port.commit(self.packet,request_id="req-failed")
+        self.assertEqual((self.port.versions,self.port.heads,self.port.requests,list(self.port.outbox)),
+                         ({},{},{},[]))
+
+
+class InMemoryPortTests(MemoryPortContract,unittest.TestCase):
+    """Checks the contract suite and the double; proves nothing about an engine."""
+    make_port=InMemoryG2Port
+
+
+@unittest.skip("BLOCKED: the pinned SurrealDB fork and SDK are not approved or built")
+class SurrealEngineTests(MemoryPortContract,unittest.TestCase):
+    """Must also cover restart, atomic abort and cutover before G2 can pass."""
+
 
 if __name__=="__main__":unittest.main()
