@@ -16,26 +16,30 @@ from surrealdb.errors import parse_query_error, parse_rpc_error
 
 from raven_core.records import ReadScope, digest, verify_packet
 
-SCHEMA = """
+SCHEMA_VERSION = 1
+
+# Migration v1: the initial schema. Add later versions here; open() applies missing ones in one transaction.
+MIGRATIONS = {
+    1: """
 DEFINE TABLE IF NOT EXISTS record_version SCHEMALESS;
 DEFINE TABLE IF NOT EXISTS record_head SCHEMALESS;
 DEFINE TABLE IF NOT EXISTS request SCHEMALESS;
 DEFINE TABLE IF NOT EXISTS outbox SCHEMALESS;
 DEFINE TABLE IF NOT EXISTS edge SCHEMALESS;
 DEFINE INDEX IF NOT EXISTS version_anchor ON record_version FIELDS project, workspace, revision, anchor;
-"""
+DEFINE INDEX IF NOT EXISTS head_anchor ON record_head FIELDS project, workspace, revision, anchor;
+""",
+}
 
-# FAULT_MARKER is replaced only with a fixed test-only statement; never with caller text.
 COMMIT_SQL = """
 BEGIN TRANSACTION;
 LET $cur = (SELECT VALUE version_id FROM type::record('record_head', $hk))[0];
 IF ($cur ?? '') != $expected { THROW 'STALE_EXPECTED_VERSION'; };
 CREATE type::record('request', $rid) CONTENT { version_id: $vid };
 CREATE type::record('record_version', $vid) CONTENT { version_id: $vid, logical_id: $lid, project: $proj, workspace: $ws, revision: $rev, anchor: $anchor, status: $status, canonical: $canon };
-UPSERT type::record('record_head', $hk) CONTENT { version_id: $vid, logical_id: $lid, project: $proj, workspace: $ws, revision: $rev };
+UPSERT type::record('record_head', $hk) CONTENT { version_id: $vid, logical_id: $lid, project: $proj, workspace: $ws, revision: $rev, anchor: $anchor };
 FOR $e IN $edges { CREATE edge CONTENT $e; };
 CREATE outbox CONTENT { request_id: $rid, version_id: $vid, state: 'PENDING' };
-FAULT_MARKER
 COMMIT TRANSACTION;
 """
 
@@ -56,6 +60,14 @@ class Denied(Exception):
     """Scope mismatch on write or read; no data is returned or changed."""
 
 
+class CommitFailed(Exception):
+    """Engine error not recognized as stale, duplicate or conflict; nothing was published."""
+
+
+class MigrationError(Exception):
+    """Database schema is newer than this code, or a migration failed; the store is not opened."""
+
+
 def _head_key(logical_id: str, revision: str, workspace: str) -> str:
     return digest(["raven.head.v1", logical_id, revision, workspace])
 
@@ -66,7 +78,25 @@ class SurrealMemoryPort:
         self.db.connect()
         self.db.signin({"username": user, "password": password})
         self.db.use(namespace, database)
-        self.db.query(SCHEMA).execute()
+        self.db.query("DEFINE TABLE IF NOT EXISTS meta SCHEMALESS;").execute()
+        self._migrate()
+
+    def _migrate(self) -> None:
+        """Apply missing migrations atomically; refuse a store written by a newer schema."""
+        rows = self._rows("SELECT VALUE version FROM meta:schema")
+        current = rows[0] if rows else 0
+        if current > SCHEMA_VERSION:
+            raise MigrationError(f"store schema {current} is newer than supported {SCHEMA_VERSION}")
+        for version in range(current + 1, SCHEMA_VERSION + 1):
+            try:
+                self._run_tx("BEGIN TRANSACTION;\n" + MIGRATIONS[version]
+                             + f"\nUPSERT meta:schema CONTENT {{ version: {version} }};\nCOMMIT TRANSACTION;", {})
+            except Exception as exc:
+                raise MigrationError(f"migration {version} failed; store not opened") from exc
+
+    def schema_version(self) -> int:
+        rows = self._rows("SELECT VALUE version FROM meta:schema")
+        return rows[0] if rows else 0
 
     def close(self) -> None:
         self.db.close()
@@ -87,13 +117,16 @@ class SurrealMemoryPort:
                          failures[0])
             raise cause
 
+    def _transaction_sql(self) -> str:
+        """Override only in tests, to inject a fault inside the same transaction."""
+        return COMMIT_SQL
+
     def _request(self, request_id: str) -> dict[str, Any] | None:
         rows = self._rows("SELECT * FROM type::record('request', $rid)", {"rid": request_id})
         return rows[0] if rows else None
 
     def commit(self, packet: dict[str, Any], expected_version: str | None = None,
-               request_id: str | None = None, scope: ReadScope | None = None,
-               _fault: str | None = None) -> dict[str, Any]:
+               request_id: str | None = None, scope: ReadScope | None = None) -> dict[str, Any]:
         """Verify, then CAS-advance the head and publish atomically; replays return the stored receipt."""
         if not request_id:
             raise ValueError("request_id is required")
@@ -109,7 +142,6 @@ class SurrealMemoryPort:
                 raise RequestReused("request_id was reused with different content")
             return receipt
 
-        fault = "THROW 'INJECTED_FAULT';" if _fault == "after_outbox" else ""
         edges = [{**e, "logical_id": p["logical_id"], "version_id": p["version_id"]}
                  for e in p["relations"]]
         vars = {
@@ -122,7 +154,7 @@ class SurrealMemoryPort:
             "ws": p["workspace"], "rev": p["revision"],
         }
         try:
-            self._run_tx(COMMIT_SQL.replace("FAULT_MARKER", fault), vars)
+            self._run_tx(self._transaction_sql(), vars)
         except Exception as exc:
             text = str(exc)
             if "STALE_EXPECTED_VERSION" in text:
@@ -136,7 +168,8 @@ class SurrealMemoryPort:
                 raise MemoryConflict("version already exists") from exc
             if "conflict" in text.lower() or "retry" in text.lower():
                 raise MemoryConflict(f"transaction conflict: {text}") from exc
-            raise
+            # Fail closed: an unrecognized error is never reported as a clean conflict or success.
+            raise CommitFailed(f"unrecognized engine error; nothing published: {type(exc).__name__}") from exc
         return receipt
 
     def get_version(self, scope: ReadScope, version_id: str) -> dict[str, Any] | str:
@@ -155,12 +188,15 @@ class SurrealMemoryPort:
                           {"hk": _head_key(logical_id, revision, workspace)})
         return rows[0] if rows else None
 
-    def search_exact(self, scope: ReadScope, anchor: str) -> list[dict[str, Any]]:
-        """Exact lookup by anchor within the authorized project, workspace and revision."""
-        ids = self._rows(
-            "SELECT VALUE version_id FROM record_version WHERE project = $p AND workspace = $w "
-            "AND revision = $r AND anchor = $a AND status NOT IN ['STALE', 'EXCLUDED'] ORDER BY version_id",
-            {"p": scope.project, "w": scope.workspace, "r": scope.revision, "a": anchor})
+    def search_exact(self, scope: ReadScope, anchor: str, include_history: bool = False) -> list[dict[str, Any]]:
+        """Exact lookup by anchor. Default returns only current heads; history needs include_history=True."""
+        where = "project = $p AND workspace = $w AND revision = $r AND anchor = $a"
+        params = {"p": scope.project, "w": scope.workspace, "r": scope.revision, "a": anchor}
+        if include_history:
+            ids = self._rows(f"SELECT VALUE version_id FROM record_version WHERE {where} "
+                             "AND status NOT IN ['STALE', 'EXCLUDED'] ORDER BY version_id", params)
+        else:
+            ids = self._rows(f"SELECT VALUE version_id FROM record_head WHERE {where} ORDER BY version_id", params)
         out = []
         for vid in ids:
             got = self.get_version(scope, vid)
@@ -209,6 +245,7 @@ if __name__ == "__main__":
                               "head": port.head_version(symbol()["logical_id"], REVISION, WORKSPACE),
                               "head_expected": ids["v2"],
                               "lesson_evidence": got[2]["evidence"] if isinstance(got[2], dict) else None,
-                              "exact_hits": [h["version_id"] for h in hits]}))
+                              "exact_hits": [h["version_id"] for h in hits],
+                              "history_hits": sorted(h["version_id"] for h in port.search_exact(scope, "check", include_history=True))}))
     finally:
         port.close()

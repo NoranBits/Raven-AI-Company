@@ -12,7 +12,21 @@ from raven_core.records import ReadScope
 from raven_memory.fixtures import PROJECT, REVISION, WORKSPACE, lesson, symbol
 
 try:
-    from raven_memory.surreal_port import Denied, MemoryConflict, RequestReused, StaleVersion, SurrealMemoryPort
+    from raven_memory.surreal_port import (
+        COMMIT_SQL, SCHEMA_VERSION, CommitFailed, Denied, MemoryConflict, MigrationError,
+        RequestReused, StaleVersion, SurrealMemoryPort,
+    )
+
+    class FaultPort(SurrealMemoryPort):
+        """Test-only: inserts one fixed statement before COMMIT, inside the same transaction."""
+
+        def __init__(self, *args, fault, **kwargs):
+            self._fault_stmt = fault
+            super().__init__(*args, **kwargs)
+
+        def _transaction_sql(self):
+            return COMMIT_SQL.replace("COMMIT TRANSACTION;", self._fault_stmt + "\nCOMMIT TRANSACTION;")
+
 except ImportError:  # the SDK is absent in this interpreter; the class below is then skipped
     SurrealMemoryPort = None
 
@@ -106,15 +120,55 @@ class LiveMemoryPortTests(unittest.TestCase):
     def test_failure_after_outbox_rolls_back_everything(self):
         first = self.port.commit(symbol(), request_id="req-1")
         other = symbol({"returns": False})
-        with self.assertRaises(Exception) as ctx:
-            self.port.commit(other, expected_version=first["version_id"], request_id="req-2",
-                             _fault="after_outbox")
-        self.assertIn("INJECTED_FAULT", str(ctx.exception))
+        faulty = FaultPort(os.environ["RAVEN_SURREAL_URL"], "raven_g2", self.db_name,
+                           os.environ["RAVEN_SURREAL_USER"], os.environ["RAVEN_SURREAL_PASS"],
+                           fault="THROW 'INJECTED_FAULT';")
+        try:
+            with self.assertRaises(CommitFailed):
+                faulty.commit(other, expected_version=first["version_id"], request_id="req-2")
+        finally:
+            faulty.close()
         self.assertEqual(self.port.head_version(other["logical_id"], REVISION, WORKSPACE), first["version_id"])
         self.assertEqual(self.count("record_version", f"version_id = '{other['version_id']}'"), 0)
         self.assertEqual(self.count("outbox", "request_id = 'req-2'"), 0)
         self.assertEqual(self.count("request", "version_id = $v", {"v": other["version_id"]}), 0)
         self.assertEqual(self.count("edge"), 0)
+
+    def test_unrecognized_engine_error_fails_closed(self):
+        first = self.port.commit(symbol(), request_id="req-1")
+        other = symbol({"returns": False})
+        unknown = FaultPort(os.environ["RAVEN_SURREAL_URL"], "raven_g2", self.db_name,
+                            os.environ["RAVEN_SURREAL_USER"], os.environ["RAVEN_SURREAL_PASS"],
+                            fault="THROW 'UNRECOGNIZED_BOOM';")
+        try:
+            with self.assertRaises(CommitFailed) as ctx:
+                unknown.commit(other, expected_version=first["version_id"], request_id="req-2")
+        finally:
+            unknown.close()
+        self.assertNotIsInstance(ctx.exception, MemoryConflict)
+        self.assertEqual(self.count("record_version"), 1)
+        self.assertEqual(self.count("outbox", "request_id = 'req-2'"), 0)
+
+    def test_default_retrieval_is_head_only_and_history_is_explicit(self):
+        first = self.port.commit(symbol(), request_id="req-1")
+        second = self.port.commit(symbol({"returns": False}), expected_version=first["version_id"],
+                                  request_id="req-2")
+        self.assertEqual([h["version_id"] for h in self.port.search_exact(SCOPE, "check")],
+                         [second["version_id"]])
+        history = self.port.search_exact(SCOPE, "check", include_history=True)
+        self.assertEqual(sorted(h["version_id"] for h in history),
+                         sorted([first["version_id"], second["version_id"]]))
+
+    def test_migration_records_version_and_refuses_newer_schema(self):
+        self.assertEqual(self.port.schema_version(), SCHEMA_VERSION)
+        self.port.db.query("UPSERT meta:schema CONTENT { version: 99 }").execute()
+        with self.assertRaises(MigrationError):
+            SurrealMemoryPort(os.environ["RAVEN_SURREAL_URL"], "raven_g2", self.db_name,
+                              os.environ["RAVEN_SURREAL_USER"], os.environ["RAVEN_SURREAL_PASS"])
+        self.port.db.query(f"UPSERT meta:schema CONTENT {{ version: {SCHEMA_VERSION} }}").execute()
+        reopened = SurrealMemoryPort(os.environ["RAVEN_SURREAL_URL"], "raven_g2", self.db_name,
+                                     os.environ["RAVEN_SURREAL_USER"], os.environ["RAVEN_SURREAL_PASS"])
+        reopened.close()
 
     def test_cross_scope_write_and_read_are_denied(self):
         p = symbol()
