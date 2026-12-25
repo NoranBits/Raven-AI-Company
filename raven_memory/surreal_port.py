@@ -18,9 +18,9 @@ from surrealdb.errors import (
 
 from raven_core.records import ReadScope, digest, verify_packet
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 
-# Migration v1: the initial schema. Add later versions here; open() applies missing ones in one transaction.
+# Migrations are applied in order, each atomically with its meta:schema version. Add later versions here.
 MIGRATIONS = {
     1: """
 DEFINE TABLE IF NOT EXISTS record_version SCHEMALESS;
@@ -30,6 +30,10 @@ DEFINE TABLE IF NOT EXISTS outbox SCHEMALESS;
 DEFINE TABLE IF NOT EXISTS edge SCHEMALESS;
 DEFINE INDEX IF NOT EXISTS version_anchor ON record_version FIELDS project, workspace, revision, anchor;
 DEFINE INDEX IF NOT EXISTS head_anchor ON record_head FIELDS project, workspace, revision, anchor;
+""",
+    2: """
+DEFINE TABLE IF NOT EXISTS write_queue SCHEMALESS;
+DEFINE INDEX IF NOT EXISTS queue_state ON write_queue FIELDS state, seq;
 """,
 }
 
@@ -126,6 +130,14 @@ class SurrealMemoryPort:
     def _request(self, request_id: str) -> dict[str, Any] | None:
         rows = self._rows("SELECT * FROM type::record('request', $rid)", {"rid": request_id})
         return rows[0] if rows else None
+
+    def request_receipt(self, request_id: str) -> dict[str, Any] | None:
+        """Stored receipt for an earlier request_id, or None; used by idempotent operations."""
+        return self._request(request_id)
+
+    def transaction(self, sql: str, vars: dict[str, Any]) -> None:
+        """Run one SurrealQL transaction on this store, raising its root cause; used by operations."""
+        self._run_tx(sql, vars)
 
     def commit(self, packet: dict[str, Any], expected_version: str | None = None,
                request_id: str | None = None, scope: ReadScope | None = None) -> dict[str, Any]:
