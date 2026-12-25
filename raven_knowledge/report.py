@@ -48,7 +48,7 @@ def usage_rows(usage):
     return rows
 
 
-def render(summary, coverage, evaluation=None, usage=None, budget=None):
+def render(summary, coverage, evaluation=None, usage=None, budget=None, usage_run_id=None):
     title = f"Raven report: {summary['project_id']}"
     parts = [f"<h1>{escape(title)}</h1><p>Revision <code>{escape(summary['revision'])}</code></p>",
              f"<p>Storage: {escape(summary['storage'])}. Vectors: {escape(summary['vector_model'])}.</p>",
@@ -61,8 +61,9 @@ def render(summary, coverage, evaluation=None, usage=None, budget=None):
              ("not found" if c["rank"] is None else c["rank"]) if c["expected_paths"] else "not applicable"]
             for c in evaluation["cases"])))
     if usage:
-        parts.append(_table("Usage", ["Kind", "Model", "Calls", "Input", "Output", "Cache read", "Cache write",
-                                      "Cost nano AIU"], usage_rows(usage)))
+        parts.append(_table(f"G0 incremental usage: {usage_run_id or 'run'}",
+                            ["Kind", "Model", "Calls", "Input", "Output", "Cache read", "Cache write",
+                             "Cost nano AIU"], usage_rows(usage)))
         consistency = usage["run_consistency"]
         checkpoint = usage["finish_checkpoint_reconciliation"]
         checkpoint_status = ("UNKNOWN" if checkpoint == "UNKNOWN" else
@@ -88,6 +89,16 @@ def render(summary, coverage, evaluation=None, usage=None, budget=None):
             ["Unknown usage events", budget["unknown_usage_records"]],
             ["Guard decision", budget["decision"]],
         ]))
+        def metric(row, name):
+            entry = row["tokens"][name]
+            return None if entry["unknown_count"] else entry["known_sum"]
+        parts.append(_table("Measured session usage by model",
+                            ["Model", "Events", "Cost nano AIU", "Input", "Output", "Cache read",
+                             "Cache write", "Reasoning", "Input basis"], (
+            [model, row["events"], None if row["unknown_costs"] else row["nano_aiu"],
+             *(metric(row, name) for name in ("input", "output", "cache_read", "cache_write", "reasoning")),
+             ", ".join(row["input_basis"])]
+            for model, row in budget["usage_by_model"].items())))
         parts.append("<p>Guard scope: local rebuildable projection; host pre-dispatch enforcement is not connected.</p>")
     parts.append(_table("Folders", ["Folder", "Items by status", "Files inside excluded folders"], (
         [name, ", ".join(f"{k} {v}" for k, v in row["items"].items()), row["hidden_files"]]
@@ -120,7 +131,8 @@ def main(argv=None):
     budget_path = _run_folder(budget_run, RUNS) / "session-budget.json" if budget_run else None
     budget = json.loads(budget_path.read_text(encoding="utf-8")) if budget_path and budget_path.is_file() else None
     target = folder / "report.html"
-    target.write_text(render(summary, coverage, evaluation, usage, budget), encoding="utf-8", newline="\n")
+    target.write_text(render(summary, coverage, evaluation, usage, budget, args.usage_run),
+                       encoding="utf-8", newline="\n")
     print(target)
 
 

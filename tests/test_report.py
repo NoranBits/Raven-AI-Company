@@ -44,10 +44,18 @@ class ReportTests(unittest.TestCase):
         budget = {"owner_cap_aiu": 3200, "known_usage_nano_aiu": 1_300_000_000_000,
                   "known_usage_aiu_rounded_up": 1300, "protected_reserve_aiu": 1000,
                   "work_available_aiu_rounded_down": 900, "usage_records": 10,
-                  "unknown_usage_records": 0, "decision": "ALLOW"}
+                  "unknown_usage_records": 0, "decision": "ALLOW",
+                  "usage_by_model": {"fixture-model": {
+                      "events": 10, "nano_aiu": 1_300_000_000_000, "unknown_costs": 0,
+                      "tokens": {k: {"known_sum": v, "unknown_count": 0}
+                                 for k, v in (("input", 500), ("output", 20), ("cache_read", 300),
+                                              ("cache_write", 10), ("reasoning", 5))},
+                      "input_basis": ["inclusive_of_cache_read_and_write"]}}}
         html = render(summary, coverage, budget=budget)
         self.assertIn("Session budget", html)
         self.assertIn("<td class=\"n\">900</td>", html)
+        self.assertIn("Measured session usage by model", html)
+        self.assertIn("<td>fixture-model</td>", html)
         self.assertIn("host pre-dispatch enforcement is not connected", html)
 
 

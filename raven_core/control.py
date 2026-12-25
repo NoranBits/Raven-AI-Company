@@ -8,6 +8,17 @@ class ControlError(ValueError):
     """A control event or policy cannot be safely evaluated."""
 
 
+def repeat_signature_decision(*, signature, previous_signature, no_progress):
+    """Defer an identical stalled attempt instead of launching another loop."""
+    required(signature, "signature")
+    required(previous_signature, "previous_signature")
+    if type(no_progress) is not bool:
+        raise ControlError("no_progress must be boolean")
+    if no_progress and signature == previous_signature:
+        return {"status": "DEFERRED_NO_PROGRESS", "new_loop": False}
+    return {"status": "ELIGIBLE", "new_loop": True}
+
+
 def progress_guard(*, heartbeat_fresh, meaningful_progress_age_seconds,
                    allowed_no_progress_seconds, same_candidate_fingerprint,
                    stop_confirmed=False, elapsed_seconds=None, max_elapsed_seconds=None):

@@ -3,7 +3,8 @@ import json
 from pathlib import Path
 import unittest
 
-from raven_core.control import device_decision, lease_decision, progress_guard, replay_outbox
+from raven_core.control import (device_decision, lease_decision, progress_guard, replay_outbox,
+                                repeat_signature_decision)
 
 ROOT = Path(__file__).resolve().parents[1]
 CASES = {c["id"]: c for c in json.loads(
@@ -18,6 +19,11 @@ class ControlRuntimeTests(unittest.TestCase):
             self.assertEqual(got[field], case["expected"][field])
         self.assertTrue(got["stop_request_required"])
         self.assertFalse(got["dispatch_allowed"])
+
+    def test_repeated_stalled_candidate_fixture(self):
+        case = CASES["runtime.repeat_stop"]
+        got = repeat_signature_decision(**case["input"])
+        self.assertEqual(got, case["expected"])
 
     def test_heartbeat_or_fingerprint_does_not_fake_progress_or_release(self):
         lost = progress_guard(heartbeat_fresh=False, meaningful_progress_age_seconds=0,
