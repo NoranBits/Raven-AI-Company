@@ -1,3 +1,4 @@
+from threading import Barrier, Lock, Thread
 import unittest
 from raven_core.records import Source, build_record, verify_packet, ReadScope, fuse_ranked
 
@@ -55,66 +56,92 @@ class RecordTests(unittest.TestCase):
 class InMemoryG2Port:
     """Test double for G2 commit semantics; not a database or canonical store."""
     def __init__(self):
+        self.lock=Lock()
         self.versions={}
         self.heads={}
         self.requests={}
         self.outbox=[]
 
     def commit(self, packet, expected_version=None, request_id=None):
+        """Compare-and-set the head; `None` means that no head may exist yet."""
         record=verify_packet(packet)
         key=(record.logical_id,packet["revision"],packet["workspace"])
-        if request_id in self.requests:
-            return self.requests[request_id]
-        current=self.heads.get(key)
-        if expected_version is not None and current != expected_version:
-            raise ValueError("Stale expected version")
         version=record.version_id
-        if current is not None and current != version:
-            raise ValueError("Concurrent version conflict")
-        self.versions[version]=packet
-        self.heads[key]=version
-        receipt={"request_id":request_id,"logical_id":record.logical_id,"version_id":version}
-        self.requests[request_id]=receipt
-        self.outbox.append(receipt)
-        return receipt
+        with self.lock:
+            known=self.requests.get(request_id)
+            if known:
+                if known["version_id"]!=version:
+                    raise ValueError("Request ID was reused with different content")
+                return known
+            if self.heads.get(key)!=expected_version:
+                raise ValueError("Stale expected version")
+            receipt={"request_id":request_id,"logical_id":record.logical_id,"version_id":version}
+            self.versions[version]=packet
+            self.heads[key]=version
+            self.outbox.append(receipt)
+            if request_id is not None:
+                self.requests[request_id]=receipt
+            return receipt
 
 
-class G2MemoryBoundaryTests(unittest.TestCase):
+class MemoryPortContract:
+    """Commit rules that every G2 port must meet; subclasses supply the port."""
+    def setUp(self):
+        self.port=self.make_port()
+        self.packet=make().to_json()
+        self.other=make(payload={"returns":False}).to_json()
+        self.key=(self.packet["logical_id"],self.packet["revision"],self.packet["workspace"])
+
     def test_commit_readback_and_idempotent_retry(self):
-        port=InMemoryG2Port()
-        packet=make().to_json()
-        first=port.commit(packet,expected_version=None,request_id="req-1")
-        replay=port.commit(packet,expected_version=first["version_id"],request_id="req-1")
-        self.assertEqual(first,replay)
-        self.assertEqual(port.versions[first["version_id"]],packet)
-        self.assertEqual(len(port.outbox),1)
+        first=self.port.commit(self.packet,request_id="req-1")
+        self.assertEqual(first,self.port.commit(self.packet,request_id="req-1"))
+        self.assertEqual(self.port.versions[first["version_id"]],self.packet)
+        self.assertEqual(len(self.port.outbox),1)
 
-    def test_stale_expected_version_rejected(self):
-        port=InMemoryG2Port()
-        packet=make().to_json()
-        first=port.commit(packet,request_id="req-1")
-        stale=make(payload={"returns":False}).to_json()
-        with self.assertRaises(ValueError):
-            port.commit(stale,expected_version="not-current",request_id="req-2")
-        self.assertEqual(port.heads[(first["logical_id"],packet["revision"],packet["workspace"])],first["version_id"])
+    def test_correct_expected_version_advances_the_head(self):
+        first=self.port.commit(self.packet,request_id="req-1")
+        second=self.port.commit(self.other,expected_version=first["version_id"],request_id="req-2")
+        self.assertEqual(self.port.heads[self.key],second["version_id"])
+        self.assertEqual(self.port.versions[first["version_id"]],self.packet)
 
-    def test_concurrent_version_conflict_preserves_head(self):
-        port=InMemoryG2Port()
-        packet=make().to_json()
-        first=port.commit(packet,request_id="req-1")
-        competing=make(payload={"returns":False}).to_json()
-        with self.assertRaises(ValueError):
-            port.commit(competing,expected_version=first["version_id"],request_id="req-2")
-        self.assertEqual(port.heads[(first["logical_id"],packet["revision"],packet["workspace"])],first["version_id"])
-        self.assertEqual(len(port.outbox),1)
+    def test_stale_or_missing_expected_version_changes_nothing(self):
+        first=self.port.commit(self.packet,request_id="req-1")
+        for expected in ("not-current",None):
+            with self.assertRaises(ValueError):
+                self.port.commit(self.other,expected_version=expected,request_id="req-2")
+        self.assertEqual(self.port.heads[self.key],first["version_id"])
+        self.assertNotIn(self.other["version_id"],self.port.versions)
+        self.assertEqual(len(self.port.outbox),1)
 
-    def test_failed_commit_has_no_partial_outbox(self):
-        port=InMemoryG2Port()
-        packet=make().to_json()
-        stale=make(payload={"returns":False}).to_json()
+    def test_request_id_cannot_carry_other_content(self):
+        self.port.commit(self.packet,request_id="req-1")
         with self.assertRaises(ValueError):
-            port.commit(stale,expected_version="missing",request_id="req-failed")
-        self.assertEqual(port.outbox,[])
-        self.assertEqual(port.requests,{})
+            self.port.commit(self.other,request_id="req-1")
+
+    def test_one_of_two_concurrent_writers_wins(self):
+        first=self.port.commit(self.packet,request_id="req-1")
+        gate,results=Barrier(2),[]
+        def write(name):
+            packet=make(payload={"writer":name}).to_json()
+            gate.wait()
+            try:results.append(self.port.commit(packet,expected_version=first["version_id"],request_id=name))
+            except ValueError:results.append(None)
+        threads=[Thread(target=write,args=(n,)) for n in ("a","b")]
+        for thread in threads:thread.start()
+        for thread in threads:thread.join()
+        won=[r for r in results if r]
+        self.assertEqual((len(results),len(won),len(self.port.outbox)),(2,1,2))
+        self.assertEqual(self.port.heads[self.key],won[0]["version_id"])
+
+
+class InMemoryPortTests(MemoryPortContract,unittest.TestCase):
+    """Checks the contract suite and the double; proves nothing about an engine."""
+    make_port=InMemoryG2Port
+
+
+@unittest.skip("BLOCKED: the pinned SurrealDB fork and SDK are not approved or built")
+class SurrealEngineTests(MemoryPortContract,unittest.TestCase):
+    """Must also cover restart, atomic abort and cutover before G2 can pass."""
+
 
 if __name__=="__main__":unittest.main()

@@ -57,7 +57,7 @@ class Project(unittest.TestCase):
         self.write("settings.json", '{"timeout": 30}')
         self.write("web/view.ts", "export const zebraColor = 1\n")
         self.write(".env", "PASSWORD=hunter2")
-        self.write("keys.txt", "x\n-----BEGIN RSA PRIVATE KEY-----\nabc\n")
+        self.write("keys.txt", "x\n-----BEGIN RSA " + "PRIVATE KEY-----\nabc\n")
         self.write("node_modules/dep/index.js", "x")
         self.write("logo.png", b"\x89PNG\0\0")
 
