@@ -48,7 +48,7 @@ def usage_rows(usage):
     return rows
 
 
-def render(summary, coverage, evaluation=None, usage=None):
+def render(summary, coverage, evaluation=None, usage=None, budget=None):
     title = f"Raven report: {summary['project_id']}"
     parts = [f"<h1>{escape(title)}</h1><p>Revision <code>{escape(summary['revision'])}</code></p>",
              f"<p>Storage: {escape(summary['storage'])}. Vectors: {escape(summary['vector_model'])}.</p>",
@@ -76,6 +76,19 @@ def render(summary, coverage, evaluation=None, usage=None):
             ["Checkpoint reconciliation", checkpoint_status],
             ["ccusage comparison", "NOT RUN (no authorized export)" if not usage["external_comparison"]
              else str(usage["external_comparison"])] ]))
+    if budget:
+        remaining = max(0, budget["owner_cap_aiu"] * 1_000_000_000 - budget["known_usage_nano_aiu"])
+        parts.append(_table("Session budget", ["Check", "AIU"], [
+            ["Owner cap", budget["owner_cap_aiu"]],
+            ["Measured usage (rounded up)", budget["known_usage_aiu_rounded_up"]],
+            ["Remaining by measured host total (rounded down)", remaining // 1_000_000_000],
+            ["Protected reserve", budget["protected_reserve_aiu"]],
+            ["Additional work allowance now", budget["work_available_aiu_rounded_down"]],
+            ["Metered events", budget["usage_records"]],
+            ["Unknown usage events", budget["unknown_usage_records"]],
+            ["Guard decision", budget["decision"]],
+        ]))
+        parts.append("<p>Guard scope: local rebuildable projection; host pre-dispatch enforcement is not connected.</p>")
     parts.append(_table("Folders", ["Folder", "Items by status", "Files inside excluded folders"], (
         [name, ", ".join(f"{k} {v}" for k, v in row["items"].items()), row["hidden_files"]]
         for name, row in coverage.items())))
@@ -93,6 +106,7 @@ def main(argv=None):
     parser.add_argument("--run-id", required=True)
     parser.add_argument("--evaluation", type=Path, help="Saved output of `flow evaluate`")
     parser.add_argument("--usage-run", help="Usage run ID recorded by raven_telemetry.lifecycle")
+    parser.add_argument("--budget-run", help="Session run ID with a local G5 budget projection")
     parser.add_argument("--usage-project", default="raven")
     args = parser.parse_args(argv)
     summary, _ = load(args.run_id)
@@ -102,8 +116,11 @@ def main(argv=None):
     usage = args.usage_run and usage_report(Journal(
         _run_folder(args.usage_run, RUNS) / "bootstrap.jsonl", project=args.usage_project,
         run_id=args.usage_run).entries())
+    budget_run = args.budget_run or args.usage_run
+    budget_path = _run_folder(budget_run, RUNS) / "session-budget.json" if budget_run else None
+    budget = json.loads(budget_path.read_text(encoding="utf-8")) if budget_path and budget_path.is_file() else None
     target = folder / "report.html"
-    target.write_text(render(summary, coverage, evaluation, usage), encoding="utf-8", newline="\n")
+    target.write_text(render(summary, coverage, evaluation, usage, budget), encoding="utf-8", newline="\n")
     print(target)
 
 

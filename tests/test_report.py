@@ -37,6 +37,19 @@ class ReportTests(unittest.TestCase):
         row, = usage_rows(usage)
         self.assertEqual(row, ["persisted_call_usage", "model", 1, None, None, None, None, None])
 
+    def test_budget_report_separates_reserve_and_host_enforcement(self):
+        summary = {"project_id": "fixture", "revision": "r1", "storage": "LOCAL",
+                   "vector_model": "NON_SEMANTIC", "records": {"FILE": 1}}
+        coverage = {".": {"items": {}, "reasons": {}, "omitted": [], "partial": [], "hidden_files": 0}}
+        budget = {"owner_cap_aiu": 3200, "known_usage_nano_aiu": 1_300_000_000_000,
+                  "known_usage_aiu_rounded_up": 1300, "protected_reserve_aiu": 1000,
+                  "work_available_aiu_rounded_down": 900, "usage_records": 10,
+                  "unknown_usage_records": 0, "decision": "ALLOW"}
+        html = render(summary, coverage, budget=budget)
+        self.assertIn("Session budget", html)
+        self.assertIn("<td class=\"n\">900</td>", html)
+        self.assertIn("host pre-dispatch enforcement is not connected", html)
+
 
 if __name__ == "__main__":
     unittest.main()
