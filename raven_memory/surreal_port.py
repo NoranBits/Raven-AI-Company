@@ -12,7 +12,9 @@ import os
 from typing import Any
 
 from surrealdb import Surreal
-from surrealdb.errors import parse_query_error, parse_rpc_error
+from surrealdb.errors import (
+    AlreadyExistsError, QueryError, ThrownError, parse_query_error, parse_rpc_error,
+)
 
 from raven_core.records import ReadScope, digest, verify_packet
 
@@ -155,21 +157,23 @@ class SurrealMemoryPort:
         }
         try:
             self._run_tx(self._transaction_sql(), vars)
-        except Exception as exc:
-            text = str(exc)
-            if "STALE_EXPECTED_VERSION" in text:
+        except (ThrownError, QueryError, AlreadyExistsError) as exc:
+            # Structured classification: only our own THROW text and engine-typed errors are recognized.
+            if isinstance(exc, ThrownError) and "STALE_EXPECTED_VERSION" in str(exc):
                 raise StaleVersion("expected_version does not match the current head") from exc
-            if "already exists" in text.lower():
+            if isinstance(exc, AlreadyExistsError):
                 known = self._request(request_id)
                 if known is not None and known["version_id"] == p["version_id"]:
                     return receipt  # a concurrent replay of the same request won the race
                 if known is not None:
                     raise RequestReused("request_id was reused with different content") from exc
                 raise MemoryConflict("version already exists") from exc
-            if "conflict" in text.lower() or "retry" in text.lower():
-                raise MemoryConflict(f"transaction conflict: {text}") from exc
-            # Fail closed: an unrecognized error is never reported as a clean conflict or success.
+            if isinstance(exc, QueryError) and exc.is_transaction_conflict:
+                raise MemoryConflict("transaction conflict; nothing published") from exc
+            # Fail closed: any other engine error is never reported as a clean conflict or success.
             raise CommitFailed(f"unrecognized engine error; nothing published: {type(exc).__name__}") from exc
+        except Exception as exc:
+            raise CommitFailed(f"unexpected client error; nothing published: {type(exc).__name__}") from exc
         return receipt
 
     def get_version(self, scope: ReadScope, version_id: str) -> dict[str, Any] | str:
