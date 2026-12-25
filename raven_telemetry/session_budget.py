@@ -12,6 +12,7 @@ import re
 import sys
 
 from raven_core.budget import Ledger, LedgerError
+from raven_telemetry.budget_bridge import apply_usage_records
 from raven_telemetry.lifecycle import LifecycleError, scan
 from raven_telemetry.usage import Scope
 
@@ -57,8 +58,17 @@ def build_session_budget(records, *, project, run_id, revision, session_id,
         "task_id": "session", "agent_id": "copilot-session", "attempt_id": "1",
         "revision": revision, "cap": cap, "protected": protected,
     })
-    usage_result = apply_root_usage(ledger, usage_records, project=project, run_id=run_id,
-                                    session_id=session_id)
+    ledger_records = []
+    for record in usage_records:
+        cost = record.get("cost") or {}
+        if cost.get("unit") != "nano_aiu" or type(cost.get("value")) is not int:
+            ledger_records.append({**record, "reported_unit": cost.get("unit"),
+                                  "cost": {"unit": "nano_aiu", "value": None,
+                                           "basis": cost.get("basis", "unknown")}})
+        else:
+            ledger_records.append(record)
+    usage_result = apply_usage_records(ledger, ledger_records, reservation_id="session-root",
+                                       project_id=project, run_id=run_id, session_id=session_id)
     parent = ledger.snapshot("session-root")
     decision = "BLOCK_OVERLAPPING_SOURCES" if overlapping else (
         "BLOCK_USAGE_UNKNOWN" if unknown else
@@ -94,7 +104,7 @@ def build_session_budget(records, *, project, run_id, revision, session_id,
         "usage_records": len(usage_records), "unknown_usage_records": unknown,
         "known_usage_nano_aiu": known_total,
         "known_usage_aiu_rounded_up": (known_total + NANO_PER_AIU - 1) // NANO_PER_AIU,
-        "usage_by_model": usage_result["by_model"],
+        "usage_by_model": usage_result["usage_by_model"],
         "overlapping_sources": overlapping,
         "source_counts": dict(scope_counts),
         "decision": decision,
@@ -102,50 +112,6 @@ def build_session_budget(records, *, project, run_id, revision, session_id,
         "ledger_events": list(ledger.log),
         "basis": "provider-reported nano-AIU call and compaction events; snapshots excluded",
     }
-
-
-def apply_root_usage(ledger, records, *, project, run_id, session_id):
-    """Apply already scope-filtered usage records to the session root."""
-    by_model = {}
-    for record in records:
-        scope = record.get("scope") or {}
-        if (scope.get("project"), scope.get("run_id"), scope.get("session_id")) != (
-                project, run_id, session_id):
-            raise ValueError("Usage scope does not match the session ledger")
-        cost = record.get("cost") or {}
-        if cost.get("unit") != "nano_aiu":
-            continue
-        amount = cost.get("value")
-        if amount is not None and (type(amount) is not int or amount < 0):
-            raise ValueError("Usage amount is invalid")
-        host = record.get("host_event") or {}
-        ledger.apply({
-            "event_id": "usage:" + record["record_id"],
-            "utc": host.get("event_at_utc") or record.get("observed_at_utc"),
-            "type": "USAGE", "reservation_id": "session-root",
-            "call_id": record["record_id"], "actual": amount,
-            "model_id": record.get("model_id") or "UNKNOWN",
-            "source_record_id": record["record_id"], "event_kind": record.get("event_kind"),
-        }, expected_sequence=ledger.sequence)
-        model = record.get("model_id") or "UNKNOWN"
-        row = by_model.setdefault(model, {"events": 0, "nano_aiu": 0, "unknown_costs": 0,
-                                          "tokens": {}, "input_basis": []})
-        row["events"] += 1
-        if amount is None:
-            row["unknown_costs"] += 1
-        else:
-            row["nano_aiu"] += amount
-        for token in ("input", "output", "cache_read", "cache_write", "reasoning"):
-            value = (record.get("tokens") or {}).get(token)
-            info = row["tokens"].setdefault(token, {"known_sum": 0, "unknown_count": 0})
-            if type(value) is int:
-                info["known_sum"] += value
-            else:
-                info["unknown_count"] += 1
-        basis = (record.get("tokens") or {}).get("input_basis")
-        if basis and basis not in row["input_basis"]:
-            row["input_basis"].append(basis)
-    return {"by_model": dict(sorted(by_model.items()))}
 
 
 def main(argv=None):
