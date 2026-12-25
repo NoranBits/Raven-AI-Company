@@ -250,5 +250,92 @@
     "For full G3 acceptance, approve an isolated inference runtime for the cached MiniLM weights and run semantic quality, dimension, staleness and scope tests.",
     "Provide the authenticated host dispatcher/notification adapter and owner-authorized budget capability before claiming host-level enforcement or delivery.",
     "Reopen the existing G2 store to persist and replay the prefix-verified full-cursor G0 backfill; retain MOSTLY COMPLETE until these boundaries pass."
-  ]
+  ],
+  "internal_technical_acceptance_attempt": {
+    "starting_revision": "0a9da37513d9ee696ada7159de5aec42cf18fca3",
+    "branch": "noranbits-exp/telemetry-bootstrap",
+    "worktree_clean_at_start": true,
+    "result": "BLOCKED_G3_REMAINS_MOSTLY_COMPLETE",
+    "accepted_g2_changed": false,
+    "criteria": {
+      "semantic_retrieval": {
+        "status": "BLOCKED_RUNTIME_NOT_INSTALLED",
+        "model_id": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+        "snapshot": "e8f8c211226b894fcb81acc59f3b34ba3efd5f42",
+        "weight_bytes": 470641600,
+        "dimensions": 384,
+        "license": "Apache-2.0",
+        "available_packages": {
+          "python_3_11_18": {
+            "torch": false,
+            "transformers": false,
+            "sentence_transformers": false,
+            "tokenizers": false,
+            "onnxruntime": false
+          }
+        },
+        "hardware": {
+          "cpu": "AMD Ryzen 7 2700X Eight-Core Processor",
+          "gpu": "NVIDIA GeForce GTX 1660 Ti",
+          "ram": "UNKNOWN",
+          "inference_resource_measurement": "NOT_RUN"
+        },
+        "tests": "NOT_RUN_NO_INFERENCE_RUNTIME"
+      },
+      "authenticated_host_integration": {
+        "status": "BLOCKED_NO_SUPPORTED_AUTHENTICATED_ADAPTER",
+        "owner_approved_live_cap": "UNKNOWN_NOT_PROVIDED",
+        "dispatch_test": "NOT_RUN",
+        "notification_delivery_ack_replay_test": "NOT_RUN",
+        "local_durable_ledger_outbox": "REMAINS_G2_RECORD_ONLY"
+      },
+      "durable_usage_import": {
+        "status": "BLOCKED_G2_CONNECTION_AND_FULL_EVENT_IDENTITIES_UNAVAILABLE",
+        "target_scan_summary": {
+          "call_events": 325,
+          "call_nano_aiu": 349982487000,
+          "separate_compaction_events": 1,
+          "compaction_nano_aiu": 3216993000,
+          "event_ids_available_in_saved_repository_evidence": false
+        },
+        "audited_ignored_journal": {
+          "path": ".raven/runs/g3-retrieval-1/bootstrap.jsonl",
+          "hash_chain": "PASS",
+          "entries": 4,
+          "distinct_usage_records": 48,
+          "call_events": 48,
+          "compaction_events": 0,
+          "call_nano_aiu": 39266247000,
+          "checkpoint_reconciliation": "17 earlier MATCH_NO_COMPACTION_YET; final UNKNOWN_NO_NEW_CHECKPOINT",
+          "record_id_set_sha256": "e46a6556b1b1790202cb50d7a83f1afac4de5a00d912f81f7cba79a6fda898d3",
+          "constructed_packet_count": 48,
+          "packet_version_set_sha256": "e43a468a717e761c3b948379cc90046c1942d978d79148c13812bee15c05aacd",
+          "g2_persisted": false
+        },
+        "python_3_11_18_surrealdb_sdk_installed": false,
+        "g2_connection_environment_configured": false,
+        "surrealdb_process_running": false,
+        "write_replay_separate_process_reopen": "NOT_RUN"
+      }
+    },
+    "focused_test_command": "C:\\Users\\nono\\AppData\\Roaming\\uv\\python\\cpython-3.11.18-windows-x86_64-none\\python.exe -m unittest discover -s tests -p \"test_usage_*.py\" -v",
+    "focused_tests": {
+      "run": 14,
+      "passed": 12,
+      "failed": 0,
+      "skipped": 2,
+      "skip_reason": "loopback server and SDK unavailable"
+    },
+    "current_run_usage": "UNKNOWN",
+    "actions_not_taken": [
+      "no_engine_rebuild",
+      "no_package_installation",
+      "no_database_creation",
+      "no_test_service_start",
+      "no_external_repository_access",
+      "no_push",
+      "no_merge",
+      "no_production_activation"
+    ]
+  }
 }

@@ -43,3 +43,17 @@
 1. For full G3 acceptance, approve the minimal inference runtime in the isolated G2 environment, reuse the already cached 384-dimensional MiniLM weights, and run the semantic quality/staleness/scope tests; do not treat the hash route as semantic.
 2. Provide the existing authenticated host dispatch/notification adapter and owner-authorized budget capability so the persisted gate and outbox can be tested at the actual host boundary.
 3. Reopen the existing G2 store and persist/replay the full-cursor G0 backfill, then rerun the focused live suite; retain MOSTLY COMPLETE until all mandatory external boundaries pass.
+
+## Internal technical acceptance attempt from `0a9da37513d9ee696ada7159de5aec42cf18fca3`
+
+The checkout was clean on `noranbits-exp/telemetry-bootstrap`. No source code or accepted G2 behavior was changed. The G3 state remains **MOSTLY COMPLETE**, not PASS.
+
+| Required criterion | Result | Evidence / exact remaining gap |
+|---|---|---|
+| Genuine semantic retrieval | BLOCKED | The cached `sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2` snapshot `e8f8c211226b894fcb81acc59f3b34ba3efd5f42` is present: 470,641,600 weight bytes, 384 dimensions, Apache-2.0. CPython 3.11.18 has none of `torch`, `transformers`, `sentence_transformers`, `tokenizers`, or `onnxruntime`; no inference, paraphrase, dimension, stale-revision, scope, or incremental-refresh test was run. CPU: AMD Ryzen 7 2700X; GPU: NVIDIA GeForce GTX 1660 Ti; system RAM and measured inference resources UNKNOWN. Hash-TF-IDF remains NON_SEMANTIC. |
+| Authenticated Agent Host enforcement and delivery | BLOCKED | The durable ledger and outbox remain G2 records. No authenticated host dispatch/authorization adapter, owner-approved live cap, or coordinator delivery/acknowledgement adapter is present in the inspected local contracts/runtime. No live dispatch or delivery was attempted; mocks are not accepted as host evidence. |
+| Full-cursor G0 usage import and durable reopen | BLOCKED | The prior prefix-verified scan reports 325 calls plus one separate compaction, but its individual event IDs are not present in the saved repository evidence. The ignored `.raven/runs/g3-retrieval-1/bootstrap.jsonl` is a different, hash-chain-valid four-entry journal with 48 call records, no compaction records, and 17 earlier matching checkpoints; its 48 calls total 39,266,247,000 nano-AIU. Deterministic packet construction produced 48 packets (version-set SHA256 `e43a468a717e761c3b948379cc90046c1942d978d79148c13812bee15c05aacd`; record-ID-set SHA256 `e46a6556b1b1790202cb50d7a83f1afac4de5a00d912f81f7cba79a6fda898d3`). These are not substituted for the requested 325-call import. No G2 URL/credentials are configured, no SurrealDB process is running, and `surrealdb` is absent from CPython 3.11.18; therefore no G2 write, replay, or separate-process reopen was performed. |
+
+Focused local command: `C:\Users\nono\AppData\Roaming\uv\python\cpython-3.11.18-windows-x86_64-none\python.exe -m unittest discover -s tests -p "test_usage_*.py" -v` — 14 run, 12 passed, 0 failed, 2 skipped because the loopback server and SDK were unavailable. This covers deterministic usage aggregation, replay identity, missing-data behavior and budget-unit/scope checks only; it does not establish live G2 or host acceptance. Current-run model/token/provider usage attribution is UNKNOWN.
+
+No engine rebuild, package installation, database creation, test service startup, push, merge, external repository access or production activation occurred.
