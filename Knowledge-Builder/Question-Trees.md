@@ -46,6 +46,14 @@ The same inquiry pattern applies to an existing or proposed agent, board, worksh
 
 Reuse prior confirmed answers only where their context and revision still apply. Generate child questions only for new evidence gaps; stop repeated, unsupported or unauthorized branches. This applies the existing record and budget contracts, not an additional question system.
 
+### New-system reuse and fresh prerequisite gate
+
+| Question_ID | Parent_Question_ID | Revision | Question_Text | Status | Answer_Summary | Evidence_Refs | Next_Question_or_Stop |
+|---|---|---|---|---|---|---|---|
+| RAVEN-Q10 | Launch clarification | `fb5f2712d71097e6a49a3cf9ff86c6a833636445` | For each new system, are accumulated questions and answers consulted early, then independently revalidated against that system's current revision, scope, capability and prerequisite evidence? | PARTIAL | The contracts require revision-aware reuse and stale invalidation, and START requires discovery/capability checks. No runtime consumer enforces early question lookup, and no implemented test proves fresh prerequisite validation before a new module or dependency is adopted. Existing answers are guidance only, never proof for the new system. | `START.md:10`; `START.md:32-34`; `Architecture/Generation-State-and-Handoff.md:11-15`; `Knowledge-Builder/Record-Contract.md:24-31`; `raven_core/records.py:14-15`; `tests/test_records.py:12-60` | Keep PARTIAL until a deterministic preflight consumer and positive/negative tests enforce lookup, revalidation, stale rejection and independent evidence. |
+
+This is an evidence requirement inside the existing goal tree, not a new subsystem. Early retrieval must narrow the checklist and expose prior failures; it does not satisfy the new system's acceptance, compatibility, license, permission or runtime gates.
+
 ## Record fields
 Question_ID | Parent_Question_ID | Linked_Record_ID | Revision | Question_Text | Purpose | Needed_Evidence | Search_Scope | Status (OPEN/ANSWERED/UNKNOWN/CONFLICT/BLOCKED/STALE) | Answer_Summary | Evidence_Refs | Result_Kind | Reserved_Budget | Next_Question_or_Stop.
 

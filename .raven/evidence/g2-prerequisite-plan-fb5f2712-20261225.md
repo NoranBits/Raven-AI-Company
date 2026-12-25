@@ -123,3 +123,103 @@ Smallest real test after approved dependency access:
 
 These steps remain approval-blocked. They have not been downloaded, installed,
 executed or run.
+
+## Repo-local reproducible setup audit
+
+### Audit state and consumers
+
+- Revision audited: `fb5f2712d71097e6a49a3cf9ff86c6a833636445`.
+- The root worktree was clean before setup preparation.
+- `START.md` validates launch, inventories exact source/capability state, resolves
+  missing capabilities and reserves `.raven/state/memory/` for the eventual
+  selected local backend.
+- `Architecture/Generation-State-and-Handoff.md` requires every later gate to
+  verify revision, source and capability scope before reuse. Its G2 transition
+  requires exact SDK/engine/license verification, restart proof and idempotent
+  cutover before canonical-state claims.
+- `Knowledge-Builder/Question-Trees.md` is the canonical question and evidence
+  record. `raven_core/records.py:14-15` permits `QUESTION`, `LESSON` and
+  `PROCEDURE` record kinds, but `raven_core/` has no implemented question lookup,
+  stale-question invalidation or memory-backed lesson consumer.
+- Existing tests verify generic record identity/evidence and rank fusion only.
+  They do not test question consultation, prerequisite reuse, revalidation or a
+  per-new-system gate. This behavior remains design-only/UNVERIFIED.
+
+### Declared source inventory
+
+All four sources are owner-declared gitlinks in `.gitmodules`; none was changed:
+
+| Local path | Exact source | Recorded HEAD | Initialized status |
+|---|---|---|---|
+| `References/Crawl4AI` | `https://github.com/NoranBits/crawl4ai.git` | `7fc14a5a715636cebb0cb1620be55b292f3db910` | clean; initialized; no nested submodule |
+| `References/PMB` | `https://github.com/NoranBits/pmb.git` | `0254fa12b6c0918649743cebd7d1e629bcdf86f9` | clean; initialized; no nested submodule |
+| `References/Pseudo-Atlas` | `https://github.com/NoranBits/Pseudo-Atlas.git` | `7f4dd29730a9a06b094765748c401f114e9e806a` | clean; initialized; no nested submodule |
+| `References/SurrealDB` | `https://github.com/NoranBits/surrealdb.git` | `1b73f91bc12f462ba6eb9cd792d3e8f3336fb619` | clean; initialized; no nested submodule |
+
+Observed checked-out working-tree file totals (excluding the parent worktree's
+shared submodule Git object stores) are 28.45 MB, 41.56 MB, 0.55 MB and 86.65 MB
+respectively. No `--remote`, gitlink rewrite, push or merge was used.
+Initialization is source acquisition only; no downloaded source was executed
+or installed.
+
+### Exact G2 candidates and build prerequisites
+
+- **Required engine source:** `References/SurrealDB` at
+  `1b73f91bc12f462ba6eb9cd792d3e8f3336fb619`; source still takes precedence over
+  an upstream binary. `Cargo.toml:62-67` declares `4.1.0-nightly`; the embedded
+  crate is `4.1.0-nightly` at `Cargo.toml:89`. `rust-toolchain.toml` requests
+  Rust `1.95`, `rustfmt`, `clippy` and the `wasm32-unknown-unknown` target.
+- **Windows source-level indication:** `.github/actions/build-windows/action.yml`
+  defines an `x86_64-pc-windows-msvc` build with `cargo build --locked`, default
+  features, optional `jwks`, vcpkg integration, release mode and a generated
+  SHA256 text artifact. `.cargo/config.toml` adds static CRT linker flags. This
+  is build guidance, not a published pin-specific executable or hash.
+- **SDK candidate only:** `surrealdb==3.0.0`, candidate tag
+  `85cbd64abbd419d017426f6e46773805afa8f969`, Python `>=3.10`, Apache-2.0,
+  with `surrealdb-embedded==3.0.0`. It is not installed or verified against the
+  pinned 4.1 nightly source.
+- **Diagnostic engine candidate only:** upstream
+  `surreal-v3.0.0.windows-amd64.exe` with recorded SHA256
+  `c88b107dceefab47b95bb3a3bc837f428242605b71c3bf55d930ae6e1c4dc7d4`.
+  It does not replace the required fork.
+- **Local interpreter tooling observed:** Python `3.12.7` through the Windows
+  `py` launcher at the environment's `.python-runtime`, `uv 0.12.5`, and Git
+  `2.56.1`. A bare `python`, `pip`, Poetry, Cargo/Rust, Rustup, CMake, Clang,
+  MSVC `cl`, and MSBuild were not available on PATH. Visual Studio/vcpkg
+  availability remains UNKNOWN because no build discovery or installation was
+  performed.
+
+### Review-only setup draft
+
+The non-executing machine-readable candidate is
+`.raven/g2-dependency-setup.example.json`. It is not referenced by bootstrap or
+generation code, does not install anything, and has no authority to select a
+dependency. Its required source remains the initialized fork. SDK, artifact,
+protocol and license compatibility are candidates or UNKNOWN.
+
+Proposed isolated paths, not yet created:
+
+| Purpose | Path |
+|---|---|
+| Disposable dependency lock/build/cache inputs | `.raven/cache/g2-dependency/` |
+| Local virtual environment, if approved | `.raven/cache/g2-dependency/venv/` |
+| Pinned-source build output, if approved | `.raven/cache/g2-dependency/surrealdb-build/` |
+| Probe database | `.raven/state/g2-dependency-probe/` |
+| Run manifest and JSONL evidence | `.raven/runs/<approved-g2-run-id>/` |
+| Canonical runtime target only after G2 acceptance | `.raven/state/memory/` |
+
+### Smallest next gated step
+
+After dependency access and license/package review are explicitly approved,
+create only the isolated cache/run directories and record an exact toolchain
+and dependency fingerprint. Then choose one route:
+
+1. build the pinned fork from `References/SurrealDB` with its locked Rust
+   graph, or
+2. prove a separately approved SDK/embedded artifact is byte-for-byte and
+   behaviorally compatible with the required pin.
+
+No install, build, service startup, SDK download, database creation or
+compatibility execution occurred in this audit. Exact CAS/transaction syntax,
+rollback proof, concurrent-write behavior, package hashes, Windows pinned-fork
+artifact hash and final license applicability remain UNKNOWN/UNVERIFIED.
