@@ -74,3 +74,52 @@ scope leakage or stale overwrite blocks G2 and dependent G3/G6/G7.
 - G6 integrated flow: BLOCKED on G2/G3/G4/G5.
 - G7 host attachment: NOT AUTHORIZED.
 - Automatic G0-G7 generation: NOT READY.
+
+## Compatibility clarification
+
+The required final engine remains NoranBits/surrealdb pin
+`1b73f91bc12f462ba6eb9cd792d3e8f3336fb619`; upstream SurrealDB v3.0.0 is only
+a diagnostic candidate. It must not silently replace the required fork.
+
+Documented facts:
+
+- Pinned source Cargo metadata: `4.1.0-nightly`, Rust `1.95`.
+- SDK candidate: `surrealdb==3.0.0`, tag/commit
+  `v3.0.0` / `85cbd64abbd419d017426f6e46773805afa8f969`,
+  Python `>=3.10`, Apache-2.0.
+- SDK v3.0.0 documents remote support for SurrealDB 2.x/3.x/4.x and embedded
+  SurrealDB 4.0. It has an embedded extra pin `surrealdb-embedded==3.0.0`.
+- SDK v3.0.0 documents `BEGIN`/transaction APIs, `CANCEL`, `COMMIT`, `db.batch`
+  transaction batching and reconnection behavior.
+- SDK v3.0.0 says HTTP/embedded sessions and transactions are unsupported;
+  client-side cancellation does not prove server rollback.
+- SDK v3.0.0 has no verified native Raven CAS primitive. `expected_version`
+  remains an application transaction invariant until exact version-matched
+  SurrealQL is tested.
+- Diagnostic Windows artifact: `surreal-v3.0.0.windows-amd64.exe`,
+  SHA256 `c88b107dceefab47b95bb3a3bc837f428242605b71c3bf55d930ae6e1c4dc7d4`.
+- No pinned-fork published Windows binary/hash was verified.
+
+Unknown compatibility facts:
+
+- Pinned 1b73/SDK 3.0.0 interoperability: UNKNOWN; source indications exist,
+  but no real pair test exists.
+- Exact engine/SDK package matrix and transitive dependencies: UNKNOWN.
+- Native or SurrealQL CAS syntax: UNKNOWN until versioned testing.
+- Pinned-fork license applicability to the final local/host use: review required.
+- Exact pinned-fork Windows binary/hash: UNKNOWN.
+
+Smallest real test after approved dependency access:
+
+1. Use a disposable namespace/database and one local nonsensitive fixture.
+2. Start the selected engine on Windows or in embedded mode only after the
+   exact engine/SDK pair is reviewed.
+3. Create/write/read/close/reopen one canonical record and evidence relation.
+4. Replay the same request ID and verify no duplicate version/outbox.
+5. Rejected stale expected-version write and exactly-one-winner concurrent
+   expected-version pair.
+6. Inject an induced rollback/commit failure and verify no partial
+   record/head/edge/outbox state.
+
+These steps remain approval-blocked. They have not been downloaded, installed,
+executed or run.
