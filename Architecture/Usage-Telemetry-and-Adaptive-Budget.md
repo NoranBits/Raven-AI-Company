@@ -67,20 +67,30 @@ host connector, billing statement, durable budget ledger, or database-backed
 usage service. `finish` closes this run; a later checkpoint or new bounded run
 must use its own new run ID and authorization.
 
+`raven_telemetry.session_budget` now rebuilds a local session guard from the
+authorized event log: it meters provider call/turn and compaction events in
+their exact compatible unit, ignores cumulative snapshots, passes them through
+the G5 ledger reducer, and reserves only the amount left after a protected
+reserve. It blocks an allowance when usage is missing, sources overlap, or the
+cap is exceeded. This is a rebuildable projection, not G2 persistence; the
+Copilot host does not yet consult it before dispatch, so do not claim automatic
+prevention until that host boundary is wired and tested.
+
 ## Budget learning: collect first, calibrate only after memory and usage gates
 
-Owner directive: “after both memory and usage are working properly we can start
-learn, and count”. Preserve measured usage events and reconciliation now, but do
-not start adaptive learning or operational budget counting/calibration until
-both G0 usage collection and G2 durable memory have passed their real
-integration/reopen checks. A local usage event log alone is not a completed
-usage service, and a rebuildable knowledge index is not durable memory.
-Synthetic fixture medians are tests, not learned production policy.
+The owner initially deferred learning/counting until memory and usage worked,
+then explicitly requested session usage counting and a budget guard now. Raw
+G0 event metering and a local deterministic guard may therefore run now. Do not
+start adaptive learning or claim host-level pre-dispatch enforcement until G0
+usage integration and G2 durable memory/reopen have passed real checks. A local
+event log alone is not a completed usage service, and a rebuildable knowledge
+index is not durable memory. Synthetic fixture medians are tests, not learned
+production policy.
 
-After both gates pass, the acceptance target is to measure every provider-
-reported usage/credit event by the actual model and task, and to distinguish
-goal-derived work classes. `FIX` and `DEVELOP` are the current requested labels,
-not a closed global taxonomy. Keep input, output, cached input, provider-reported
+The acceptance target is to measure every provider-reported usage/credit event
+by the actual model and task, and to distinguish goal-derived work classes.
+`FIX` and `DEVELOP` are the current requested labels, not a closed global
+taxonomy. Keep input, output, cached input, provider-reported
 credit unit, call/compaction series and source event IDs distinct; reconcile
 session snapshots without adding them to per-call usage. Use a task's existing
 ID and category plus the actual host correlation where available. If model,
@@ -95,7 +105,7 @@ does not yet prove `FIX`/`DEVELOP` attribution or a per-task under-X claim.
 2. Keep each run's task DAG, parent/child and node role, allocated/reserved/settled amounts, estimator revision, predicted and metered consumption, timestamps/monotonic durations, measured result/quality, retry and stop reason. Use deterministic validation outcome, not an extra AI grader by default. Map actual event IDs to the task or declare unattributed. Never record unknown usage as zero.
 3. Accumulate comparable samples; no per-task AI feedback loop. Periodically compute deterministic median/p95 and prediction error grouped by provider/model/task class and hierarchy structure, only once enough comparable verified accepted runs exist (sample threshold configurable and owner-controlled). Compare direct, shallow and nested versions under the same fixture and acceptance criteria. Keep uncertainty, failure and censored runs separate, account for context caching, and use conservative reserve. Cost efficiency cannot justify lower correctness or unauthorized changes.
 4. Persist aggregate statistics and candidate allocation-policy revisions; adopt only tested improvements, reject regressions and roll back, retain the original evidence. No automatic cap increase, model spend or self-edit controlling instructions. Unknown credits require conservative reserve or a block, not a fake estimate.
-5. No LLM tokens for deterministic normalization, logging and aggregation. The original model execution still consumes its own provider usage. Until both gates pass, retain raw measured data and mark learning/calibration NOT_STARTED; do not make automated policy decisions or claim trained estimates. Afterward, treat any unattributed or unreported usage as UNKNOWN and block a below-X claim. Runtime integration, durable transactional ledger, per-task attribution, calibration sample collection and acceptance-quality comparisons remain open.
+5. No LLM tokens for deterministic normalization, logging and aggregation. The original model execution still consumes its own provider usage. Until both gates pass, retain raw measured data and mark learning/calibration NOT_STARTED; do not make automated policy decisions or claim trained estimates. Treat unattributed or unreported usage as UNKNOWN and block a below-X claim. Runtime integration, durable transactional ledger, per-task attribution, calibration sample collection and acceptance-quality comparisons remain open.
 
 See [recursive budget](../Organization/Recursive-Company-and-Budget.md) and [implementation runbook](Implementation-Runbook.md).
 

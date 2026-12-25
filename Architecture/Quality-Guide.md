@@ -198,8 +198,8 @@ Acceptance (read against actual evidence):
 - [ ] distinguish live heartbeat from meaningful progress; stop repeated or stalled work, revoked authority, hard cap and anomalous metered rate; retain lease/reservation until confirmed stop
 - [ ] deliver one targeted incident after durable commit; deduplicate, replay missed alerts after reconnect, never depend on an embedded SDK supporting LIVE SELECT or on AI polling
 - [ ] use comparable accepted samples and conservative estimates to allocate within the same root cap; do not merge incompatible resource units or treat estimates as actual usage
-- [ ] after G0/G2 pass, reconcile each provider-reported usage/credit event to actual model, task and resource; keep missing attribution UNKNOWN, not zero
-- [ ] enforce owner-approved token ceiling before dispatch; compare measured usage in the same unit, and never claim under-limit when any required measurement is unknown
+- [ ] collect/reconcile provider-reported usage now at the narrowest available model/task/resource scope; keep missing attribution UNKNOWN, not zero
+- [ ] after G0/G2 pass, enforce the owner-approved token ceiling at the host dispatch boundary; compare measured usage in the same unit, and never claim under-limit when any required measurement is unknown
 - [ ] evaluate task success from the applicable gate/check matrix and its evidence; keep task outcome separate from model/provider cost and avoid a universal blended score
 - [ ] keep adaptive learning/calibration NOT_STARTED until both G0 usage integration and G2 durable memory/reopen pass
 
