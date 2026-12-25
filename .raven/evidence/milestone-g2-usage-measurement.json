@@ -1,0 +1,51 @@
+{
+  "milestone": "G2-usage-measurement-integration",
+  "checkpoint_base": "6b2dadf",
+  "engine": {"pin": "1b73f91bc12f462ba6eb9cd792d3e8f3336fb619", "version": "4.1.0-nightly", "binary_sha256": "B3B6AD7FBD58EF8D8E94AB0F7F50DD7005C53E111E7FBB57FA38D6C39B8CF7FF", "rebuilt": false},
+  "sdk": {"package": "surrealdb", "version": "3.0.0"},
+  "measurement": {
+    "source": "G0 lifecycle over the authorized session event log (read-only, usage metadata only)",
+    "run_id": "g2-measure-1",
+    "journal": ".raven/runs/g2-measure-1/bootstrap.jsonl (ignored)",
+    "authorization_ref": "owner-usage-integration-2026-12-25",
+    "actions": ["start", "collect", "finish", "report"],
+    "lifecycle_seconds": 0.9,
+    "in_run_incremental_calls": 0,
+    "in_run_delta_nano_aiu": 0,
+    "run_consistency": "MATCH (0 = 0)",
+    "checkpoint_reconciliation": "15 checkpoints MATCH_NO_COMPACTION_YET",
+    "session_cumulative_cost_nano_aiu": 395992605000,
+    "session_cumulative_by_model": {
+      "mai-code-2": {"input": 2268819, "output": 12345, "cache_read": 2132480, "reasoning": 4871, "nano_aiu": 15234400000},
+      "claude-haiku-5.5": {"input": 38616469, "output": 155483, "cache_read": 36299236, "cache_write": 2315948, "reasoning": 51908, "nano_aiu": 380758205000}
+    },
+    "unknown": ["per-task attribution (session_only)", "agent and role attribution", "cost per accepted result for this run (no accepted model calls in window)", "compaction usage in window"]
+  },
+  "persistence": {
+    "store": "G2 port, EVENT packets keyed by record_id",
+    "dedup": "request_id usage:<logical_id>; replay returns receipt; no duplicates after restart or reopen"
+  },
+  "tests": {
+    "unit_deterministic": {"command": "python -m unittest tests.test_usage_memory -v", "result": "9 run, OK (live skipped without server/SDK)"},
+    "live_persistence": {"command": "venv python -m unittest tests.test_usage_memory -v (loopback server)", "result": "9 run, OK"},
+    "covered": ["positive sums", "duplicate records counted once", "snapshots excluded from incremental totals", "missing values UNKNOWN not zero", "empty input and zero accepted boundary", "deterministic packet identity", "evaluation without evidence is UNKNOWN", "persist, replay, reopen", "real G0 journal persists once"]
+  },
+  "not_implemented": [
+    "automatic coordinator notification on completion, failure or intervention",
+    "budget ledger enforcement and budget-exhaustion tests (G5 gate)",
+    "model/agent qualification gates and adaptive selection",
+    "G3 route comparison (exact, lexical, graph, hierarchy, vector/hybrid) on identical fixtures"
+  ],
+  "decisions": [
+    "Reuse the G0 lifecycle as the only host collector; no second collector",
+    "Store usage as EVENT records in the G2 port; no parallel store",
+    "Unknown values are never summed as zero",
+    "G3 comparison deferred to keep this phase bounded and verified"
+  ],
+  "next_steps": [
+    "Wire budget ledger enforcement and budget-exhaustion tests",
+    "Add coordinator notification on lifecycle completion or failure",
+    "Run the G3 route comparison on identical fixtures with measured resource use"
+  ],
+  "usage_actual": "UNKNOWN for model/token cost of this development session; measurement tooling itself made no model calls"
+}

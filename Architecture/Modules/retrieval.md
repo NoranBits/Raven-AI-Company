@@ -1,7 +1,7 @@
 # 14 · Hybrid RAG / graph / search
 [↑ Architecture index](../README.md) · [Root README](../../README.md) · [Docusaurus visual view](../../Documentation/README.md)
 
-**ISOLATED EXACT-VERSION FUSION TESTED / DATABASE RETRIEVAL NOT RUNNING.** Selects the smallest sufficient context for a question.
+**G2-BACKED SYNTHETIC G3 RETRIEVAL PARTIALLY TESTED / EXTERNAL PROJECT AND SEMANTIC VECTOR ROUTES NOT VERIFIED.** Selects the smallest sufficient context for a question.
 
 ## Responsibility
 Exact symbol/path for precise names; BM25 for errors; vector for concepts; graph for dependencies; hierarchy for broad subjects. Filter by scope and revision, rank/dedup by canonical ID. Optional GraphRAG traversal; RAG is not a database.
@@ -33,7 +33,8 @@ Exact symbol/path for precise names; BM25 for errors; vector for concepts; graph
 ## Failure handling
 - Risk: Similar vector gives false evidence; all search modes run at high cost.
 - Mitigation: Exact priority, version gate, progressive expansion, top-k limit, no-progress stop.
-- OPEN / missing evidence: Same-fixture top-k accuracy, latency, tokens and RAM still need comparison.
+- G3 live evidence: Exact, lexical, graph, hierarchy, NON_SEMANTIC hashed-vector and hybrid routes were compared over one fixed 10-record G2 fixture and revision. Cited known/negative/scope/stale cases pass; hash vectors remain spelling features, not semantic embeddings.
+- OPEN / missing evidence: The synthetic fixture is not an external project. No approved semantic embedding provider, real-project retrieval evaluation, per-route CPU/RAM/GPU sample, model-answer cost-per-accepted-result, or live host dispatch integration is verified. See `.raven/evidence/g3-live-retrieval-main-memory.json`.
 
 ## Related sources
 - [Knowledge-Builder/Acquisition-and-RAG.md](../../Knowledge-Builder/Acquisition-and-RAG.md)

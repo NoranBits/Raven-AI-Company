@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "fixture": "authorized-real-raven-repository-slice",
+  "source_repository": "NoranBits/Raven-AI-Company",
+  "base_commit": "e942a2ea520dffa7f817658648bf037e5ca3a0cb",
+  "snapshot_sha256": "dae9ddc24359728403659a6a914da254befd97f0c25cdae48d0507b20ae6daec",
+  "source_revision": "sha256:dae9ddc24359728403659a6a914da254befd97f0c25cdae48d0507b20ae6daec",
+  "project_id": "NoranBits/Raven-AI-Company",
+  "workspace": "g3-real-raven-pilot",
+  "acquisition": "Explicit allowlist of tracked, unchanged source/docs/schema files; local read only.",
+  "excluded": [".git", ".raven/cache", ".raven/state", ".raven/runs", "References"],
+  "files": {
+    "README.md": {"kind": "MARKDOWN", "sha256": "50ed3732ee903d5a9928ff668adf5c176b0b048030f86847ac310b12b69d8c26"},
+    "raven_core/budget.py": {"kind": "PYTHON", "sha256": "0f569211802db72d87259558d1f956b73513c2f69913f3a25ff6f8c41baf1b5a"},
+    "raven_telemetry/budget_bridge.py": {"kind": "PYTHON", "sha256": "79098ff2b2ed635bdba951fd6813ddf7a47fa2d4b1940709e43cbe648c3dcaa7"},
+    "Organization/contracts/Budget-Ledger.json": {"kind": "JSON", "sha256": "787e821b6a5f4deed5a31387f18978e6ec47400c9032f8af0e48a49edd918e36"},
+    "Organization/contracts/Task-and-Memory.md": {"kind": "MARKDOWN", "sha256": "c63a585de37593d4410732f704031b055ff6d5eaa37f05d13594d398231ea13a"},
+    "Knowledge-Builder/Acquisition-and-RAG.md": {"kind": "MARKDOWN", "sha256": "2b9af7f9978c5fbe4627cde3505c7cda2659bde0d34348a136bb58eeeab7889b"},
+    "Architecture/Regression-Fixtures.json": {"kind": "JSON", "sha256": "08b382d5bd8362065e17132629c998b1428a8a39ec7b18140668c2e14b78e292"},
+    "raven_knowledge/index.py": {"kind": "PYTHON", "sha256": "47588ffe478b7cb50d1a690143c286fba2f7c9935ba35100f6ce0e58a4cac4ec"}
+  }
+}
