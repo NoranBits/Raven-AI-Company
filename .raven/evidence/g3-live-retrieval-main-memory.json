@@ -1,0 +1,206 @@
+{
+  "milestone": "G3-live-retrieval-and-curated-main-memory",
+  "branch": "noranbits-exp/telemetry-bootstrap",
+  "base_revision": "9c3be2201d699a6140a917662470d4e75afd0758",
+  "implementation_commit": "8369478cbf692cfb6bbbafc2aa667bfd8a47781f",
+  "style_commit": "4855ed840f9f2c810793fa5efa85ad94692f6fe6",
+  "engine": {
+    "repository": "NoranBits/surrealdb",
+    "pin": "1b73f91bc12f462ba6eb9cd792d3e8f3336fb619",
+    "version": "4.1.0-nightly",
+    "sdk": "surrealdb==3.0.0",
+    "binary_sha256": "B3B6AD7FBD58EF8D8E94AB0F7F50DD7005C53E111E7FBB57FA38D6C39B8CF7FF",
+    "rebuilt": false
+  },
+  "isolation": {
+    "g3_fixture_namespace_database": "raven_internal_dev/builder_maintainer",
+    "shared_main_memory_namespace_database": "raven_shared/main_memory",
+    "server_binding": "127.0.0.1:8011",
+    "server_stopped_after_tests": true,
+    "real_external_package_accessed": false,
+    "external_repository_process_activated": false
+  },
+  "fixture": {
+    "id": "synthetic-raven-g3-retrieval",
+    "revision": "g3-fixture-r1",
+    "manifest": "tests/fixtures/g3-retrieval/manifest.json",
+    "current_canonical_records": 10,
+    "materials": ["Python source", "Markdown", "JSON data"],
+    "fixed_acquisition_hashes": {
+      "src/pricing.py": "d44affa0cbaa2ce14bcb2cb95c093717907bef734549ed681b8ad474bad19574",
+      "docs/billing.md": "6b84270edffb223b043b8cb0864432c1b4da20f9a1dd17ec0aca3569cc7aad30",
+      "settings.json": "c0eefc6dc47a60b5c013c2ed5408a1bbb3ab4c09522715685c7c625bc802e8a5"
+    }
+  },
+  "retrieval": {
+    "routes": ["exact", "lexical", "graph", "hierarchy", "vector_nonsemantic", "hybrid"],
+    "identical_scope_and_fixture": true,
+    "cold_index_build_ns": 17162900,
+    "questions": 3,
+    "route_metrics": {
+      "exact": {
+        "accepted": 1,
+        "samples": 3,
+        "precision_at_8": [1.0, 0.0, 0.0],
+        "recall_at_8": [1.0, 0.0, 0.0],
+        "citation_accuracy": [1.0, null, 1.0],
+        "warm_query_p50_ns": 423400
+      },
+      "lexical": {
+        "accepted": 2,
+        "samples": 3,
+        "precision_at_8": [0.25, 0.14285714285714285, 0.0],
+        "recall_at_8": [1.0, 1.0, 0.0],
+        "citation_accuracy": [1.0, 1.0, 1.0],
+        "warm_query_p50_ns": 545100
+      },
+      "graph": {
+        "accepted": 1,
+        "samples": 3,
+        "precision_at_8": [0.0, 0.0, 0.3333333333333333],
+        "recall_at_8": [0.0, 0.0, 1.0],
+        "citation_accuracy": [1.0, 1.0, 1.0],
+        "warm_query_p50_ns": 388800
+      },
+      "hierarchy": {
+        "accepted": 2,
+        "samples": 3,
+        "precision_at_8": [0.25, 0.14285714285714285, 0.0],
+        "recall_at_8": [1.0, 1.0, 0.0],
+        "citation_accuracy": [1.0, 1.0, 1.0],
+        "warm_query_p50_ns": 533600
+      },
+      "vector_nonsemantic": {
+        "accepted": 3,
+        "samples": 3,
+        "precision_at_8": [0.14285714285714285, 0.14285714285714285, 0.14285714285714285],
+        "recall_at_8": [1.0, 1.0, 1.0],
+        "citation_accuracy": [1.0, 1.0, 1.0],
+        "warm_query_p50_ns": 834100,
+        "model_id": "raven-hashed-tfidf-1",
+        "semantic_claim": false
+      },
+      "hybrid": {
+        "accepted": 3,
+        "samples": 3,
+        "precision_at_8": [0.125, 0.125, 0.125],
+        "recall_at_8": [1.0, 1.0, 1.0],
+        "citation_accuracy": [1.0, 1.0, 1.0],
+        "warm_query_p50_ns": 1694100
+      }
+    },
+    "negative_cases": {
+      "unanswerable": "UNKNOWN with no supported hits",
+      "unauthorized_project": "UNKNOWN with no hits",
+      "stale_revision": "UNKNOWN with no hits"
+    },
+    "boundary_cases": {
+      "empty_query": "REJECTED",
+      "head_limit_exceeded": "REJECTED",
+      "current_head_vs_history": "PASS",
+      "evaluation_head_update_and_replay": "PASS"
+    },
+    "citation_policy": "Every supported result has a direct source span or source-bearing descendant citation.",
+    "semantic_embedding_route": "BLOCKED_NO_APPROVED_EMBEDDING_PROVIDER",
+    "model_calls_during_retrieval": 0,
+    "provider_cost_for_retrieval": "NOT_APPLICABLE",
+    "quality_status": "PASS_FOR_THIS_SYNTHETIC_FIXTURE_ONLY"
+  },
+  "budget_and_notifications": {
+    "durable_ledger_tests": {"passed": 5, "failed": 0},
+    "notification_tests": {"passed": 2, "failed": 0},
+    "ledger": "G5 reducer events appended as G2 CAS-protected EVENT record versions",
+    "tested_cases": [
+      "missing grant denies dispatch",
+      "explicit test grant and hold",
+      "budget exhaustion is durable",
+      "duplicate dispatch ID cannot re-dispatch",
+      "unknown usage keeps its hold",
+      "concurrent holds cannot exceed cap",
+      "reopen preserves ledger state",
+      "completion/failure/intervention notification records replay idempotently"
+    ],
+    "test_cap_is_synthetic": true,
+    "host_dispatch_enforcement": "NOT_INTEGRATED",
+    "owner_approved_root_cap_for_live_AI": "UNKNOWN_NOT_PROVIDED",
+    "coordinator_delivery": "OUTBOX_RECORD_ONLY_NO_HOST_DELIVERY_ADAPTER"
+  },
+  "curated_main_memory": {
+    "scope": "raven-main-memory/shared-procedures/main-memory-v1",
+    "database": "raven_shared/main_memory",
+    "current_records": 5,
+    "quality_gate": "PASS",
+    "positive_cases": 6,
+    "negative_cases": 4,
+    "boundary_cases": 2,
+    "failure_lessons": 6,
+    "raw_usage_records_fed": 0,
+    "fixture_source_contents_fed": 0,
+    "evidence_hashes_and_curation_gate_required": true,
+    "external_process_access_activated": false
+  },
+  "usage": {
+    "source": "authorized local Copilot events.jsonl through raven_telemetry.lifecycle",
+    "windows": 7,
+    "provider": "copilot",
+    "model": "gpt-6-luna",
+    "effort": "UNKNOWN",
+    "agent_role": "UNKNOWN",
+    "per_call_task_attribution": "SESSION_ONLY",
+    "windowed_deduplicated_call_events": 111,
+    "windowed_tokens": {
+      "input": 44601051,
+      "output": 131451,
+      "cache_read": 44428445,
+      "cache_write": 172273,
+      "reasoning": 78669,
+      "input_basis": "inclusive of cache reads and writes"
+    },
+    "windowed_provider_units": {
+      "unit": "nano_aiu",
+      "value": 103029200000,
+      "basis": "raven_sum_of_persisted_events",
+      "billed_usd": "UNKNOWN"
+    },
+    "first_to_last_cumulative_snapshot_delta": {
+      "input": 79352119,
+      "output": 210093,
+      "cache_read": 79083456,
+      "cache_write": 268066,
+      "reasoning": 131401,
+      "provider_units": {"unit": "nano_aiu", "value": 180637477000}
+    },
+    "between_window_usage_not_attributed_to_call_events": {
+      "provider_units": {"unit": "nano_aiu", "value": 77608277000},
+      "status": "UNKNOWN_TASK_AND_CALL_ATTRIBUTION"
+    },
+    "checkpoint_reconciliation": "UNKNOWN_NO_NEW_CHECKPOINT_AT_EACH_FINISH",
+    "normalized_g0_records_persisted_to_isolated_g2_dev_store": 189,
+    "usage_replay_duplicates_added": 0,
+    "cpu_ram_gpu_per_route": "UNKNOWN",
+    "cost_per_accepted_model_answer": "UNKNOWN_NOT_APPLICABLE_NO_RETRIEVAL_MODEL_CALLS"
+  },
+  "regression": {
+    "focused_live": {
+      "durable_budget": {"passed": 5, "failed": 0},
+      "notifications": {"passed": 2, "failed": 0},
+      "g3_retrieval": {"passed": 6, "failed": 0},
+      "curated_main_memory": {"passed": 5, "failed": 0}
+    },
+    "full_python311": {"run": 164, "passed": 164, "failed": 0, "skipped": 63},
+    "compileall": "PASS"
+  },
+  "known_boundaries": [
+    "No authorized semantic embedding provider is available; hashed vectors are explicitly NON_SEMANTIC.",
+    "G3 fixture data is synthetic; external repository quality and performance remain unverified.",
+    "The durable G5 gate is not connected to the Copilot host dispatcher and has no owner-approved live AI cap.",
+    "Coordinator notification delivery is not integrated; G2 notification EVENT/outbox records are durable only.",
+    "Per-route CPU/RAM/GPU and billed USD are unavailable.",
+    "Windowed call events and first-to-last cumulative snapshots differ; inter-window provider units cannot be attributed to call IDs/tasks."
+  ],
+  "next_steps": [
+    "Bind durable budget authorization and completion/failure notifications to an authenticated host dispatch/observer interface before any additional metered agent work.",
+    "Use an already approved semantic embedding capability, or keep that route BLOCKED; rerun the same fixed-fixture evaluation with no synthetic semantic substitute.",
+    "After explicit external-project scope approval, run the same evidence, negative, boundary and cost/resource matrix on a non-sensitive real repository before changing G3 or production status."
+  ]
+}
