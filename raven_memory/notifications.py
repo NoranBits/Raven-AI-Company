@@ -97,4 +97,3 @@ def run_notified(
         run_id=run_id, task_id=task_id, status="COMPLETED", evidence=evidence or [],
     )
     return result
-

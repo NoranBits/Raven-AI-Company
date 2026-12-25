@@ -185,4 +185,3 @@ class DurableLedger:
             "event_id": event_id, "utc": utc, "type": "STOP", "reservation_id": reservation_id,
             "reason": reason,
         })
-
