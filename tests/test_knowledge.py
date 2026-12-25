@@ -9,7 +9,7 @@ import unittest
 from raven_core.records import verify_packet
 from raven_knowledge import flow
 from raven_knowledge.adapters import convert_file, load_atlas
-from raven_knowledge.inventory import ScopeError, take_inventory, validate_manifest
+from raven_knowledge.inventory import ScopeError, load_manifest, take_inventory, validate_manifest
 from raven_knowledge.preflight import QUESTIONS, preflight, prior_answers
 
 ATLAS = load_atlas()
@@ -96,6 +96,11 @@ class InventoryTests(Project):
         self.assertEqual({p for p, i in items.items() if i["status"] == "READY"},
                          {"pkg/__init__.py", "pkg/app.py", "pkg/rates.py"})
         self.assertEqual(items["settings.json"]["reason"], "OUTSIDE_SOURCE_ROOTS")
+
+    def test_non_owner_activation_is_rejected(self):
+        for activation in (None, False, "AUTOMATIC"):
+            with self.assertRaises(ScopeError):
+                validate_manifest(manifest(activation=activation))
 
     def test_links_and_nested_repositories_are_not_entered(self):
         self.write("vendor/lib/.git", "gitdir: elsewhere")
@@ -242,6 +247,45 @@ class PreflightTests(unittest.TestCase):
         rows = {r["question_id"]: r for r in prior_answers(QUESTIONS.read_text(encoding="utf-8"))}
         self.assertEqual(rows["G2-Q4"]["status"], "UNKNOWN")
         self.assertIn("RAVEN-Q10", rows)
+
+
+class HarnessBoundaryTests(Project):
+    def test_onboarding_keeps_development_evidence_out_of_project_memory(self):
+        allowed_marker = "SYNTHETIC_AUTHORIZED_PROJECT_FACT_731"
+        development_marker = "SYNTHETIC_EXTERNAL_DEVELOPER_NOTE_942"
+        self.write("pkg/approved.md", f"Acceptance evidence: {allowed_marker}.\n")
+        self.write(".raven/evidence/developer-note.json",
+                   json.dumps({"synthetic_note": development_marker}))
+
+        harness_log = self.base / "external-harness" / "conversation.json"
+        harness_log.parent.mkdir(parents=True)
+        harness_log.write_text(json.dumps({"synthetic_note": development_marker}), encoding="utf-8")
+        config_path = self.root / ".raven" / "project.json"
+        config_path.parent.mkdir(parents=True, exist_ok=True)
+        config_path.write_text(json.dumps(manifest(project_id="disposable-host", source_roots=["pkg"])),
+                               encoding="utf-8")
+        prior_questions = QUESTIONS.read_bytes()
+
+        approved_manifest = load_manifest(config_path)
+        result = flow.ingest(approved_manifest, self.root, run_id="harness-boundary", runs=self.runs)
+        self.assertEqual(approved_manifest["activation"], "OWNER_REQUEST_ONLY")
+        self.assertEqual(result["preflight"]["memory"], "BLOCKED")
+        self.assertFalse((self.root / ".raven" / "state" / "memory").exists())
+        self.assertNotIn(self.root, self.runs.parents)
+
+        inventory = json.loads((self.runs / "harness-boundary" / "knowledge" / "inventory.json")
+                               .read_text(encoding="utf-8"))
+        raven_folder = next(item for item in inventory["items"]
+                            if item["path"] == ".raven" and item["type"] == "FOLDER")
+        self.assertEqual(raven_folder["reason"], "OUTSIDE_SOURCE_ROOTS")
+        records = (self.runs / "harness-boundary" / "knowledge" / "records.jsonl").read_text(encoding="utf-8")
+        self.assertNotIn(development_marker, records)
+
+        knowledge = flow.Knowledge("harness-boundary", runs=self.runs)
+        self.assertEqual(knowledge.query(allowed_marker)["status"], "EVIDENCE_FOUND")
+        self.assertEqual(knowledge.query(development_marker)["status"], "UNKNOWN")
+        self.assertTrue(harness_log.is_file())
+        self.assertEqual(QUESTIONS.read_bytes(), prior_questions)
 
 
 if __name__ == "__main__":
