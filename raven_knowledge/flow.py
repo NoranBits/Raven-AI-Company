@@ -19,7 +19,7 @@ from time import perf_counter_ns
 from raven_core.journal import Journal, JournalError
 from raven_core.records import (ReadScope, Source, build_record, encode, logical_id_for, required, verify_packet)
 from .adapters import VERSION, convert_file, load_atlas, source_lines
-from .index import KnowledgeIndex, sufficient
+from .index import HashedTfidf, KnowledgeIndex, sufficient
 from .inventory import (EXCLUDED, MAX_TEXT_BYTES, METADATA, READY, UNREADABLE, ProjectReader, ReadRefused, ScopeError,
                         load_manifest, read_grant, take_inventory)
 from .preflight import QUESTIONS, atlas_preflight, memory_preflight, prior_answers
@@ -80,6 +80,28 @@ def resolve_imports(conversions):
                     edges[path][target] = status
             if not found:
                 external[path].add("." * item["level"] + module)
+        for item in result.get("path_imports", ()):
+            specifier = item["specifier"]
+            found = set()
+            if item["kind"] == "cpp_include":
+                candidate = posixpath.normpath(posixpath.join(_parent(path), specifier))
+                if candidate in conversions and not candidate.startswith("../"):
+                    found.add(candidate)
+            elif item["kind"] == "typescript" and specifier.startswith(("./", "../")):
+                base = posixpath.normpath(posixpath.join(_parent(path), specifier))
+                if base != ".." and not base.startswith("../"):
+                    if Path(base).suffix:
+                        candidates = (base,)
+                    else:
+                        candidates = tuple(f"{base}{suffix}" for suffix in (".ts", ".tsx", ".mts", ".cts"))
+                    found = {candidate for candidate in candidates if candidate in conversions}
+            if len(found) == 1:
+                target = next(iter(found))
+                if target != path:
+                    edges[path][target] = "OBSERVED"
+            else:
+                external[path].add(specifier)
+        external[path].update(result.get("unresolved_imports", ()))
     return edges, external
 
 
@@ -227,6 +249,8 @@ def ingest(manifest, root, *, run_id, runs=RUNS, atlas="PINNED"):
                    "revision": inventory["revision"], "root": str(reader.root), "source_roots": grant.read_paths,
                    "grant_id": grant.grant_id, "storage": MEMORY_NOTE, "adapter_version": VERSION,
                    "vector_model": index.embedder.model_id, "index_fingerprint": index.fingerprint(),
+                   "vector_query_state": (index.embedder.query_state()
+                                          if isinstance(index.embedder, HashedTfidf) else None),
                    "records": dict(sorted(Counter(p["kind"] for p in packets).items())),
                    "coverage": coverage["."]["items"], "reasons": coverage["."]["reasons"],
                    "instructions": sum(r["file_payload"].get("total_instructions", 0) for r in results.values()),
@@ -267,6 +291,16 @@ def load(run_id, *, runs=RUNS):
         vectors = {row["version_id"]: dict(row["vector"]) for row in map(json.loads, stream)}
     scope = ReadScope(summary["project_id"], summary["workspace"], summary["revision"])
     index = KnowledgeIndex(packets, scope, vectors=vectors)
+    if isinstance(index.embedder, HashedTfidf):
+        state = summary.get("vector_query_state")
+        try:
+            if state is None:
+                # Legacy artifacts can rebuild only query statistics from canonical records.
+                index.embedder.fit_query_weights(index.texts)
+            else:
+                index.embedder.restore_query_state(state)
+        except (TypeError, ValueError) as exc:
+            raise FlowError("Stored vector query weighting state is invalid") from exc
     if index.fingerprint() != summary["index_fingerprint"]:
         raise FlowError("Index does not match the stored fingerprint")
     return summary, index

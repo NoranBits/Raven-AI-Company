@@ -30,7 +30,8 @@ class DurableRetrievalTests(unittest.TestCase):
         self.commit_fixture()
 
     def open(self):
-        return SurrealMemoryPort(os.environ["RAVEN_SURREAL_URL"], "raven_g2", self.db_name,
+        return SurrealMemoryPort(os.environ["RAVEN_SURREAL_URL"],
+                                 os.environ.get("RAVEN_SURREAL_NS", "raven_g2"), self.db_name,
                                  os.environ["RAVEN_SURREAL_USER"], os.environ["RAVEN_SURREAL_PASS"])
 
     def commit_fixture(self):

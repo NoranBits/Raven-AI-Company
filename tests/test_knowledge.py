@@ -1,14 +1,17 @@
 """Ingest behavior on a small project written to a temporary folder."""
 from collections import Counter
+from hashlib import sha256
 import json
 import os
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 
-from raven_core.records import verify_packet
+from raven_core.records import ReadScope, Source, build_record, export_jsonl, import_jsonl, verify_packet
 from raven_knowledge import flow
 from raven_knowledge.adapters import convert_file, load_atlas
+from raven_knowledge.index import HashedTfidf, KnowledgeIndex
 from raven_knowledge.inventory import ScopeError, load_manifest, take_inventory, validate_manifest
 from raven_knowledge.preflight import QUESTIONS, preflight, prior_answers
 
@@ -155,6 +158,440 @@ class PythonConversionTests(unittest.TestCase):
 
 
 class FlowTests(Project):
+    def test_g4_incremental_fixture_change_delete_and_move(self):
+        class CountingIncrementalEmbedder:
+            semantic=False
+            dense=True
+            incremental=True
+            dimensions=3
+
+            def __init__(self):
+                self.documents_embedded=0
+
+            def fit(self,texts):
+                self.documents_embedded+=len(texts)
+                return [{0:1.0,1:0.0,2:0.0} for _ in texts]
+
+            def embed(self,text):
+                return {0:1.0,1:0.0,2:0.0}
+
+            @property
+            def model_id(self):
+                return "g4-incremental-fixture-test-double-NON_SEMANTIC"
+
+        revision="g4-incremental-fixture-r1"
+        def build_snapshot(files):
+            folders={".",*(flow._parent(path) for path in files)}
+            inventory={"project_id":"incremental-fixture","revision":revision,
+                        "folders":sorted(folders),"items":[]}
+            results={}
+            for path,text in sorted(files.items()):
+                raw=text.encode("utf-8")
+                inventory["items"].append({
+                    "path":path,"type":"FILE","status":flow.READY,"sha256":sha256(raw).hexdigest(),
+                    "size":len(raw),"reason":None,
+                })
+                results[path]=flow.convert_file(
+                    path,raw,project=inventory["project_id"],revision=revision,atlas=None,
+                )
+            return flow.build_packets(inventory,results,flow._coverage(inventory,results))
+
+        before_files={
+            "docs/guide.md":"# Guide\n\nquartzoldtoken explains the old rule.\n",
+            "docs/keep.md":"# Keep\n\nstable citation content.\n",
+            "misc/stable.md":"# Stable\n\nunmodified fixture content.\n",
+            "src/delete.md":"# Delete\n\nretiredonlytoken is removed.\n",
+        }
+        after_files={
+            "docs/guide.md":"# Guide\n\nquartznewtoken explains the revised rule.\n",
+            "docs/renamed.md":before_files["docs/keep.md"],
+            "misc/stable.md":before_files["misc/stable.md"],
+        }
+        before=build_snapshot(before_files)
+        after=build_snapshot(after_files)
+        scope=ReadScope("incremental-fixture","local",revision)
+        embedder=CountingIncrementalEmbedder()
+        original=KnowledgeIndex(before,scope,embedder=embedder)
+        old_versions=set(original.order)
+        documents_before=embedder.documents_embedded
+        refreshed=original.refresh(after)
+        new_versions=set(refreshed.order)
+        changed_or_added=new_versions-old_versions
+        self.assertEqual(embedder.documents_embedded-documents_before,len(changed_or_added))
+        self.assertTrue(changed_or_added)
+        stable_version=next(
+            p["version_id"] for p in before
+            if p["kind"]=="FILE" and p["path"]=="misc/stable.md"
+        )
+        self.assertIn(stable_version,new_versions)
+        self.assertEqual(refreshed.vectors[stable_version],original.vectors[stable_version])
+        self.assertGreaterEqual(len(old_versions-new_versions),1)
+        self.assertFalse(any(p.get("path") in {"docs/keep.md","src/delete.md"}
+                             for p in refreshed.packets.values()))
+        self.assertFalse(any(h["version_id"] in old_versions
+                             for h in refreshed.search("quartzoldtoken",routes={"lexical"})["hits"]))
+        self.assertFalse(refreshed.search("retiredonlytoken",routes={"lexical"})["hits"])
+        self.assertTrue(any(
+            h["version_id"] in new_versions
+            for h in refreshed.search("docs/renamed.md",routes={"exact"})["hits"]
+        ))
+        self.assertTrue(refreshed.search("quartznewtoken",routes={"lexical"})["hits"])
+
+    def test_g4_dependency_refresh_retargets_moved_source_and_matches_clean_rebuild(self):
+        class CountingIncrementalEmbedder:
+            semantic=False
+            dense=True
+            incremental=True
+            dimensions=3
+
+            def __init__(self):
+                self.documents_embedded=0
+
+            def fit(self,texts):
+                self.documents_embedded+=len(texts)
+                return [{0:1.0,1:0.0,2:0.0} for _ in texts]
+
+            def embed(self,text):
+                return {0:1.0,1:0.0,2:0.0}
+
+            @property
+            def model_id(self):
+                return "g4-dependency-refresh-test-double-NON_SEMANTIC"
+
+        project="dependency-fixture"
+        revision="dependency-fixture-r1"
+
+        def result(text, imports=()):
+            return {"status":"READY","reasons":[],"adapter":"fixture",
+                    "file_payload":{"text":text},"units":[],"imports":list(imports)}
+
+        def build_snapshot(files, conversions):
+            folders={".",*(flow._parent(path) for path in files)}
+            inventory={"project_id":project,"revision":revision,
+                        "folders":sorted(folders),"items":[]}
+            for path,text in sorted(files.items()):
+                raw=text.encode("utf-8")
+                inventory["items"].append({
+                    "path":path,"type":"FILE","status":flow.READY,
+                    "sha256":sha256(raw).hexdigest(),"size":len(raw),"reason":None,
+                })
+            coverage=flow._coverage(inventory,conversions)
+            return flow.build_packets(inventory,conversions,coverage)
+
+        before_files={
+            "app/consumer.py":"consumer imports legacy dependency token",
+            "shared/helper.py":"stable helper reference content",
+            "shared/obsolete.py":"obsoleteonlytoken retired content",
+            "docs/stable.md":"stablecitationtoken stays unchanged",
+        }
+        before_results={
+            "app/consumer.py":result(before_files["app/consumer.py"],[
+                {"module":"shared","names":["helper"],"level":0},
+            ]),
+            "shared/helper.py":result(before_files["shared/helper.py"]),
+            "shared/obsolete.py":result(before_files["shared/obsolete.py"]),
+            "docs/stable.md":result(before_files["docs/stable.md"]),
+        }
+        after_files={
+            "app/consumer.py":"consumer imports updateddependencytoken",
+            "utils/helper.py":before_files["shared/helper.py"],
+            "docs/stable.md":before_files["docs/stable.md"],
+        }
+        after_results={
+            "app/consumer.py":result(after_files["app/consumer.py"],[
+                {"module":"utils","names":["helper"],"level":0},
+            ]),
+            "utils/helper.py":result(after_files["utils/helper.py"]),
+            "docs/stable.md":result(after_files["docs/stable.md"]),
+        }
+
+        before=build_snapshot(before_files,before_results)
+        after=build_snapshot(after_files,after_results)
+        scope=ReadScope(project,"local",revision)
+        embedder=CountingIncrementalEmbedder()
+        original=KnowledgeIndex(before,scope,embedder=embedder)
+        old_by_path={p["path"]:p for p in before if p["kind"]=="FILE"}
+        old_helper=old_by_path["shared/helper.py"]
+        documents_before=embedder.documents_embedded
+        refreshed=original.refresh(after)
+        new_by_path={p["path"]:p for p in refreshed.packets.values() if p["kind"]=="FILE"}
+
+        self.assertNotIn("shared/helper.py",new_by_path)
+        self.assertNotIn("shared/obsolete.py",new_by_path)
+        new_helper=new_by_path["utils/helper.py"]
+        self.assertNotEqual(new_helper["logical_id"],old_helper["logical_id"])
+        utils_folder=next(p for p in after if p["kind"]=="FOLDER" and p["anchor"]=="utils")
+        self.assertEqual(new_helper["parent_id"],utils_folder["logical_id"])
+
+        consumer=new_by_path["app/consumer.py"]
+        self.assertEqual([edge["target_logical_id"] for edge in consumer["relations"]],
+                         [new_helper["logical_id"]])
+        self.assertNotIn(old_helper["logical_id"],
+                         {edge["target_logical_id"] for packet in refreshed.packets.values()
+                          for edge in packet["relations"]})
+        self.assertEqual(embedder.documents_embedded-documents_before,
+                         len(set(refreshed.order)-set(original.order)))
+
+        stable_old=old_by_path["docs/stable.md"]
+        stable_new=new_by_path["docs/stable.md"]
+        self.assertEqual(stable_new["version_id"],stable_old["version_id"])
+        self.assertEqual(refreshed.vectors[stable_new["version_id"]],
+                         original.vectors[stable_old["version_id"]])
+        self.assertFalse(refreshed.search("obsoleteonlytoken",routes={"lexical"})["hits"])
+
+        clean=KnowledgeIndex(after,scope,embedder=CountingIncrementalEmbedder())
+        for question,routes in (("utils/helper.py",{"exact"}),
+                                ("updateddependencytoken",{"lexical"}),
+                                ("stablecitationtoken",{"lexical"})):
+            refreshed_hits=refreshed.search(question,routes=routes)["hits"]
+            clean_hits=clean.search(question,routes=routes)["hits"]
+            citations=lambda index,hits:[
+                (hit["version_id"],hit["logical_id"],index.packets[hit["version_id"]]["source"],
+                 index.packets[hit["version_id"]]["evidence"],index.packets[hit["version_id"]]["relations"])
+                for hit in hits
+            ]
+            self.assertEqual(citations(refreshed,refreshed_hits),citations(clean,clean_hits))
+
+        wrong_project=KnowledgeIndex(after,ReadScope("other-project","local",revision),build_vectors=False)
+        wrong_revision=KnowledgeIndex(after,ReadScope(project,"local","other-revision"),build_vectors=False)
+        self.assertFalse(wrong_project.packets)
+        self.assertFalse(wrong_revision.packets)
+
+    def test_refresh_is_atomic_idempotent_and_scope_filtered(self):
+        class CountingIncrementalEmbedder:
+            semantic=False
+            dense=False
+            incremental=True
+
+            def __init__(self):
+                self.fit_calls=0
+                self.documents_embedded=0
+                self.fail=False
+                self.short=False
+
+            def fit(self,texts):
+                texts=list(texts)
+                self.fit_calls+=1
+                self.documents_embedded+=len(texts)
+                if self.fail:
+                    raise RuntimeError("fixture embedding failure")
+                vectors=[{text:1.0} for text in texts]
+                return vectors[:-1] if self.short else vectors
+
+            def embed(self,text):
+                return {text:1.0}
+
+            @property
+            def model_id(self):
+                return "g4-refresh-atomic-test-double-NON_SEMANTIC"
+
+        def packet(path,text,*,project="refresh-fixture",revision="r1"):
+            raw=text.encode("utf-8")
+            return build_record(
+                project=project,workspace="local",kind="FILE",anchor=path,
+                revision=revision,adapter="fixture",extractor_version="test-v1",
+                payload={"text":text},status="OBSERVED",
+                source=Source(path,sha256(raw).hexdigest()),
+            ).to_json()
+
+        first=packet("src/first.md","stablebaselinetoken")
+        second=packet("src/second.md","unchangedcontenttoken")
+        scope=ReadScope("refresh-fixture","local","r1")
+        embedder=CountingIncrementalEmbedder()
+        original=KnowledgeIndex([first,second],scope,embedder=embedder)
+        original_packets=list(original.packets.values())
+        original_vectors=dict(original.vectors)
+        fit_calls=embedder.fit_calls
+        documents_embedded=embedder.documents_embedded
+
+        same=original.refresh(original_packets)
+        self.assertIs(same,original)
+        self.assertEqual(embedder.fit_calls,fit_calls)
+        self.assertEqual(embedder.documents_embedded,documents_embedded)
+
+        added=packet("src/added.md","newcontenttoken")
+        other_project=packet("other/outside.md","outsidescopetoken",project="other-project")
+        other_revision=packet("src/future.md","futuretoken",revision="r2")
+        candidate=[*original_packets,added,other_project,other_revision]
+        embedder.fail=True
+        with self.assertRaisesRegex(RuntimeError,"fixture embedding failure"):
+            original.refresh(candidate)
+        self.assertEqual(original.packets,{p["version_id"]:p for p in original_packets})
+        self.assertEqual(original.vectors,original_vectors)
+        self.assertTrue(original.search("stablebaselinetoken",routes={"lexical"})["hits"])
+
+        embedder.fail=False
+        embedder.short=True
+        with self.assertRaisesRegex(ValueError,"embedding count"):
+            original.refresh(candidate)
+        self.assertEqual(original.packets,{p["version_id"]:p for p in original_packets})
+        self.assertEqual(original.vectors,original_vectors)
+        self.assertTrue(original.search("stablebaselinetoken",routes={"lexical"})["hits"])
+
+        embedder.short=False
+        refreshed=original.refresh(candidate)
+        self.assertIn(added["version_id"],refreshed.packets)
+        self.assertNotIn(other_project["version_id"],refreshed.packets)
+        self.assertNotIn(other_revision["version_id"],refreshed.packets)
+        self.assertEqual(refreshed.vectors[first["version_id"]],original_vectors[first["version_id"]])
+        self.assertEqual(refreshed.vectors[second["version_id"]],original_vectors[second["version_id"]])
+        self.assertTrue(refreshed.search("newcontenttoken",routes={"lexical"})["hits"])
+
+    def test_durable_retriever_refresh_preserves_snapshot_on_failure_and_retries_atomically(self):
+        from raven_memory.retrieval import DurableRetriever
+
+        class SnapshotPort:
+            def __init__(self, packets):
+                self.packets = packets
+
+            def current_records(self, scope, *, limit):
+                return list(self.packets)
+
+        class FailingIncrementalEmbedder:
+            semantic = False
+            dense = False
+            incremental = True
+
+            def __init__(self):
+                self.fail = False
+                self.short = False
+
+            @property
+            def model_id(self):
+                return "durable-refresh-atomicity-test-NON_SEMANTIC"
+
+            def fit(self, texts):
+                texts = list(texts)
+                if self.fail:
+                    raise RuntimeError("fixture embedding failure")
+                vectors = [{text: 1.0} for text in texts]
+                return vectors[:-1] if self.short else vectors
+
+            def embed(self, text):
+                return {text: 1.0}
+
+        def packet(kind, anchor, text, *, source=None, parent_id=None, project="refresh-fixture"):
+            return build_record(
+                project=project, workspace="local", kind=kind, anchor=anchor,
+                revision="r1", adapter="fixture", extractor_version="test-v1",
+                payload={"text": text}, status="OBSERVED", source=source, parent_id=parent_id,
+            ).to_json()
+
+        scope = ReadScope("refresh-fixture", "local", "r1")
+        parent = packet("FOLDER", "docs", "parentstabletoken")
+        old_child = packet(
+            "FILE", "docs/old.md", "oldchildtoken",
+            source=Source("docs/old.md", sha256(b"oldchildtoken").hexdigest()),
+            parent_id=parent["logical_id"],
+        )
+        port = SnapshotPort([parent, old_child])
+        embedder = FailingIncrementalEmbedder()
+        retriever = DurableRetriever(port, scope, embedder=embedder)
+        retriever.search("parentstabletoken", routes=["vector_nonsemantic"])
+        prior_packets = retriever.packets
+        prior_map = retriever.packet_by_version
+        prior_index = retriever.index
+        prior_children = retriever._children
+        prior_index_build_ns = retriever.index_build_ns
+        old_hit = retriever.search("parentstabletoken", routes=["lexical"])["hits"][0]
+        self.assertEqual([ref["path"] for ref in old_hit["citation"]["related_sources"]],
+                         ["docs/old.md"])
+
+        new_child = packet(
+            "FILE", "docs/new.md", "newchildtoken",
+            source=Source("docs/new.md", sha256(b"newchildtoken").hexdigest()),
+            parent_id=parent["logical_id"],
+        )
+        foreign = packet(
+            "FILE", "foreign.md", "foreignscopetoken",
+            source=Source("foreign.md", sha256(b"foreignscopetoken").hexdigest()),
+            project="foreign-project",
+        )
+        port.packets = [parent, new_child, foreign]
+
+        def assert_snapshot_unchanged():
+            self.assertIs(retriever.packets, prior_packets)
+            self.assertIs(retriever.packet_by_version, prior_map)
+            self.assertIs(retriever.index, prior_index)
+            self.assertIs(retriever._children, prior_children)
+            self.assertEqual(retriever.index_build_ns, prior_index_build_ns)
+            self.assertEqual(set(retriever.packet_by_version), set(retriever.index.packets))
+            old_hit_after_failure = retriever.search("parentstabletoken", routes=["lexical"])["hits"][0]
+            self.assertEqual([ref["path"] for ref in old_hit_after_failure["citation"]["related_sources"]],
+                             ["docs/old.md"])
+            self.assertFalse(retriever.search("newchildtoken", routes=["lexical"])["hits"])
+
+        embedder.fail = True
+        with self.assertRaisesRegex(RuntimeError, "fixture embedding failure"):
+            retriever.refresh()
+        assert_snapshot_unchanged()
+
+        embedder.fail = False
+        embedder.short = True
+        with self.assertRaisesRegex(ValueError, "embedding count"):
+            retriever.refresh()
+        assert_snapshot_unchanged()
+
+        embedder.short = False
+        refreshed = retriever.refresh()
+        self.assertIsNot(retriever.index, prior_index)
+        self.assertEqual(set(retriever.packet_by_version), set(retriever.index.packets))
+        self.assertEqual(set(retriever._children), {parent["logical_id"]})
+        self.assertIn(new_child["version_id"], retriever.packet_by_version)
+        self.assertNotIn(old_child["version_id"], retriever.packet_by_version)
+        self.assertNotIn(foreign["version_id"], retriever.packet_by_version)
+        new_hit = retriever.search("parentstabletoken", routes=["lexical"])["hits"][0]
+        self.assertEqual([ref["path"] for ref in new_hit["citation"]["related_sources"]],
+                         ["docs/new.md"])
+        self.assertTrue(retriever.search("newchildtoken", routes=["lexical"])["hits"])
+        self.assertEqual(refreshed["added_versions"], 1)
+        self.assertEqual(refreshed["removed_versions"], 1)
+
+        prior_committed_index = retriever.index
+        port.packets = [parent, new_child, new_child]
+        with self.assertRaisesRegex(ValueError, "duplicate version"):
+            retriever.refresh()
+        self.assertIs(retriever.index, prior_committed_index)
+        self.assertEqual(set(retriever.packet_by_version), set(retriever.index.packets))
+
+    def test_jsonl_round_trip_preserves_local_retrieval_citations_and_scope(self):
+        self.ingest()
+        knowledge=flow.Knowledge("t1",runs=self.runs)
+        summary=knowledge.summary
+        scope=ReadScope(summary["project_id"],summary["workspace"],summary["revision"])
+        original=list(knowledge.index.packets.values())
+        jsonl=export_jsonl(original)
+        restored=import_jsonl(jsonl,scope)
+        restored_packets=[record.to_json() for record in restored]
+        self.assertEqual({packet["version_id"] for packet in original},
+                         {packet["version_id"] for packet in restored_packets})
+        knowledge.index=KnowledgeIndex(restored_packets,scope,build_vectors=False)
+
+        exact=knowledge.query("pkg/app.py",routes={"exact"})["hits"][0]
+        self.assertEqual(exact["source"]["path"],"pkg/app.py")
+        self.assertEqual(exact["source"]["content_sha256"],
+                         next(p["source"]["content_sha256"] for p in original
+                              if p["kind"]=="FILE" and p["path"]=="pkg/app.py"))
+        lexical=knowledge.query("Which port does the proxy use?",routes={"lexical"})["hits"]
+        proxy=next(hit for hit in lexical if hit["source"]["path"]=="docs/guide.md")
+        self.assertEqual(proxy["source"]["symbol"],"Setup > Proxy")
+        self.assertIsNotNone(proxy["source"]["start_line"])
+        self.assertIsNotNone(proxy["source"]["end_line"])
+        self.assertEqual(proxy["excerpt"],["## Proxy","Use port 8080."])
+
+        foreign=build_record(
+            project="foreign-project",workspace=scope.workspace,kind="DOCUMENTATION",
+            anchor="outside",revision=scope.revision,adapter="g1-interoperability-test",
+            extractor_version="1",payload={"text":"foreign scope"},status="OBSERVED",
+            source=Source("docs/foreign.md","b"*64),
+        ).to_json()
+        scoped_index=KnowledgeIndex(restored_packets+[foreign],scope,build_vectors=False)
+        self.assertNotIn(foreign["version_id"],scoped_index.packets)
+        with self.assertRaisesRegex(ValueError,"outside"):
+            import_jsonl(jsonl+export_jsonl([foreign]),scope)
+        with self.assertRaises(ValueError):
+            import_jsonl(jsonl+"{malformed",scope)
+
     def test_ingest_reload_and_query_round_trip(self):
         summary = self.ingest()
         self.assertEqual(summary["preflight"]["memory"], "BLOCKED")
@@ -168,6 +605,102 @@ class FlowTests(Project):
         self.assertEqual((top["source"]["path"], top["source"]["symbol"]), ("docs/guide.md", "Setup > Proxy"))
         self.assertEqual(top["excerpt"][1], "Use port 8080.")
         self.assertEqual(known.query("zebraColor")["hits"][0]["source"]["path"], "web/view.ts")
+
+    @unittest.skipIf(ATLAS is None, "Pinned Pseudo Atlas is not checked out")
+    def test_multilanguage_artifact_replay_integrity_and_vector_parity(self):
+        self.write("src/cpp/core.cpp", '#include "rates.hpp"\n// exact replay marker\nint cost(){ return RATE; }\n')
+        self.write("src/cpp/rates.hpp", "#define RATE 9\n")
+        self.write("src/web/app.ts", 'import { rateScalar } from "./rates";\nexport const appRate = rateScalar;\n')
+        self.write("src/web/rates.ts", "export const rateScalar = 9;\n")
+        self.write("src/web/view.tsx", 'import { rateScalar } from "./rates";\nexport const View = () => <b>{rateScalar}</b>;\n')
+        self.write("src/docs/frequent-a.md", "# Frequency A\n\n" + "commonContext " * 24 + " first-only phrase.\n")
+        self.write("src/docs/frequent-b.md", "# Frequency B\n\n" + "commonContext " * 7 + " second-only phrase.\n")
+        self.write("src/docs/rare.md", "# Rare vector evidence\n\nrareVectorNeedle commonContext unique citation.\n")
+        self.ingest(source_roots=["src"])
+
+        folder=self.runs/"t1"/"knowledge"
+        summary_before,loaded_before=flow.load("t1",runs=self.runs)
+        known_before=flow.Knowledge("t1",runs=self.runs)
+        packets=[json.loads(line) for line in (folder/"records.jsonl").read_text(encoding="utf-8").splitlines()]
+        rebuilt_before=KnowledgeIndex(packets,loaded_before.scope)
+        original_artifact_hashes={name:flow._file_hash(folder/name) for name in flow.ARTIFACTS}
+        original_manifest_hash=flow._file_hash(folder/"manifest.json")
+
+        def citations(known,question,route):
+            hits=known.index.search(question,routes={route})["hits"]
+            return [(hit["version_id"],hit["logical_id"],known._evidence(hit)["source"],
+                     known._evidence(hit).get("excerpt")) for hit in hits]
+
+        def vector_scores(index):
+            hits=index.search("commonContext rareVectorNeedle",routes={"vector"})["hits"]
+            self.assertTrue(hits)
+            self.assertTrue(all(hit["routes"]==["vector"] for hit in hits))
+            return [(hit["logical_id"],index.packets[hit["version_id"]]["source"],hit["vector_score"])
+                    for hit in hits]
+
+        expected_vector_scores=vector_scores(rebuilt_before)
+        saved_fingerprint=summary_before["index_fingerprint"]
+
+        # A partial staging directory and a published artifact without its final
+        # journal acknowledgement must never be readable as finished evidence.
+        manifest_data=manifest(source_roots=["src"])
+        original_write_json=flow._write_json
+        def fail_before_publish(path,value):
+            if Path(path).name=="manifest.json":
+                raise RuntimeError("injected pre-publication failure")
+            return original_write_json(path,value)
+        with patch("raven_knowledge.flow._write_json",side_effect=fail_before_publish):
+            with self.assertRaisesRegex(RuntimeError,"injected pre-publication"):
+                flow.ingest(manifest_data,self.root,run_id="n5-prepublication",runs=self.runs,atlas=ATLAS)
+        self.assertTrue((self.runs/"n5-prepublication"/"knowledge.partial").is_dir())
+        self.assertFalse((self.runs/"n5-prepublication"/"knowledge").exists())
+        with self.assertRaisesRegex(flow.FlowError,"No finished knowledge artifact"):
+            flow.load("n5-prepublication",runs=self.runs)
+
+        original_append=flow.Journal.append
+        def fail_completed_journal(journal,action,status,**fields):
+            if action=="knowledge_ingest_finish" and status=="COMPLETED":
+                raise RuntimeError("injected missing completion journal entry")
+            return original_append(journal,action,status,**fields)
+        with patch.object(flow.Journal,"append",new=fail_completed_journal):
+            with self.assertRaisesRegex(RuntimeError,"missing completion journal entry"):
+                flow.ingest(manifest_data,self.root,run_id="n5-no-complete",runs=self.runs,atlas=ATLAS)
+        self.assertTrue((self.runs/"n5-no-complete"/"knowledge"/"manifest.json").is_file())
+        with self.assertRaisesRegex(flow.FlowError,"manifest does not match the journal"):
+            flow.load("n5-no-complete",runs=self.runs)
+
+        def forbidden_convert(*args,**kwargs):
+            raise AssertionError("reload unexpectedly converted source")
+        def forbidden_query_fit(*args,**kwargs):
+            raise AssertionError("reload unexpectedly rebuilt corpus query weights")
+        def forbid_missing_vectors(index):
+            if index.vectors is None:
+                raise AssertionError("reload attempted document-vector fitting")
+        with patch("raven_knowledge.flow.convert_file",side_effect=forbidden_convert), \
+             patch.object(KnowledgeIndex,"_fit_vectors",new=forbid_missing_vectors), \
+             patch.object(HashedTfidf,"fit_query_weights",side_effect=forbidden_query_fit):
+            summary_after,loaded_after=flow.load("t1",runs=self.runs)
+            known_after=flow.Knowledge("t1",runs=self.runs)
+            loaded_again_summary,loaded_again=flow.load("t1",runs=self.runs)
+            self.assertEqual(citations(known_before,"src/cpp/core.cpp","exact"),
+                             citations(known_after,"src/cpp/core.cpp","exact"))
+            self.assertEqual(citations(known_before,"rareVectorNeedle","lexical"),
+                             citations(known_after,"rareVectorNeedle","lexical"))
+            self.assertEqual(vector_scores(loaded_after),expected_vector_scores)
+            self.assertEqual(vector_scores(loaded_again),expected_vector_scores)
+        self.assertEqual(summary_after["index_fingerprint"],saved_fingerprint)
+        self.assertEqual(loaded_after.fingerprint(),saved_fingerprint)
+        self.assertEqual(loaded_again.fingerprint(),saved_fingerprint)
+        self.assertEqual(loaded_again_summary["index_fingerprint"],saved_fingerprint)
+        self.assertEqual({name:flow._file_hash(folder/name) for name in flow.ARTIFACTS},original_artifact_hashes)
+        self.assertEqual(flow._file_hash(folder/"manifest.json"),original_manifest_hash)
+
+        with self.assertRaises(flow.FlowError):
+            flow.load("n5-prepublication",runs=self.runs)
+        with self.assertRaises(flow.FlowError):
+            flow.load("n5-no-complete",runs=self.runs)
+        _,good_again=flow.load("t1",runs=self.runs)
+        self.assertEqual(good_again.fingerprint(),saved_fingerprint)
 
     def test_unrelated_question_is_unknown(self):
         self.ingest()
@@ -199,7 +732,7 @@ class FlowTests(Project):
         coverage = json.loads((self.runs / "t1" / "knowledge" / "coverage.json").read_text(encoding="utf-8"))
         self.assertEqual([o["path"] for o in coverage["."]["omitted"]],
                          [".env", "keys.txt", "logo.png", "node_modules"])
-        self.assertEqual(coverage["web"]["partial"][0]["reasons"], ["NO_STRUCTURAL_CONVERTER_.ts"])
+        self.assertEqual(coverage["web"]["items"], {"FILE_CONVERTED": 1})
         below = sum((Counter(coverage[f]["items"]) for f in ("pkg", "docs", "web")), Counter())
         direct = Counter({"FILE_CONVERTED": 1, "FILE_EXCLUDED": 2, "FILE_METADATA_ONLY": 1, "FOLDER_EXCLUDED": 1})
         self.assertEqual(Counter(coverage["."]["items"]), below + direct)
@@ -215,6 +748,230 @@ class FlowTests(Project):
         self.assertEqual(found["pkg/app.py"][target], "OBSERVED")
         self.assertEqual(found["pkg/other.py"], {target: "HYPOTHESIS"})
         self.assertEqual(files["pkg/other.py"]["payload"]["external_imports"], ["json"])
+
+    @unittest.skipIf(ATLAS is None, "Pinned Pseudo Atlas is not checked out")
+    def test_multilanguage_ingestion_is_scoped_cited_and_fail_closed(self):
+        from raven_knowledge import adapters
+
+        self.write("src/cpp/main.cpp", '#include "rates.hpp"\n// calibration contract sentinel\nint calibrate() { return RATE; }\n')
+        self.write("src/cpp/rates.hpp", "#define RATE 7\n")
+        self.write("src/web/app.ts", 'import { voltageCalibration } from "./rates";\nexport { voltageCalibration };\n')
+        self.write("src/web/rates.ts", "export const voltageCalibration = 7;\n")
+        self.write("src/web/view.tsx", 'import { voltageCalibration } from "./rates";\nexport const Panel = () => <div>{voltageCalibration}</div>;\n// TSX citation marker\n')
+        self.write("src/web/ambiguous.ts", 'import { widget } from "./widget";\nexport { widget };\n')
+        self.write("src/web/widget.ts", "export const widget = 1;\n")
+        self.write("src/web/widget.tsx", "export const widget = <b />;\n")
+        self.write("src/web/dynamic.ts", 'const lazy = import("./rates");\nimport value from "external-lib";\n')
+        self.write("src/cpp/broken.cpp", '#include "rates.hpp"\nint broken = ;\n')
+        self.write("src/cpp/missing.cpp", "int parserMissing = 1;\n")
+        self.write("src/cpp/ambiguous.h", "int doNotGuessThisHeader;\n")
+        self.write("outside/secret.cpp", "int outOfScope = 1;\n")
+
+        real_parser = adapters.load_tree_sitter()
+        def selective_parser(source, path, project, revision, *, raw=None, language):
+            if path == "src/cpp/missing.cpp":
+                raise ModuleNotFoundError("test-only missing grammar", name="tree_sitter_cpp")
+            return real_parser[0](source, path, project, revision, raw=raw, language=language)
+
+        with patch("raven_knowledge.adapters.load_tree_sitter", return_value=(selective_parser, real_parser[1])):
+            self.ingest(source_roots=["src"])
+        known = flow.Knowledge("t1", runs=self.runs)
+        files = {packet["anchor"]: packet for packet in known.index.packets.values() if packet["kind"] == "FILE"}
+        self.assertEqual(files["src/cpp/main.cpp"]["adapter"], "pseudo-atlas-cpp")
+        self.assertEqual(files["src/web/app.ts"]["adapter"], "pseudo-atlas-typescript")
+        self.assertEqual(files["src/web/view.tsx"]["adapter"], "pseudo-atlas-tsx")
+        self.assertEqual(files["src/cpp/main.cpp"]["source"]["content_sha256"],
+                         sha256((self.root / "src/cpp/main.cpp").read_bytes()).hexdigest())
+        self.assertEqual(files["src/cpp/broken.cpp"]["payload"]["conversion"], "PARTIAL")
+        self.assertIn("PARSE_FAILED_TREE_SITTER", files["src/cpp/broken.cpp"]["payload"]["reasons"])
+        self.assertEqual(files["src/cpp/missing.cpp"]["payload"]["conversion"], "PARTIAL")
+        self.assertTrue(any(reason.startswith("MISSING_DEPENDENCY_tree_sitter_cpp")
+                            for reason in files["src/cpp/missing.cpp"]["payload"]["reasons"]))
+        self.assertEqual(files["src/cpp/ambiguous.h"]["payload"]["conversion"], "PARTIAL")
+        self.assertIn("NO_STRUCTURAL_CONVERTER_.h", files["src/cpp/ambiguous.h"]["payload"]["reasons"])
+        self.assertNotIn("outside/secret.cpp", files)
+
+        by_name = {packet["anchor"]: packet for packet in known.index.packets.values()}
+        cpp_target = by_name["src/cpp/rates.hpp"]["logical_id"]
+        ts_target = by_name["src/web/rates.ts"]["logical_id"]
+        self.assertEqual({r["target_logical_id"]: r["status"] for r in files["src/cpp/main.cpp"]["relations"]},
+                         {cpp_target: "OBSERVED"})
+        self.assertEqual({r["target_logical_id"]: r["status"] for r in files["src/web/app.ts"]["relations"]},
+                         {ts_target: "OBSERVED"})
+        self.assertEqual({r["target_logical_id"]: r["status"] for r in files["src/web/view.tsx"]["relations"]},
+                         {ts_target: "OBSERVED"})
+        self.assertEqual(files["src/web/ambiguous.ts"]["relations"], [])
+        self.assertIn("./widget", files["src/web/ambiguous.ts"]["payload"]["external_imports"])
+        self.assertIn("./rates", files["src/web/dynamic.ts"]["payload"]["external_imports"])
+        self.assertIn("external-lib", files["src/web/dynamic.ts"]["payload"]["external_imports"])
+
+        for route, query in (("exact", "src/web/app.ts"), ("lexical", "voltageCalibration")):
+            hits = known.index.search(query, routes=[route])["hits"]
+            self.assertTrue(any(known.index.packets[hit["version_id"]]["source"]["path"] == "src/web/app.ts"
+                                for hit in hits), (route, [known.index.packets[hit["version_id"]]["source"]["path"]
+                                                       for hit in hits]))
+        comment_hit = next(packet for packet in known.index.packets.values()
+                           if packet["kind"] == "BLOCK" and packet["payload"].get("text") == "// calibration contract sentinel")
+        self.assertEqual((comment_hit["source"]["path"], comment_hit["source"]["start_line"],
+                          comment_hit["source"]["end_line"]), ("src/cpp/main.cpp", 2, 2))
+        result = known.query("calibration contract sentinel", limit=8)
+        self.assertTrue(any(hit["source"] and hit["source"]["path"] == "src/cpp/main.cpp"
+                            and hit.get("excerpt") == ["// calibration contract sentinel"] for hit in result["hits"]))
+
+    @unittest.skipIf(ATLAS is None, "Pinned Pseudo Atlas is not checked out")
+    def test_multilanguage_incremental_refresh_matches_clean_rebuild(self):
+        class CountingIncrementalEmbedder:
+            semantic=False
+            dense=True
+            incremental=True
+            dimensions=3
+
+            def __init__(self):
+                self.documents_embedded=0
+
+            def fit(self,texts):
+                self.documents_embedded+=len(texts)
+                return [{0:1.0,1:float(len(text)%17),2:0.0} for text in texts]
+
+            def embed(self,text):
+                return {0:1.0,1:float(len(text)%17),2:0.0}
+
+            @property
+            def model_id(self):
+                return "n4-multilanguage-incremental-fixture-test-double-NON_SEMANTIC"
+
+        self.write("src/cpp/main.cpp", '#include "rates.hpp"\n// retainedSpanMarker\nint useRate(){ return RATE; }\n')
+        self.write("src/cpp/rates.hpp", "#define RATE 7\n")
+        self.write("src/web/app.ts", 'import { rateScalar } from "./rates";\nexport const oldBuildSignal = rateScalar;\n')
+        self.write("src/web/rates.ts", "export const rateScalar = 7;\n")
+        self.write("src/web/view.tsx", 'import { rateScalar } from "./rates";\nexport const Panel = () => <div>{rateScalar}</div>;\n')
+        self.write("src/web/stale.ts", "export const staleMultilangToken = 1;\n")
+        self.write("src/web/steady.ts", "// steadySpanMarker\nexport const steady = 1;\n")
+
+        # Exercise the supported end-to-end ingestion path first, then compare
+        # deterministic synthetic snapshots at one explicit fixture revision.
+        self.ingest(source_roots=["src"])
+        summary, ingested = flow.load("t1", runs=self.runs)
+        self.assertEqual(summary["revision"], ingested.scope.revision)
+        self.assertTrue(any(p["adapter"] == "pseudo-atlas-cpp" for p in ingested.packets.values()))
+        self.assertTrue(any(p["adapter"] == "pseudo-atlas-typescript" for p in ingested.packets.values()))
+        self.assertTrue(any(p["adapter"] == "pseudo-atlas-tsx" for p in ingested.packets.values()))
+
+        before_files={
+            "src/cpp/main.cpp": '#include "rates.hpp"\n// retainedSpanMarker\nint useRate(){ return RATE; }\n',
+            "src/cpp/rates.hpp": "#define RATE 7\n",
+            "src/web/app.ts": 'import { rateScalar } from "./rates";\nexport const oldBuildSignal = rateScalar;\n',
+            "src/web/rates.ts": "export const rateScalar = 7;\n",
+            "src/web/view.tsx": 'import { rateScalar } from "./rates";\nexport const Panel = () => <div>{rateScalar}</div>;\n',
+            "src/web/stale.ts": "export const staleMultilangToken = 1;\n",
+            "src/web/steady.ts": "// steadySpanMarker\nexport const steady = 1;\n",
+        }
+        after_files={
+            "src/cpp/main.cpp": '#include "include/rates.hpp"\n// retainedSpanMarker\nint useRate(){ return RATE + 1; }\n',
+            "src/cpp/include/rates.hpp": before_files["src/cpp/rates.hpp"],
+            "src/web/app.ts": 'import { rateScalar } from "./lib/rates";\nexport const newBuildSignal = rateScalar;\n',
+            "src/web/lib/rates.ts": before_files["src/web/rates.ts"],
+            "src/web/view.tsx": before_files["src/web/view.tsx"],
+            "src/web/steady.ts": before_files["src/web/steady.ts"],
+        }
+        fixture_revision="n4-multilanguage-fixture-target-r1"
+
+        def build_snapshot(files):
+            folders={"."}
+            for path in files:
+                folder=flow._parent(path)
+                while folder!=".":
+                    folders.add(folder)
+                    folder=flow._parent(folder)
+            inventory={"project_id":"n4-multilanguage-fixture","revision":fixture_revision,
+                       "folders":sorted(folders),"items":[]}
+            results={}
+            for path,text in sorted(files.items()):
+                raw=text.encode("utf-8")
+                inventory["items"].append({"path":path,"type":"FILE","status":flow.READY,
+                    "sha256":sha256(raw).hexdigest(),"size":len(raw),"reason":None})
+                results[path]=flow.convert_file(path,raw,project=inventory["project_id"],
+                    revision=fixture_revision,atlas=ATLAS)
+            coverage=flow._coverage(inventory,results)
+            return flow.build_packets(inventory,results,coverage),len(results)
+
+        before,before_conversions=build_snapshot(before_files)
+        after,after_conversions=build_snapshot(after_files)
+        scope=ReadScope("n4-multilanguage-fixture","local",fixture_revision)
+        embedder=CountingIncrementalEmbedder()
+        original=KnowledgeIndex(before,scope,embedder=embedder)
+        old_by_path={p["path"]:p for p in before if p["kind"]=="FILE"}
+        documents_before=embedder.documents_embedded
+        refreshed=original.refresh(after)
+        candidate_versions=set(refreshed.order)
+        original_versions=set(original.order)
+        new_versions=candidate_versions-original_versions
+        reused_versions=candidate_versions&original_versions
+        self.assertEqual(embedder.documents_embedded-documents_before,len(new_versions))
+        for version in reused_versions:
+            self.assertIs(refreshed.vectors[version],original.vectors[version])
+
+        clean=KnowledgeIndex(after,scope,embedder=CountingIncrementalEmbedder())
+        new_by_path={p["path"]:p for p in refreshed.packets.values() if p["kind"]=="FILE"}
+        self.assertNotIn("src/cpp/rates.hpp",new_by_path)
+        self.assertNotIn("src/web/stale.ts",new_by_path)
+        moved=new_by_path["src/cpp/include/rates.hpp"]
+        self.assertNotEqual(moved["logical_id"],old_by_path["src/cpp/rates.hpp"]["logical_id"])
+        self.assertEqual(moved["source"]["content_sha256"],
+                         sha256(after_files["src/cpp/include/rates.hpp"].encode()).hexdigest())
+        self.assertEqual(new_by_path["src/cpp/main.cpp"]["logical_id"],
+                         old_by_path["src/cpp/main.cpp"]["logical_id"])
+        self.assertNotEqual(new_by_path["src/cpp/main.cpp"]["version_id"],
+                            old_by_path["src/cpp/main.cpp"]["version_id"])
+        self.assertEqual(new_by_path["src/cpp/main.cpp"]["relations"], [{
+            "type":"IMPORTS","target_logical_id":moved["logical_id"],"status":"OBSERVED",
+            "evidence":[f"src/cpp/main.cpp@{new_by_path['src/cpp/main.cpp']['source']['content_sha256']}"]}])
+        self.assertFalse(any(edge["target_logical_id"]==old_by_path["src/cpp/rates.hpp"]["logical_id"]
+                             for packet in refreshed.packets.values() for edge in packet["relations"]))
+        self.assertEqual(new_by_path["src/web/app.ts"]["relations"][0]["target_logical_id"],
+                         new_by_path["src/web/lib/rates.ts"]["logical_id"])
+        self.assertEqual(new_by_path["src/web/view.tsx"]["relations"], [])
+        self.assertIn("./rates", new_by_path["src/web/view.tsx"]["payload"]["external_imports"])
+        self.assertEqual(new_by_path["src/web/view.tsx"]["source"]["content_sha256"],
+                         old_by_path["src/web/view.tsx"]["source"]["content_sha256"])
+        self.assertNotEqual(new_by_path["src/web/view.tsx"]["version_id"],
+                            old_by_path["src/web/view.tsx"]["version_id"])
+        self.assertFalse(refreshed.search("staleMultilangToken",routes={"lexical"})["hits"])
+        self.assertFalse(refreshed.search("oldBuildSignal",routes={"lexical"})["hits"])
+        steady_old=old_by_path["src/web/steady.ts"]
+        steady_new=new_by_path["src/web/steady.ts"]
+        self.assertEqual(steady_new["version_id"],steady_old["version_id"])
+        self.assertIs(refreshed.vectors[steady_new["version_id"]],original.vectors[steady_old["version_id"]])
+
+        def citations(index,hits):
+            return [(hit["version_id"],hit["logical_id"],index.packets[hit["version_id"]]["source"],
+                     index.packets[hit["version_id"]]["relations"]) for hit in hits]
+        for question,routes in (("src/cpp/include/rates.hpp",{"exact"}),
+                                ("newBuildSignal",{"lexical"}),
+                                ("src/web/view.tsx",{"exact"}),
+                                ("rateScalar",{"lexical"}),
+                                ("steadySpanMarker",{"lexical"})):
+            refreshed_hits=refreshed.search(question,routes=routes)["hits"]
+            clean_hits=clean.search(question,routes=routes)["hits"]
+            self.assertEqual(citations(refreshed,refreshed_hits),citations(clean,clean_hits))
+        steady_hit=next(hit for hit in refreshed.search("steadySpanMarker",routes={"lexical"})["hits"]
+                        if refreshed.packets[hit["version_id"]]["kind"]=="BLOCK"
+                        and refreshed.packets[hit["version_id"]]["source"]["path"]=="src/web/steady.ts")
+        steady_source=refreshed.packets[steady_hit["version_id"]]["source"]
+        raw=(self.root/steady_source["path"]).read_bytes()
+        self.assertEqual(steady_source["content_sha256"],sha256(raw).hexdigest())
+        lines=raw.decode("utf-8").splitlines()
+        self.assertEqual(lines[steady_source["start_line"]-1:steady_source["end_line"]],
+                         ["// steadySpanMarker"])
+
+        wrong_scope=KnowledgeIndex(after,ReadScope("other-project","local",fixture_revision),build_vectors=False)
+        wrong_revision=KnowledgeIndex(after,ReadScope("n4-multilanguage-fixture","local","other-revision"),
+                                      build_vectors=False)
+        self.assertFalse(wrong_scope.packets)
+        self.assertFalse(wrong_revision.packets)
+        print(f"N4 fixture metrics: conversions_before={before_conversions} conversions_after={after_conversions} "
+              f"records_before={len(original_versions)} records_after={len(candidate_versions)} "
+              f"reused_versions={len(reused_versions)} new_version_embeddings={len(new_versions)}")
 
 
 class PreflightTests(unittest.TestCase):

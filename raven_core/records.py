@@ -8,7 +8,7 @@ from hashlib import sha256
 from pathlib import PurePosixPath
 import json
 import re
-from typing import Mapping, Sequence
+from typing import Iterable, Mapping, Sequence
 
 SCHEMA_VERSION = 1
 KINDS = frozenset({"ROOT","FOLDER","FILE","SYMBOL","BLOCK","DATA","TEST","LESSON",
@@ -145,6 +145,87 @@ def verify_packet(packet):
     if r.to_json()!=p:
         raise ValueError("Record identity or canonical payload mismatch")
     return r
+
+
+def verify_packet_json(packet_json: str, scope: ReadScope | None = None):
+    """Validate canonical JSON text, including unique keys and optional read scope."""
+    if not isinstance(packet_json, str):
+        raise ValueError("Record JSON must be text")
+
+    def reject_constant(value):
+        raise ValueError(f"Invalid JSON constant: {value}")
+
+    def unique_object(pairs):
+        result = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError(f"Duplicate JSON key: {key}")
+            result[key] = value
+        return result
+
+    try:
+        packet = json.loads(
+            packet_json,
+            object_pairs_hook=unique_object,
+            parse_constant=reject_constant,
+        )
+    except (json.JSONDecodeError, UnicodeError, RecursionError) as error:
+        raise ValueError("Malformed record JSON") from error
+    if not isinstance(packet, dict):
+        raise ValueError("Record JSON must contain an object")
+    try:
+        canonical = encode(packet)
+    except (TypeError, ValueError, UnicodeError, RecursionError) as error:
+        raise ValueError("Record JSON contains invalid values") from error
+    if canonical != packet_json:
+        raise ValueError("Record JSON is not canonical")
+    try:
+        record = verify_packet(packet)
+    except (KeyError, TypeError, ValueError) as error:
+        raise ValueError("Invalid or tampered record packet") from error
+    if scope is not None and not scope.permits(packet):
+        raise ValueError("Record is outside the supplied read scope")
+    return record
+
+
+def export_jsonl(packets: Iterable[Mapping]) -> str:
+    """Serialize verified packets as deterministic canonical JSON Lines."""
+    lines = []
+    seen = set()
+    for packet in packets:
+        record = verify_packet(packet)
+        if record.version_id in seen:
+            raise ValueError("Duplicate record version in JSONL export")
+        seen.add(record.version_id)
+        lines.append(record.canonical_json)
+    return "\n".join(lines) + ("\n" if lines else "")
+
+
+def import_jsonl(jsonl: str, scope: ReadScope) -> tuple[Record, ...]:
+    """Import a complete scoped JSONL batch or fail without returning partial records."""
+    if not isinstance(jsonl, str):
+        raise ValueError("JSONL input must be text")
+    if not isinstance(scope, ReadScope):
+        raise ValueError("A read scope is required")
+    if not jsonl:
+        return ()
+    lines = jsonl.split("\n")
+    if lines[-1] == "":
+        lines.pop()
+    if any(not line for line in lines):
+        raise ValueError("JSONL contains an empty record line")
+    records = []
+    seen = set()
+    for line_number, line in enumerate(lines, 1):
+        try:
+            record = verify_packet_json(line, scope)
+        except ValueError as error:
+            raise ValueError(f"Invalid JSONL record on line {line_number}: {error}") from error
+        if record.version_id in seen:
+            raise ValueError(f"Duplicate record version on JSONL line {line_number}")
+        seen.add(record.version_id)
+        records.append(record)
+    return tuple(records)
 
 
 def fuse_ranked(routes: Mapping[str,Sequence[Mapping]], scope: ReadScope, *, k=60):

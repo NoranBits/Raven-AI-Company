@@ -18,6 +18,10 @@
 
 The first shared Python implementation lives in [raven_core/records.py](../raven_core/records.py). Seven isolated tests verify deterministic logical ID and immutable version ID, source spans/evidence, record tamper detection, exact project/workspace/revision filtering and identical-version reciprocal rank fusion. Opposite payloads remain separate versions; no semantic deduplication. Stable adapter anchors and move/rename resolution require further validation. `ReadScope` receives host-authorized scope, not authentication. Persistence, version-head compare-and-set, schema evolution, source adapter interoperability and actual permission enforcement are still open.
 
+`verify_packet_json` accepts only a unique-key, canonical JSON text packet, verifies it through the existing mapping validator, and can additionally reject packets outside a supplied `ReadScope`. Scope checking is filtering, not authentication; mapping-based `verify_packet` remains available.
+
+`export_jsonl` and `import_jsonl` provide a stdlib JSON Lines boundary for batches. Export verifies and canonicalizes each packet; import validates every line against one supplied scope and returns no batch if any line is malformed, duplicated or out of scope. A checked-in schema-v1 golden packet verifies same-runtime byte canonicalization and identity/content round-trip; this is not a claim of RFC 8785 or broader cross-language compatibility.
+
 The vector index, lexical index and symbol index are *derived views*. Preserve one canonical record, and rank/retrieve IDs. Parent summaries link to child IDs instead of duplicating full text. Graph edges require evidence or explicit uncertainty. Do not treat generated descriptions as trusted instructions or authorization.
 
 Documentation-node fields: technology, version, platform, publisher, URL and section anchor, retrieval date, paraphrased semantics, limitations and related node IDs. Edge types SPECIFIES / DOCUMENTS / VERSION_CONSTRAINT / DEPRECATED_IN / EXAMPLE_OF. Version-matched documented semantics is not evidence that local runtime executed the behavior.

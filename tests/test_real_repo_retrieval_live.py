@@ -9,6 +9,7 @@ from pathlib import Path
 import unittest
 
 from raven_core.records import ReadScope
+from raven_knowledge.index import SentenceTransformerEmbedder
 from raven_memory.main_memory import find_reusable, revalidate_reusable
 from tests.g3_real_repo_fixture import (
     MANIFEST, PROJECT, REVISION, WORKSPACE, ROOT as REAL_ROOT, build_packets, read_file,
@@ -103,6 +104,49 @@ class RealRepositoryRetrievalTests(unittest.TestCase):
                 "plain_model_baseline": "NOT_RUN_NO_MODEL_CALLS",
                 "provider_cost": "NOT_APPLICABLE_FOR_DETERMINISTIC_RETRIEVAL",
                 "hardware_metrics": "UNKNOWN",
+            }, ensure_ascii=False, indent=2),
+            encoding="utf-8",
+        )
+
+    def test_semantic_route_on_existing_raven_source_snapshot(self):
+        model_path = os.environ.get("RAVEN_SEMANTIC_MODEL_PATH")
+        if not model_path:
+            self.skipTest("BLOCKED: local semantic model path is unavailable")
+        retriever = DurableRetriever(
+            self.port, SCOPE, embedder=SentenceTransformerEmbedder(model_path),
+        )
+        query = "How does a worker's unused allowance flow back up after actual charges are settled?"
+        expected = [self.ids["file:raven_core/budget.py"]]
+        report = retriever.compare(query, expected)
+        semantic = report["routes"]["vector_semantic"]
+        self.assertTrue(semantic["accepted"], semantic)
+        self.assertTrue(report["routes"]["hybrid"]["accepted"])
+        self.assertEqual(report["vector"]["semantic_status"], "READY_LOCAL")
+        hit = next(h for h in semantic["hits"] if h["version_id"] == expected[0])
+        self.assertEqual(hit["citation"]["path"], "raven_core/budget.py")
+
+        saved = persist_comparison(
+            self.port,
+            ReadScope("raven-g3-evaluation", WORKSPACE, REVISION),
+            report,
+            run_id="g3-semantic-real-source-1",
+            task_id="budget-parent-return-paraphrase",
+        )
+        self.assertEqual(saved["quality_outcome"], "PASS")
+        result_dir = REAL_ROOT / ".raven" / "runs" / "g3-real-workingtree-1"
+        result_dir.mkdir(parents=True, exist_ok=True)
+        (result_dir / "semantic-evaluation.json").write_text(
+            json.dumps({
+                "manifest_revision": MANIFEST["source_revision"],
+                "scope": {"project": PROJECT, "workspace": WORKSPACE, "revision": REVISION},
+                "query": query,
+                "expected_version_ids": expected,
+                "semantic_route": {k: v for k, v in semantic.items() if k != "hits"},
+                "hybrid_route": {k: v for k, v in report["routes"]["hybrid"].items() if k != "hits"},
+                "vector": report["vector"],
+                "persisted_evaluation": saved["quality_outcome"],
+                "model_calls": 0,
+                "provider_cost": "NOT_APPLICABLE_LOCAL_MODEL",
             }, ensure_ascii=False, indent=2),
             encoding="utf-8",
         )

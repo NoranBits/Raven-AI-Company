@@ -11,7 +11,7 @@ from typing import Any
 from raven_core.records import build_record, digest
 
 SNAPSHOT_KINDS = frozenset({"g0_baseline_snapshot", "g0_baseline_model_snapshot", "session_cost", "model_snapshot"})
-INCREMENTAL_KINDS = frozenset({"persisted_call_usage", "compaction_usage"})
+INCREMENTAL_KINDS = frozenset({"persisted_call_usage", "compaction_usage", "turn_usage", "turn_usage_delta"})
 
 
 def usage_packets(records: list[dict[str, Any]], *, project: str, run_id: str, revision: str) -> list[dict[str, Any]]:
@@ -66,18 +66,138 @@ def _usage_metrics(items: list[dict[str, Any]]) -> dict[str, Any]:
     return {"events": len(items), "tokens": tokens, "cost_nano_aiu": _sum_known(costs)}
 
 
+def _codex_turn_source(record: dict[str, Any]) -> str | None:
+    if record.get("provider") != "codex":
+        return None
+    if record.get("event_kind") == "turn_usage" and record.get("source") == "codex_exec_json":
+        return "codex_exec_json"
+    if (record.get("event_kind") == "turn_usage_delta"
+            and record.get("source") == "codex_desktop_token_count_delta"):
+        return "codex_desktop_token_count_delta"
+    return None
+
+
+def _turn_id(record: dict[str, Any]) -> str | None:
+    host = record.get("host_event") or {}
+    value = host.get("turn_id")
+    return value if isinstance(value, str) and value else None
+
+
+def _same_turn_usage(left: dict[str, Any], right: dict[str, Any]) -> bool:
+    left_scope, right_scope = left.get("scope") or {}, right.get("scope") or {}
+    if any(left_scope.get(key) != right_scope.get(key)
+           for key in ("project", "revision", "run_id", "task_id", "session_id", "stream_id",
+                       "provider_account_ref")):
+        return False
+    if left.get("model_id") != right.get("model_id"):
+        return False
+    left_tokens, right_tokens = left.get("tokens") or {}, right.get("tokens") or {}
+    if any(left_tokens.get(key) != right_tokens.get(key)
+           for key in ("input", "output", "cache_read", "cache_write", "reasoning", "input_basis")):
+        return False
+    left_cost, right_cost = left.get("cost") or {}, right.get("cost") or {}
+    return (left_cost.get("unit"), left_cost.get("value")) == (right_cost.get("unit"), right_cost.get("value"))
+
+
+def _codex_overlap_exclusions(records: list[dict[str, Any]]) -> tuple[set[str], dict[str, Any] | None]:
+    """Deduplicate exact same-turn sources and exclude ambiguous or conflicting windows."""
+    streams: dict[tuple[Any, ...], dict[str, list[dict[str, Any]]]] = {}
+    excluded, duplicates, conflicts = set(), [], []
+    for record in records:
+        source = _codex_turn_source(record)
+        if source is None:
+            continue
+        scope = record.get("scope") or {}
+        identity = tuple(scope.get(key) for key in ("provider_account_ref", "session_id", "stream_id"))
+        if not all(isinstance(part, str) and part for part in identity[1:]):
+            excluded.add(record["record_id"])
+            conflicts.append({"status": "UNKNOWN", "reason": "missing_session_or_stream_identity",
+                              "record_ids": [record["record_id"]]})
+            continue
+        streams.setdefault(identity, {}).setdefault(source, []).append(record)
+
+    for sources in streams.values():
+        desktop = sources.get("codex_desktop_token_count_delta", [])
+        codex_exec = sources.get("codex_exec_json", [])
+        all_rows = desktop + codex_exec
+        if desktop and codex_exec and any(_turn_id(row) is None for row in all_rows):
+            ids = sorted(row["record_id"] for row in all_rows)
+            excluded.update(ids)
+            conflicts.append({"status": "UNKNOWN", "reason": "missing_turn_id_across_mixed_sources",
+                              "record_ids": ids})
+            continue
+
+        by_source_turn: dict[str, dict[str, list[dict[str, Any]]]] = {}
+        for source, rows in sources.items():
+            for row in rows:
+                turn_id = _turn_id(row)
+                if turn_id is None:
+                    continue
+                by_source_turn.setdefault(turn_id, {}).setdefault(source, []).append(row)
+
+        for turn_id, groups in by_source_turn.items():
+            turn_rows = [row for rows in groups.values() for row in rows]
+            if any(len(rows) > 1 for rows in groups.values()):
+                # Multiple records for one source/turn require reconciliation, even when IDs differ.
+                if all(_same_turn_usage(turn_rows[0], row) for row in turn_rows[1:]):
+                    keep = min(turn_rows, key=lambda row: (
+                        row.get("event_kind") != "turn_usage_delta", row["record_id"]))
+                    drop = [row for row in turn_rows if row["record_id"] != keep["record_id"]]
+                    excluded.update(row["record_id"] for row in drop)
+                    duplicates.append({"turn_id": turn_id, "kept_record_id": keep["record_id"],
+                                       "dropped_record_ids": sorted(row["record_id"] for row in drop)})
+                    continue
+                ids = sorted(row["record_id"] for row in turn_rows)
+                excluded.update(ids)
+                conflicts.append({"status": "UNKNOWN", "reason": "multiple_records_for_turn_differ",
+                                  "turn_id": turn_id, "record_ids": ids})
+                continue
+
+            if len(groups) != 2:
+                continue
+            left, right = turn_rows
+            if _same_turn_usage(left, right):
+                keep = left if left.get("event_kind") == "turn_usage_delta" else right
+                drop = right if keep is left else left
+                excluded.add(drop["record_id"])
+                duplicates.append({"turn_id": turn_id, "kept_record_id": keep["record_id"],
+                                   "dropped_record_ids": [drop["record_id"]]})
+            else:
+                ids = sorted(row["record_id"] for row in turn_rows)
+                excluded.update(ids)
+                conflicts.append({"status": "UNKNOWN", "reason": "same_turn_records_differ",
+                                  "turn_id": turn_id, "record_ids": ids})
+
+    if not duplicates and not conflicts:
+        return excluded, None
+    return excluded, {"status": "UNKNOWN" if conflicts else "DEDUPLICATED",
+                      "deduplicated_turns": duplicates, "conflicts": conflicts}
+
+
 def aggregate(records: list[dict[str, Any]]) -> dict[str, Any]:
     """Incremental usage by provider/model, with separate event series and accounting windows.
 
     The original provider/model totals remain available for compatibility. Cumulative snapshots
     never count as increments; unscoped events stay in individual UNKNOWN windows.
     """
-    seen, groups = set(), {}
+    seen, unique, groups = {}, [], {}
     for rec in records:
-        if rec["record_id"] in seen or rec.get("event_kind") in SNAPSHOT_KINDS:
+        if rec.get("event_kind") in SNAPSHOT_KINDS:
             continue
-        seen.add(rec["record_id"])
+        rid = rec["record_id"]
+        stable = {key: value for key, value in rec.items() if key != "observed_at_utc"}
+        if rid in seen:
+            if seen[rid] != stable:
+                raise ValueError("Conflicting duplicate usage event")
+            continue
+        seen[rid] = stable
         if rec.get("event_kind") not in INCREMENTAL_KINDS:
+            continue
+        unique.append(rec)
+
+    overlap_excluded, overlap = _codex_overlap_exclusions(unique)
+    for rec in unique:
+        if rec["record_id"] in overlap_excluded:
             continue
         window = _window_id(rec)
         group = groups.setdefault((rec.get("provider"), rec.get("model_id") or "UNKNOWN"), [])
@@ -97,13 +217,19 @@ def aggregate(records: list[dict[str, Any]]) -> dict[str, Any]:
                 for window, series in sorted(by_window.items())
             },
         }
+    if overlap is not None:
+        out["_overlap"] = overlap
     return out
 
 
 def cost_per_accepted(records: list[dict[str, Any]], accepted: int) -> dict[str, Any]:
     """Known cost divided by accepted results; UNKNOWN when any cost is missing or no result was accepted."""
     total = aggregate(records)
-    costs = [g["cost_nano_aiu"] for g in total.values()]
+    overlap = total.get("_overlap")
+    if overlap and overlap.get("status") == "UNKNOWN":
+        return {"nano_aiu_per_accepted": "UNKNOWN", "accepted": accepted}
+    costs = [group["cost_nano_aiu"] for group in total.values()
+             if isinstance(group, dict) and "cost_nano_aiu" in group]
     if not costs or any(c["unknown_count"] for c in costs) or accepted <= 0:
         return {"nano_aiu_per_accepted": "UNKNOWN", "accepted": accepted}
     return {"nano_aiu_per_accepted": sum(c["known_sum"] for c in costs) / accepted, "accepted": accepted}

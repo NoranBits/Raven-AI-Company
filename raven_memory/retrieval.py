@@ -1,7 +1,7 @@
 """Scoped, evidence-linked retrieval over current canonical G2 memory heads.
 
-The five algorithms reuse Raven's existing KnowledgeIndex. The index is rebuilt only from records
-read through the durable G2 port; hashed TF-IDF remains explicitly NON_SEMANTIC.
+The routes reuse Raven's existing KnowledgeIndex. Hashed TF-IDF is explicitly NON_SEMANTIC;
+semantic embeddings are local, versioned and derived only from scoped current G2 heads.
 """
 from __future__ import annotations
 
@@ -12,28 +12,41 @@ from raven_core.records import ReadScope, build_record, digest
 from raven_knowledge.index import KnowledgeIndex, sufficient
 from raven_memory.surreal_port import SurrealMemoryPort, citation
 
+BASE_ROUTES = ("exact", "lexical", "graph", "hierarchy")
 ROUTE_MAP = {
     "exact": "exact",
     "lexical": "lexical",
     "graph": "graph",
     "hierarchy": "hierarchy",
     "vector_nonsemantic": "vector",
+    "vector_semantic": "vector",
 }
-ALL_ROUTES = tuple(ROUTE_MAP)
+ALL_ROUTES = (*BASE_ROUTES, "vector_nonsemantic")
 
 
 class DurableRetriever:
-    def __init__(self, port: SurrealMemoryPort, scope: ReadScope, *, record_limit: int = 1000):
+    def __init__(
+        self, port: SurrealMemoryPort, scope: ReadScope, *, record_limit: int = 1000, embedder=None,
+    ):
         started = perf_counter_ns()
         self.port, self.scope = port, scope
+        self.record_limit = record_limit
         self.packets = port.current_records(scope, limit=record_limit)
         self.packet_by_version = {p["version_id"]: p for p in self.packets}
-        self.index = KnowledgeIndex(self.packets, scope, build_vectors=False)
-        self._children: dict[str, list[dict[str, Any]]] = {}
-        for packet in self.packets:
-            if packet.get("parent_id"):
-                self._children.setdefault(packet["parent_id"], []).append(packet)
+        self.index = KnowledgeIndex(self.packets, scope, embedder=embedder, build_vectors=False)
+        self._index_children()
         self.index_build_ns = perf_counter_ns() - started
+
+    def _index_children(self):
+        self._children = self._children_for(self.packets)
+
+    @staticmethod
+    def _children_for(packets: list[dict[str, Any]]) -> dict[str, list[dict[str, Any]]]:
+        children: dict[str, list[dict[str, Any]]] = {}
+        for packet in packets:
+            if packet.get("parent_id"):
+                children.setdefault(packet["parent_id"], []).append(packet)
+        return children
 
     def _citation(self, packet: dict[str, Any]) -> dict[str, Any]:
         direct = citation(packet)
@@ -53,11 +66,59 @@ class DurableRetriever:
         return {**direct, "related_sources": sources}
 
     @property
-    def vector_status(self) -> dict[str, str]:
+    def vector_route(self) -> str:
+        return "vector_semantic" if getattr(self.index.embedder, "semantic", False) else "vector_nonsemantic"
+
+    @property
+    def route_names(self) -> tuple[str, ...]:
+        return (*BASE_ROUTES, self.vector_route)
+
+    @property
+    def vector_status(self) -> dict[str, Any]:
+        semantic = getattr(self.index.embedder, "semantic", False)
         return {
-            "route": "vector_nonsemantic",
+            "route": self.vector_route,
             "model_id": self.index.embedder.model_id,
-            "semantic_status": "BLOCKED_NO_APPROVED_EMBEDDING_PROVIDER",
+            "semantic_status": "READY_LOCAL" if semantic else "BLOCKED_NO_APPROVED_EMBEDDING_PROVIDER",
+            "dimensions": getattr(self.index.embedder, "dimensions", None),
+            "source_revision": self.scope.revision,
+        }
+
+    def refresh(self) -> dict[str, Any]:
+        """Reload scoped current heads and incrementally refresh the derived embedding index."""
+        started = perf_counter_ns()
+        prior_versions = set(self.packet_by_version)
+        prior_vectors = set(self.index.vectors or {})
+
+        # Stage a complete, scoped snapshot before publishing any retriever state.
+        candidate_packets = [
+            packet for packet in self.port.current_records(self.scope, limit=self.record_limit)
+            if self.scope.permits(packet)
+        ]
+        versions = [packet["version_id"] for packet in candidate_packets]
+        if len(versions) != len(set(versions)):
+            raise ValueError("Current records contain a duplicate version")
+        candidate_by_version = dict(zip(versions, candidate_packets))
+        candidate_index = self.index.refresh(candidate_packets)
+        if candidate_index.packets != candidate_by_version:
+            raise ValueError("Refreshed index packets do not match the scoped snapshot")
+        candidate_children = self._children_for(candidate_packets)
+        candidate_index_build_ns = perf_counter_ns() - started
+
+        self.packets = candidate_packets
+        self.packet_by_version = candidate_by_version
+        self.index = candidate_index
+        self._children = candidate_children
+        self.index_build_ns = candidate_index_build_ns
+        current_versions = set(candidate_by_version)
+        return {
+            "scope": {"project": self.scope.project, "workspace": self.scope.workspace,
+                      "revision": self.scope.revision},
+            "added_versions": len(current_versions - prior_versions),
+            "removed_versions": len(prior_versions - current_versions),
+            "reused_embeddings": len(prior_vectors & current_versions),
+            "vector_build_ns": self.index.vector_build_ns,
+            "index_build_ns": self.index_build_ns,
         }
 
     def search(self, query: str, *, routes: Iterable[str] | None = None, limit: int = 8) -> dict[str, Any]:
@@ -72,10 +133,22 @@ class DurableRetriever:
         if type(limit) is not int or not 1 <= limit <= 100:
             raise ValueError("limit must be an integer from 1 through 100")
         requested = list(routes)
-        if not requested or any(route not in ROUTE_MAP for route in requested):
-            raise ValueError("routes must be a non-empty subset of exact, lexical, graph, hierarchy, vector_nonsemantic")
+        allowed = set(self.route_names)
+        if not requested or any(route not in allowed for route in requested):
+            raise ValueError(f"routes must be a non-empty subset of {', '.join(self.route_names)}")
         started = perf_counter_ns()
+        embedder = self.index.embedder
+        prior_embedding_counts = {
+            name: getattr(embedder, name, 0)
+            for name in ("documents_embedded", "embedding_chunks", "queries_embedded", "embedding_time_ns")
+        }
         result = self.index.search(query, routes=[ROUTE_MAP[r] for r in requested])
+        local_embedding = {
+            name: getattr(embedder, name, 0) - prior_embedding_counts[name]
+            for name in prior_embedding_counts
+        }
+        local_embedding["model_id"] = embedder.model_id
+        local_embedding["kind"] = "SEMANTIC_LOCAL" if getattr(embedder, "semantic", False) else "NON_SEMANTIC_LOCAL"
         candidates = []
         for hit in result["hits"][:limit]:
             packet = self.packet_by_version[hit["version_id"]]
@@ -85,7 +158,16 @@ class DurableRetriever:
                 "evidence": packet.get("evidence", []),
                 "kind": packet["kind"],
             })
-        adequate = sufficient(candidates)
+        candidate_versions = [hit["version_id"] for hit in candidates]
+        semantic_threshold = (
+            self.index.embedder.minimum_similarity if "vector_semantic" in requested else None
+        )
+        if semantic_threshold is not None and set(requested) == {"vector_semantic"}:
+            candidates = [
+                hit for hit in candidates
+                if hit.get("semantic_similarity", 0.0) >= semantic_threshold
+            ]
+        adequate = sufficient(candidates, minimum_semantic_similarity=semantic_threshold)
         if not adequate and "graph" in requested and candidates:
             # A bounded graph hop is supported only when it starts from a resolved exact/lexical seed.
             adequate = bool(self.index.exact(query) or self.index.lexical_scores(query))
@@ -96,7 +178,7 @@ class DurableRetriever:
                       "revision": self.scope.revision},
             "routes": requested,
             "hits": hits,
-            "candidate_version_ids": [] if adequate else [h["version_id"] for h in candidates],
+            "candidate_version_ids": [] if adequate else candidate_versions,
             "absent_terms": result["absent_terms"],
             "sufficient": adequate,
             "answer_status": "EVIDENCE_FOUND" if adequate else "UNKNOWN",
@@ -105,22 +187,24 @@ class DurableRetriever:
             "query_ns": perf_counter_ns() - started,
             "record_count": len(self.packets),
             "vector": self.vector_status,
+            "local_embedding": local_embedding,
             "model_calls": 0,
             "token_usage": "NOT_APPLICABLE",
             "provider_cost": "NOT_APPLICABLE",
         }
 
     def search_progressive(self, query: str, *, limit: int = 8, route_hint: str = "auto") -> dict[str, Any]:
-        """Try exact/lexical before graph, hierarchy and the NON_SEMANTIC hash-vector fallback."""
+        """Try cheap scoped routes before relationship, hierarchy and vector expansion."""
+        all_routes = list(self.route_names)
         plans = {
             "auto": [["exact"], ["exact", "lexical"],
-                     ["exact", "lexical", "graph", "hierarchy"], list(ALL_ROUTES)],
+                     ["exact", "lexical", "graph", "hierarchy"], all_routes],
             "graph": [["exact"], ["exact", "lexical"], ["exact", "lexical", "graph"],
-                      ["exact", "lexical", "graph", "hierarchy"], list(ALL_ROUTES)],
+                      ["exact", "lexical", "graph", "hierarchy"], all_routes],
             "hierarchy": [["exact"], ["exact", "lexical"],
-                          ["exact", "lexical", "hierarchy"], list(ALL_ROUTES)],
+                          ["exact", "lexical", "hierarchy"], all_routes],
             "concept": [["exact"], ["exact", "lexical"],
-                        ["exact", "lexical", "graph", "hierarchy"], list(ALL_ROUTES)],
+                        ["exact", "lexical", "graph", "hierarchy"], all_routes],
         }
         if route_hint not in plans:
             raise ValueError("route_hint must be auto, graph, hierarchy or concept")
@@ -134,6 +218,7 @@ class DurableRetriever:
                 "candidate_count": len(result["candidate_version_ids"]),
                 "query_ns": result["query_ns"],
                 "vector_build_ns": result["vector_build_ns"],
+                "local_embedding": result["local_embedding"],
             })
             required_route = route_hint if route_hint in {"graph", "hierarchy"} else None
             if result["sufficient"] and (required_route is None or required_route in stage):
@@ -148,7 +233,7 @@ class DurableRetriever:
         """Compare each route over the exact same immutable packet set and scope."""
         expected = set(expected_version_ids)
         reports = {}
-        for route in ALL_ROUTES:
+        for route in self.route_names:
             result = self.search(query, routes=[route], limit=k)
             found = {h["version_id"] for h in result["hits"]}
             correct = found & expected
@@ -167,10 +252,11 @@ class DurableRetriever:
                 "index_build_ns": result["index_build_ns"],
                 "vector_build_ns": result["vector_build_ns"],
                 "record_count": result["record_count"],
+                "local_embedding": result["local_embedding"],
                 "model_calls": 0,
                 "provider_cost": "NOT_APPLICABLE",
             }
-        hybrid = self._search_routes(query, routes=ALL_ROUTES, limit=k)
+        hybrid = self._search_routes(query, routes=self.route_names, limit=k)
         hybrid_found = {hit["version_id"] for hit in hybrid["hits"]}
         hybrid_correct = hybrid_found & expected
         hybrid.update({
