@@ -5,6 +5,8 @@ semantic embeddings are local, versioned and derived only from scoped current G2
 """
 from __future__ import annotations
 
+from collections.abc import Mapping
+from hashlib import sha256
 from time import perf_counter_ns
 from typing import Any, Iterable
 
@@ -27,11 +29,14 @@ ALL_ROUTES = (*BASE_ROUTES, "vector_nonsemantic")
 class DurableRetriever:
     def __init__(
         self, port: SurrealMemoryPort, scope: ReadScope, *, record_limit: int = 1000, embedder=None,
+        source_bytes: Mapping[str, bytes] | None = None,
     ):
         started = perf_counter_ns()
         self.port, self.scope = port, scope
         self.record_limit = record_limit
-        self.packets = port.current_records(scope, limit=record_limit)
+        self.packets = [packet for packet in port.current_records(scope, limit=record_limit)
+                        if scope.permits(packet)]
+        self.source_bytes = dict(source_bytes) if source_bytes is not None else None
         self.packet_by_version = {p["version_id"]: p for p in self.packets}
         self.index = KnowledgeIndex(self.packets, scope, embedder=embedder, build_vectors=False)
         self._index_children()
@@ -51,7 +56,8 @@ class DurableRetriever:
     def _citation(self, packet: dict[str, Any]) -> dict[str, Any]:
         direct = citation(packet)
         if direct.get("path"):
-            return {**direct, "related_sources": [direct]}
+            verified = {**direct, "verification": self._verify_source(direct, packet)}
+            return {**verified, "related_sources": [verified]}
         queue = list(self._children.get(packet["logical_id"], ()))
         sources, seen = [], set()
         while queue:
@@ -61,9 +67,60 @@ class DurableRetriever:
             seen.add(child["logical_id"])
             child_citation = citation(child)
             if child_citation.get("path"):
-                sources.append(child_citation)
+                sources.append({**child_citation, "verification": self._verify_source(child_citation, child)})
             queue.extend(self._children.get(child["logical_id"], ()))
         return {**direct, "related_sources": sources}
+
+    def _verify_source(self, ref: dict[str, Any], packet: dict[str, Any]) -> dict[str, Any]:
+        """Check a citation against caller-supplied local bytes without fetching source files."""
+        if self.source_bytes is None:
+            return {"status": "UNVERIFIED", "hash_match": None, "span_valid": None}
+        raw = self.source_bytes.get(ref.get("path"))
+        if not isinstance(raw, bytes):
+            return {"status": "SOURCE_UNAVAILABLE", "hash_match": None, "span_valid": None}
+        hash_match = sha256(raw).hexdigest() == ref.get("content_sha256")
+        start, end = ref.get("start_line"), ref.get("end_line")
+        if start is None and end is None:
+            return {"status": "SPAN_UNAVAILABLE", "hash_match": hash_match, "span_valid": None}
+        lines = raw.splitlines()
+        span_valid = (type(start) is int and type(end) is int and 1 <= start <= end <= len(lines))
+        span_verifiable = False
+        if span_valid and ref.get("symbol"):
+            span_verifiable = True
+            span_valid = ref["symbol"].encode("utf-8") in b"\n".join(lines[start - 1:end])
+        elif span_valid:
+            packet_text = packet.get("payload", {}).get("text")
+            if isinstance(packet_text, str):
+                span_verifiable = True
+                span_valid = b"\n".join(lines[start - 1:end]) == b"\n".join(
+                    line.encode("utf-8") for line in packet_text.splitlines())
+        if not hash_match:
+            status = "HASH_MISMATCH"
+        elif not span_valid:
+            status = "SPAN_INVALID"
+        elif not span_verifiable:
+            status = "SPAN_UNVERIFIABLE"
+        else:
+            status = "VERIFIED"
+        return {"status": status, "hash_match": hash_match,
+                "span_valid": span_valid if span_verifiable else None}
+
+    @staticmethod
+    def _citation_metrics(hits: list[dict[str, Any]],
+                          rejected_citations: list[dict[str, Any]] | None = None) -> dict[str, float | None]:
+        citations = [hit["citation"] for hit in hits] + list(rejected_citations or [])
+        refs = [ref for citation_row in citations for ref in citation_row.get("related_sources", [])]
+        presence = (sum(bool(citation_row.get("related_sources")) for citation_row in citations) / len(citations)
+                    if citations else None)
+        evaluated = [ref["verification"]["status"] for ref in refs
+                     if ref["verification"]["status"] not in {"UNVERIFIED", "SOURCE_UNAVAILABLE"}]
+        exact = [status for status in evaluated if status != "SPAN_UNAVAILABLE"]
+        return {
+            "citation_presence": presence,
+            "citation_verification_coverage": len(evaluated) / len(refs) if refs else None,
+            "citation_exact_accuracy": (sum(status == "VERIFIED" for status in exact) / len(exact)
+                                        if exact else None),
+        }
 
     @property
     def vector_route(self) -> str:
@@ -149,16 +206,37 @@ class DurableRetriever:
         }
         local_embedding["model_id"] = embedder.model_id
         local_embedding["kind"] = "SEMANTIC_LOCAL" if getattr(embedder, "semantic", False) else "NON_SEMANTIC_LOCAL"
+        raw_hits = result["hits"][:limit]
+        candidate_versions = [hit["version_id"] for hit in raw_hits]
         candidates = []
-        for hit in result["hits"][:limit]:
+        rejected_citations = []
+        freshness_unknown = False
+        for hit in raw_hits:
             packet = self.packet_by_version[hit["version_id"]]
+            if not self.scope.permits(packet):
+                continue
+            try:
+                current_version = self.port.head_version(packet["logical_id"], packet["revision"],
+                                                         packet["workspace"])
+            except Exception:
+                freshness_unknown = True
+                continue
+            if current_version != packet["version_id"]:
+                continue
+            source_citation = self._citation(packet)
+            source_refs = source_citation.get("related_sources", [])
+            if any(ref["verification"]["status"] in {"HASH_MISMATCH", "SPAN_INVALID", "SPAN_UNVERIFIABLE"}
+                   for ref in source_refs):
+                rejected_citations.append(source_citation)
+                continue
             candidates.append({
                 **hit,
-                "citation": self._citation(packet),
+                "citation": source_citation,
                 "evidence": packet.get("evidence", []),
                 "kind": packet["kind"],
             })
-        candidate_versions = [hit["version_id"] for hit in candidates]
+        if freshness_unknown:
+            candidates = []
         semantic_threshold = (
             self.index.embedder.minimum_similarity if "vector_semantic" in requested else None
         )
@@ -167,8 +245,8 @@ class DurableRetriever:
                 hit for hit in candidates
                 if hit.get("semantic_similarity", 0.0) >= semantic_threshold
             ]
-        adequate = sufficient(candidates, minimum_semantic_similarity=semantic_threshold)
-        if not adequate and "graph" in requested and candidates:
+        adequate = not freshness_unknown and sufficient(candidates, minimum_semantic_similarity=semantic_threshold)
+        if not adequate and not freshness_unknown and "graph" in requested and candidates:
             # A bounded graph hop is supported only when it starts from a resolved exact/lexical seed.
             adequate = bool(self.index.exact(query) or self.index.lexical_scores(query))
         hits = candidates if adequate else []
@@ -178,6 +256,7 @@ class DurableRetriever:
                       "revision": self.scope.revision},
             "routes": requested,
             "hits": hits,
+            "rejected_citations": rejected_citations,
             "candidate_version_ids": [] if adequate else candidate_versions,
             "absent_terms": result["absent_terms"],
             "sufficient": adequate,
@@ -237,16 +316,17 @@ class DurableRetriever:
             result = self.search(query, routes=[route], limit=k)
             found = {h["version_id"] for h in result["hits"]}
             correct = found & expected
+            citation_metrics = DurableRetriever._citation_metrics(
+                result["hits"], result.get("rejected_citations", []))
             reports[route] = {
                 "hits": result["hits"],
                 "correct_ids": sorted(correct),
                 "expected_ids": sorted(expected),
                 "precision_at_k": len(correct) / len(result["hits"]) if result["hits"] else 0.0,
                 "recall_at_k": len(correct) / len(expected) if expected else None,
-                "citation_accuracy": (
-                    sum(bool(h["citation"]["related_sources"])
-                        for h in result["hits"]) / len(result["hits"]) if result["hits"] else None
-                ),
+                # Compatibility alias: this remains citation presence, not source correctness.
+                "citation_accuracy": citation_metrics["citation_presence"],
+                **citation_metrics,
                 "accepted": bool(expected) and expected <= found,
                 "query_ns": result["query_ns"],
                 "index_build_ns": result["index_build_ns"],
@@ -259,16 +339,17 @@ class DurableRetriever:
         hybrid = self._search_routes(query, routes=self.route_names, limit=k)
         hybrid_found = {hit["version_id"] for hit in hybrid["hits"]}
         hybrid_correct = hybrid_found & expected
+        hybrid_citation_metrics = self._citation_metrics(
+            hybrid["hits"], hybrid.get("rejected_citations", []))
         hybrid.update({
             "correct_ids": sorted(hybrid_correct),
             "expected_ids": sorted(expected),
             "accepted": bool(expected) and expected <= hybrid_found,
             "precision_at_k": len(hybrid_correct) / len(hybrid["hits"]) if hybrid["hits"] else 0.0,
             "recall_at_k": len(hybrid_correct) / len(expected) if expected else None,
-            "citation_accuracy": (
-                sum(bool(hit["citation"]["related_sources"]) for hit in hybrid["hits"]) / len(hybrid["hits"])
-                if hybrid["hits"] else None
-            ),
+            # Compatibility alias: this remains citation presence, not source correctness.
+            "citation_accuracy": hybrid_citation_metrics["citation_presence"],
+            **hybrid_citation_metrics,
         })
         reports["hybrid"] = hybrid
         return {

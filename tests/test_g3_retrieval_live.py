@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import os
 from copy import deepcopy
+from hashlib import sha256
 import unittest
 import uuid
 
@@ -17,6 +18,103 @@ try:
     SDK_OK = True
 except ImportError:
     SDK_OK = False
+
+
+if SDK_OK:
+    class OfflineHeadPort:
+        """Deterministic head and record fixture; source bytes are supplied separately."""
+
+        def __init__(self, packets, heads=None, freshness_error=False):
+            self.packets = list(packets)
+            self.heads = heads or {packet["logical_id"]: packet["version_id"] for packet in packets}
+            self.freshness_error = freshness_error
+
+        def current_records(self, scope, *, limit=1000):
+            return self.packets[:limit]
+
+        def head_version(self, logical_id, revision, workspace):
+            if self.freshness_error:
+                raise ConnectionError("injected head freshness failure")
+            return self.heads.get(logical_id)
+
+
+    class DurableRetrieverOfflineTests(unittest.TestCase):
+        raw_source = b"intro line\nneedle rule evidence\nclosing line\n"
+
+        @classmethod
+        def packet(cls, *, project="retrieval-offline", revision="r1", source_hash=None,
+                   start_line=2, end_line=2):
+            source_hash = source_hash or sha256(cls.raw_source).hexdigest()
+            return build_record(
+                project=project, workspace="local", kind="SYMBOL", anchor="rule_anchor", revision=revision,
+                adapter="offline-fixture", extractor_version="1", payload={"text": "needle rule evidence"},
+                status="OBSERVED", source=Source("docs/rule.md", source_hash, "rule", start_line, end_line),
+            ).to_json()
+
+        def test_same_revision_freshness_suppresses_stale_and_unavailable_heads_return_unknown(self):
+            packet = self.packet()
+            scope = ReadScope("retrieval-offline", "local", "r1")
+
+            stale_port = OfflineHeadPort([packet], heads={packet["logical_id"]: "newer-version"})
+            stale = DurableRetriever(stale_port, scope).search("needle rule evidence", routes=["lexical"])
+            self.assertEqual(stale["hits"], [])
+            self.assertEqual(stale["answer_status"], "UNKNOWN")
+
+            unavailable = DurableRetriever(OfflineHeadPort([packet], freshness_error=True), scope).search(
+                "needle rule evidence", routes=["lexical"])
+            self.assertEqual(unavailable["hits"], [])
+            self.assertEqual(unavailable["answer_status"], "UNKNOWN")
+
+            current = DurableRetriever(OfflineHeadPort([packet]), scope).search(
+                "needle rule evidence", routes=["lexical"])
+            self.assertEqual([hit["version_id"] for hit in current["hits"]], [packet["version_id"]])
+
+        def test_foreign_records_are_filtered_and_source_hash_span_are_verified_separately(self):
+            foreign = self.packet(project="other-project")
+            scope = ReadScope("retrieval-offline", "local", "r1")
+            denied = DurableRetriever(OfflineHeadPort([foreign]), scope).search(
+                "needle rule evidence", routes=["lexical"])
+            self.assertEqual(denied["hits"], [])
+            self.assertEqual(denied["answer_status"], "UNKNOWN")
+
+            packet = self.packet()
+            fixed_bytes = {"docs/rule.md": self.raw_source}
+            checked = DurableRetriever(OfflineHeadPort([packet]), scope, source_bytes=fixed_bytes)
+            verified = checked.search("needle rule evidence", routes=["lexical"])
+            self.assertEqual(verified["hits"][0]["citation"]["verification"]["status"], "VERIFIED")
+            report = checked.compare("needle rule evidence", [packet["version_id"]])
+            metrics = report["routes"]["lexical"]
+            self.assertEqual(metrics["citation_presence"], 1.0)
+            self.assertEqual(metrics["citation_verification_coverage"], 1.0)
+            self.assertEqual(metrics["citation_exact_accuracy"], 1.0)
+
+            unverified = DurableRetriever(OfflineHeadPort([packet]), scope).compare(
+                "needle rule evidence", [packet["version_id"]])["routes"]["lexical"]
+            self.assertEqual(unverified["citation_presence"], 1.0)
+            self.assertEqual(unverified["citation_accuracy"], 1.0)  # legacy presence alias
+            self.assertEqual(unverified["citation_verification_coverage"], 0.0)
+            self.assertIsNone(unverified["citation_exact_accuracy"])
+
+            wrong_hash = self.packet(source_hash="0" * 64)
+            bad_hash_result = DurableRetriever(OfflineHeadPort([wrong_hash]), scope,
+                                               source_bytes=fixed_bytes).search(
+                "needle rule evidence", routes=["lexical"])
+            self.assertEqual(bad_hash_result["hits"], [])
+            self.assertEqual(bad_hash_result["answer_status"], "UNKNOWN")
+            bad_hash_report = DurableRetriever(OfflineHeadPort([wrong_hash]), scope,
+                                               source_bytes=fixed_bytes).compare(
+                "needle rule evidence", [wrong_hash["version_id"]])
+            bad_hash_metrics = bad_hash_report["routes"]["lexical"]
+            self.assertEqual(bad_hash_metrics["citation_presence"], 1.0)
+            self.assertEqual(bad_hash_metrics["citation_verification_coverage"], 1.0)
+            self.assertEqual(bad_hash_metrics["citation_exact_accuracy"], 0.0)
+
+            wrong_span = self.packet(start_line=1, end_line=1)
+            bad_span_result = DurableRetriever(OfflineHeadPort([wrong_span]), scope,
+                                               source_bytes=fixed_bytes).search(
+                "needle rule evidence", routes=["lexical"])
+            self.assertEqual(bad_span_result["hits"], [])
+            self.assertEqual(bad_span_result["answer_status"], "UNKNOWN")
 
 
 @unittest.skipUnless(LIVE and SDK_OK, "BLOCKED: loopback SurrealDB and SDK required")
