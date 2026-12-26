@@ -4,12 +4,31 @@ Skipped (reported as BLOCKED) unless RAVEN_SURREAL_URL, RAVEN_SURREAL_USER and R
 The in-memory double in test_records.py is not counted as live evidence.
 """
 import os
+import sys
+import types
 import threading
 import unittest
 import uuid
 
 from raven_core.records import ReadScope
 from raven_memory.fixtures import PROJECT, REVISION, WORKSPACE, lesson, symbol
+
+try:
+    import surrealdb  # noqa: F401
+    SDK_AVAILABLE = True
+except ImportError:
+    SDK_AVAILABLE = False
+if not SDK_AVAILABLE:
+    surreal_stub = types.ModuleType("surrealdb")
+    surreal_stub.Surreal = object
+    errors_stub = types.ModuleType("surrealdb.errors")
+    for error_name in ("AlreadyExistsError", "QueryError", "ThrownError"):
+        setattr(errors_stub, error_name, type(error_name, (Exception,), {}))
+    errors_stub.parse_query_error = lambda value: Exception(str(value))
+    errors_stub.parse_rpc_error = lambda value: Exception(str(value))
+    surreal_stub.errors = errors_stub
+    sys.modules["surrealdb"] = surreal_stub
+    sys.modules["surrealdb.errors"] = errors_stub
 
 try:
     from raven_memory.surreal_port import (
@@ -30,7 +49,7 @@ try:
 except ImportError:  # the SDK is absent in this interpreter; the class below is then skipped
     SurrealMemoryPort = None
 
-LIVE = SurrealMemoryPort is not None and all(
+LIVE = SDK_AVAILABLE and SurrealMemoryPort is not None and all(
     os.environ.get(k) for k in ("RAVEN_SURREAL_URL", "RAVEN_SURREAL_USER", "RAVEN_SURREAL_PASS"))
 SCOPE = ReadScope(PROJECT, WORKSPACE, REVISION)
 
@@ -177,6 +196,15 @@ class LiveMemoryPortTests(unittest.TestCase):
         self.assertEqual(self.count("record_version"), 0)
         r = self.port.commit(p, request_id="req-1")
         self.assertEqual(self.port.get_version(ReadScope(PROJECT, "ws-b", REVISION), r["version_id"]), "DENIED")
+
+    def test_version_read_requires_exact_revision_unless_history_is_explicit(self):
+        old = symbol(revision="r0")
+        receipt = self.port.commit(old, request_id="old-revision")
+        other_revision = ReadScope(PROJECT, WORKSPACE, REVISION)
+        self.assertEqual(self.port.get_version(other_revision, receipt["version_id"]), "DENIED")
+        self.assertEqual(self.port.get_version(other_revision, receipt["version_id"], include_history=True), old)
+        self.assertEqual(self.port.get_version(ReadScope(PROJECT, "ws-b", REVISION),
+                                               receipt["version_id"], include_history=True), "DENIED")
 
     def test_evidence_lesson_and_relations_persist(self):
         target = symbol({"returns": False})["logical_id"]

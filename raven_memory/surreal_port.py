@@ -188,13 +188,20 @@ class SurrealMemoryPort:
             raise CommitFailed(f"unexpected client error; nothing published: {type(exc).__name__}") from exc
         return receipt
 
-    def get_version(self, scope: ReadScope, version_id: str) -> dict[str, Any] | str:
-        """Return the verified packet, or MISSING, or DENIED when it lies outside scope."""
+    def get_version(self, scope: ReadScope, version_id: str, *, include_history: bool = False) -> dict[str, Any] | str:
+        """Return an exact-scope version; historical revisions require explicit opt-in.
+
+        `include_history` permits an older revision only within the same project/workspace.
+        It does not broaden project or workspace access.
+        """
         rows = self._rows("SELECT * FROM type::record('record_version', $vid)", {"vid": version_id})
         if not rows:
             return "MISSING"
         packet = json.loads(rows[0]["canonical"])
-        if (packet["project"], packet["workspace"]) != (scope.project, scope.workspace):
+        if (packet["project"], packet["workspace"], packet["revision"]) != (
+                scope.project, scope.workspace, scope.revision) and not (
+                include_history and (packet["project"], packet["workspace"]) ==
+                (scope.project, scope.workspace)):
             return "DENIED"
         verify_packet(packet)
         return packet

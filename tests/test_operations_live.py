@@ -4,15 +4,39 @@ Skipped (BLOCKED) unless RAVEN_SURREAL_URL/USER/PASS are set and the SDK is impo
 Each test uses a disposable database that is removed afterwards.
 """
 import os
+import copy
+import json
+import sys
+import types
 import unittest
 import uuid
 
 from raven_core.records import ReadScope
+from raven_core.records import digest
 from raven_memory.fixtures import PROJECT, REVISION, WORKSPACE, anchored, procedure, symbol
+
+# The selected CPython 3.11.18 does not share binary extensions with the ignored
+# CPython 3.10 G2 virtualenv. Supply import-only SDK names for pure offline tests.
+HAS_SURREALDB = True
+try:
+    import surrealdb  # noqa: F401
+except ImportError:
+    HAS_SURREALDB = False
+if not HAS_SURREALDB:
+    surreal_stub = types.ModuleType("surrealdb")
+    surreal_stub.Surreal = object
+    errors_stub = types.ModuleType("surrealdb.errors")
+    for error_name in ("AlreadyExistsError", "QueryError", "ThrownError"):
+        setattr(errors_stub, error_name, type(error_name, (Exception,), {}))
+    errors_stub.parse_query_error = lambda value: Exception(str(value))
+    errors_stub.parse_rpc_error = lambda value: Exception(str(value))
+    surreal_stub.errors = errors_stub
+    sys.modules["surrealdb"] = surreal_stub
+    sys.modules["surrealdb.errors"] = errors_stub
 
 try:
     from raven_memory.operations import (
-        CutoverRefused, MAX_ATTEMPTS, QueueFull, RestoreRefused, SnapshotInvalid,
+        CutoverRefused, MAX_ATTEMPTS, QueueFull, RestoreRefused,
         cutover, drain, enqueue, export_snapshot, import_bootstrap, restore_snapshot, verify_snapshot,
     )
     from raven_memory.surreal_port import CommitFailed, SurrealMemoryPort
@@ -20,7 +44,9 @@ try:
 except ImportError:
     SDK_OK = False
 
+SDK_OK = SDK_OK and HAS_SURREALDB
 LIVE = SDK_OK and all(os.environ.get(k) for k in ("RAVEN_SURREAL_URL", "RAVEN_SURREAL_USER", "RAVEN_SURREAL_PASS"))
+from raven_memory.operations import SnapshotInvalid, verify_snapshot
 SCOPE = ReadScope(PROJECT, WORKSPACE, REVISION)
 
 
@@ -28,6 +54,63 @@ def open_port(db_name, cls=None):
     cls = cls or SurrealMemoryPort
     return cls(os.environ["RAVEN_SURREAL_URL"], "raven_g2", db_name,
                os.environ["RAVEN_SURREAL_USER"], os.environ["RAVEN_SURREAL_PASS"])
+
+
+class SnapshotVerifierTests(unittest.TestCase):
+    """Offline structural regressions; no SDK, engine or service is required."""
+
+    def setUp(self):
+        version = symbol()
+        request_id = "request-1"
+        self.snapshot = {"body": {
+            "versions": [{"version_id": version["version_id"], "canonical": json.dumps(
+                version, ensure_ascii=False, sort_keys=True, separators=(",", ":"))}],
+            "heads": [{k: version[k] for k in ("version_id", "logical_id", "project", "workspace", "revision", "anchor")}],
+            "requests": [{"rid": request_id, "version_id": version["version_id"]}],
+            "edges": [],
+            "outbox": [{"request_id": request_id, "version_id": version["version_id"], "state": "PENDING"}],
+        }}
+        self.rehash()
+
+    def rehash(self):
+        self.snapshot["manifest"] = digest(["raven.snapshot.v1", self.snapshot["body"]])
+
+    def test_valid_snapshot_passes(self):
+        verify_snapshot(self.snapshot)
+
+    def test_valid_historical_versions_share_one_head(self):
+        older = symbol({"returns": False})
+        body = self.snapshot["body"]
+        body["versions"].append({"version_id": older["version_id"], "canonical": json.dumps(
+            older, ensure_ascii=False, sort_keys=True, separators=(",", ":"))})
+        body["requests"].append({"rid": "request-2", "version_id": older["version_id"]})
+        body["outbox"].append({"request_id": "request-2", "version_id": older["version_id"], "state": "PENDING"})
+        self.rehash()
+        verify_snapshot(self.snapshot)
+
+    def test_recomputed_digest_does_not_hide_head_mismatch_or_missing_head(self):
+        for mutate in (
+            lambda b: b["heads"][0].update(anchor="wrong"),
+            lambda b: b["heads"].clear(),
+        ):
+            candidate = copy.deepcopy(self.snapshot)
+            mutate(candidate["body"])
+            candidate["manifest"] = digest(["raven.snapshot.v1", candidate["body"]])
+            with self.assertRaises(SnapshotInvalid):
+                verify_snapshot(candidate)
+
+    def test_recomputed_digest_does_not_hide_duplicate_identity_or_dangling_ref(self):
+        candidate = copy.deepcopy(self.snapshot)
+        candidate["body"]["heads"].append(dict(candidate["body"]["heads"][0]))
+        candidate["manifest"] = digest(["raven.snapshot.v1", candidate["body"]])
+        with self.assertRaises(SnapshotInvalid):
+            verify_snapshot(candidate)
+
+        candidate = copy.deepcopy(self.snapshot)
+        candidate["body"]["outbox"][0]["version_id"] = "missing"
+        candidate["manifest"] = digest(["raven.snapshot.v1", candidate["body"]])
+        with self.assertRaises(SnapshotInvalid):
+            verify_snapshot(candidate)
 
 
 if SDK_OK:

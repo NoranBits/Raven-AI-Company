@@ -89,16 +89,81 @@ def export_snapshot(port: SurrealMemoryPort) -> dict[str, Any]:
 
 
 def verify_snapshot(snapshot: dict[str, Any]) -> None:
-    body = snapshot["body"]
-    if digest(["raven.snapshot.v1", body]) != snapshot["manifest"]:
-        raise SnapshotInvalid("manifest does not match body")
-    versions = {v["version_id"]: json.loads(v["canonical"]) for v in body["versions"]}
-    for vid, packet in versions.items():
-        if verify_packet(packet).version_id != vid:
-            raise SnapshotInvalid(f"version identity mismatch: {vid}")
-    for head in body["heads"]:
-        if head["version_id"] not in versions:
-            raise SnapshotInvalid("head points at a version missing from the snapshot")
+    """Validate snapshot integrity and internal references before restore can mutate a store.
+
+    This verifies a consistent export image, not a transactionally frozen concurrent export.
+    Callers must quiesce writers while exporting; maintenance of records outside this format
+    (including schema migrations and derived indexes) remains a separate operation.
+    """
+    try:
+        if not isinstance(snapshot, dict) or set(snapshot) != {"manifest", "body"}:
+            raise SnapshotInvalid("invalid snapshot envelope")
+        body = snapshot["body"]
+        if not isinstance(body, dict) or set(body) != {"versions", "heads", "requests", "edges", "outbox"}:
+            raise SnapshotInvalid("invalid snapshot body")
+        if digest(["raven.snapshot.v1", body]) != snapshot["manifest"]:
+            raise SnapshotInvalid("manifest does not match body")
+        if any(not isinstance(body[k], list) for k in body):
+            raise SnapshotInvalid("snapshot collections must be lists")
+
+        def unique(rows, key, label):
+            values = [row[key] for row in rows]
+            if len(values) != len(set(values)):
+                raise SnapshotInvalid(f"duplicate {label} identity")
+
+        versions = {}
+        for row in body["versions"]:
+            packet = json.loads(row["canonical"])
+            verified = verify_packet(packet)
+            vid = row["version_id"]
+            if verified.version_id != vid:
+                raise SnapshotInvalid(f"version identity mismatch: {vid}")
+            if vid in versions:
+                raise SnapshotInvalid("duplicate version identity")
+            versions[vid] = packet
+        unique(body["requests"], "rid", "request")
+        unique(body["outbox"], "request_id", "outbox request")
+
+        heads = {}
+        for head in body["heads"]:
+            p = versions.get(head["version_id"])
+            if p is None:
+                raise SnapshotInvalid("head points at a missing version")
+            fields = ("logical_id", "project", "workspace", "revision", "anchor")
+            if any(head[field] != p[field] for field in fields):
+                raise SnapshotInvalid("head fields disagree with its version")
+            identity = (p["logical_id"], p["workspace"], p["revision"])
+            if identity in heads:
+                raise SnapshotInvalid("duplicate head identity")
+            heads[identity] = head["version_id"]
+        version_groups = {(p["logical_id"], p["workspace"], p["revision"]) for p in versions.values()}
+        if set(heads) != version_groups:
+            raise SnapshotInvalid("record identity is missing a current head")
+
+        for row in body["requests"]:
+            if row["version_id"] not in versions:
+                raise SnapshotInvalid("request points at a missing version")
+        for row in body["outbox"]:
+            if row["version_id"] not in versions or row["request_id"] not in {r["rid"] for r in body["requests"]}:
+                raise SnapshotInvalid("outbox has a dangling request or version reference")
+        edge_ids = set()
+        for edge in body["edges"]:
+            if edge["version_id"] not in versions:
+                raise SnapshotInvalid("edge points at a missing source version")
+            source = versions[edge["version_id"]]
+            if edge["logical_id"] != source["logical_id"]:
+                raise SnapshotInvalid("edge source identity disagrees with its version")
+            identity = (edge["version_id"], edge["type"], edge["target_logical_id"], edge["status"])
+            if identity in edge_ids:
+                raise SnapshotInvalid("duplicate edge identity")
+            edge_ids.add(identity)
+            if not any(p["logical_id"] == edge["target_logical_id"] and p["project"] == source["project"]
+                       and p["workspace"] == source["workspace"] for p in versions.values()):
+                raise SnapshotInvalid("edge points at a missing target identity")
+    except SnapshotInvalid:
+        raise
+    except (KeyError, TypeError, ValueError, json.JSONDecodeError) as exc:
+        raise SnapshotInvalid("malformed snapshot structure") from exc
 
 
 def restore_snapshot(port: SurrealMemoryPort, snapshot: dict[str, Any]) -> None:
