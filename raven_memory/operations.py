@@ -216,11 +216,14 @@ def verify_snapshot(snapshot: dict[str, Any]) -> None:
 
 
 def restore_snapshot(port: SurrealMemoryPort, snapshot: dict[str, Any]) -> None:
-    """Validate the restore plan and empty target before issuing one restore transaction.
+    """Validate the restore plan and atomically guard the target before inserting snapshot rows.
 
-    No post-commit readback is used: a mismatch discovered there could be reported only after
-    the transaction had already committed. Backend transaction atomicity still requires live
-    acceptance against the supported SurrealDB version.
+    The empty checks run in the same transaction as the inserts. On the pinned SurrealKV backend,
+    a writer committed before this transaction starts is visible to the guard. Snapshot isolation
+    does not establish exclusion for a writer committing after this transaction's snapshot begins;
+    callers that require that stronger guarantee must serialize restore with writers externally.
+    No post-commit readback is used because a mismatch found there could only be reported after
+    the transaction had committed.
     """
     verify_snapshot(snapshot)
     body = snapshot["body"]
@@ -253,13 +256,17 @@ def restore_snapshot(port: SurrealMemoryPort, snapshot: dict[str, Any]) -> None:
     if projected["manifest"] != snapshot["manifest"]:
         raise SnapshotInvalid("restore plan does not match the snapshot manifest")
 
-    for collection, table in (("versions", "record_version"), ("heads", "record_head"),
-                              ("requests", "request"), ("edges", "edge"), ("outbox", "outbox"),
-                              ("write_queue", "write_queue")):
-        if port._rows(f"SELECT VALUE id FROM {table} LIMIT 1"):
-            raise RestoreRefused(f"target store is not empty ({collection})")
-    port.transaction("""
+    try:
+        port.transaction("""
 BEGIN TRANSACTION;
+IF (array::len((SELECT VALUE id FROM record_version LIMIT 1)) > 0
+    OR array::len((SELECT VALUE id FROM record_head LIMIT 1)) > 0
+    OR array::len((SELECT VALUE id FROM request LIMIT 1)) > 0
+    OR array::len((SELECT VALUE id FROM edge LIMIT 1)) > 0
+    OR array::len((SELECT VALUE id FROM outbox LIMIT 1)) > 0
+    OR array::len((SELECT VALUE id FROM write_queue LIMIT 1)) > 0) {
+    THROW 'RESTORE_TARGET_NOT_EMPTY';
+};
 FOR $v IN $versions { CREATE type::record('record_version', $v.version_id) CONTENT $v.content; };
 FOR $h IN $heads { UPSERT type::record('record_head', $h.hk) CONTENT $h.content; };
 FOR $q IN $requests { CREATE type::record('request', $q.rid) CONTENT { version_id: $q.version_id }; };
@@ -273,6 +280,12 @@ COMMIT TRANSACTION;
 """, {"versions": versions, "heads": heads, "requests": body["requests"],
       "edges": body["edges"], "outbox": body["outbox"],
       "write_queue": body.get("write_queue", [])})
+    except ThrownError as exc:
+        if "RESTORE_TARGET_NOT_EMPTY" in str(exc):
+            raise RestoreRefused("target store is not empty (restore transaction)") from exc
+        raise
+    except AlreadyExistsError as exc:
+        raise RestoreRefused("target store changed during restore transaction") from exc
 
 
 def enqueue(port: SurrealMemoryPort, packet: dict[str, Any], expected_version: str | None,

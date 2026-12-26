@@ -9,6 +9,8 @@ import json
 import unittest
 import uuid
 
+from surrealdb.errors import ThrownError
+
 from raven_core.records import ReadScope
 from raven_core.records import digest
 from raven_memory.fixtures import PROJECT, REVISION, WORKSPACE, anchored, lesson, procedure, symbol
@@ -28,10 +30,10 @@ LIVE = SDK_OK and all(os.environ.get(k) for k in ("RAVEN_SURREAL_URL", "RAVEN_SU
 SCOPE = ReadScope(PROJECT, WORKSPACE, REVISION)
 
 
-def open_port(db_name, cls=None):
+def open_port(db_name, cls=None, **kwargs):
     cls = cls or SurrealMemoryPort
     return cls(os.environ["RAVEN_SURREAL_URL"], "raven_g2", db_name,
-               os.environ["RAVEN_SURREAL_USER"], os.environ["RAVEN_SURREAL_PASS"])
+               os.environ["RAVEN_SURREAL_USER"], os.environ["RAVEN_SURREAL_PASS"], **kwargs)
 
 
 class SnapshotVerifierTests(unittest.TestCase):
@@ -191,7 +193,7 @@ class SnapshotVerifierTests(unittest.TestCase):
 
 if SDK_OK:
     class RestoreProbePort:
-        """Minimal offline port fixture for restore preflight probes."""
+        """Minimal offline port fixture for restore transaction guard probes."""
 
         def __init__(self, tables=None):
             self.tables = tables or {}
@@ -209,6 +211,13 @@ if SDK_OK:
 
         def transaction(self, sql, vars):
             self.transaction_calls.append((sql, vars))
+            marker = "RESTORE_TARGET_NOT_EMPTY"
+            write_start = sql.index("FOR $v IN $versions")
+            if marker not in sql or sql.index(marker) > write_start:
+                raise AssertionError("restore emptiness guard must precede writes in the transaction")
+            if any(self.tables.get(table) for table in (
+                    "record_version", "record_head", "request", "edge", "outbox", "write_queue")):
+                raise ThrownError("Thrown", marker)
 
 
     class SnapshotRestorePreflightTests(unittest.TestCase):
@@ -230,7 +239,7 @@ if SDK_OK:
                 body["write_queue"] = []
             return {"manifest": digest(["raven.snapshot.v1", body]), "body": body}
 
-        def test_queue_only_target_is_refused_before_restore_transaction(self):
+        def test_queue_only_target_is_refused_inside_restore_transaction(self):
             snapshot = {"body": {"versions": [], "heads": [], "requests": [], "edges": [], "outbox": [],
                                 "write_queue": []}}
             snapshot["manifest"] = digest(["raven.snapshot.v1", snapshot["body"]])
@@ -241,9 +250,10 @@ if SDK_OK:
             with self.assertRaises(RestoreRefused):
                 restore_snapshot(port, snapshot)
 
-            self.assertEqual(port.transaction_calls, [])
+            self.assertEqual(len(port.transaction_calls), 1)
+            self.assertEqual(port.tables, {"write_queue": [existing_queue]})
 
-        def test_each_persisted_snapshot_collection_is_checked_before_transaction(self):
+        def test_each_persisted_collection_is_checked_inside_restore_transaction(self):
             snapshot = {"body": {"versions": [], "heads": [], "requests": [], "edges": [], "outbox": [],
                                 "write_queue": []}}
             snapshot["manifest"] = digest(["raven.snapshot.v1", snapshot["body"]])
@@ -252,7 +262,9 @@ if SDK_OK:
                     port = RestoreProbePort({table: [{"id": "occupied"}]})
                     with self.assertRaises(RestoreRefused):
                         restore_snapshot(port, snapshot)
-                    self.assertEqual(port.transaction_calls, [])
+                    self.assertEqual(len(port.transaction_calls), 1)
+                    self.assertIn("RESTORE_TARGET_NOT_EMPTY", port.transaction_calls[0][0])
+                    self.assertEqual(port.tables, {table: [{"id": "occupied"}]})
 
         def test_restore_projection_mismatch_is_rejected_before_transaction(self):
             snapshot = self.snapshot(extra_head_field=True)
@@ -289,8 +301,10 @@ if SDK_OK:
                     port = RestoreProbePort()
                     restore_snapshot(port, snapshot)
                     self.assertEqual(len(port.transaction_calls), 1)
-                    self.assertEqual(port.probes, ["record_version", "record_head", "request", "edge",
-                                                   "outbox", "write_queue"])
+                    sql = port.transaction_calls[0][0]
+                    self.assertLess(sql.index("RESTORE_TARGET_NOT_EMPTY"), sql.index("FOR $v IN $versions"))
+                    for table in ("record_version", "record_head", "request", "edge", "outbox", "write_queue"):
+                        self.assertIn(f"FROM {table} LIMIT 1", sql)
 
 
     class DrainProbeQuery:
@@ -391,6 +405,24 @@ if SDK_OK:
         def _transaction_sql(self):
             from raven_memory.surreal_port import COMMIT_SQL
             return COMMIT_SQL.replace("COMMIT TRANSACTION;", "THROW 'UNRECOGNIZED_BOOM';\nCOMMIT TRANSACTION;")
+
+
+    class CompetingRestoreWriterPort(SurrealMemoryPort):
+        """Commit a competing write immediately before the restore transaction is submitted."""
+
+        def __init__(self, *args, competing_packet, competing_request_id, **kwargs):
+            self.competing_packet = competing_packet
+            self.competing_request_id = competing_request_id
+            self.competitor_receipt = None
+            self.injected = False
+            super().__init__(*args, **kwargs)
+
+        def transaction(self, sql, vars):
+            if "RESTORE_TARGET_NOT_EMPTY" in sql and not self.injected:
+                self.injected = True
+                self.competitor_receipt = super().commit(
+                    self.competing_packet, request_id=self.competing_request_id)
+            return super().transaction(sql, vars)
 
 
 @unittest.skipUnless(LIVE, "BLOCKED: set RAVEN_SURREAL_URL/USER/PASS for a running loopback server")
@@ -497,6 +529,49 @@ class LiveOperationTests(unittest.TestCase):
             self.assertEqual(export_snapshot(target)["manifest"], snap["manifest"])
         finally:
             target.db.query(f"REMOVE DATABASE {self.db_name}_e").execute()
+            target.close()
+
+    def test_restore_refuses_competing_writer_committed_before_restore_transaction(self):
+        snapshot_packet = lesson(relations=[{
+            "type": "CALLS", "target_logical_id": "snapshot-target", "status": "OBSERVED",
+        }])
+        self.port.commit(snapshot_packet, request_id="restore-snapshot-source")
+        snapshot = export_snapshot(self.port)
+
+        competitor = symbol({"returns": "competing-writer"})
+        competitor_request_id = "restore-competing-writer"
+        target_name = "restore_race_" + uuid.uuid4().hex[:12]
+        target = open_port(
+            target_name, cls=CompetingRestoreWriterPort, competing_packet=competitor,
+            competing_request_id=competitor_request_id)
+        try:
+            with self.assertRaises(RestoreRefused):
+                restore_snapshot(target, snapshot)
+
+            self.assertTrue(target.injected)
+            self.assertEqual(target.competitor_receipt["version_id"], competitor["version_id"])
+            receipt = target.request_receipt(competitor_request_id)
+            self.assertEqual(receipt["version_id"], competitor["version_id"])
+            self.assertIsNone(target.request_receipt("restore-snapshot-source"))
+            self.assertEqual(target.head_version(competitor["logical_id"], REVISION, WORKSPACE),
+                             competitor["version_id"])
+            stored = target.get_version(SCOPE, competitor["version_id"])
+            self.assertEqual(stored["version_id"], competitor["version_id"])
+            outbox = target._rows(
+                "SELECT request_id, version_id, state FROM outbox WHERE request_id = $rid",
+                {"rid": competitor_request_id})
+            self.assertEqual(outbox, [{"request_id": competitor_request_id,
+                                       "version_id": competitor["version_id"], "state": "PENDING"}])
+            counts = {}
+            for table in ("record_version", "record_head", "request", "edge", "outbox", "write_queue"):
+                rows = target._rows(f"SELECT count() AS n FROM {table} GROUP ALL")
+                counts[table] = rows[0]["n"] if rows else 0
+            self.assertEqual(counts, {
+                "record_version": 1, "record_head": 1, "request": 1,
+                "edge": 0, "outbox": 1, "write_queue": 0,
+            })
+        finally:
+            target.db.query(f"REMOVE DATABASE {target_name}").execute()
             target.close()
 
     def test_restored_store_replays_original_request_without_duplicate(self):
