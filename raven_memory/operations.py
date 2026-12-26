@@ -164,6 +164,8 @@ def verify_snapshot(snapshot: dict[str, Any]) -> None:
         outbox_versions = {row["version_id"] for row in body["outbox"]}
         if outbox_versions != set(versions):
             raise SnapshotInvalid("committed versions are missing request/outbox rows")
+        if any(len(version_requests.get(vid, ())) != 1 for vid in versions):
+            raise SnapshotInvalid("committed versions must have exactly one request/outbox pair")
         for row in queue:
             if (not isinstance(row.get("rid"), str) or not row["rid"]
                     or type(row.get("seq")) is not int or row["seq"] < 1

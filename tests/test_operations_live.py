@@ -84,6 +84,16 @@ class SnapshotVerifierTests(unittest.TestCase):
         self.rehash()
         verify_snapshot(self.snapshot)
 
+    def test_recomputed_digest_rejects_multiple_request_outbox_pairs_for_one_version(self):
+        candidate = copy.deepcopy(self.snapshot)
+        version_id = candidate["body"]["versions"][0]["version_id"]
+        candidate["body"]["requests"].append({"rid": "request-2", "version_id": version_id})
+        candidate["body"]["outbox"].append({"request_id": "request-2", "version_id": version_id,
+                                             "state": "PENDING"})
+        self.rehash_candidate(candidate)
+        with self.assertRaisesRegex(SnapshotInvalid, "exactly one request/outbox pair"):
+            verify_snapshot(candidate)
+
     def test_recomputed_digest_does_not_hide_head_mismatch_or_missing_head(self):
         for mutate in (
             lambda b: b["heads"][0].update(anchor="wrong"),
