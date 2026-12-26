@@ -13,7 +13,7 @@ from surrealdb.errors import AlreadyExistsError, ThrownError
 
 from raven_core.records import ReadScope, digest, verify_packet
 from raven_memory.surreal_port import (
-    CommitFailed, MemoryConflict, SurrealMemoryPort, StaleVersion, _head_key,
+    CommitFailed, MemoryConflict, RequestReused, SurrealMemoryPort, StaleVersion, _head_key,
 )
 
 MAX_ATTEMPTS = 3
@@ -84,6 +84,8 @@ def export_snapshot(port: SurrealMemoryPort) -> dict[str, Any]:
         "requests": _sorted_rows(port._rows("SELECT meta::id(id) AS rid, version_id FROM request")),
         "edges": _sorted_rows(port._rows("SELECT * OMIT id FROM edge")),
         "outbox": _sorted_rows(port._rows("SELECT * OMIT id FROM outbox")),
+        "write_queue": _sorted_rows(port._rows(
+            "SELECT meta::id(id) AS rid, seq, state, attempts, expected, packet, reason FROM write_queue")),
     }
     return {"manifest": digest(["raven.snapshot.v1", body]), "body": body}
 
@@ -99,12 +101,15 @@ def verify_snapshot(snapshot: dict[str, Any]) -> None:
         if not isinstance(snapshot, dict) or set(snapshot) != {"manifest", "body"}:
             raise SnapshotInvalid("invalid snapshot envelope")
         body = snapshot["body"]
-        if not isinstance(body, dict) or set(body) != {"versions", "heads", "requests", "edges", "outbox"}:
+        required_collections = {"versions", "heads", "requests", "edges", "outbox"}
+        if (not isinstance(body, dict) or not required_collections <= set(body)
+                or set(body) - (required_collections | {"write_queue"})):
             raise SnapshotInvalid("invalid snapshot body")
         if digest(["raven.snapshot.v1", body]) != snapshot["manifest"]:
             raise SnapshotInvalid("manifest does not match body")
         if any(not isinstance(body[k], list) for k in body):
             raise SnapshotInvalid("snapshot collections must be lists")
+        queue = body.get("write_queue", [])
 
         def unique(rows, key, label):
             values = [row[key] for row in rows]
@@ -123,6 +128,8 @@ def verify_snapshot(snapshot: dict[str, Any]) -> None:
             versions[vid] = packet
         unique(body["requests"], "rid", "request")
         unique(body["outbox"], "request_id", "outbox request")
+        unique(queue, "rid", "write queue request")
+        unique(queue, "seq", "write queue sequence")
 
         heads = {}
         for head in body["heads"]:
@@ -148,7 +155,28 @@ def verify_snapshot(snapshot: dict[str, Any]) -> None:
         for row in body["outbox"]:
             if row["version_id"] not in versions or request_versions.get(row["request_id"]) != row["version_id"]:
                 raise SnapshotInvalid("outbox has a dangling request or version reference")
+        for row in queue:
+            if (not isinstance(row.get("rid"), str) or not row["rid"]
+                    or type(row.get("seq")) is not int or row["seq"] < 1
+                    or row.get("state") not in {"PENDING", "DONE", "REJECTED", "FAILED"}
+                    or type(row.get("attempts")) is not int or row["attempts"] < 0
+                    or not isinstance(row.get("expected"), str)
+                    or not isinstance(row.get("packet"), str)):
+                raise SnapshotInvalid("invalid write queue row")
+            packet = verify_packet(json.loads(row["packet"])).to_json()
+            if row["expected"] and row["expected"] not in versions:
+                raise SnapshotInvalid("queued write references a missing expected version")
+            receipt_version = request_versions.get(row["rid"])
+            if receipt_version is not None and receipt_version != packet["version_id"]:
+                raise SnapshotInvalid("queued packet disagrees with its committed request")
+            if row["state"] == "DONE" and receipt_version is None:
+                raise SnapshotInvalid("completed queue row has no request receipt")
         edge_ids = set()
+        canonical_edge_ids = set()
+        for version_id, source in versions.items():
+            for relation in source["relations"]:
+                canonical_edge_ids.add((version_id, source["logical_id"], relation["type"],
+                                        relation["target_logical_id"], relation["status"]))
         for edge in body["edges"]:
             if edge["version_id"] not in versions:
                 raise SnapshotInvalid("edge points at a missing source version")
@@ -159,9 +187,16 @@ def verify_snapshot(snapshot: dict[str, Any]) -> None:
             if identity in edge_ids:
                 raise SnapshotInvalid("duplicate edge identity")
             edge_ids.add(identity)
+            canonical_identity = (edge["version_id"], edge["logical_id"], edge["type"],
+                                  edge["target_logical_id"], edge["status"])
+            if canonical_identity not in canonical_edge_ids:
+                raise SnapshotInvalid("edge disagrees with canonical source relations")
             if not any(rel == {k: edge[k] for k in rel}
                        for rel in source["relations"] if set(rel) == set(edge) - {"logical_id", "version_id"}):
                 raise SnapshotInvalid("edge disagrees with canonical source relations")
+        if edge_ids != {(version_id, edge_type, target, status)
+                        for version_id, _, edge_type, target, status in canonical_edge_ids}:
+            raise SnapshotInvalid("snapshot edges do not match canonical source relations")
     except SnapshotInvalid:
         raise
     except (KeyError, TypeError, ValueError, json.JSONDecodeError) as exc:
@@ -191,10 +226,19 @@ FOR $h IN $heads { UPSERT type::record('record_head', $h.hk) CONTENT $h.content;
 FOR $q IN $requests { CREATE type::record('request', $q.rid) CONTENT { version_id: $q.version_id }; };
 FOR $e IN $edges { CREATE edge CONTENT $e; };
 FOR $o IN $outbox { CREATE outbox CONTENT $o; };
+FOR $q IN $write_queue { CREATE type::record('write_queue', $q.rid) CONTENT {
+    seq: $q.seq, state: $q.state, attempts: $q.attempts, expected: $q.expected,
+    packet: $q.packet, reason: $q.reason
+}; };
 COMMIT TRANSACTION;
 """, {"versions": versions, "heads": heads, "requests": body["requests"],
-      "edges": body["edges"], "outbox": body["outbox"]})
-    if export_snapshot(port)["manifest"] != snapshot["manifest"]:
+      "edges": body["edges"], "outbox": body["outbox"],
+      "write_queue": body.get("write_queue", [])})
+    restored = export_snapshot(port)
+    if "write_queue" not in body:
+        restored["body"].pop("write_queue", None)
+        restored["manifest"] = digest(["raven.snapshot.v1", restored["body"]])
+    if restored["manifest"] != snapshot["manifest"]:
         raise SnapshotInvalid("restored store does not match the snapshot manifest")
 
 
@@ -202,6 +246,20 @@ def enqueue(port: SurrealMemoryPort, packet: dict[str, Any], expected_version: s
             request_id: str, capacity: int) -> str:
     """Durably queue one write, bounded by capacity. Returns 'QUEUED' or 'DUPLICATE'."""
     p = verify_packet(packet)
+
+    def replay_state():
+        rows = port._rows("SELECT expected, packet FROM type::record('write_queue', $rid)",
+                          {"rid": request_id})
+        if not rows:
+            return None
+        row = rows[0]
+        if row.get("packet") != p.canonical_json or (row.get("expected") or "") != (expected_version or ""):
+            raise RequestReused("write queue request_id was reused with different content")
+        return "DUPLICATE"
+
+    existing = replay_state()
+    if existing is not None:
+        return existing
     try:
         port.transaction("""
 BEGIN TRANSACTION;
@@ -213,10 +271,16 @@ COMMIT TRANSACTION;
 """, {"cap": capacity, "rid": request_id, "expected": expected_version or "", "canon": p.canonical_json})
     except ThrownError as exc:
         if "QUEUE_FULL" in str(exc):
+            existing = replay_state()
+            if existing is not None:
+                return existing
             raise QueueFull(f"queue at capacity {capacity}") from exc
         raise
     except AlreadyExistsError:
-        return "DUPLICATE"
+        existing = replay_state()
+        if existing is not None:
+            return existing
+        raise
     return "QUEUED"
 
 

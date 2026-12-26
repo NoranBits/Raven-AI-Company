@@ -419,8 +419,10 @@ class KnowledgeIndex:
         """Refresh a derived index, reusing semantic vectors for unchanged version IDs."""
         permitted = [packet for packet in packets if self.scope.permits(packet)]
         if not getattr(self.embedder, "incremental", False):
+            embedder = (HashedTfidf(dimensions=self.embedder.dimensions, keep=self.embedder.keep)
+                        if isinstance(self.embedder, HashedTfidf) else self.embedder)
             return KnowledgeIndex(
-                permitted, self.scope, embedder=self.embedder, build_vectors=self.vectors is not None,
+                permitted, self.scope, embedder=embedder, build_vectors=self.vectors is not None,
             )
         if self.vectors is None:
             return KnowledgeIndex(permitted, self.scope, embedder=self.embedder, build_vectors=False)
@@ -509,6 +511,9 @@ class KnowledgeIndex:
 
     def fingerprint(self):
         return digest([self.embedder.model_id, getattr(self.embedder, "dimensions", None), self.order])
+
+    def legacy_fingerprint(self):
+        return digest([self.embedder.model_id, self.order])
 
 
 def sufficient(hits, *, minimum_semantic_similarity=None):

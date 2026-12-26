@@ -91,7 +91,8 @@ class SnapshotVerifierTests(unittest.TestCase):
         candidate["body"]["heads"].append({k: second[k] for k in
             ("version_id", "logical_id", "project", "workspace", "revision", "anchor")})
         candidate["body"]["requests"].append({"rid": "request-2", "version_id": second["version_id"]})
-        candidate["body"]["outbox"][0]["version_id"] = second["version_id"]
+        candidate["body"]["outbox"].append({"request_id": "request-2", "version_id": second["version_id"],
+                                            "state": "PENDING"})
         candidate["manifest"] = digest(["raven.snapshot.v1", candidate["body"]])
         with self.assertRaises(SnapshotInvalid):
             verify_snapshot(candidate)
@@ -119,7 +120,8 @@ class SnapshotVerifierTests(unittest.TestCase):
         candidate["body"]["edges"].append({"version_id": source["version_id"], "logical_id": source["logical_id"],
             **source["relations"][0]})
         candidate["body"]["requests"].append({"rid": "request-3", "version_id": source["version_id"]})
-        candidate["body"]["outbox"].append({"request_id": "request-3", "version_id": source["version_id"], "state": "PENDING"})
+        candidate["body"]["outbox"].append({"request_id": "request-3", "version_id": source["version_id"],
+                                            "state": "PENDING"})
         candidate["manifest"] = digest(["raven.snapshot.v1", candidate["body"]])
         verify_snapshot(candidate)
 
@@ -127,6 +129,36 @@ class SnapshotVerifierTests(unittest.TestCase):
         candidate["manifest"] = digest(["raven.snapshot.v1", candidate["body"]])
         with self.assertRaises(SnapshotInvalid):
             verify_snapshot(candidate)
+
+    def test_missing_canonical_edge_fails_even_with_recomputed_manifest(self):
+        source = lesson(relations=[{"type": "CALLS", "target_logical_id": "unresolved-target",
+                                   "status": "OBSERVED"}])
+        candidate = copy.deepcopy(self.snapshot)
+        candidate["body"]["versions"].append({"version_id": source["version_id"], "canonical": json.dumps(
+            source, ensure_ascii=False, sort_keys=True, separators=(",", ":"))})
+        candidate["body"]["heads"].append({k: source[k] for k in
+            ("version_id", "logical_id", "project", "workspace", "revision", "anchor")})
+        candidate["body"]["requests"].append({"rid": "request-3", "version_id": source["version_id"]})
+        candidate["body"]["outbox"].append({"request_id": "request-3", "version_id": source["version_id"],
+                                            "state": "PENDING"})
+        candidate["manifest"] = digest(["raven.snapshot.v1", candidate["body"]])
+        with self.assertRaisesRegex(SnapshotInvalid, "edges do not match"):
+            verify_snapshot(candidate)
+
+    def test_rejected_queue_entry_without_receipt_is_valid(self):
+        rejected = symbol({"returns": False})
+        self.snapshot["body"]["write_queue"] = [{
+            "rid": "rejected-request", "seq": 1, "state": "REJECTED", "attempts": 1,
+            "expected": "", "packet": json.dumps(rejected, ensure_ascii=False, sort_keys=True,
+                                                   separators=(",", ":")), "reason": "STALE_VERSION",
+        }]
+        self.rehash()
+        verify_snapshot(self.snapshot)
+
+    def test_queue_snapshot_without_queue_is_legacy_compatible(self):
+        self.snapshot["body"].pop("write_queue", None)
+        self.rehash()
+        verify_snapshot(self.snapshot)
 
 
 if SDK_OK:
@@ -209,6 +241,19 @@ class LiveOperationTests(unittest.TestCase):
             self.assertEqual(head, symbol({"returns": False})["version_id"])
         finally:
             target.db.query(f"REMOVE DATABASE {self.db_name}_r").execute()
+            target.close()
+
+    def test_legacy_snapshot_without_queue_restores_and_reexports(self):
+        self._populate()
+        snap = export_snapshot(self.port)
+        snap["body"].pop("write_queue")
+        snap["manifest"] = digest(["raven.snapshot.v1", snap["body"]])
+        target = open_port(self.db_name + "_legacy")
+        try:
+            restore_snapshot(target, snap)
+            self.assertEqual(export_snapshot(target)["body"]["write_queue"], [])
+        finally:
+            target.db.query(f"REMOVE DATABASE {self.db_name}_legacy").execute()
             target.close()
 
     def test_snapshot_tampering_and_non_empty_restore_are_refused(self):

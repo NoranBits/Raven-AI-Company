@@ -67,6 +67,15 @@ class DurableBudgetTests(unittest.TestCase):
                                           call_id="call-1", amount=60)
         self.assertEqual(self.ledger.snapshot("root")["inflight_call_reserved"], 60)
 
+    def test_scoped_budget_request_id_is_stable_across_replay(self):
+        first = self.grant()
+        receipt_ids = self.port._rows("SELECT VALUE meta::id(id) FROM request WHERE version_id = $v",
+                                      {"v": first["ledger_version_id"]})
+        self.assertEqual(len(receipt_ids), 1)
+        self.assertIn(self.ledger_id, receipt_ids[0])
+        self.assertIn("budget:", receipt_ids[0])
+        self.assertTrue(self.grant()["duplicate"])
+
     def test_budget_exhaustion_is_durable_and_fail_closed(self):
         self.grant(cap=50)
         self.ledger.authorize_dispatch(event_id="hold-a", utc=UTC, reservation_id="root",

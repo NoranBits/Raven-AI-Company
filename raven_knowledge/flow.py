@@ -292,16 +292,25 @@ def load(run_id, *, runs=RUNS):
     scope = ReadScope(summary["project_id"], summary["workspace"], summary["revision"])
     index = KnowledgeIndex(packets, scope, vectors=vectors)
     if isinstance(index.embedder, HashedTfidf):
+        legacy_artifact = "vector_query_state" not in summary
         state = summary.get("vector_query_state")
         try:
-            if state is None:
+            if legacy_artifact:
                 # Legacy artifacts can rebuild only query statistics from canonical records.
                 index.embedder.fit_query_weights(index.texts)
+            elif state is None:
+                # The key is part of the current manifest schema, so null is not legacy.
+                raise ValueError("Missing stored hashed TF-IDF query state")
             else:
                 index.embedder.restore_query_state(state)
         except (TypeError, ValueError) as exc:
             raise FlowError("Stored vector query weighting state is invalid") from exc
-    if index.fingerprint() != summary["index_fingerprint"]:
+    fingerprint = index.fingerprint()
+    valid_legacy_fingerprint = (
+        isinstance(index.embedder, HashedTfidf) and legacy_artifact
+        and index.legacy_fingerprint() == summary["index_fingerprint"]
+    )
+    if fingerprint != summary["index_fingerprint"] and not valid_legacy_fingerprint:
         raise FlowError("Index does not match the stored fingerprint")
     return summary, index
 

@@ -437,6 +437,21 @@ class FlowTests(Project):
         self.assertEqual(refreshed.vectors[second["version_id"]],original_vectors[second["version_id"]])
         self.assertTrue(refreshed.search("newcontenttoken",routes={"lexical"})["hits"])
 
+    def test_nonincremental_hashed_refresh_uses_fresh_corpus_weights(self):
+        first = build_record(project="refresh-fixture", workspace="local", kind="DOCUMENTATION", anchor="a.md",
+                             revision="r1", adapter="fixture", extractor_version="1",
+                             payload={"text": "rareAnchorToken commonContext"}, status="OBSERVED").to_json()
+        scope = ReadScope("refresh-fixture", "local", "r1")
+        original = KnowledgeIndex([first], scope)
+        second = build_record(project="refresh-fixture", workspace="local", kind="DOCUMENTATION", anchor="b.md",
+                              revision="r1", adapter="fixture", extractor_version="1",
+                              payload={"text": "commonContext repeated"}, status="OBSERVED").to_json()
+        refreshed = original.refresh([first, second])
+        clean = KnowledgeIndex([first, second], scope)
+        self.assertIsNot(refreshed.embedder, original.embedder)
+        self.assertEqual(refreshed.embedder.query_state(), clean.embedder.query_state())
+        self.assertEqual(refreshed.vectors, clean.vectors)
+
     def test_durable_retriever_refresh_preserves_snapshot_on_failure_and_retries_atomically(self):
         from raven_memory.retrieval import DurableRetriever
 
@@ -750,6 +765,23 @@ class FlowTests(Project):
         flow.load("t1", runs=self.runs)
         with self.assertRaises(flow.FlowError):
             self.ingest()
+
+    def test_missing_query_state_is_not_accepted_as_legacy_without_matching_legacy_fingerprint(self):
+        self.ingest()
+        folder = self.runs / "t1" / "knowledge"
+        manifest_path = folder / "manifest.json"
+        summary = json.loads(manifest_path.read_text(encoding="utf-8"))
+        summary.pop("vector_query_state")
+        summary["index_fingerprint"] = "0" * 64
+        flow._write_json(manifest_path, summary)
+        journal_path = folder.parent / "bootstrap.jsonl"
+        from raven_core.journal import Journal
+        journal = Journal(journal_path, project=summary["project_id"], run_id="t1")
+        journal.append("knowledge_ingest_finish", "COMPLETED", revision=summary["revision"],
+                       records=summary["records"], manifest_sha256=flow._file_hash(manifest_path),
+                       storage=flow.MEMORY_NOTE, memory_gate="BLOCKED", model_calls=0, duration_ns=0)
+        with self.assertRaisesRegex(flow.FlowError, "fingerprint"):
+            flow.load("t1", runs=self.runs)
 
     def test_coverage_adds_up_at_every_level(self):
         self.ingest()

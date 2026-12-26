@@ -107,7 +107,7 @@ def quality_metrics_from_report(report: dict[str, Any], *, boundary_cases: dict[
         "failure_lessons": failure_lessons,
         "metrics": {
             "validation_status": "PASS" if all(
-                (exact_ok, lexical_ok, graph_ok, hierarchy_ok, hybrid_ok,
+                (exact_ok, lexical_ok, graph_ok, graph_procedure_ok, hierarchy_ok, hybrid_ok,
                  all(negatives.values()), boundaries_ok, bool(failure_lessons))
             ) else "PARTIAL",
             "fixture_scope": "SYNTHETIC_ONLY",

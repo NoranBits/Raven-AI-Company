@@ -183,6 +183,8 @@ def verify_packet_json(packet_json: str, scope: ReadScope | None = None):
         record = verify_packet(packet)
     except (KeyError, TypeError, ValueError) as error:
         raise ValueError("Invalid or tampered record packet") from error
+    if record.canonical_json != packet_json:
+        raise ValueError("Record JSON does not match rebuilt canonical bytes")
     if scope is not None and not scope.permits(packet):
         raise ValueError("Record is outside the supplied read scope")
     return record

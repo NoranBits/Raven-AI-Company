@@ -154,7 +154,7 @@ class SurrealMemoryPort:
         if known is not None:
             if known["version_id"] != p["version_id"]:
                 raise RequestReused("request_id was reused with different content")
-            return receipt
+            return {**receipt, "replayed": True}
 
         edges = [{**e, "logical_id": p["logical_id"], "version_id": p["version_id"]}
                  for e in p["relations"]]
@@ -176,7 +176,7 @@ class SurrealMemoryPort:
             if isinstance(exc, AlreadyExistsError):
                 known = self._request(request_id)
                 if known is not None and known["version_id"] == p["version_id"]:
-                    return receipt  # a concurrent replay of the same request won the race
+                    return {**receipt, "replayed": True}
                 if known is not None:
                     raise RequestReused("request_id was reused with different content") from exc
                 raise MemoryConflict("version already exists") from exc
@@ -186,7 +186,7 @@ class SurrealMemoryPort:
             raise CommitFailed(f"unrecognized engine error; nothing published: {type(exc).__name__}") from exc
         except Exception as exc:
             raise CommitFailed(f"unexpected client error; nothing published: {type(exc).__name__}") from exc
-        return receipt
+        return {**receipt, "replayed": False}
 
     def get_version(self, scope: ReadScope, version_id: str, *, include_history: bool = False) -> dict[str, Any] | str:
         """Return an exact-scope version; historical revisions require explicit opt-in.

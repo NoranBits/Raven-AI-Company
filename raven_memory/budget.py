@@ -107,7 +107,12 @@ class DurableLedger:
                 payload={"ledger_id": self.ledger_id, "identity": self.identity, "events": next_events},
                 status="OBSERVED",
             ).to_json()
-            request_id = f"budget:{self.ledger_id}:{event['event_id']}"
+            scope_id = digest({
+                "project": self.scope.project,
+                "workspace": self.scope.workspace,
+                "revision": self.scope.revision,
+            })[:24]
+            request_id = f"budget:{scope_id}:{self.ledger_id}:{event['event_id']}"
             try:
                 receipt = self.port.commit(
                     record,
@@ -115,7 +120,7 @@ class DurableLedger:
                     request_id=request_id,
                     scope=self.scope,
                 )
-                return {**result, "duplicate": False, "sequence": ledger.sequence,
+                return {**result, "duplicate": receipt.get("replayed", False), "sequence": ledger.sequence,
                         "ledger_version_id": receipt["version_id"]}
             except RequestReused as exc:
                 raise BudgetEventConflict("Budget request ID was reused with different content") from exc
