@@ -148,13 +148,22 @@ def verify_snapshot(snapshot: dict[str, Any]) -> None:
             raise SnapshotInvalid("record identity is missing a current head")
 
         request_versions = {}
+        version_requests = {}
         for row in body["requests"]:
             if row["version_id"] not in versions:
                 raise SnapshotInvalid("request points at a missing version")
             request_versions[row["rid"]] = row["version_id"]
+            version_requests.setdefault(row["version_id"], set()).add(row["rid"])
+        outbox_requests = set()
         for row in body["outbox"]:
             if row["version_id"] not in versions or request_versions.get(row["request_id"]) != row["version_id"]:
                 raise SnapshotInvalid("outbox has a dangling request or version reference")
+            outbox_requests.add(row["request_id"])
+        if outbox_requests != set(request_versions):
+            raise SnapshotInvalid("request and outbox rows do not correspond exactly")
+        outbox_versions = {row["version_id"] for row in body["outbox"]}
+        if outbox_versions != set(versions):
+            raise SnapshotInvalid("committed versions are missing request/outbox rows")
         for row in queue:
             if (not isinstance(row.get("rid"), str) or not row["rid"]
                     or type(row.get("seq")) is not int or row["seq"] < 1

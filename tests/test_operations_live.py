@@ -56,6 +56,24 @@ class SnapshotVerifierTests(unittest.TestCase):
     def test_valid_snapshot_passes(self):
         verify_snapshot(self.snapshot)
 
+    def test_missing_outbox_or_request_and_outbox_fails_with_recomputed_manifest(self):
+        candidate = copy.deepcopy(self.snapshot)
+        candidate["body"]["outbox"].clear()
+        self.rehash_candidate(candidate)
+        with self.assertRaisesRegex(SnapshotInvalid, "request and outbox rows"):
+            verify_snapshot(candidate)
+
+        candidate = copy.deepcopy(self.snapshot)
+        candidate["body"]["requests"].clear()
+        candidate["body"]["outbox"].clear()
+        self.rehash_candidate(candidate)
+        with self.assertRaisesRegex(SnapshotInvalid, "missing request/outbox"):
+            verify_snapshot(candidate)
+
+    @staticmethod
+    def rehash_candidate(candidate):
+        candidate["manifest"] = digest(["raven.snapshot.v1", candidate["body"]])
+
     def test_valid_historical_versions_share_one_head(self):
         older = symbol({"returns": False})
         body = self.snapshot["body"]
