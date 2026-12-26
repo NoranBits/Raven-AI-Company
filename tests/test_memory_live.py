@@ -136,7 +136,12 @@ class LiveMemoryPortTests(unittest.TestCase):
         p = symbol()
         first = self.port.commit(p, request_id="req-1")
         again = self.port.commit(p, request_id="req-1")
-        self.assertEqual(first, again)
+        receipt_fields = ("request_id", "logical_id", "version_id")
+        self.assertEqual({key: first[key] for key in receipt_fields},
+                         {key: again[key] for key in receipt_fields})
+        self.assertFalse(first["replayed"])
+        self.assertTrue(again["replayed"])
+        self.assertEqual(self.count("request", "meta::id(id) = 'req-1'"), 1)
         self.assertEqual(self.count("outbox", "request_id = 'req-1'"), 1)
         self.assertEqual(self.count("record_version"), 1)
 
