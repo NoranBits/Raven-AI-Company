@@ -158,6 +158,46 @@ class PythonConversionTests(unittest.TestCase):
 
 
 class FlowTests(Project):
+    def test_build_packets_rejects_explicit_foreign_workspace(self):
+        inventory = {"project_id": "workspace-fixture", "workspace": "remote-workspace", "revision": "r1",
+                     "folders": ["."], "items": []}
+        coverage = flow._coverage(inventory, {})
+
+        with self.assertRaisesRegex(flow.FlowError, "local workspace"):
+            flow.build_packets(inventory, {}, coverage)
+
+    def test_build_packets_preserves_local_ids_citations_and_import_edges(self):
+        project, revision = "workspace-fixture", "r1"
+        app_path, helper_path = "pkg/app.py", "pkg/helper.py"
+        app_text, helper_text = "import pkg.helper", "def check(): return True"
+        app_hash, helper_hash = sha256(app_text.encode()).hexdigest(), sha256(helper_text.encode()).hexdigest()
+        inventory = {
+            "project_id": project, "workspace": flow.WORKSPACE, "revision": revision,
+            "folders": [".", "pkg"],
+            "items": [
+                {"path": app_path, "type": "FILE", "status": flow.READY, "sha256": app_hash,
+                 "size": len(app_text), "reason": None},
+                {"path": helper_path, "type": "FILE", "status": flow.READY, "sha256": helper_hash,
+                 "size": len(helper_text), "reason": None},
+            ],
+        }
+        results = {
+            app_path: {"status": flow.READY, "reasons": [], "adapter": "fixture", "file_payload": {"text": app_text},
+                       "units": [], "imports": [{"module": "pkg.helper", "names": [], "level": 0}]},
+            helper_path: {"status": flow.READY, "reasons": [], "adapter": "fixture", "file_payload": {"text": helper_text},
+                          "units": [], "imports": []},
+        }
+        packets = flow.build_packets(inventory, results, flow._coverage(inventory, results))
+        app = next(packet for packet in packets if packet.get("path") == app_path)
+        helper_id = flow.logical_id_for(project=project, workspace=flow.WORKSPACE, kind="FILE",
+                                        anchor=helper_path, path=helper_path)
+
+        self.assertEqual(app["logical_id"], flow.logical_id_for(
+            project=project, workspace=flow.WORKSPACE, kind="FILE", anchor=app_path, path=app_path))
+        self.assertEqual(app["source"]["content_sha256"], app_hash)
+        self.assertEqual(app["relations"], [{"type": "IMPORTS", "target_logical_id": helper_id,
+                                             "status": "HYPOTHESIS", "evidence": [f"{app_path}@{app_hash}"]}])
+
     def test_g4_incremental_fixture_change_delete_and_move(self):
         class CountingIncrementalEmbedder:
             semantic=False

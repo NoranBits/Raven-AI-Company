@@ -137,6 +137,8 @@ def _coverage(inventory, results):
 
 
 def build_packets(inventory, results, coverage):
+    if inventory.get("workspace", WORKSPACE) != WORKSPACE:
+        raise FlowError(f"Packet building supports only the {WORKSPACE} workspace")
     project, revision = inventory["project_id"], inventory["revision"]
     common = {"project": project, "workspace": WORKSPACE, "revision": revision, "extractor_version": VERSION}
     edges, external = resolve_imports(results)
