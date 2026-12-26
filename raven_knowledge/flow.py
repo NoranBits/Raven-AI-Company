@@ -27,6 +27,7 @@ from .preflight import QUESTIONS, atlas_preflight, memory_preflight, prior_answe
 RUNS = Path(__file__).resolve().parents[1] / "runs"
 WORKSPACE = "local"
 ARTIFACTS = ("inventory.json", "records.jsonl", "vectors.jsonl", "coverage.json")
+LEGACY_MANIFEST_SCHEMA_VERSIONS = frozenset({1})
 MEMORY_NOTE = "LOCAL_REBUILDABLE_ARTIFACT_NOT_DURABLE_MEMORY"
 
 
@@ -245,7 +246,7 @@ def ingest(manifest, root, *, run_id, runs=RUNS, atlas="PINNED"):
         _write_lines(staging / "records.jsonl", packets)
         _write_lines(staging / "vectors.jsonl", ({"version_id": v, "vector": sorted(index.vectors[v].items())}
                                                  for v in index.order))
-        summary = {"schema_version": 1, "project_id": manifest["project_id"], "workspace": WORKSPACE,
+        summary = {"schema_version": 2, "project_id": manifest["project_id"], "workspace": WORKSPACE,
                    "revision": inventory["revision"], "root": str(reader.root), "source_roots": grant.read_paths,
                    "grant_id": grant.grant_id, "storage": MEMORY_NOTE, "adapter_version": VERSION,
                    "vector_model": index.embedder.model_id, "index_fingerprint": index.fingerprint(),
@@ -292,7 +293,8 @@ def load(run_id, *, runs=RUNS):
     scope = ReadScope(summary["project_id"], summary["workspace"], summary["revision"])
     index = KnowledgeIndex(packets, scope, vectors=vectors)
     if isinstance(index.embedder, HashedTfidf):
-        legacy_artifact = "vector_query_state" not in summary
+        legacy_artifact = (summary.get("schema_version") in LEGACY_MANIFEST_SCHEMA_VERSIONS
+                           and "vector_query_state" not in summary)
         state = summary.get("vector_query_state")
         try:
             if legacy_artifact:

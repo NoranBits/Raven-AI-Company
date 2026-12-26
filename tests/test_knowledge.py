@@ -771,6 +771,7 @@ class FlowTests(Project):
         folder = self.runs / "t1" / "knowledge"
         manifest_path = folder / "manifest.json"
         summary = json.loads(manifest_path.read_text(encoding="utf-8"))
+        summary["schema_version"] = 1
         summary.pop("vector_query_state")
         summary["index_fingerprint"] = "0" * 64
         flow._write_json(manifest_path, summary)
@@ -781,6 +782,44 @@ class FlowTests(Project):
                        records=summary["records"], manifest_sha256=flow._file_hash(manifest_path),
                        storage=flow.MEMORY_NOTE, memory_gate="BLOCKED", model_calls=0, duration_ns=0)
         with self.assertRaisesRegex(flow.FlowError, "fingerprint"):
+            flow.load("t1", runs=self.runs)
+
+    def test_supported_legacy_manifest_rebuilds_query_state_after_integrity_checks(self):
+        self.ingest()
+        folder = self.runs / "t1" / "knowledge"
+        manifest_path = folder / "manifest.json"
+        summary = json.loads(manifest_path.read_text(encoding="utf-8"))
+        summary["schema_version"] = 1
+        summary.pop("vector_query_state")
+        index = KnowledgeIndex(
+            [json.loads(line) for line in (folder / "records.jsonl").read_text(encoding="utf-8").splitlines()],
+            ReadScope(summary["project_id"], summary["workspace"], summary["revision"]),
+            build_vectors=False,
+        )
+        summary["index_fingerprint"] = index.legacy_fingerprint()
+        flow._write_json(manifest_path, summary)
+        from raven_core.journal import Journal
+        journal = Journal(folder.parent / "bootstrap.jsonl", project=summary["project_id"], run_id="t1")
+        journal.append("knowledge_ingest_finish", "COMPLETED", revision=summary["revision"],
+                       records=summary["records"], manifest_sha256=flow._file_hash(manifest_path),
+                       storage=flow.MEMORY_NOTE, memory_gate="BLOCKED", model_calls=0, duration_ns=0)
+        _, loaded = flow.load("t1", runs=self.runs)
+        self.assertEqual(loaded.legacy_fingerprint(), summary["index_fingerprint"])
+
+    def test_v2_manifest_without_query_state_is_rejected(self):
+        self.ingest()
+        folder = self.runs / "t1" / "knowledge"
+        manifest_path = folder / "manifest.json"
+        summary = json.loads(manifest_path.read_text(encoding="utf-8"))
+        summary.pop("vector_query_state")
+        manifest_path.write_text(json.dumps(summary, ensure_ascii=False, indent=1, sort_keys=True) + "\n",
+                                 encoding="utf-8")
+        from raven_core.journal import Journal
+        journal = Journal(folder.parent / "bootstrap.jsonl", project=summary["project_id"], run_id="t1")
+        journal.append("knowledge_ingest_finish", "COMPLETED", revision=summary["revision"],
+                       records=summary["records"], manifest_sha256=flow._file_hash(manifest_path),
+                       storage=flow.MEMORY_NOTE, memory_gate="BLOCKED", model_calls=0, duration_ns=0)
+        with self.assertRaisesRegex(flow.FlowError, "query weighting state is invalid"):
             flow.load("t1", runs=self.runs)
 
     def test_coverage_adds_up_at_every_level(self):
