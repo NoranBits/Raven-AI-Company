@@ -13,9 +13,10 @@ from raven_core.records import ReadScope
 from raven_memory.fixtures import PROJECT, REVISION, WORKSPACE, lesson, symbol
 
 try:
+    from surrealdb.errors import ThrownError
     from raven_memory.surreal_port import (
-        COMMIT_SQL, SCHEMA_VERSION, CommitFailed, Denied, MemoryConflict, MigrationError,
-        RequestReused, StaleVersion, SurrealMemoryPort,
+        COMMIT_SQL, SCHEMA_VERSION, CommitFailed, CommitOutcomeUnknown, CommitRejected,
+        Denied, MemoryConflict, MigrationError, RequestReused, StaleVersion, SurrealMemoryPort,
     )
 
     class FaultPort(SurrealMemoryPort):
@@ -27,6 +28,66 @@ try:
 
         def _transaction_sql(self):
             return COMMIT_SQL.replace("COMMIT TRANSACTION;", self._fault_stmt + "\nCOMMIT TRANSACTION;")
+
+
+    class LostAckProbePort(SurrealMemoryPort):
+        """Offline logical store fake; models publish-before-ack-loss, not SurrealDB behavior."""
+
+        def __init__(self, store=None, failure=None):
+            self.store = store if store is not None else {"receipts": {}, "versions": {}, "outbox": [],
+                                                          "transaction_ids": []}
+            self.failure = failure
+
+        def _request(self, request_id):
+            return self.store["receipts"].get(request_id)
+
+        def _transaction_sql(self):
+            return COMMIT_SQL
+
+        def _run_tx(self, sql, vars):
+            if self.failure == "before_publish":
+                raise ConnectionError("injected transport failure before publish")
+            if self.failure == "rejected":
+                raise ThrownError("THROWN", "injected server-side rejection")
+            self.store["receipts"][vars["rid"]] = {"version_id": vars["vid"]}
+            self.store["versions"][vars["vid"]] = vars["canon"]
+            self.store["outbox"].append({"request_id": vars["rid"], "version_id": vars["vid"]})
+            self.store["transaction_ids"].append(vars["rid"])
+            if self.failure == "after_publish":
+                raise ConnectionError("injected lost acknowledgement after publish")
+
+
+    class CommitOutcomeTests(unittest.TestCase):
+        def test_lost_ack_reconciles_receipt_and_same_id_retry_never_duplicates(self):
+            packet = symbol()
+            store = {"receipts": {}, "versions": {}, "outbox": [], "transaction_ids": []}
+            first_connection = LostAckProbePort(store, failure="after_publish")
+
+            result = first_connection.commit(packet, request_id="lost-ack-request")
+            self.assertTrue(result["replayed"])
+
+            reopened = LostAckProbePort(store)
+            replay = reopened.commit(packet, request_id="lost-ack-request")
+            self.assertTrue(replay["replayed"])
+            self.assertEqual(len(store["versions"]), 1)
+            self.assertEqual(len(store["receipts"]), 1)
+            self.assertEqual(len(store["outbox"]), 1)
+            self.assertEqual(store["transaction_ids"], ["lost-ack-request"])
+
+            uncertain_store = {"receipts": {}, "versions": {}, "outbox": [], "transaction_ids": []}
+            before_publish = LostAckProbePort(uncertain_store, failure="before_publish")
+            with self.assertRaises(CommitOutcomeUnknown):
+                before_publish.commit(packet, request_id="same-id-retry")
+            retry = LostAckProbePort(uncertain_store)
+            accepted = retry.commit(packet, request_id="same-id-retry")
+            self.assertFalse(accepted["replayed"])
+            self.assertEqual(uncertain_store["transaction_ids"], ["same-id-retry"])
+
+            rejected_store = {"receipts": {}, "versions": {}, "outbox": [], "transaction_ids": []}
+            rejected = LostAckProbePort(rejected_store, failure="rejected")
+            with self.assertRaises(CommitRejected):
+                rejected.commit(packet, request_id="rejected-request")
+            self.assertEqual(rejected_store["transaction_ids"], [])
 
 except ImportError:  # the SDK is absent in this interpreter; the class below is then skipped
     SurrealMemoryPort = None

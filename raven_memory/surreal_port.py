@@ -3,7 +3,8 @@
 Uses the identity, scope and verification helpers in raven_core.records. Each commit is one
 SurrealQL transaction: request replay is checked first, then the head is compared with
 expected_version inside the transaction, and the version, head, edges and outbox are written
-together. Any failure rolls the whole transaction back. Sync client; one connection per port.
+together. Client-side transport failures can leave commit outcome unknown, so retries use the
+original request ID. Sync client; one connection per port.
 """
 from __future__ import annotations
 
@@ -67,7 +68,15 @@ class Denied(Exception):
 
 
 class CommitFailed(Exception):
-    """Engine error not recognized as stale, duplicate or conflict; nothing was published."""
+    """Commit was not confirmed; inspect the specific subclass before retrying."""
+
+
+class CommitRejected(CommitFailed):
+    """The server returned a definite rejection and no matching receipt exists."""
+
+
+class CommitOutcomeUnknown(CommitFailed):
+    """The write may have committed; reconcile or retry only with the same request_id."""
 
 
 class MigrationError(Exception):
@@ -150,7 +159,12 @@ class SurrealMemoryPort:
             raise Denied("write outside authorized scope")
         receipt = {"request_id": request_id, "logical_id": p["logical_id"], "version_id": p["version_id"]}
 
-        known = self._request(request_id)
+        try:
+            known = self._request(request_id)
+        except Exception as exc:
+            raise CommitOutcomeUnknown(
+                "request status could not be read; retry only with the same request_id"
+            ) from exc
         if known is not None:
             if known["version_id"] != p["version_id"]:
                 raise RequestReused("request_id was reused with different content")
@@ -173,20 +187,40 @@ class SurrealMemoryPort:
             # Structured classification: only our own THROW text and engine-typed errors are recognized.
             if isinstance(exc, ThrownError) and "STALE_EXPECTED_VERSION" in str(exc):
                 raise StaleVersion("expected_version does not match the current head") from exc
+            known, readable = self._receipt_after_error(request_id, p["version_id"])
+            if known is not None:
+                return {**receipt, "replayed": True}
             if isinstance(exc, AlreadyExistsError):
-                known = self._request(request_id)
-                if known is not None and known["version_id"] == p["version_id"]:
-                    return {**receipt, "replayed": True}
-                if known is not None:
-                    raise RequestReused("request_id was reused with different content") from exc
+                if not readable:
+                    raise CommitOutcomeUnknown(
+                        "duplicate response could not be reconciled; retry only with the same request_id"
+                    ) from exc
                 raise MemoryConflict("version already exists") from exc
             if isinstance(exc, QueryError) and exc.is_transaction_conflict:
                 raise MemoryConflict("transaction conflict; nothing published") from exc
-            # Fail closed: any other engine error is never reported as a clean conflict or success.
-            raise CommitFailed(f"unrecognized engine error; nothing published: {type(exc).__name__}") from exc
+            if not readable:
+                raise CommitOutcomeUnknown(
+                    f"engine error could not be reconciled; retry only with the same request_id: {type(exc).__name__}"
+                ) from exc
+            raise CommitRejected(f"server rejected commit: {type(exc).__name__}") from exc
         except Exception as exc:
-            raise CommitFailed(f"unexpected client error; nothing published: {type(exc).__name__}") from exc
+            known, _ = self._receipt_after_error(request_id, p["version_id"])
+            if known is not None:
+                return {**receipt, "replayed": True}
+            raise CommitOutcomeUnknown(
+                f"client error left commit outcome unknown; retry only with the same request_id: {type(exc).__name__}"
+            ) from exc
         return {**receipt, "replayed": False}
+
+    def _receipt_after_error(self, request_id: str, version_id: str) -> tuple[dict[str, Any] | None, bool]:
+        """Return the authoritative same-ID receipt and whether its lookup succeeded."""
+        try:
+            known = self._request(request_id)
+        except Exception:
+            return None, False
+        if known is not None and known.get("version_id") != version_id:
+            raise RequestReused("request_id was reused with different content")
+        return known, True
 
     def get_version(self, scope: ReadScope, version_id: str, *, include_history: bool = False) -> dict[str, Any] | str:
         """Return an exact-scope version; historical revisions require explicit opt-in.
