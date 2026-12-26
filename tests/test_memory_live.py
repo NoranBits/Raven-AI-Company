@@ -4,31 +4,13 @@ Skipped (reported as BLOCKED) unless RAVEN_SURREAL_URL, RAVEN_SURREAL_USER and R
 The in-memory double in test_records.py is not counted as live evidence.
 """
 import os
-import sys
-import types
+import json
 import threading
 import unittest
 import uuid
 
 from raven_core.records import ReadScope
 from raven_memory.fixtures import PROJECT, REVISION, WORKSPACE, lesson, symbol
-
-try:
-    import surrealdb  # noqa: F401
-    SDK_AVAILABLE = True
-except ImportError:
-    SDK_AVAILABLE = False
-if not SDK_AVAILABLE:
-    surreal_stub = types.ModuleType("surrealdb")
-    surreal_stub.Surreal = object
-    errors_stub = types.ModuleType("surrealdb.errors")
-    for error_name in ("AlreadyExistsError", "QueryError", "ThrownError"):
-        setattr(errors_stub, error_name, type(error_name, (Exception,), {}))
-    errors_stub.parse_query_error = lambda value: Exception(str(value))
-    errors_stub.parse_rpc_error = lambda value: Exception(str(value))
-    surreal_stub.errors = errors_stub
-    sys.modules["surrealdb"] = surreal_stub
-    sys.modules["surrealdb.errors"] = errors_stub
 
 try:
     from raven_memory.surreal_port import (
@@ -49,9 +31,22 @@ try:
 except ImportError:  # the SDK is absent in this interpreter; the class below is then skipped
     SurrealMemoryPort = None
 
-LIVE = SDK_AVAILABLE and SurrealMemoryPort is not None and all(
+LIVE = SurrealMemoryPort is not None and all(
     os.environ.get(k) for k in ("RAVEN_SURREAL_URL", "RAVEN_SURREAL_USER", "RAVEN_SURREAL_PASS"))
 SCOPE = ReadScope(PROJECT, WORKSPACE, REVISION)
+
+
+class VersionScopeTests(unittest.TestCase):
+    def test_exact_revision_and_explicit_history_scope(self):
+        if SurrealMemoryPort is None:
+            self.skipTest("SDK import unavailable")
+        historical = symbol(revision="r0")
+        port = SurrealMemoryPort.__new__(SurrealMemoryPort)
+        port._rows = lambda sql, vars: [{"canonical": json.dumps(historical)}]
+        self.assertEqual(port.get_version(SCOPE, historical["version_id"]), "DENIED")
+        self.assertEqual(port.get_version(SCOPE, historical["version_id"], include_history=True), historical)
+        wrong_workspace = ReadScope(PROJECT, "other", REVISION)
+        self.assertEqual(port.get_version(wrong_workspace, historical["version_id"], include_history=True), "DENIED")
 
 
 @unittest.skipUnless(LIVE, "BLOCKED: set RAVEN_SURREAL_URL/USER/PASS for a running loopback server")

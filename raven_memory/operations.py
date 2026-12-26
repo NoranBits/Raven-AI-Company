@@ -140,11 +140,13 @@ def verify_snapshot(snapshot: dict[str, Any]) -> None:
         if set(heads) != version_groups:
             raise SnapshotInvalid("record identity is missing a current head")
 
+        request_versions = {}
         for row in body["requests"]:
             if row["version_id"] not in versions:
                 raise SnapshotInvalid("request points at a missing version")
+            request_versions[row["rid"]] = row["version_id"]
         for row in body["outbox"]:
-            if row["version_id"] not in versions or row["request_id"] not in {r["rid"] for r in body["requests"]}:
+            if row["version_id"] not in versions or request_versions.get(row["request_id"]) != row["version_id"]:
                 raise SnapshotInvalid("outbox has a dangling request or version reference")
         edge_ids = set()
         for edge in body["edges"]:
@@ -157,9 +159,9 @@ def verify_snapshot(snapshot: dict[str, Any]) -> None:
             if identity in edge_ids:
                 raise SnapshotInvalid("duplicate edge identity")
             edge_ids.add(identity)
-            if not any(p["logical_id"] == edge["target_logical_id"] and p["project"] == source["project"]
-                       and p["workspace"] == source["workspace"] for p in versions.values()):
-                raise SnapshotInvalid("edge points at a missing target identity")
+            if not any(rel == {k: edge[k] for k in rel}
+                       for rel in source["relations"] if set(rel) == set(edge) - {"logical_id", "version_id"}):
+                raise SnapshotInvalid("edge disagrees with canonical source relations")
     except SnapshotInvalid:
         raise
     except (KeyError, TypeError, ValueError, json.JSONDecodeError) as exc:

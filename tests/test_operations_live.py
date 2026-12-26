@@ -6,33 +6,13 @@ Each test uses a disposable database that is removed afterwards.
 import os
 import copy
 import json
-import sys
-import types
 import unittest
 import uuid
 
 from raven_core.records import ReadScope
 from raven_core.records import digest
-from raven_memory.fixtures import PROJECT, REVISION, WORKSPACE, anchored, procedure, symbol
-
-# The selected CPython 3.11.18 does not share binary extensions with the ignored
-# CPython 3.10 G2 virtualenv. Supply import-only SDK names for pure offline tests.
-HAS_SURREALDB = True
-try:
-    import surrealdb  # noqa: F401
-except ImportError:
-    HAS_SURREALDB = False
-if not HAS_SURREALDB:
-    surreal_stub = types.ModuleType("surrealdb")
-    surreal_stub.Surreal = object
-    errors_stub = types.ModuleType("surrealdb.errors")
-    for error_name in ("AlreadyExistsError", "QueryError", "ThrownError"):
-        setattr(errors_stub, error_name, type(error_name, (Exception,), {}))
-    errors_stub.parse_query_error = lambda value: Exception(str(value))
-    errors_stub.parse_rpc_error = lambda value: Exception(str(value))
-    surreal_stub.errors = errors_stub
-    sys.modules["surrealdb"] = surreal_stub
-    sys.modules["surrealdb.errors"] = errors_stub
+from raven_memory.fixtures import PROJECT, REVISION, WORKSPACE, anchored, lesson, procedure, symbol
+from raven_memory.operations import SnapshotInvalid, verify_snapshot
 
 try:
     from raven_memory.operations import (
@@ -44,9 +24,7 @@ try:
 except ImportError:
     SDK_OK = False
 
-SDK_OK = SDK_OK and HAS_SURREALDB
 LIVE = SDK_OK and all(os.environ.get(k) for k in ("RAVEN_SURREAL_URL", "RAVEN_SURREAL_USER", "RAVEN_SURREAL_PASS"))
-from raven_memory.operations import SnapshotInvalid, verify_snapshot
 SCOPE = ReadScope(PROJECT, WORKSPACE, REVISION)
 
 
@@ -107,7 +85,45 @@ class SnapshotVerifierTests(unittest.TestCase):
             verify_snapshot(candidate)
 
         candidate = copy.deepcopy(self.snapshot)
-        candidate["body"]["outbox"][0]["version_id"] = "missing"
+        second = symbol({"returns": False})
+        candidate["body"]["versions"].append({"version_id": second["version_id"], "canonical": json.dumps(
+            second, ensure_ascii=False, sort_keys=True, separators=(",", ":"))})
+        candidate["body"]["heads"].append({k: second[k] for k in
+            ("version_id", "logical_id", "project", "workspace", "revision", "anchor")})
+        candidate["body"]["requests"].append({"rid": "request-2", "version_id": second["version_id"]})
+        candidate["body"]["outbox"][0]["version_id"] = second["version_id"]
+        candidate["manifest"] = digest(["raven.snapshot.v1", candidate["body"]])
+        with self.assertRaises(SnapshotInvalid):
+            verify_snapshot(candidate)
+
+    def test_outbox_pairing_and_canonical_edge_alignment(self):
+        candidate = copy.deepcopy(self.snapshot)
+        other = symbol({"returns": False})
+        candidate["body"]["versions"].append({"version_id": other["version_id"], "canonical": json.dumps(
+            other, ensure_ascii=False, sort_keys=True, separators=(",", ":"))})
+        candidate["body"]["heads"].append({k: other[k] for k in
+            ("version_id", "logical_id", "project", "workspace", "revision", "anchor")})
+        candidate["body"]["requests"].append({"rid": "request-2", "version_id": other["version_id"]})
+        candidate["body"]["outbox"][0]["version_id"] = other["version_id"]
+        candidate["manifest"] = digest(["raven.snapshot.v1", candidate["body"]])
+        with self.assertRaises(SnapshotInvalid):
+            verify_snapshot(candidate)
+
+        source = lesson(relations=[{"type": "CALLS", "target_logical_id": "unresolved-target",
+                                   "status": "OBSERVED"}])
+        candidate = copy.deepcopy(self.snapshot)
+        candidate["body"]["versions"].append({"version_id": source["version_id"], "canonical": json.dumps(
+            source, ensure_ascii=False, sort_keys=True, separators=(",", ":"))})
+        candidate["body"]["heads"].append({k: source[k] for k in
+            ("version_id", "logical_id", "project", "workspace", "revision", "anchor")})
+        candidate["body"]["edges"].append({"version_id": source["version_id"], "logical_id": source["logical_id"],
+            **source["relations"][0]})
+        candidate["body"]["requests"].append({"rid": "request-3", "version_id": source["version_id"]})
+        candidate["body"]["outbox"].append({"request_id": "request-3", "version_id": source["version_id"], "state": "PENDING"})
+        candidate["manifest"] = digest(["raven.snapshot.v1", candidate["body"]])
+        verify_snapshot(candidate)
+
+        candidate["body"]["edges"][0]["target_logical_id"] = "tampered-target"
         candidate["manifest"] = digest(["raven.snapshot.v1", candidate["body"]])
         with self.assertRaises(SnapshotInvalid):
             verify_snapshot(candidate)
