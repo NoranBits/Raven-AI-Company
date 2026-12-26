@@ -16,10 +16,10 @@ from raven_memory.operations import SnapshotInvalid, verify_snapshot
 
 try:
     from raven_memory.operations import (
-        CutoverRefused, MAX_ATTEMPTS, QueueFull, RestoreRefused,
-        cutover, drain, enqueue, export_snapshot, import_bootstrap, restore_snapshot, verify_snapshot,
+        CutoverRefused, MAX_ATTEMPTS, QueueFull, RestoreRefused, drain,
+        cutover, enqueue, export_snapshot, import_bootstrap, restore_snapshot, verify_snapshot,
     )
-    from raven_memory.surreal_port import CommitFailed, SurrealMemoryPort
+    from raven_memory.surreal_port import CommitFailed, CommitOutcomeUnknown, SurrealMemoryPort
     SDK_OK = True
 except ImportError:
     SDK_OK = False
@@ -261,6 +261,27 @@ if SDK_OK:
                 restore_snapshot(port, snapshot)
             self.assertEqual(port.transaction_calls, [])
 
+        def test_restore_rejects_lossy_request_and_queue_fields_before_transaction(self):
+            for collection, row_index in (("requests", 0), ("write_queue", 0)):
+                with self.subTest(collection=collection):
+                    snapshot = self.snapshot()
+                    if collection == "write_queue":
+                        snapshot["body"]["write_queue"] = [{
+                            "rid": "rejected-queue-item", "seq": 1, "state": "REJECTED", "attempts": 1,
+                            "expected": "", "packet": snapshot["body"]["versions"][0]["canonical"],
+                            "reason": "STALE_VERSION",
+                        }]
+                    snapshot["body"][collection][row_index]["unsupported"] = "would be dropped by SQL"
+                    snapshot["manifest"] = digest(["raven.snapshot.v1", snapshot["body"]])
+                    port = RestoreProbePort()
+                    initial_tables = copy.deepcopy(port.tables)
+
+                    with self.assertRaisesRegex(SnapshotInvalid, "restore plan"):
+                        restore_snapshot(port, snapshot)
+
+                    self.assertEqual(port.transaction_calls, [])
+                    self.assertEqual(port.tables, initial_tables)
+
         def test_valid_current_and_legacy_plans_reach_single_transaction(self):
             for include_queue in (True, False):
                 with self.subTest(include_queue=include_queue):
@@ -270,6 +291,98 @@ if SDK_OK:
                     self.assertEqual(len(port.transaction_calls), 1)
                     self.assertEqual(port.probes, ["record_version", "record_head", "request", "edge",
                                                    "outbox", "write_queue"])
+
+
+    class DrainProbeQuery:
+        def __init__(self, port, vars):
+            self.port, self.vars = port, vars
+
+        def execute(self):
+            row = self.port.row
+            row.update(state=self.vars["s"], attempts=self.vars["a"], reason=self.vars["r"])
+            return [[row]]
+
+
+    class DrainProbeDb:
+        def __init__(self, port):
+            self.port = port
+
+        def query(self, sql, vars):
+            return DrainProbeQuery(self.port, vars)
+
+
+    class DrainProbePort:
+        def __init__(self, behavior):
+            self.packet = symbol()
+            self.behavior = behavior
+            self.row = {"rid": "queue-original-id", "seq": 1, "state": "PENDING", "attempts": 0,
+                        "expected": "", "packet": json.dumps(self.packet, ensure_ascii=False,
+                                                                   sort_keys=True, separators=(",", ":"))}
+            self.receipts = {}
+            self.versions = {}
+            self.outbox = []
+            self.commit_ids = []
+            self.transaction_ids = []
+            self.unknown_raised = False
+            self.db = DrainProbeDb(self)
+
+        def _rows(self, sql, vars=None):
+            return [copy.deepcopy(self.row)] if self.row["state"] == "PENDING" else []
+
+        def request_receipt(self, request_id):
+            return self.receipts.get(request_id)
+
+        def commit(self, packet, *, expected_version, request_id):
+            self.commit_ids.append(request_id)
+            if self.behavior == "receipt_after_unknown" and not self.transaction_ids:
+                self._publish(request_id, packet)
+                raise CommitOutcomeUnknown("injected acknowledgement loss")
+            if self.behavior == "unknown_then_success" and not self.unknown_raised:
+                self.unknown_raised = True
+                raise CommitOutcomeUnknown("injected unknown outcome without receipt")
+            if self.behavior == "known_failure":
+                raise CommitFailed("injected definite known failure")
+            if request_id not in self.receipts:
+                self._publish(request_id, packet)
+            return {"request_id": request_id, "version_id": packet["version_id"], "replayed": False}
+
+        def _publish(self, request_id, packet):
+            self.transaction_ids.append(request_id)
+            self.receipts[request_id] = {"version_id": packet["version_id"]}
+            self.versions[packet["version_id"]] = packet
+            self.outbox.append({"request_id": request_id, "version_id": packet["version_id"]})
+
+
+    class DrainOutcomeTests(unittest.TestCase):
+        def test_ambiguous_write_recovers_receipt_or_stays_pending_for_same_id_retry(self):
+            recovered = DrainProbePort("receipt_after_unknown")
+            report = drain(recovered)
+            self.assertEqual(report, {"done": 1, "rejected": 0, "retry": 0, "failed": 0})
+            self.assertEqual(recovered.row["state"], "DONE")
+            self.assertEqual(recovered.transaction_ids, ["queue-original-id"])
+            self.assertEqual(len(recovered.receipts), 1)
+            self.assertEqual(len(recovered.versions), 1)
+            self.assertEqual(len(recovered.outbox), 1)
+
+            uncertain = DrainProbePort("unknown_then_success")
+            first = drain(uncertain)
+            self.assertEqual(first, {"done": 0, "rejected": 0, "retry": 1, "failed": 0})
+            self.assertEqual(uncertain.row["state"], "PENDING")
+            self.assertEqual(uncertain.row["attempts"], 0)
+            second = drain(uncertain)
+            self.assertEqual(second["done"], 1)
+            self.assertEqual(uncertain.commit_ids, ["queue-original-id", "queue-original-id"])
+            self.assertEqual(uncertain.transaction_ids, ["queue-original-id"])
+            self.assertEqual(len(uncertain.outbox), 1)
+
+        def test_known_failure_keeps_existing_bounded_failed_behavior(self):
+            port = DrainProbePort("known_failure")
+            for _ in range(MAX_ATTEMPTS):
+                report = drain(port)
+            self.assertEqual(report, {"done": 0, "rejected": 0, "retry": 0, "failed": 1})
+            self.assertEqual(port.row["state"], "FAILED")
+            self.assertEqual(port.row["attempts"], MAX_ATTEMPTS)
+            self.assertEqual(port.commit_ids, ["queue-original-id"] * MAX_ATTEMPTS)
 
 
     class FaultPort(SurrealMemoryPort):

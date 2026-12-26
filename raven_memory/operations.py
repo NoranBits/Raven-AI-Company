@@ -13,7 +13,8 @@ from surrealdb.errors import AlreadyExistsError, ThrownError
 
 from raven_core.records import ReadScope, digest, verify_packet
 from raven_memory.surreal_port import (
-    CommitFailed, MemoryConflict, RequestReused, SurrealMemoryPort, StaleVersion, _head_key,
+    CommitFailed, CommitOutcomeUnknown, MemoryConflict, RequestReused, SurrealMemoryPort, StaleVersion,
+    _head_key,
 )
 
 MAX_ATTEMPTS = 3
@@ -237,12 +238,16 @@ def restore_snapshot(port: SurrealMemoryPort, snapshot: dict[str, Any]) -> None:
         "versions": [{"version_id": row["content"]["version_id"],
                       "canonical": row["content"]["canonical"]} for row in versions],
         "heads": [row["content"] for row in heads],
-        "requests": body["requests"],
+        "requests": [{"rid": row["rid"], "version_id": row["version_id"]} for row in body["requests"]],
         "edges": body["edges"],
         "outbox": body["outbox"],
     }
     if "write_queue" in body:
-        projected_body["write_queue"] = body["write_queue"]
+        queue_fields = ("seq", "state", "attempts", "expected", "packet", "reason")
+        projected_body["write_queue"] = [
+            {"rid": row["rid"], **{field: row[field] for field in queue_fields if field in row}}
+            for row in body["write_queue"]
+        ]
     projected = {"manifest": digest(["raven.snapshot.v1", projected_body]), "body": projected_body}
     verify_snapshot(projected)
     if projected["manifest"] != snapshot["manifest"]:
@@ -318,7 +323,7 @@ def _set_state(port: SurrealMemoryPort, request_id: str, state: str, attempts: i
 
 
 def drain(port: SurrealMemoryPort, limit: int = 10) -> dict[str, int]:
-    """Commit pending writes in order. Stops at the first transient failure to preserve order."""
+    """Commit pending writes in order; ambiguous outcomes stay PENDING until same-ID reconciliation."""
     report = {"done": 0, "rejected": 0, "retry": 0, "failed": 0}
     rows = port._rows("SELECT meta::id(id) AS rid, expected, packet, attempts FROM write_queue "
                       "WHERE state = 'PENDING' ORDER BY seq LIMIT $n", {"n": limit})
@@ -328,6 +333,22 @@ def drain(port: SurrealMemoryPort, limit: int = 10) -> dict[str, int]:
             port.commit(packet, expected_version=row["expected"] or None, request_id=row["rid"])
         except StaleVersion:
             _set_state(port, row["rid"], "REJECTED", row["attempts"], "stale expected version")
+            report["rejected"] += 1
+            continue
+        except CommitOutcomeUnknown:
+            try:
+                receipt = port.request_receipt(row["rid"])
+            except Exception:
+                receipt = None
+            if receipt is None:
+                # Do not consume the bounded known-failure attempts for an uncertain commit.
+                report["retry"] += 1
+                break
+            if receipt.get("version_id") == packet["version_id"]:
+                _set_state(port, row["rid"], "DONE", row["attempts"], "")
+                report["done"] += 1
+                continue
+            _set_state(port, row["rid"], "REJECTED", row["attempts"], "request receipt version mismatch")
             report["rejected"] += 1
             continue
         except (MemoryConflict, CommitFailed) as exc:
