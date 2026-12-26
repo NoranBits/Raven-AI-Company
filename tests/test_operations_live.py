@@ -190,6 +190,88 @@ class SnapshotVerifierTests(unittest.TestCase):
 
 
 if SDK_OK:
+    class RestoreProbePort:
+        """Minimal offline port fixture for restore preflight probes."""
+
+        def __init__(self, tables=None):
+            self.tables = tables or {}
+            self.transaction_calls = []
+            self.probes = []
+
+        def _rows(self, sql, vars=None):
+            table = next((name for name in ("record_version", "record_head", "request", "edge", "outbox",
+                                             "write_queue") if f"FROM {name}" in sql), None)
+            self.probes.append(table)
+            rows = self.tables.get(table, [])
+            if "LIMIT 1" in sql:
+                return rows[:1]
+            return copy.deepcopy(rows)
+
+        def transaction(self, sql, vars):
+            self.transaction_calls.append((sql, vars))
+
+
+    class SnapshotRestorePreflightTests(unittest.TestCase):
+        @staticmethod
+        def snapshot(include_queue=True, extra_head_field=False):
+            version = symbol()
+            head = {k: version[k] for k in ("version_id", "logical_id", "project", "workspace", "revision", "anchor")}
+            if extra_head_field:
+                head["unexpected"] = "would be dropped by restore projection"
+            body = {
+                "versions": [{"version_id": version["version_id"], "canonical": json.dumps(
+                    version, ensure_ascii=False, sort_keys=True, separators=(",", ":"))}],
+                "heads": [head],
+                "requests": [{"rid": "request-1", "version_id": version["version_id"]}],
+                "edges": [],
+                "outbox": [{"request_id": "request-1", "version_id": version["version_id"], "state": "PENDING"}],
+            }
+            if include_queue:
+                body["write_queue"] = []
+            return {"manifest": digest(["raven.snapshot.v1", body]), "body": body}
+
+        def test_queue_only_target_is_refused_before_restore_transaction(self):
+            snapshot = {"body": {"versions": [], "heads": [], "requests": [], "edges": [], "outbox": [],
+                                "write_queue": []}}
+            snapshot["manifest"] = digest(["raven.snapshot.v1", snapshot["body"]])
+            existing_queue = {"rid": "already-queued", "seq": 1, "state": "PENDING", "attempts": 0,
+                              "expected": "", "packet": "{}", "reason": ""}
+            port = RestoreProbePort({"write_queue": [existing_queue]})
+
+            with self.assertRaises(RestoreRefused):
+                restore_snapshot(port, snapshot)
+
+            self.assertEqual(port.transaction_calls, [])
+
+        def test_each_persisted_snapshot_collection_is_checked_before_transaction(self):
+            snapshot = {"body": {"versions": [], "heads": [], "requests": [], "edges": [], "outbox": [],
+                                "write_queue": []}}
+            snapshot["manifest"] = digest(["raven.snapshot.v1", snapshot["body"]])
+            for table in ("record_version", "record_head", "request", "edge", "outbox", "write_queue"):
+                with self.subTest(table=table):
+                    port = RestoreProbePort({table: [{"id": "occupied"}]})
+                    with self.assertRaises(RestoreRefused):
+                        restore_snapshot(port, snapshot)
+                    self.assertEqual(port.transaction_calls, [])
+
+        def test_restore_projection_mismatch_is_rejected_before_transaction(self):
+            snapshot = self.snapshot(extra_head_field=True)
+            port = RestoreProbePort()
+            with self.assertRaisesRegex(SnapshotInvalid, "restore plan"):
+                restore_snapshot(port, snapshot)
+            self.assertEqual(port.transaction_calls, [])
+
+        def test_valid_current_and_legacy_plans_reach_single_transaction(self):
+            for include_queue in (True, False):
+                with self.subTest(include_queue=include_queue):
+                    snapshot = self.snapshot(include_queue=include_queue)
+                    port = RestoreProbePort()
+                    restore_snapshot(port, snapshot)
+                    self.assertEqual(len(port.transaction_calls), 1)
+                    self.assertEqual(port.probes, ["record_version", "record_head", "request", "edge",
+                                                   "outbox", "write_queue"])
+
+
     class FaultPort(SurrealMemoryPort):
         """Test-only: inserts a THROW inside the commit transaction (unrecognized error, nothing published)."""
 

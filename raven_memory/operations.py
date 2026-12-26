@@ -215,10 +215,13 @@ def verify_snapshot(snapshot: dict[str, Any]) -> None:
 
 
 def restore_snapshot(port: SurrealMemoryPort, snapshot: dict[str, Any]) -> None:
-    """Verify first, restore all rows in one transaction, then re-export and compare the manifest."""
+    """Validate the restore plan and empty target before issuing one restore transaction.
+
+    No post-commit readback is used: a mismatch discovered there could be reported only after
+    the transaction had already committed. Backend transaction atomicity still requires live
+    acceptance against the supported SurrealDB version.
+    """
     verify_snapshot(snapshot)
-    if port._rows("SELECT VALUE version_id FROM record_version LIMIT 1"):
-        raise RestoreRefused("target store is not empty")
     body = snapshot["body"]
     versions = []
     for v in body["versions"]:
@@ -230,6 +233,26 @@ def restore_snapshot(port: SurrealMemoryPort, snapshot: dict[str, Any]) -> None:
     heads = [{"hk": _head_key(h["logical_id"], h["revision"], h["workspace"]),
               "content": {k: h[k] for k in ("version_id", "logical_id", "project", "workspace", "revision", "anchor")}}
              for h in body["heads"]]
+    projected_body = {
+        "versions": [{"version_id": row["content"]["version_id"],
+                      "canonical": row["content"]["canonical"]} for row in versions],
+        "heads": [row["content"] for row in heads],
+        "requests": body["requests"],
+        "edges": body["edges"],
+        "outbox": body["outbox"],
+    }
+    if "write_queue" in body:
+        projected_body["write_queue"] = body["write_queue"]
+    projected = {"manifest": digest(["raven.snapshot.v1", projected_body]), "body": projected_body}
+    verify_snapshot(projected)
+    if projected["manifest"] != snapshot["manifest"]:
+        raise SnapshotInvalid("restore plan does not match the snapshot manifest")
+
+    for collection, table in (("versions", "record_version"), ("heads", "record_head"),
+                              ("requests", "request"), ("edges", "edge"), ("outbox", "outbox"),
+                              ("write_queue", "write_queue")):
+        if port._rows(f"SELECT VALUE id FROM {table} LIMIT 1"):
+            raise RestoreRefused(f"target store is not empty ({collection})")
     port.transaction("""
 BEGIN TRANSACTION;
 FOR $v IN $versions { CREATE type::record('record_version', $v.version_id) CONTENT $v.content; };
@@ -245,12 +268,6 @@ COMMIT TRANSACTION;
 """, {"versions": versions, "heads": heads, "requests": body["requests"],
       "edges": body["edges"], "outbox": body["outbox"],
       "write_queue": body.get("write_queue", [])})
-    restored = export_snapshot(port)
-    if "write_queue" not in body:
-        restored["body"].pop("write_queue", None)
-        restored["manifest"] = digest(["raven.snapshot.v1", restored["body"]])
-    if restored["manifest"] != snapshot["manifest"]:
-        raise SnapshotInvalid("restored store does not match the snapshot manifest")
 
 
 def enqueue(port: SurrealMemoryPort, packet: dict[str, Any], expected_version: str | None,
