@@ -116,6 +116,18 @@ class UsageBudgetBridgeTests(unittest.TestCase):
         self.assertEqual(result["ignored_non_metered"], 1)
         self.assertEqual(state.snapshot("work")["own_accounted_spend"], 0)
 
+    def test_codex_token_only_window_is_not_charged_as_nano_aiu(self):
+        state = ledger()
+        token_window = {"record_id": "CODEX-DESKTOP", "accounting_scope": "turn_token_usage",
+                        "event_kind": "turn_usage_delta",
+                        "scope": {"project": PROJECT, "run_id": RUN, "session_id": SESSION},
+                        "model_id": "model-a", "tokens": {"input": 100, "output": 20},
+                        "cost": {"unit": None, "value": None, "basis": "not_reported"}}
+        result = apply_usage_records(state, [token_window], reservation_id="work",
+                                     project_id=PROJECT, run_id=RUN, session_id=SESSION)
+        self.assertEqual(result["ignored_non_metered"], 1)
+        self.assertEqual(state.snapshot("work")["own_accounted_spend"], 0)
+
 
 if __name__ == "__main__":
     unittest.main()

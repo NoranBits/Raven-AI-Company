@@ -7,9 +7,11 @@ same `fit`/`embed`/`model_id` interface.
 from __future__ import annotations
 
 from collections import Counter, defaultdict
-from hashlib import blake2b
-from math import log, sqrt
+from hashlib import blake2b, sha256
+from math import isfinite, log, sqrt
+from pathlib import Path
 import re
+from time import perf_counter_ns
 
 from raven_core.records import digest, fuse_ranked
 
@@ -22,6 +24,13 @@ STOP = frozenset("a an and are as at be by can do does for from has have how i i
 ROUTE_DEPTH = 50
 # Fixed before evaluation: share of the question's IDF weight one hit must cover.
 SUFFICIENT_COVERAGE = 0.5
+SEMANTIC_MODEL_NAME = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
+SEMANTIC_MODEL_REVISION = "e8f8c211226b894fcb81acc59f3b34ba3efd5f42"
+SEMANTIC_MODEL_SHA256 = "eaa086f0ffee582aeb45b36e34cdd1fe2d6de2bef61f8a559a1bbc9bd955917b"
+SEMANTIC_DIMENSIONS = 384
+# BOUNDARY: frozen paraphrases score at least 0.449; unrelated fixture queries peaked at 0.094.
+SEMANTIC_MIN_SIMILARITY = 0.4
+SEMANTIC_CHUNK_OVERLAP = 16
 
 
 def tokens(text):
@@ -40,7 +49,7 @@ def record_text(packet):
     """Everything searchable in one record: names, pseudocode, comments, text."""
     payload = packet["payload"]
     parts = [packet["path"] or packet["anchor"], (packet["source"] or {}).get("symbol") or "",
-             payload.get("text") or ""]
+             payload.get("text") or "", payload.get("search_text") or ""]
     parts += [line[1] for line in payload.get("pseudocode", ())]
     parts += [line[1] for line in payload.get("comments", ())]
     parts += payload.get("top_level_keys") or ()
@@ -49,6 +58,10 @@ def record_text(packet):
 
 class HashedTfidf:
     """Deterministic, dependency-free and explicitly not semantic."""
+
+    semantic = False
+    dense = False
+    incremental = False
 
     def __init__(self, dimensions=2 ** 18, keep=256):
         self.dimensions, self.keep, self.idf = dimensions, keep, {}
@@ -81,6 +94,38 @@ class HashedTfidf:
         self.default_idf = log(1 + size) + 1
         return [self._weigh(f) for f in features]
 
+    def fit_query_weights(self, texts):
+        """Fit only corpus IDF statistics, without building document vectors."""
+        features = [self._features(text) for text in texts]
+        frequency = Counter(slot for feature in features for slot in feature)
+        size = len(features)
+        self.idf = {slot: log((1 + size) / (1 + count)) + 1 for slot, count in frequency.items()}
+        self.default_idf = log(1 + size) + 1
+
+    def query_state(self):
+        """Return fitted query weights required to replay vector search."""
+        return {"schema_version": 1, "model_id": self.model_id,
+                "default_idf": self.default_idf,
+                "idf": [[slot, self.idf[slot]] for slot in sorted(self.idf)]}
+
+    def restore_query_state(self, state):
+        """Restore validated query weights without fitting document vectors."""
+        if (not isinstance(state, dict) or state.get("schema_version") != 1
+                or state.get("model_id") != self.model_id or type(state.get("default_idf")) not in (int, float)
+                or not isfinite(state["default_idf"]) or state["default_idf"] <= 0
+                or not isinstance(state.get("idf"), list)):
+            raise ValueError("Invalid hashed TF-IDF query state")
+        restored, previous = {}, -1
+        for pair in state["idf"]:
+            if (not isinstance(pair, list) or len(pair) != 2 or type(pair[0]) is not int
+                    or pair[0] <= previous or not 0 <= pair[0] < self.dimensions
+                    or type(pair[1]) not in (int, float) or not isfinite(pair[1]) or pair[1] <= 0):
+                raise ValueError("Invalid hashed TF-IDF query weights")
+            restored[pair[0]] = float(pair[1])
+            previous = pair[0]
+        self.idf = restored
+        self.default_idf = float(state["default_idf"])
+
     def _weigh(self, features):
         weighted = {s: (1 + log(c) if c > 1 else c) * self.idf.get(s, self.default_idf)
                     for s, c in features.items()}
@@ -92,22 +137,172 @@ class HashedTfidf:
         return self._weigh(self._features(text))
 
 
+class SentenceTransformerEmbedder:
+    """CPU-only MiniLM inference with overlapping long-record chunks and max-score pooling."""
+
+    semantic = True
+    dense = True
+    multi_vector = True
+    incremental = True
+    dimensions = SEMANTIC_DIMENSIONS
+    minimum_similarity = SEMANTIC_MIN_SIMILARITY
+
+    def __init__(self, model_path, *, revision=SEMANTIC_MODEL_REVISION, batch_size=16):
+        path = Path(model_path)
+        if not path.is_dir() or path.name != revision:
+            raise ValueError("A local snapshot directory with the pinned model revision is required")
+        weights = path / "model.safetensors"
+        if not weights.is_file():
+            raise ValueError("Pinned local model weights are missing")
+        hasher = sha256()
+        with weights.open("rb") as stream:
+            for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+                hasher.update(chunk)
+        if hasher.hexdigest() != SEMANTIC_MODEL_SHA256:
+            raise ValueError("Pinned local model weight hash does not match")
+        if type(batch_size) is not int or not 1 <= batch_size <= 64:
+            raise ValueError("batch_size must be an integer from 1 through 64")
+
+        from sentence_transformers import SentenceTransformer
+
+        self.batch_size = batch_size
+        self.documents_embedded = 0
+        self.embedding_chunks = 0
+        self.queries_embedded = 0
+        self.embedding_time_ns = 0
+        self.model = SentenceTransformer(str(path.resolve()), device="cpu", local_files_only=True)
+        actual_dimensions = self.model.get_embedding_dimension()
+        if actual_dimensions != self.dimensions:
+            raise ValueError(f"Expected {self.dimensions} dimensions, got {actual_dimensions}")
+        self.max_sequence_length = self.model.max_seq_length
+        if type(self.max_sequence_length) is not int or self.max_sequence_length <= 2:
+            raise ValueError("Pinned model has an invalid maximum sequence length")
+        self.chunk_tokenizer = self._untruncated_tokenizer(self.model.tokenizer)
+        self.model_id = (
+            f"{SEMANTIC_MODEL_NAME}@{revision}:d{self.dimensions}:"
+            f"chunk{self.max_sequence_length}-overlap{SEMANTIC_CHUNK_OVERLAP}-untruncated-v2:l2"
+        )
+
+    def _text_chunks(self, text):
+        tokenizer = self.chunk_tokenizer
+        parts = text.splitlines()
+        context = "\n".join(part for part in parts[:2] if part.strip())
+        body = "\n".join(parts[2:]) if len(parts) > 2 else text
+        context_ids = self._token_ids(tokenizer, context) if context else []
+        body_ids = self._token_ids(tokenizer, body)
+        max_content = self.max_sequence_length - tokenizer.num_special_tokens_to_add(is_pair=False)
+        body_limit = max_content - len(context_ids)
+        if body_limit <= SEMANTIC_CHUNK_OVERLAP:
+            context, context_ids = "", []
+            body = text
+            body_ids = self._token_ids(tokenizer, body)
+            body_limit = max_content
+        if len(context_ids) + len(body_ids) <= max_content:
+            return [text]
+        step = body_limit - SEMANTIC_CHUNK_OVERLAP
+        if step <= 0:
+            raise ValueError("Model sequence length is too small for overlapping chunks")
+        chunks = []
+        for start in range(0, len(body_ids), step):
+            ids = context_ids + body_ids[start:start + body_limit]
+            chunk = tokenizer.decode(ids, skip_special_tokens=True)
+            if chunk.strip():
+                chunks.append(chunk)
+        return chunks
+
+    @staticmethod
+    def _untruncated_tokenizer(tokenizer):
+        """Clone the backend so chunk extraction never inherits model-side truncation."""
+        backend = getattr(tokenizer, "backend_tokenizer", tokenizer)
+        from tokenizers import Tokenizer
+
+        clone = Tokenizer.from_str(backend.to_str())
+        clone.no_truncation()
+        return clone
+
+    @staticmethod
+    def _token_ids(tokenizer, text):
+        backend = getattr(tokenizer, "backend_tokenizer", tokenizer)
+        encoded = backend.encode(text, add_special_tokens=False)
+        return encoded.ids if hasattr(encoded, "ids") else encoded
+
+    def _vector(self, row):
+        values = row.tolist() if hasattr(row, "tolist") else list(row)
+        if len(values) != self.dimensions:
+            raise ValueError(f"Expected {self.dimensions} dimensions, got {len(values)}")
+        vector = [float(value) for value in values]
+        if not all(isfinite(value) for value in vector):
+            raise ValueError("Embedding contains a non-finite value")
+        norm = sqrt(sum(value * value for value in vector))
+        if norm == 0:
+            raise ValueError("Embedding has zero magnitude")
+        return {index: value / norm for index, value in enumerate(vector)}
+
+    def _encode(self, texts, *, query):
+        if not texts:
+            return []
+        if any(not isinstance(text, str) or not text.strip() for text in texts):
+            raise ValueError("Embedding texts must be non-empty strings")
+        chunks_by_text = [self._text_chunks(text) for text in texts]
+        chunks = [chunk for group in chunks_by_text for chunk in group]
+        started = perf_counter_ns()
+        rows = self.model.encode(
+            chunks,
+            batch_size=self.batch_size,
+            show_progress_bar=False,
+            convert_to_numpy=True,
+            normalize_embeddings=True,
+        )
+        self.embedding_time_ns += perf_counter_ns() - started
+        if len(rows) != len(chunks):
+            raise ValueError("Embedding result count does not match input count")
+        if query:
+            self.queries_embedded += len(texts)
+        else:
+            self.documents_embedded += len(texts)
+        self.embedding_chunks += len(chunks)
+        vectors = [self._vector(row) for row in rows]
+        result, offset = [], 0
+        for group in chunks_by_text:
+            count = len(group)
+            encoded = vectors[offset:offset + count]
+            offset += count
+            if query:
+                averaged = {
+                    dimension: sum(vector[dimension] for vector in encoded) / count
+                    for dimension in range(self.dimensions)
+                }
+                result.append(self._vector(list(averaged.values())))
+            else:
+                result.append(tuple(encoded))
+        return result
+
+    def fit(self, texts):
+        return self._encode(texts, query=False)
+
+    def embed(self, text):
+        return self._encode([text], query=True)[0]
+
+
 class KnowledgeIndex:
     """In-memory routes over already verified packets of one exact scope."""
 
-    def __init__(self, packets, scope, *, embedder=None, vectors=None):
+    def __init__(self, packets, scope, *, embedder=None, vectors=None, build_vectors=True):
         self.scope = scope
         self.packets = {p["version_id"]: p for p in packets if scope.permits(p)}
         self.order = sorted(self.packets)
         self.by_logical = {self.packets[v]["logical_id"]: v for v in self.order}
-        texts = [record_text(self.packets[v]) for v in self.order]
+        self.texts = [record_text(self.packets[v]) for v in self.order]
         self.embedder = embedder or HashedTfidf()
-        fitted = self.embedder.fit(texts)
-        self.vectors = dict(zip(self.order, fitted)) if vectors is None else vectors
-        if set(self.vectors) != set(self.order):
-            raise ValueError("Stored vectors do not match the records")
-        self._build_lexical(texts)
+        self.vectors = None
+        self.vector_build_ns = None
+        self.slots = defaultdict(list)
+        self._build_lexical(self.texts)
         self._build_links()
+        if vectors is not None:
+            self._set_vectors(vectors)
+        elif build_vectors:
+            self._fit_vectors()
 
     def _build_lexical(self, texts):
         self.postings, self.lengths = defaultdict(dict), {}
@@ -119,10 +314,31 @@ class KnowledgeIndex:
             for term, count in counts.items():
                 self.postings[term][version] = count
         self.average = (sum(self.lengths.values()) / len(self.lengths)) if self.lengths else 1.0
+
+    def _set_vectors(self, vectors):
+        if set(vectors) != set(self.order):
+            raise ValueError("Stored vectors do not match the records")
+        if getattr(self.embedder, "dense", False):
+            expected_slots = set(range(self.embedder.dimensions))
+            for embedding in vectors.values():
+                candidates = embedding if getattr(self.embedder, "multi_vector", False) else (embedding,)
+                if not candidates or any(not isinstance(vector, dict) or set(vector) != expected_slots
+                                         for vector in candidates):
+                    raise ValueError(f"Stored semantic vectors must have {self.embedder.dimensions} dimensions")
+        self.vectors = dict(vectors)
         self.slots = defaultdict(list)
         for version, vector in self.vectors.items():
-            for slot, weight in vector.items():
-                self.slots[slot].append((version, weight))
+            chunks = vector if getattr(self.embedder, "multi_vector", False) else (vector,)
+            for chunk_index, chunk in enumerate(chunks):
+                for slot, weight in chunk.items():
+                    self.slots[slot].append((version, chunk_index, weight))
+
+    def _fit_vectors(self):
+        if self.vectors is None:
+            started = perf_counter_ns()
+            fitted = self.embedder.fit(self.texts)
+            self._set_vectors(dict(zip(self.order, fitted)))
+            self.vector_build_ns = perf_counter_ns() - started
 
     def _build_links(self):
         self.neighbors, self.names = defaultdict(set), defaultdict(set)
@@ -135,7 +351,13 @@ class KnowledgeIndex:
                     self.neighbors[version].add(other)
                     self.neighbors[other].add(version)
             path, symbol = p["path"] or p["anchor"], (p["source"] or {}).get("symbol")
-            for name in {path, path.rsplit("/", 1)[-1], symbol, symbol.rsplit(".", 1)[-1] if symbol else None}:
+            search_names = p["payload"].get("search_names") or ()
+            if not isinstance(search_names, (list, tuple)):
+                search_names = ()
+            names = {path, path.rsplit("/", 1)[-1], symbol,
+                     symbol.rsplit(".", 1)[-1] if symbol else None,
+                     *(name for name in search_names if isinstance(name, str))}
+            for name in names:
                 if name:
                     self.names[name.lower()].add(version)
             if p["kind"] == "FILE":
@@ -161,19 +383,65 @@ class KnowledgeIndex:
 
     def lexical_scores(self, question):
         scores = Counter()
-        for term in {t for t in tokens(question) if t not in STOP}:
+        identifier = question.strip()
+        if re.fullmatch(r"\w+", identifier, re.UNICODE) and len(CAMEL.findall(identifier)) > 1:
+            query_terms = {identifier.lower()}
+        else:
+            query_terms = {t for t in tokens(question) if t not in STOP}
+        for term in query_terms:
             weight = self.term_idf(term)
             for version, count in self.postings.get(term, {}).items():
                 length = 1.2 * (0.25 + 0.75 * self.lengths[version] / self.average)
                 scores[version] += weight * count * 2.2 / (count + length)
         return scores
 
-    def vector(self, question):
+    def vector_scores(self, question):
+        self._fit_vectors()
         scores = Counter()
-        for slot, weight in self.embedder.embed(question).items():
-            for version, other in self.slots.get(slot, ()):
-                scores[version] += weight * other
-        return self._ranked(scores)
+        query = self.embedder.embed(question)
+        if getattr(self.embedder, "multi_vector", False):
+            chunk_scores = Counter()
+            for slot, weight in query.items():
+                for version, chunk_index, other in self.slots.get(slot, ()):
+                    chunk_scores[(version, chunk_index)] += weight * other
+            for (version, _), score in chunk_scores.items():
+                scores[version] = max(scores[version], score)
+        else:
+            for slot, weight in query.items():
+                for version, _, other in self.slots.get(slot, ()):
+                    scores[version] += weight * other
+        return scores
+
+    def vector(self, question):
+        return self._ranked(self.vector_scores(question))
+
+    def refresh(self, packets):
+        """Refresh a derived index, reusing semantic vectors for unchanged version IDs."""
+        permitted = [packet for packet in packets if self.scope.permits(packet)]
+        if not getattr(self.embedder, "incremental", False):
+            embedder = (HashedTfidf(dimensions=self.embedder.dimensions, keep=self.embedder.keep)
+                        if isinstance(self.embedder, HashedTfidf) else self.embedder)
+            return KnowledgeIndex(
+                permitted, self.scope, embedder=embedder, build_vectors=self.vectors is not None,
+            )
+        if self.vectors is None:
+            return KnowledgeIndex(permitted, self.scope, embedder=self.embedder, build_vectors=False)
+
+        started = perf_counter_ns()
+        packet_by_version = {packet["version_id"]: packet for packet in permitted}
+        if packet_by_version == self.packets:
+            return self
+
+        reusable = {version: self.vectors[version] for version in packet_by_version if version in self.vectors}
+        missing = [version for version in sorted(packet_by_version) if version not in reusable]
+        encoded = (self.embedder.fit([record_text(packet_by_version[version]) for version in missing])
+                   if missing else [])
+        if len(encoded) != len(missing):
+            raise ValueError("Incremental embedding count does not match new records")
+        reusable.update(zip(missing, encoded))
+        refreshed = KnowledgeIndex(permitted, self.scope, embedder=self.embedder, vectors=reusable)
+        refreshed.vector_build_ns = perf_counter_ns() - started
+        return refreshed
 
     def graph(self, seeds, direct=()):
         """One bounded hop over parent, child and import links.
@@ -209,24 +477,50 @@ class KnowledgeIndex:
 
     def search(self, question, *, routes=None):
         """Fused hits plus an explicit sufficiency decision; no generated answer."""
-        lexical = self.lexical_scores(question)
-        exact, ranked = self.exact(question), self._ranked(lexical)
-        produced = {"exact": exact, "lexical": ranked, "vector": self.vector(question),
-                    "graph": self.graph(list(dict.fromkeys([*exact[:5], *ranked[:5]])), [*exact, *lexical]),
-                    "hierarchy": self.hierarchy(lexical)}
-        if routes is not None:
-            produced = {name: produced[name] for name in routes}
+        all_routes = {"exact", "lexical", "vector", "graph", "hierarchy"}
+        selected = all_routes if routes is None else set(routes)
+        if not selected or not selected <= all_routes:
+            raise ValueError("Unknown or empty retrieval route set")
+        exact = self.exact(question)
+        needs_lexical = bool(selected & {"lexical", "graph", "hierarchy"})
+        lexical = self.lexical_scores(question) if needs_lexical else Counter()
+        ranked = self._ranked(lexical) if needs_lexical else []
+        produced = {}
+        if "exact" in selected:
+            produced["exact"] = exact
+        if "lexical" in selected:
+            produced["lexical"] = ranked
+        if "vector" in selected:
+            vector_scores = self.vector_scores(question)
+            produced["vector"] = self._ranked(vector_scores)
+        if "graph" in selected:
+            produced["graph"] = self.graph(list(dict.fromkeys([*exact[:5], *ranked[:5]])),
+                                           [*exact, *lexical])
+        if "hierarchy" in selected:
+            produced["hierarchy"] = self.hierarchy(lexical)
         hits = fuse_ranked({n: [self.packets[v] for v in found] for n, found in produced.items()}, self.scope)
         for hit in hits:
             hit["coverage"] = round(self.coverage(question, hit["version_id"]), 4)
             hit["exact"] = hit["version_id"] in exact
+            if "vector" in selected:
+                hit["vector_score"] = round(vector_scores.get(hit["version_id"], 0.0), 6)
+                if getattr(self.embedder, "semantic", False):
+                    hit["semantic_similarity"] = hit["vector_score"]
         wanted = {t for t in tokens(question) if t not in STOP}
         return {"hits": hits, "absent_terms": sorted(t for t in wanted if t not in self.postings)}
 
     def fingerprint(self):
+        return digest([self.embedder.model_id, getattr(self.embedder, "dimensions", None), self.order])
+
+    def legacy_fingerprint(self):
         return digest([self.embedder.model_id, self.order])
 
 
-def sufficient(hits):
+def sufficient(hits, *, minimum_semantic_similarity=None):
     """BOUNDARY: a wording heuristic, not proof that a hit answers the question."""
-    return any(h["exact"] or h["coverage"] >= SUFFICIENT_COVERAGE for h in hits[:5])
+    return any(
+        h["exact"] or h["coverage"] >= SUFFICIENT_COVERAGE
+        or (minimum_semantic_similarity is not None
+            and h.get("semantic_similarity", 0.0) >= minimum_semantic_similarity)
+        for h in hits[:5]
+    )

@@ -86,6 +86,100 @@ def nano_aiu(usage):
             "basis": "provider_reported"}
 
 
+def _codex_token_snapshot(payload):
+    """Return the Codex desktop cumulative token map without retaining the event."""
+    envelope = payload
+    if payload.get("type") == "event_msg":
+        envelope = payload.get("payload") or {}
+    if envelope.get("type") != "token_count":
+        raise ValueError("Expected a Codex token_count event")
+    info = envelope.get("info") or {}
+    usage = info.get("total_token_usage")
+    if not isinstance(usage, dict):
+        return None, envelope
+    return usage, envelope
+
+
+def codex_token_window(start_event, end_event, scope, *, turn_id, model=None,
+                       reasoning_effort=None):
+    """Normalize two cumulative desktop counters into one task-scoped turn delta.
+
+    The caller must supply the exact authorized window and task scope. A reset or
+    missing/inconsistent counter remains UNKNOWN; no counter is treated as zero.
+    """
+    turn_id = clean_id(turn_id)
+    task_id = clean_id(scope.task_id)
+    if not turn_id or not task_id or not clean_id(scope.session_id) or not clean_id(scope.stream_id):
+        raise ValueError("Codex usage requires an explicit session, stream, task, and turn scope")
+    before, start_envelope = _codex_token_snapshot(start_event)
+    after, end_envelope = _codex_token_snapshot(end_event)
+
+    for envelope in (start_envelope, end_envelope):
+        for field, expected in (("turn_id", turn_id), ("task_id", task_id),
+                                ("session_id", scope.session_id), ("stream_id", scope.stream_id)):
+            observed = clean_id(envelope.get(field))
+            if observed is None:
+                raise ValueError(f"Codex counter {field} is required for task attribution")
+            if observed != expected:
+                raise ValueError(f"Codex counter {field} does not match the authorized window")
+
+    mapping = {"input": "input_tokens", "cache_read": "cached_input_tokens",
+               "output": "output_tokens", "reasoning": "reasoning_output_tokens"}
+    values = {"input": None, "cache_read": None, "cache_write": None,
+              "output": None, "reasoning": None}
+    outcome = "measured"
+    if before is None or after is None:
+        outcome = "counter_missing"
+    else:
+        deltas = {}
+        for field, source in mapping.items():
+            left, right = tokens(before, source), tokens(after, source)
+            if left is None or right is None:
+                outcome = "counter_missing"
+                break
+            delta = right - left
+            if delta < 0:
+                outcome = "counter_reset"
+                break
+            deltas[field] = delta
+        if outcome == "measured":
+            if deltas["cache_read"] > deltas["input"] or deltas["reasoning"] > deltas["output"]:
+                outcome = "counter_inconsistent"
+            else:
+                values.update(deltas)
+
+    start_at = clean_id(start_event.get("timestamp")) or clean_id(start_envelope.get("timestamp"))
+    end_at = clean_id(end_event.get("timestamp")) or clean_id(end_envelope.get("timestamp"))
+    duration_ms = None
+    if start_at and end_at:
+        try:
+            first = datetime.fromisoformat(start_at.replace("Z", "+00:00"))
+            last = datetime.fromisoformat(end_at.replace("Z", "+00:00"))
+            milliseconds = (last - first).total_seconds() * 1000
+            duration_ms = number(milliseconds) if milliseconds >= 0 else None
+        except (ValueError, TypeError):
+            duration_ms = None
+
+    # Hash only the bounded counter window. No event text or raw payload is retained.
+    window = {"task_id": task_id, "turn_id": turn_id, "start": before, "end": after,
+              "start_at": start_at, "end_at": end_at,
+              "model": clean_id(model) or clean_id(scope.model),
+              "reasoning_effort": clean_id(reasoning_effort)}
+    window_id = hashlib.sha256(json.dumps(window, sort_keys=True, separators=(",", ":"),
+                                       allow_nan=False).encode()).hexdigest()
+    resolved_model = clean_id(model) or clean_id(scope.model)
+    effort = clean_id(reasoning_effort)
+    record = event_record("codex", scope, "CODEX-DESKTOP:" + window_id,
+        "codex_desktop_token_count_delta", "turn_usage_delta", resolved_model,
+        layer="turn_token_usage", input_tokens=values["input"], output_tokens=values["output"],
+        cache_read=values["cache_read"], cache_write=values["cache_write"],
+        reasoning=values["reasoning"], input_basis="inclusive_of_cached_input",
+        outcome=outcome, host_event={"turn_id": turn_id, "task_id": task_id,
+            "start_at_utc": start_at, "event_at_utc": end_at, "duration_ms": duration_ms,
+            "reasoning_effort": effort, "window_id": window_id})
+    return record
+
+
 def copilot_input_basis(usage):
     """Claim cache inclusion only when this record's own token details prove it."""
     metered = usage.get("copilotUsage")
@@ -173,11 +267,14 @@ def normalize(provider: str, payload: dict, scope: Scope, event_id: str) -> list
             layer="bootstrap_span", outcome=span["status"], span=span)]
     if provider == "codex" and payload.get("type") in {"turn.completed", "turn.failed"}:
         u = payload.get("usage") or {}
+        turn_id = clean_id(payload.get("turn_id"))
+        host_event = {"turn_id": turn_id} if turn_id else None
         return [event_record(provider, scope, event_id, "codex_exec_json", "turn_usage",
             scope.model, "turn", tokens(u, "input_tokens"), tokens(u, "output_tokens"),
             tokens(u, "cached_input_tokens"), reasoning=tokens(u, "reasoning_output_tokens"),
             input_basis="inclusive_of_cached_input",
-            outcome="completed" if payload["type"] == "turn.completed" else "failed")]
+            outcome="completed" if payload["type"] == "turn.completed" else "failed",
+            host_event=host_event)]
     if provider == "copilot" and payload.get("type") == "assistant.usage":
         d = payload.get("data") or {}
         eid = clean_id(d.get("apiCallId")) or clean_id(payload.get("id")) or event_id
