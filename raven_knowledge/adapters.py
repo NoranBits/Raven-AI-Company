@@ -19,7 +19,10 @@ import warnings
 
 from raven_core.records import digest
 
-VERSION = "raven-adapters-2"
+VERSION = "raven-adapters-3"
+SEARCH_ATOM_LIMIT = 512
+SEARCH_TEXT_LIMIT = 32_768
+SEARCH_NAME_LIMIT = 4_096
 ATLAS_ROOT = Path(__file__).resolve().parents[1] / "References" / "Pseudo-Atlas"
 CHUNK_LINES, CHUNK_CHARS = 60, 8000
 PYTHON = {".py", ".pyi"}
@@ -85,8 +88,11 @@ def _byte_span(raw, span):
     if start_line < 1 or end_line < start_line or end_line > len(lines):
         return ""
     selected = lines[start_line - 1:end_line]
-    selected[0] = selected[0][start_column:]
-    selected[-1] = selected[-1][:end_column if end_line == start_line else end_column]
+    if start_line == end_line:
+        selected[0] = selected[0][start_column:end_column]
+    else:
+        selected[0] = selected[0][start_column:]
+        selected[-1] = selected[-1][:end_column]
     return b"".join(selected).decode("utf-8", errors="replace")
 
 
@@ -100,6 +106,34 @@ def _tree_nodes(structure):
             found.append(node)
         stack.extend(item["node"] for item in reversed(node.get("children", ())) if "node" in item)
     return found
+
+
+def _search_content(structure):
+    """Keep precise semantic leaves searchable without indexing a raw code dump."""
+    terms, names, seen_terms, seen_names, stack = [], [], set(), set(), [structure]
+    used_chars, truncated = 0, False
+    while stack:
+        node = stack.pop()
+        if not isinstance(node, dict):
+            continue
+        operation, text = node.get("op"), node.get("text")
+        if operation in {"REFERENCE", "LITERAL", "NATIVE_SYNTAX"} and isinstance(text, str) and text.strip():
+            value = text.strip()
+            if operation == "REFERENCE" and value not in seen_names:
+                if len(value) <= SEARCH_ATOM_LIMIT and len(names) < SEARCH_NAME_LIMIT:
+                    names.append(value)
+                    seen_names.add(value)
+                else:
+                    truncated = True
+            if value not in seen_terms:
+                if len(value) > SEARCH_ATOM_LIMIT or used_chars + len(value) + 1 > SEARCH_TEXT_LIMIT:
+                    truncated = True
+                else:
+                    terms.append(value)
+                    seen_terms.add(value)
+                    used_chars += len(value) + 1
+        stack.extend(item["node"] for item in reversed(node.get("children", ())) if "node" in item)
+    return "\n".join(terms), names, truncated
 
 
 def convert_tree_sitter_file(path, raw, *, project, revision, suffix, parser):
@@ -154,9 +188,12 @@ def convert_tree_sitter_file(path, raw, *, project, revision, suffix, parser):
                 unresolved.append(specifier or body)
     if language != "cpp":
         unresolved.extend(re.findall(r"\bimport\s*\(\s*[\"']([^\"']+)[\"']\s*\)", text))
+    search_text, search_names, search_truncated = _search_content(packet["structure"])
     return _result(f"pseudo-atlas-{language}", "CONVERTED", units=units,
                    path_imports=path_imports, unresolved_imports=unresolved,
                    payload={"form": "STRUCTURAL_SOURCE", "language": language,
+                            "search_text": search_text, "search_names": search_names,
+                            "search_text_truncated": search_truncated,
                             "semantic_status": packet["semantic_status"], "parser": packet["parser"],
                             "mapping_version": packet["mapping_version"], "structure": packet["structure"],
                             "source_map": packet["source_map"], "operation_index": packet["operation_index"],

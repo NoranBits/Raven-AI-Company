@@ -49,7 +49,7 @@ def record_text(packet):
     """Everything searchable in one record: names, pseudocode, comments, text."""
     payload = packet["payload"]
     parts = [packet["path"] or packet["anchor"], (packet["source"] or {}).get("symbol") or "",
-             payload.get("text") or ""]
+             payload.get("text") or "", payload.get("search_text") or ""]
     parts += [line[1] for line in payload.get("pseudocode", ())]
     parts += [line[1] for line in payload.get("comments", ())]
     parts += payload.get("top_level_keys") or ()
@@ -351,7 +351,13 @@ class KnowledgeIndex:
                     self.neighbors[version].add(other)
                     self.neighbors[other].add(version)
             path, symbol = p["path"] or p["anchor"], (p["source"] or {}).get("symbol")
-            for name in {path, path.rsplit("/", 1)[-1], symbol, symbol.rsplit(".", 1)[-1] if symbol else None}:
+            search_names = p["payload"].get("search_names") or ()
+            if not isinstance(search_names, (list, tuple)):
+                search_names = ()
+            names = {path, path.rsplit("/", 1)[-1], symbol,
+                     symbol.rsplit(".", 1)[-1] if symbol else None,
+                     *(name for name in search_names if isinstance(name, str))}
+            for name in names:
                 if name:
                     self.names[name.lower()].add(version)
             if p["kind"] == "FILE":
@@ -377,7 +383,12 @@ class KnowledgeIndex:
 
     def lexical_scores(self, question):
         scores = Counter()
-        for term in {t for t in tokens(question) if t not in STOP}:
+        identifier = question.strip()
+        if re.fullmatch(r"\w+", identifier, re.UNICODE) and len(CAMEL.findall(identifier)) > 1:
+            query_terms = {identifier.lower()}
+        else:
+            query_terms = {t for t in tokens(question) if t not in STOP}
+        for term in query_terms:
             weight = self.term_idf(term)
             for version, count in self.postings.get(term, {}).items():
                 length = 1.2 * (0.25 + 0.75 * self.lengths[version] / self.average)

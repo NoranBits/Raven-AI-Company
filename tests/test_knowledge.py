@@ -606,6 +606,27 @@ class FlowTests(Project):
         self.assertEqual(top["excerpt"][1], "Use port 8080.")
         self.assertEqual(known.query("zebraColor")["hits"][0]["source"]["path"], "web/view.ts")
 
+    def test_structural_byte_spans_are_exact_for_inline_unicode_and_multiline(self):
+        from raven_knowledge.adapters import _byte_span
+
+        raw = "λxxABCyy\nβnext\n".encode("utf-8")
+        self.assertEqual(_byte_span(raw, (1, 4, 1, 7)), "ABC")
+        self.assertEqual(_byte_span(raw, (1, 4, 2, 2)), "ABCyy\nβ")
+
+    def test_structural_search_projection_is_bounded_and_keeps_reference_names(self):
+        from raven_knowledge.adapters import _search_content
+
+        structure = {"op": "ROOT", "children": [
+            {"node": {"op": "REFERENCE", "text": "targetSymbol", "children": []}},
+            {"node": {"op": "LITERAL", "text": "x" * 10_000, "children": []}},
+        ]}
+        search_text, search_names, truncated = _search_content(structure)
+        self.assertIn("targetSymbol", search_text)
+        self.assertEqual(search_names, ["targetSymbol"])
+        self.assertLessEqual(len(search_text), 32_768)
+        self.assertNotIn("x" * 1_000, search_text)
+        self.assertTrue(truncated)
+
     @unittest.skipIf(ATLAS is None, "Pinned Pseudo Atlas is not checked out")
     def test_multilanguage_artifact_replay_integrity_and_vector_parity(self):
         self.write("src/cpp/core.cpp", '#include "rates.hpp"\n// exact replay marker\nint cost(){ return RATE; }\n')
@@ -686,6 +707,9 @@ class FlowTests(Project):
                              citations(known_after,"src/cpp/core.cpp","exact"))
             self.assertEqual(citations(known_before,"rareVectorNeedle","lexical"),
                              citations(known_after,"rareVectorNeedle","lexical"))
+            for symbol, route in (("cost", "exact"), ("rateScalar", "lexical"), ("View", "vector")):
+                self.assertEqual(citations(known_before, symbol, route),
+                                 citations(known_after, symbol, route))
             self.assertEqual(vector_scores(loaded_after),expected_vector_scores)
             self.assertEqual(vector_scores(loaded_again),expected_vector_scores)
         self.assertEqual(summary_after["index_fingerprint"],saved_fingerprint)
@@ -753,7 +777,7 @@ class FlowTests(Project):
     def test_multilanguage_ingestion_is_scoped_cited_and_fail_closed(self):
         from raven_knowledge import adapters
 
-        self.write("src/cpp/main.cpp", '#include "rates.hpp"\n// calibration contract sentinel\nint calibrate() { return RATE; }\n')
+        self.write("src/cpp/main.cpp", '  #include "rates.hpp"\n// calibration contract sentinel\nint calibrate() { return RATE; } // inline café marker\n')
         self.write("src/cpp/rates.hpp", "#define RATE 7\n")
         self.write("src/web/app.ts", 'import { voltageCalibration } from "./rates";\nexport { voltageCalibration };\n')
         self.write("src/web/rates.ts", "export const voltageCalibration = 7;\n")
@@ -780,6 +804,12 @@ class FlowTests(Project):
         self.assertEqual(files["src/cpp/main.cpp"]["adapter"], "pseudo-atlas-cpp")
         self.assertEqual(files["src/web/app.ts"]["adapter"], "pseudo-atlas-typescript")
         self.assertEqual(files["src/web/view.tsx"]["adapter"], "pseudo-atlas-tsx")
+        self.assertEqual(adapters.VERSION, "raven-adapters-3")
+        self.assertTrue(all(files[path]["extractor_version"] == adapters.VERSION
+                            for path in ("src/cpp/main.cpp", "src/web/app.ts", "src/web/view.tsx")))
+        self.assertIn("calibrate", files["src/cpp/main.cpp"]["payload"]["search_names"])
+        self.assertIn("voltageCalibration", files["src/web/app.ts"]["payload"]["search_names"])
+        self.assertIn("Panel", files["src/web/view.tsx"]["payload"]["search_names"])
         self.assertEqual(files["src/cpp/main.cpp"]["source"]["content_sha256"],
                          sha256((self.root / "src/cpp/main.cpp").read_bytes()).hexdigest())
         self.assertEqual(files["src/cpp/broken.cpp"]["payload"]["conversion"], "PARTIAL")
@@ -805,6 +835,14 @@ class FlowTests(Project):
         self.assertIn("./rates", files["src/web/dynamic.ts"]["payload"]["external_imports"])
         self.assertIn("external-lib", files["src/web/dynamic.ts"]["payload"]["external_imports"])
 
+        for path, symbol in (("src/cpp/main.cpp", "calibrate"),
+                             ("src/web/app.ts", "voltageCalibration"),
+                             ("src/web/view.tsx", "Panel")):
+            for route in ("exact", "lexical", "vector"):
+                hits = known.index.search(symbol, routes=[route])["hits"]
+                self.assertTrue(any(known.index.packets[hit["version_id"]]["source"]["path"] == path
+                                    for hit in hits), (path, symbol, route))
+
         for route, query in (("exact", "src/web/app.ts"), ("lexical", "voltageCalibration")):
             hits = known.index.search(query, routes=[route])["hits"]
             self.assertTrue(any(known.index.packets[hit["version_id"]]["source"]["path"] == "src/web/app.ts"
@@ -812,8 +850,12 @@ class FlowTests(Project):
                                                        for hit in hits]))
         comment_hit = next(packet for packet in known.index.packets.values()
                            if packet["kind"] == "BLOCK" and packet["payload"].get("text") == "// calibration contract sentinel")
+        inline_comment = next(packet for packet in known.index.packets.values()
+                              if packet["kind"] == "BLOCK" and packet["payload"].get("text") == "// inline café marker")
         self.assertEqual((comment_hit["source"]["path"], comment_hit["source"]["start_line"],
                           comment_hit["source"]["end_line"]), ("src/cpp/main.cpp", 2, 2))
+        self.assertEqual((inline_comment["source"]["path"], inline_comment["source"]["start_line"],
+                          inline_comment["source"]["end_line"]), ("src/cpp/main.cpp", 3, 3))
         result = known.query("calibration contract sentinel", limit=8)
         self.assertTrue(any(hit["source"] and hit["source"]["path"] == "src/cpp/main.cpp"
                             and hit.get("excerpt") == ["// calibration contract sentinel"] for hit in result["hits"]))

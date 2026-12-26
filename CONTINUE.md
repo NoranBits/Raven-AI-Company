@@ -45,14 +45,14 @@ The A–J coordination smoke-test rows are read-only. The owner separately appro
 RUN_ID: raven-g1-record-interop-20261226-01
 STATUS: IDLE
 AUTHORITY: Owner delegates Dot as scope/priority approval coordinator for bounded local Raven development through G6, within approved resources, branch and acceptance boundaries. L2–L3, N1, the exact N2-A shallow non-recursive checkout/Python validation, and the precise N2-B-R1 scratch test correction plus installation of the three preverified parser wheels into the existing CPython 3.11 venv are approved and complete. No other parser installation is approved. No new paid expenditure, unreviewed dependency changes, unapproved service starts, other external repository/host access, G7 production/game attachment, push, merge or destructive actions.
-LAST_TASK: N6-G4-CROSS-REVISION-REUSE-FIDELITY-PREFLIGHT
-LAST_STATUS: DONE_READ_ONLY_REVIEW
+LAST_TASK: G4-PR-REVIEW-FIXES
+LAST_STATUS: DONE_LOCAL_FOCUSED
 USAGE: UNKNOWN
-NEXT_TASK: DOT-REVIEW-N6-G4-CROSS-REVISION-REUSE-FIDELITY-PREFLIGHT
-BLOCKER: N6 read-only review is complete. N4 tested changes/moves/deletes at one fixed synthetic revision and reused only identical version IDs; N5 tested reload of one finished, journal-bound artifact. Neither proves cross-revision reuse or incremental source conversion. Current `KnowledgeIndex.refresh` filters through its original exact revision scope; `flow.ingest` re-inventories and converts all READY files. N6 proposes one distinct-revision, target-scope-safe vector-reuse slice with full target citation/relation parity; conversion reuse stays out of that slice. No implementation/tests/service/provider calls; usage UNKNOWN. G4 remains partial, blind language fidelity is unrun; G2 remains stopped; G3 remains MOSTLY COMPLETE pending authenticated host dispatch/delivery. M1 remains blocked on exact host scope.
-PROPOSED_NEXT_TASK: Dot review N6-RV1 scope and acceptance in `.raven/evidence/n6-g4-cross-revision-reuse-fidelity-preflight.md`; no implementation is dispatched by this preflight.
+NEXT_TASK: OWNER-REVIEW-G4-PR-REVIEW-FIXES
+BLOCKER: The two owner-approved G4 review defects are fixed and the bounded offline suite passes with 8 service-dependent skips. The structural search projection retains parser structure while making C++/TS/TSX reference names and semantic leaves searchable; adapter version `raven-adapters-3` records this extraction change. `_byte_span` now handles same-line UTF-8 byte columns correctly. N6 remains read-only: cross-revision reuse and affected-only conversion are not implemented. G4 remains partial; G2 stays stopped; G3 remains MOSTLY COMPLETE pending authenticated host dispatch/delivery. No service or provider call was made; usage UNKNOWN. Stop for owner review before any next G2 slice.
+PROPOSED_NEXT_TASK: Owner independently reviews the G4 correction on PR #4 before authorizing a separate G2 slice. No follow-up implementation is dispatched here.
 
-PR #4 publication audit: `.raven/evidence/pr-publication-audit.md` records the one bounded offline validation result (111 run, 102 passed, 1 failed, 8 skipped). The unresolved failure is structural TypeScript identifier retrieval in `test_ingest_reload_and_query_round_trip`; it was not weakened or fixed within the publication-only scope. G4 remains partial. Provider usage for the audit is UNKNOWN.
+PR #4 publication audit and G4 review follow-up: `.raven/evidence/pr-publication-audit.md` records the earlier failure and the current passing rerun (113 run, 105 passed, 0 failed, 8 skipped). The `zebraColor` assertion remains unchanged. This task's exact PR #4 push was owner-authorized; no merge occurred or is authorized by this note. Provider usage is UNKNOWN.
 QUEUE:
 - A1 [DONE] The G2 own Memory Engine is PASS for local internal acceptance (CONTINUE.md:17).
 - A2 [DONE] G3 hybrid retrieval/context is MOSTLY COMPLETE for local/internal scope, not full acceptance; details: `.raven/evidence/g3-live-retrieval-main-memory.md#focused-continuation` (CONTINUE.md:18).
