@@ -40,10 +40,27 @@ def _sorted_rows(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return sorted(rows, key=lambda r: json.dumps(r, sort_keys=True))
 
 
-def import_bootstrap(port: SurrealMemoryPort, batch_id: str, packets: list[dict[str, Any]]) -> dict[str, Any]:
+def import_bootstrap(port: SurrealMemoryPort, batch_id: str, packets: list[dict[str, Any]], *,
+                     scope: ReadScope | None = None) -> dict[str, Any]:
     """Import provisional packets without overwriting an existing head. Re-running replays, never duplicates."""
+    if scope is not None:
+        if not isinstance(scope, ReadScope):
+            raise ValueError("A canonical read scope is required")
+        verified_packets = []
+        versions, logical_ids = set(), set()
+        for packet in packets:
+            p = verify_packet(packet).to_json()
+            if not scope.permits(p):
+                raise ValueError("Bootstrap packet is outside the supplied read scope")
+            if p["version_id"] in versions or p["logical_id"] in logical_ids:
+                raise ValueError("Bootstrap batch has duplicate scoped identities")
+            versions.add(p["version_id"])
+            logical_ids.add(p["logical_id"])
+            verified_packets.append(p)
+    else:
+        verified_packets = packets
     report: dict[str, Any] = {"imported": 0, "replayed": 0, "conflicts": []}
-    for packet in packets:
+    for packet in verified_packets:
         p = verify_packet(packet).to_json()
         head = port.head_version(p["logical_id"], p["revision"], p["workspace"])
         if head is not None and head != p["version_id"]:
@@ -52,7 +69,10 @@ def import_bootstrap(port: SurrealMemoryPort, batch_id: str, packets: list[dict[
         rid = f"bootstrap:{batch_id}:{p['version_id']}"
         already = port.request_receipt(rid) is not None
         try:
-            port.commit(p, expected_version=head, request_id=rid)
+            if scope is None:
+                port.commit(p, expected_version=head, request_id=rid)
+            else:
+                port.commit(p, expected_version=head, request_id=rid, scope=scope)
         except StaleVersion:
             report["conflicts"].append(p["version_id"])
             continue

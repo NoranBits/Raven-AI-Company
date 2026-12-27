@@ -6,9 +6,13 @@ import os
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 
-from raven_core.records import verify_packet
+from raven_core.records import ReadScope, build_record, verify_packet
+from raven_knowledge.inventory import ReadRefused
+from raven_memory.operations import import_bootstrap
 from raven_memory.surreal_port import StaleVersion
+from raven_runtime import integrated
 from raven_runtime.integrated import run_local_integrated_acceptance
 
 
@@ -91,6 +95,8 @@ class IntegratedLocalTests(unittest.TestCase):
         self.assertEqual(completed["work_outcome"]["status"], "SIMULATED_COMPLETED")
         self.assertEqual(completed["cost"]["actual"]["status"], "UNKNOWN")
         self.assertEqual(completed["cost"]["estimate"]["status"], "ESTIMATED")
+        self.assertEqual(completed["cost"]["projection_status"], "PROJECTED")
+        self.assertEqual(completed["cost"]["eligible_count"], 1)
         self.assertEqual(completed["cost"]["provider_billing"], "NOT_OBSERVED")
         self.assertEqual(completed["cost"]["host_budget_enforcement"], "NOT_TESTED")
         self.assertEqual(completed["continuation"]["status"], "VERIFIED")
@@ -119,6 +125,85 @@ class IntegratedLocalTests(unittest.TestCase):
                             "continuation_version_id": blocked["continuation"]["version_id"],
                             "artifacts": blocked["artifacts"], "measurements": blocked["measurements"]},
             }, sort_keys=True, separators=(",", ":")))
+
+    def test_scoped_import_prevalidates_the_complete_batch(self):
+        scope = ReadScope("local-project", "local", "rev-1")
+        def packet(project, anchor):
+            return build_record(project=project, workspace="local", kind="EVENT", anchor=anchor,
+                                revision="rev-1", adapter="fixture", extractor_version="1",
+                                status="OBSERVED", payload={"text": anchor}).to_json()
+
+        port = InMemoryPort()
+        with self.assertRaisesRegex(ValueError, "outside the supplied read scope"):
+            import_bootstrap(port, "scope-test", [packet(scope.project, "inside"),
+                                                    packet("foreign-project", "outside")], scope=scope)
+        self.assertEqual(port.versions, {})
+        self.assertEqual(port.requests, {})
+
+    def test_post_load_record_artifact_change_blocks_before_source_import(self):
+        original_load = integrated.flow.load
+        def change_after_validation(run_id, *, runs):
+            result = original_load(run_id, runs=runs)
+            path = Path(runs) / run_id / "knowledge" / "records.jsonl"
+            path.write_bytes(path.read_bytes() + b" ")
+            return result
+
+        with patch.object(integrated.flow, "load", side_effect=change_after_validation):
+            result = run_local_integrated_acceptance(
+                self.root, task_id="tamper", query="calculate_rate", memory_port=self.port,
+                run_id="g6-tampered-records", runs=self.runs)
+        self.assertEqual(result["ingest"]["import"]["status"], "BLOCKED")
+        self.assertEqual(result["work_outcome"]["status"], "BLOCKED")
+        self.assertEqual(result["work_outcome"]["reason"], "MEMORY_IMPORT_NOT_VERIFIED")
+        self.assertEqual(result["retrieval"]["status"], "UNKNOWN")
+        source_records = [r for r in self.port.versions.values() if r["kind"] != "EVENT"]
+        self.assertEqual(source_records, [])
+
+    def test_atlas_unavailable_blocks_simulated_success(self):
+        with patch("raven_knowledge.flow.load_atlas", return_value=None):
+            result = run_local_integrated_acceptance(
+                self.root, task_id="no-atlas", query="calculate_rate", memory_port=self.port,
+                run_id="g6-no-atlas", runs=self.runs)
+        self.assertNotEqual(result["ingest"]["preflight"]["pseudo_atlas"], "READY")
+        self.assertEqual(result["work_outcome"], {"status": "BLOCKED", "reason": "ATLAS_NOT_READY"})
+        self.assertEqual(result["continuation"]["status"], "UNKNOWN")
+
+    def test_missing_unknown_or_empty_estimate_blocks_simulated_success(self):
+        bad_projections = (
+            {"status": "UNKNOWN", "eligible_count": 0, "unknown_count": 1, "records": []},
+            {"status": "PROJECTED", "eligible_count": 0, "unknown_count": 0, "records": []},
+            {"status": "PROJECTED", "eligible_count": 1, "unknown_count": 0,
+             "records": [{"status": "UNKNOWN", "source_record_id": "other"}]},
+        )
+        for n, projection in enumerate(bad_projections):
+            with self.subTest(projection=projection), patch.object(
+                    integrated, "project_budget_estimates", return_value=projection):
+                result = run_local_integrated_acceptance(
+                    self.root, task_id=f"no-estimate-{n}", query="calculate_rate", memory_port=self.port,
+                    run_id=f"g6-no-estimate-{n}", runs=self.runs)
+                self.assertEqual(result["work_outcome"], {"status": "BLOCKED",
+                                                           "reason": "COST_ESTIMATE_UNKNOWN"})
+                self.assertEqual(result["continuation"]["status"], "UNKNOWN")
+
+    def test_changed_source_is_reported_as_blocked_unknown(self):
+        original_read = integrated.ProjectReader.read
+        calls = 0
+        def refuse_after_ingest(reader, *args, **kwargs):
+            nonlocal calls
+            calls += 1
+            if calls > 2:
+                raise ReadRefused("HASH_MISMATCH")
+            return original_read(reader, *args, **kwargs)
+
+        with patch.object(integrated.ProjectReader, "read", refuse_after_ingest):
+            result = run_local_integrated_acceptance(
+                self.root, task_id="changed-source", query="calculate_rate", memory_port=self.port,
+                run_id="g6-changed-source", runs=self.runs)
+        self.assertEqual(result["source_reads"]["status"], "BLOCKED")
+        self.assertTrue(result["source_reads"]["refusals"])
+        self.assertEqual(result["retrieval"]["status"], "UNKNOWN")
+        self.assertEqual(result["work_outcome"], {"status": "BLOCKED", "reason": "SOURCE_READ_REFUSED"})
+        self.assertEqual(result["continuation"]["status"], "UNKNOWN")
 
 
 if __name__ == "__main__":
