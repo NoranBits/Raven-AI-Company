@@ -55,12 +55,12 @@ The A–J coordination smoke-test rows are read-only. The owner separately appro
 RUN_ID: raven-g1-record-interop-20261226-01
 STATUS: IDLE
 AUTHORITY: Owner delegates Dot as scope/priority approval coordinator for bounded local Raven development through G6, within approved resources, branch and acceptance boundaries. L2–L3, N1, the exact N2-A shallow non-recursive checkout/Python validation, and the precise N2-B-R1 scratch test correction plus installation of the three preverified parser wheels into the existing CPython 3.11 venv are approved and complete. No other parser installation is approved. No new paid expenditure, unreviewed dependency changes, unapproved service starts, other external repository/host access, G7 production/game attachment, merge or destructive actions. The owner separately authorized a scoped normal push to existing draft PR #6 after this package's focused tests pass; no merge is authorized.
-LAST_TASK: G4-ATLAS-UNKNOWN-REGISTRY-V2-TAGS-LEADS
+LAST_TASK: G4-EXPERT-MEMORY-INGESTION-PROTOCOL-V1
 LAST_STATUS: DONE_LOCAL_FOCUSED
 USAGE: UNKNOWN
-NEXT_TASK: OWNER-REVIEW-G4-ATLAS-UNKNOWN-REGISTRY-V2-ON-PR-6
-BLOCKER: V2 UNKNOWN groups carry closed reason-derived origin/cause tags and a separate non-authoritative versioned-ruleset pointer or explicit no-known-lead value. V1 JSONL migration preserves group/occurrence IDs and history; writes are confined to the designated registry. Focused suite: 10 passed, 0 failed, 0 skipped. Evidence and CLI contract: `.raven/evidence/atlas-unknown-registry.md` and `Architecture/Unknown-Registry.md`. G4 remains PARTIAL; usage UNKNOWN.
-PROPOSED_NEXT_TASK: Review the scoped G4 registry v2 checkpoint on existing draft PR #6. Keep G4 fidelity and live integration gates open; do not advance to G5/G6/G7.
+NEXT_TASK: OWNER-REVIEW-G4-EXPERT-MEMORY-POLICY-ON-PR-6
+BLOCKER: Added the docs-only expert-memory ingestion protocol v1 to the canonical record contract. It defines candidate types, exact identity versus family relationship, evidence history, conflicts, scoped retrieval, review/promotion and future acceptance gates. This is policy only; no runtime, schema or persistence enforcement was changed or tested. Pseudo Atlas remains separately assessed; the tiny independent reference interpreter is next before arithmetic. Usage UNKNOWN.
+PROPOSED_NEXT_TASK: Review the expert-memory ingestion rule in `Knowledge-Builder/Record-Contract.md` on existing draft PR #6. Keep runtime enforcement and the separately assessed Pseudo Atlas core open; do not advance to G6 or modify the Atlas pin.
 
 PR #4 publication audit and G4 review follow-up: `.raven/evidence/pr-publication-audit.md` records the earlier failure and the current passing rerun (113 run, 105 passed, 0 failed, 8 skipped). The `zebraColor` assertion remains unchanged. This task's exact PR #4 push was owner-authorized; no merge occurred or is authorized by this note. Provider usage is UNKNOWN.
 QUEUE:
