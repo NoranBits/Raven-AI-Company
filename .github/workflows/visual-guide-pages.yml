@@ -10,7 +10,11 @@ on:
       - '.raven/generation-plan.json'
       - '.raven/evidence/**'
       - 'Documentation/src/data/architecture-map*.json'
+      - 'Documentation/src/data/architecture-visual-extras.json'
+      - 'Documentation/src/data/architecture-translations.hu.json'
       - 'Documentation/scripts/generate.py'
+      - 'Documentation/scripts/generate_module_views.py'
+      - 'Documentation/scripts/quality_views.py'
       - 'Documentation/scripts/guide/**'
       - 'Documentation/Visual/README.md'
       - 'Documentation/Visual/guide/**'
@@ -45,6 +49,12 @@ jobs:
         run: |
           if grep -R -n -E '([A-Za-z]:\\|/Users/|Bearer[[:space:]]+[A-Za-z0-9])' Documentation/Visual/guide; then
             echo 'Refusing to publish an absolute local path or credential-like string.' >&2
+            exit 1
+          fi
+          expected=$(printf '%s\n' hu.html icons.svg index.html style.css)
+          actual=$(find Documentation/Visual/guide -type f -printf '%P\n' | sort)
+          if [ "$actual" != "$expected" ]; then
+            echo 'Refusing to publish files outside the reviewed Visual Guide allowlist.' >&2
             exit 1
           fi
       - uses: actions/configure-pages@v5

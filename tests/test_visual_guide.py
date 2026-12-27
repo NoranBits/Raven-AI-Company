@@ -32,6 +32,36 @@ class VisualGuideTests(unittest.TestCase):
         self.assertEqual(en['fixtures'],hu['fixtures'])
         self.assertEqual((len(en['modules']),len(en['edges']),len(en['gates']),len(en['fixtures'])),(21,58,8,60))
 
+    def test_current_and_historical_revisions_stay_distinct(self):
+        revision='a'*40
+        en=_model('en',self.en,self.core,self.plan,self.fixtures,self.en,current_revision=revision,current_branch='review-fixture')
+        self.assertEqual(en['snapshot'],revision)
+        self.assertEqual(en['branch'],'review-fixture')
+        self.assertEqual(en['revisions'],{})
+        g4=en['gates'][4]['records'][0]
+        self.assertEqual(g4['path'],'.raven/evidence/g4-semantic-building-blocks/README.md')
+        self.assertEqual(g4['sources'],['.raven/evidence/g4-semantic-building-blocks/composition-v3/runtime/runtime-batch-v3.json'])
+        self.assertEqual(g4['commit'],'c798166a0dea31dd09f6d23d6d46dd82a680ae98')
+        self.assertEqual(g4['tested'],'eafbcbcfb74d8dd7e88789737f46f075d0963b6a')
+        g6=en['gates'][6]['records'][0]
+        self.assertEqual(g6['commit'],'f33dbb2a747ad16f52b203328c9419971ffb3fa2')
+        self.assertEqual(g6['tested'],'c7c4abd2aed8c499f8dbc180927e8c4255836e58')
+
+    def test_existing_usage_acceptance_checks_remain_in_gate_sections(self):
+        quality=self.projected['Architecture/Quality-Guide.md']
+        g5=quality.split('### Gate g5-control',1)[1].split('### Gate g6-integrate',1)[0]
+        g6=quality.split('### Gate g6-integrate',1)[1].split('## Modules',1)[0]
+        retained=(
+            ('collect/reconcile provider-reported usage now at the narrowest available model/task/resource scope; keep missing attribution UNKNOWN, not zero',g5),
+            ('after G0/G2 pass, enforce the owner-approved token ceiling at the host dispatch boundary; compare measured usage in the same unit, and never claim under-limit when any required measurement is unknown',g5),
+            ('evaluate task success from the applicable gate/check matrix and its evidence; keep task outcome separate from model/provider cost and avoid a universal blended score',g5),
+            ('keep adaptive learning/calibration NOT_STARTED until both G0 usage integration and G2 durable memory/reopen pass',g5),
+            ('report each gate-matrix check with revision-bound evidence and measured model/task/resource usage; keep FIX/DEVELOP (or other goal-specific work class) as task metadata, not a fixed vendor policy',g6),
+            ('pass an under-X claim only when the owner-set X and all relevant usage measurements use the same compatible token/resource unit',g6),
+        )
+        for text,gate in retained:
+            with self.subTest(check=text[:32]): self.assertIn(f'- [ ] {text}',gate)
+
     def test_rejects_bad_ids_and_edges(self):
         data=_model('en',self.en,self.core,self.plan,self.fixtures,self.en)
         duplicate=copy.deepcopy(data);duplicate['modules'].append(copy.deepcopy(data['modules'][0]))
@@ -58,7 +88,9 @@ class VisualGuideTests(unittest.TestCase):
             self.assertIn('aria-current="page"',html)
             self.assertIn('<details class="locale">',html)
             self.assertIn("file:'hu.html'",html)
-            self.assertIn('26fd7b5ae970a2ce7fcddfd06dfab821a7836569',html)
+            self.assertIn('c798166a0dea31dd09f6d23d6d46dd82a680ae98',html)
             self.assertIn('f33dbb2a747ad16f52b203328c9419971ffb3fa2',html)
+            self.assertIn('files([r.path],r.commit)',html)
+            self.assertIn('link(p,r.commit)',html)
 
 if __name__=='__main__': unittest.main()
