@@ -18,6 +18,16 @@ python -m raven_knowledge.semantic_batch .raven/evidence/semantic-batch-v1.json 
 
 Manifest v1 freezes one expectation for each shared-IR version 1–5 and paired Python/C++ zero- and two-iteration v6 packets: nine cases total. Each case pins exact packet SHA-256, stdout/stderr bytes, process status and ordered interpreter event names. The runner reports `PASS`, `FAIL`, `BLOCKED`, or `UNKNOWN`; it never recalculates expected output. PASS rows omit diff details; mismatch rows include only differing fields. A deliberately altered valid packet demonstrates `FAIL`; a packet hash mismatch is `BLOCKED`; an explicitly unavailable expected contract remains `UNKNOWN`.
 
+Manifest v1 remains a compatibility format with deliberately limited claims: it checks output, exit and event kinds, but neither event payload values nor evaluated module identity. It reports `NOT_VERIFIED_V1` and `EVENT_KINDS_ONLY_LEGACY` so its old `tested_source_revision` field is not presented as verified runtime identity.
+
+Manifest v2 freezes all v1-v6 cases with full ordered `{kind, value}` events. It includes both Python and C++ packets for true and false v5 branches, plus zero- and two-iteration v6 pairs (12 cases). It separates `adapter_baseline_revision` from the observed `evaluated_git_revision` and hashes the exact runner, reference interpreter, and shared validator module bytes. Any missing or mismatched module identity blocks all cases. Event comparison uses canonical JSON bytes so values such as boolean `true` and integer `1` do not compare equal. A same-output/wrong-event-value fixture, malformed typed event, module-hash mismatch, and direct executor-validator check with the shared validator bypassed are covered.
+
+Run the stricter manifest with:
+
+```powershell
+python -m raven_knowledge.semantic_batch .raven/evidence/semantic-batch-v2.json --newline CRLF
+```
+
 The canonical adapter/version/status matrix and repeatable onboarding checklist are in `operation-catalog-v1.json`; contract definitions remain in `Architecture/Language-Semantic-IR.md`. Output parity and language-level fidelity have separate status fields. The catalog records module versus entry-block scope, Python's unbounded integer domain versus this signed-i32 subset and C++ fixed-width rules, mutability requirements, and modeled versus physically unobserved flush behavior. Unpaired or untested dimensions stay UNKNOWN.
 
 ## Verification
@@ -28,6 +38,6 @@ Focused CPython 3.11.18 command:
 python -m unittest tests.test_i32_loop tests.test_semantic_batch tests.test_reference_interpreter tests.test_i32_add_ir tests.test_i32_local_binding tests.test_i32_condition tests.test_python_semantics tests.test_g4_cpp_semantics tests.test_cpp_semantic_dispatch tests.test_unknown_registry -v
 ```
 
-Result: **77 passed, 0 failed, 0 skipped**. This includes v6 zero/one/multiple interpretation, wrong operator/step/extra-statement source-bound UNKNOWNs, iteration cap and overflow, strict reference/effect tampering, registry capture, frozen earlier packet validation, operation-catalog schema checks, and batch runner PASS/FAIL/BLOCKED/UNKNOWN behavior. The batch CLI returned `PASS` for all 9 frozen cases with manifest SHA-256 `d7ebb6bd6d781069292027c48765526f01dc4eec44602677484ec923e229485f`, bound to adapter revision `bf07afc598b7ebcb133f20e45ab79c9e4ab50be2`. `git diff --check` passed; Git emitted only LF-to-CRLF working-copy warnings.
+Gate A focused CPython 3.11.18 run: `python -m unittest tests.test_semantic_batch -v` — **9 passed**. The v2 CLI reported **12 PASS, 0 FAIL/BLOCKED/UNKNOWN**, `identity_status: VERIFIED`, and observed Git revision `d5ec52602a23ae37c11b24b14e1822489ab69dd9`, separately from baseline `bf07afc598b7ebcb133f20e45ab79c9e4ab50be2`. Its manifest SHA-256 is `6716ab7f33fad3d3392e19316a2564cd7ade20e283a3ba359b795d3f32089f20`. The actual evaluated module hashes and complete result are in `runtime-batch-v2.json`. V1 remains supported as the limited legacy format above. `git diff --check` passed; Git emitted only LF-to-CRLF working-copy warnings.
 
 This establishes only the listed finite parser, IR, interpreter and original-runtime cases. It does not establish general loop semantics, arbitrary signed starts, `break`/`continue`, nested control flow, type or scope equivalence, or physical flush timing. G4 remains PARTIAL overall. Usage and cost are UNKNOWN.
