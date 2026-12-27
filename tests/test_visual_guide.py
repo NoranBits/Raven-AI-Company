@@ -48,4 +48,17 @@ class VisualGuideTests(unittest.TestCase):
             self.assertEqual({p:p.read_bytes() for p in second},before)
             self.assertEqual(generate(self.projected,target,check=True),second)
 
+    def test_locale_picker_is_keyboard_native_and_bundled(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            pages=generate(self.projected,Path(tmp)/'guide')
+            html=pages[Path(tmp)/'guide'/'index.html'].decode('utf-8')
+            self.assertIn('flag-en',html)
+            self.assertIn('flag-hu',html)
+            self.assertIn('aria-label="${x.name}"',html)
+            self.assertIn('aria-current="page"',html)
+            self.assertIn('<details class="locale">',html)
+            self.assertIn("file:'hu.html'",html)
+            self.assertIn('26fd7b5ae970a2ce7fcddfd06dfab821a7836569',html)
+            self.assertIn('f33dbb2a747ad16f52b203328c9419971ffb3fa2',html)
+
 if __name__=='__main__': unittest.main()

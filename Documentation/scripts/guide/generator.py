@@ -7,6 +7,7 @@ HERE=Path(__file__).parent
 ROOT=HERE.parents[2]
 G4='26fd7b5ae970a2ce7fcddfd06dfab821a7836569'
 G6='f33dbb2a747ad16f52b203328c9419971ffb3fa2'
+LOCALES=('en','hu')
 def _read(path): return json.loads((ROOT/path).read_text(encoding='utf-8'))
 def _revision(path): return G4 if path.startswith('.raven/evidence/g4-') or 'semantic-batch-v3' in path else G6 if path=='.raven/evidence/g6-local-integrated-acceptance.md' else '31eb5ac3fc76ad6e1921d41cfc3e60d55ab1a0fa'
 def _validate(data):
@@ -46,7 +47,7 @@ def _model(lang, atlas, core, plan, fixtures, maps):
 def generate(projected, target:Path, check=False):
  core=_read('Architecture/Architecture-Graph.json'); plan=_read('.raven/generation-plan.json');fixtures=_read('Architecture/Regression-Fixtures.json');atlas=json.loads(projected['Documentation/src/data/architecture-map.json']); atlas_hu=json.loads(projected['Documentation/src/data/architecture-map.hu.json'])
  outputs={}
- for lang in ('en','hu'):
+ for lang in LOCALES:
   data=_model(lang,atlas,core,plan,fixtures,atlas if lang=='en' else atlas_hu)
   outputs[target/f'{"index" if lang=="en" else "hu"}.html']=(HERE/'app.html').read_text(encoding='utf-8').replace('__LANG__',lang).replace('__CSS__',(HERE/'style.css').read_text(encoding='utf-8')).replace('__ICONS__',(HERE/'icons.svg').read_text(encoding='utf-8')).replace('__DATA__',json.dumps(data,ensure_ascii=False).replace('</script','<\\/script')).encode('utf-8')
  for name in ('style.css','icons.svg'):

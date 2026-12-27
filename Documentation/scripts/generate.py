@@ -30,8 +30,9 @@ def main():
     global MAP
     projected,_=build_outputs(lambda p:(ROOT/p).read_text(encoding='utf-8'),lambda p:(ROOT/p).exists())
     from guide import generate
+    guide_targets=(ASSETS/'guide',ROOT/'Documentation/Visual/guide')
     if args.check:
-        generate(projected, ASSETS/'guide', check=True)
+        for target in guide_targets: generate(projected,target,check=True)
         stale=[p for p,body in projected.items() if not (ROOT/p).is_file() or (ROOT/p).read_text(encoding="utf-8")!=body]
         if stale: raise SystemExit("Stale generated views: "+", ".join(stale))
         print("Canonical generated projections are current; no files rewritten.")
@@ -57,10 +58,7 @@ def main():
     if ASSETS.exists(): shutil.rmtree(ASSETS)
     OUT.mkdir(parents=True)
     ASSETS.mkdir(parents=True)
-    pages=generate(projected, ASSETS/'guide')
-    for path, body in pages.items():
-        path.parent.mkdir(exist_ok=True)
-        path.write_bytes(body)
+    for target in guide_targets: generate(projected,target)
     pins={}
     try:
         config=configparser.ConfigParser();config.read(ROOT/'.gitmodules',encoding='utf-8')

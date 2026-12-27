@@ -6,6 +6,9 @@ Project-agnostic development alpha. No installed or running architecture yet.
 
 [![Raven AI Company – top-down architecture map](Architecture/Raven-Map.svg)](Architecture/README.md)
 
+**[Open the Visual Guide in English](Documentation/Visual/guide/index.html) · [Magyar változat](Documentation/Visual/guide/hu.html)**
+An interactive, downloadable architecture guide. Both pages work offline; links to versioned source files require network access.
+
 ### 🧭 Visual and AI views
 - **[Docusaurus · primary local visual documentation](Documentation/README.md)** · searchable local module sources; Markdown/JSON remains authoritative.
 - **[AI-readable architecture index (MD)](Architecture/README.md)** · generated module list and incoming/outgoing references, examples, question graph, risks and gaps.
