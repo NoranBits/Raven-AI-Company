@@ -2,11 +2,9 @@
   "workSnapshot": {
     "verified": "2026-12-27",
     "pr": 8,
-    "title": "Integrate living bilingual Visual Guide",
-    "state": "OPEN",
+    "state": "MERGED",
     "target": "experimental",
-    "next": "main",
-    "validation": "7 local Visual Guide tests passed · no PR workflow run reported"
+    "next": "main"
   },
   "modules": {
     "owner": {

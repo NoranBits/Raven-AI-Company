@@ -4,6 +4,7 @@ import json
 import sys
 import tempfile
 import unittest
+import subprocess
 from pathlib import Path
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -31,6 +32,13 @@ class VisualGuideTests(unittest.TestCase):
         self.assertEqual([(e['from'],e['to']) for e in en['edges']],[(e['from'],e['to']) for e in hu['edges']])
         self.assertEqual(en['fixtures'],hu['fixtures'])
         self.assertEqual((len(en['modules']),len(en['edges']),len(en['gates']),len(en['fixtures'])),(21,58,8,60))
+
+    def test_root_readme_points_to_live_guide_with_offline_fallback(self):
+        readme=(ROOT/'README.md').read_text(encoding='utf-8')
+        self.assertIn('[Visual Guide](https://noranbits.github.io/Raven-AI-Company/)',readme)
+        self.assertIn('For offline use',readme)
+        self.assertIn('download `Documentation/Visual/guide/index.html` from GitHub with **Raw**',readme)
+        self.assertNotIn('[Visual Guide](Documentation/Visual/guide/index.html)',readme)
 
     def test_current_and_historical_revisions_stay_distinct(self):
         revision='a'*40
@@ -68,6 +76,8 @@ class VisualGuideTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'duplicate module IDs'):_validate(duplicate)
         dangling=copy.deepcopy(data);dangling['edges'][0]['to']='missing'
         with self.assertRaisesRegex(ValueError,'unknown module'):_validate(dangling)
+        invalid_icon=copy.deepcopy(data);invalid_icon['modules'][0]['icon']='missing-icon'
+        with self.assertRaisesRegex(ValueError,'unknown SVG icon'):_validate(invalid_icon)
 
     def test_generation_is_deterministic_and_check_is_read_only(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -106,11 +116,35 @@ class VisualGuideTests(unittest.TestCase):
         for lang in ('en','hu'):
             with self.subTest(lang=lang), tempfile.TemporaryDirectory() as tmp:
                 page=generate(self.projected,Path(tmp)/'guide')[Path(tmp)/'guide'/('index.html' if lang=='en' else 'hu.html')].decode('utf-8')
-                self.assertIn('Currently working on' if lang=='en' else 'Jelenlegi nyilvános munka',page)
+                self.assertIn('Public work status' if lang=='en' else 'Nyilvános munkaállapot',page)
                 self.assertIn("Raven-AI-Company/pull/'+w.pr",page)
                 self.assertIn('Promotion not evidenced' if lang=='en' else 'Továbblépés nem igazolt',page)
-                self.assertIn('PR open status does not mean work is actively running.' if lang=='en' else 'A nyitott PR nem jelenti azt, hogy a munka éppen fut.',page)
-                if lang=='hu': self.assertIn('D.workValidation||w.validation',page)
+                self.assertIn('no agent activity is inferred' if lang=='en' else 'agent-aktivitásra nem következtetünk',page)
+                self.assertIn('normalizePublicPull',page)
+                self.assertIn('work-target-name',page)
+                self.assertNotIn('target.textContent=status.target',page)
+                self.assertIn("credentials:'omit'",page)
+                self.assertEqual(page.count('api.github.com/repos/NoranBits/Raven-AI-Company/pulls/'),1)
+                self.assertNotIn('setInterval(',page)
+                self.assertIn('PR #8 status only' if lang=='en' else 'Csak a 8-as PR állapota',page)
                 self.assertIn('@media(prefers-reduced-motion:reduce)',page)
+
+    def test_hierarchy_and_tour_icons_reference_bundled_symbols(self):
+        re=__import__('re')
+        symbols=set(re.findall(r'<symbol id="([^"]+)"',(ROOT/'Documentation/scripts/guide/icons.svg').read_text(encoding='utf-8')))
+        en=_model('en',self.en,self.core,self.plan,self.fixtures,self.en)
+        hu=_model('hu',self.en,self.core,self.plan,self.fixtures,self.hu)
+        for model in (en,hu):
+            self.assertTrue(all(m['icon'] in symbols for m in model['modules']))
+            self.assertTrue(all(t['icon'] in symbols for t in model['tours']))
+            self.assertEqual([t['icon'] for t in model['tours']],[t['icon'] for t in en['tours']])
+        hu_modules={m['id']:m for m in hu['modules']}
+        self.assertEqual([hu_modules[i]['title'] for i in ('owner','boards','ceo','workshop','agent')],['Tulajdonos','Stratégiai és műszaki testületek','CEO / helyi koordinátor','Műhely','Agent / végrehajtó'])
+        with tempfile.TemporaryDirectory() as tmp:
+            pages=generate(self.projected,Path(tmp)/'guide')
+            for output in pages.values():
+                html=output.decode('utf-8')
+                for icon in re.findall(r'<use href="#([^"]+)"',html):
+                    if not icon.startswith('${'): self.assertIn(icon,symbols,icon)
 
 if __name__=='__main__': unittest.main()

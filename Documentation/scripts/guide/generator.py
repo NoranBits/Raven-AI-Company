@@ -6,7 +6,9 @@ from pathlib import Path
 HERE=Path(__file__).parent
 ROOT=HERE.parents[2]
 G6='f33dbb2a747ad16f52b203328c9419971ffb3fa2'
+ICON_ALIASES={'◆':'person','⬡':'board','◈':'crown','▦':'workbench','✦':'bot','↻':'sync','◫':'coin','▣':'screen','⋈':'network','⌘':'code','▤':'stack','⌕':'search','▥':'db','⌬':'filter','✓':'check','⚙':'gear','◉':'scope','◇':'box','↳':'branch','⚖':'balance'}
 def _read(path): return json.loads((ROOT/path).read_text(encoding='utf-8'))
+def _symbol_ids(): return set(re.findall(r'<symbol id="([^"]+)"', (HERE/'icons.svg').read_text(encoding='utf-8')))
 def _locale_registry():
  registry=json.loads((HERE/'locales.json').read_text(encoding='utf-8'))
  locales=registry['locales']; codes=[x['code'] for x in locales]
@@ -37,6 +39,9 @@ def _validate(data):
  for m in data['modules']:
   if any(g<0 or g>=len(data['gates']) for g in m['gates']): raise ValueError('module references unknown gate: '+m['id'])
  if {f['id'] for f in data['fixtures']}!={f['id'] for f in data['fixtureRows']}: raise ValueError('fixture IDs differ')
+ symbols=_symbol_ids()
+ for item in [*data['modules'],*data['tours']]:
+  if item.get('icon') not in symbols: raise ValueError('unknown SVG icon: '+str(item.get('icon')))
 def _model(lang, atlas, core, plan, fixtures, maps, current_revision=None, current_branch=None, locales=None, overlay=None):
  old=json.loads((HERE/(overlay or f'{lang}.json')).read_text(encoding='utf-8'))
  titles=old['modules']
@@ -44,7 +49,7 @@ def _model(lang, atlas, core, plan, fixtures, maps, current_revision=None, curre
  for n in maps['data']:
   ident,num,name,group,icon,short,desc,example,inp,out,ctx,risk,unknown,refs=n
   prior=titles.get(ident,{})
-  rows.append(dict(id=ident,number=num,name=name,group=group,icon=icon,refs=refs,gates=[i for i,g in enumerate(plan['nodes']) if any(p.endswith('/'+ident+'.md') for p in g['modules'])],title=prior.get('title',name),intro=prior.get('intro',desc),inputs=prior.get('inputs',inp),outputs=prior.get('outputs',out),failure=prior.get('failure',risk),future=prior.get('future',unknown)))
+  rows.append(dict(id=ident,number=num,name=name,group=group,icon=ICON_ALIASES.get(icon,icon),refs=refs,gates=[i for i,g in enumerate(plan['nodes']) if any(p.endswith('/'+ident+'.md') for p in g['modules'])],title=prior.get('title',name),intro=prior.get('intro',desc),inputs=prior.get('inputs',inp),outputs=prior.get('outputs',out),failure=prior.get('failure',risk),future=prior.get('future',unknown)))
  old.update(modules=rows,edges=[dict(zip(('from','to','kind','meaning'),e)) for e in maps['edges']],snapshot=current_revision or _current_revision(),logical=len(core['data']),branch=current_branch or _current_branch(),gates=[],fixtureRows=fixtures['cases'],fixtures=fixtures['cases'],missing=[],revisions={},sourceModels=['Architecture/Architecture-Graph.json','Documentation/src/data/architecture-map.json','.raven/generation-plan.json','Architecture/Regression-Fixtures.json','Architecture/Language-Semantic-IR.md','Documentation/Visual/README.md'],files=['README.md','CONTINUE.md','Architecture/Architecture-Graph.json','Documentation/src/data/architecture-map.json','.raven/generation-plan.json','Architecture/Regression-Fixtures.json','Architecture/Language-Semantic-IR.md'],pins=['References/Pseudo-Atlas','References/Crawl4AI'])
  old['workSnapshot']=json.loads((HERE/'en.json').read_text(encoding='utf-8'))['workSnapshot']
  old['locales']=locales or _locale_registry()
@@ -56,6 +61,7 @@ def _model(lang, atlas, core, plan, fixtures, maps, current_revision=None, curre
  if lang!='en':
   en=json.loads((HERE/'en.json').read_text(encoding='utf-8'))['tours']
   for k,v in old['tours'].items():
+   v['icon']=en[k]['icon']
    v['steps']=[dict(module=en[k]['steps'][i]['module'],text=s['text']) for i,s in enumerate(v['steps'])]
  old['tours']=[dict(id=k,**v) for k,v in old['tours'].items()]
  _validate(old)
@@ -66,7 +72,7 @@ def generate(projected, target:Path, check=False):
  outputs={}
  for locale in locales:
   lang=locale['code']; data=_model(lang,atlases['en'],core,plan,fixtures,atlases[lang],locales=locales,overlay=locale['overlay'])
-  outputs[target/locale['file']]=(HERE/'app.html').read_text(encoding='utf-8').replace('__LANG__',lang).replace('__CSS__',(HERE/'style.css').read_text(encoding='utf-8')).replace('__ICONS__',(HERE/'icons.svg').read_text(encoding='utf-8')).replace('__DATA__',json.dumps(data,ensure_ascii=False).replace('</script','<\\/script')).encode('utf-8')
+  outputs[target/locale['file']]=(HERE/'app.html').read_text(encoding='utf-8').replace('__LANG__',lang).replace('__CSS__',(HERE/'style.css').read_text(encoding='utf-8')).replace('__ICONS__',(HERE/'icons.svg').read_text(encoding='utf-8')).replace('__STATUS_HELPERS__',(HERE/'status.js').read_text(encoding='utf-8')).replace('__DATA__',json.dumps(data,ensure_ascii=False).replace('</script','<\\/script')).encode('utf-8')
  for name in ('style.css','icons.svg'):
   outputs[target/name]=(HERE/name).read_bytes()
  if check:

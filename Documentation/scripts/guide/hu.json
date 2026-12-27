@@ -2,7 +2,7 @@
   "workValidation": "7 helyi Visual Guide-teszt sikeres · a PR-ellenőrzésről nincs jelentés",
   "modules": {
     "owner": {
-      "title": "Actual human owner",
+      "title": "Tulajdonos",
       "intro": "Az ember adja a célt, költségkeretet, hatókört és fenntartott döntéseket. A felhatalmazás kifejezett és visszavonható.",
       "inputs": "Jóváhagyott cél és véges költségkeret",
       "outputs": "Korlátozott felhatalmazás és döntési rekord",
@@ -10,7 +10,7 @@
       "future": "A felhatalmazás lejártának, visszavonásának és host-szintű érvényesítésének igazolása."
     },
     "boards": {
-      "title": "Strategic & technical boards",
+      "title": "Stratégiai és műszaki testületek",
       "intro": "A stratégiai Board prioritást és erőforrást választ. A technikai Board a függőségeket, minőséget és ütközéseket vizsgálja. Egyszerű feladathoz nem kell minden réteg.",
       "inputs": "Tulajdonosi felhatalmazás, bizonyíték és fennmaradó keret",
       "outputs": "Korlátozott prioritások, döntések és összefoglalók",
@@ -18,7 +18,7 @@
       "future": "A szükséges Board-mélység és tagság igazolása."
     },
     "ceo": {
-      "title": "CEO / local coordinator",
+      "title": "CEO / helyi koordinátor",
       "intro": "A célt függőségi sorrendbe tett csomagokra bontja, felelősöket, elfogadási feltételeket és foglalásokat rendel hozzá. Rövid bizonyítékösszesítést ad vissza.",
       "inputs": "Cél, korlátozott jog, feladatok és fennmaradó keret",
       "outputs": "Munkacsomagok, tesztkapuk és igazolt átadás",
@@ -26,7 +26,7 @@
       "future": "Valódi host-koordinátor és átadás ellenőrzése."
     },
     "workshop": {
-      "title": "Workshop",
+      "title": "Műhely",
       "intro": "Közös munkaterület feladatállapotnak, bizonyítéknak, átmeneti jegyzeteknek és elkülönített szerkeszthető fájloknak. A jelölt tudás nem kerül automatikusan a főmemóriába.",
       "inputs": "Feladat, korlátozott munkaterület, revízió és társak jegyzetei",
       "outputs": "Jelölt javítócsomag, bizonyíték és szerepspecifikus átadás",
@@ -34,7 +34,7 @@
       "future": "Tartós workshop-állapot és jogosultsággal ellenőrzött memóriába felvétel igazolása."
     },
     "agent": {
-      "title": "Agent / worker",
+      "title": "Agent / végrehajtó",
       "intro": "A korlátozott dolgozó utasítást, releváns készségeket, eszközöket, memóriát és megállási feltételt kap; eredményt és bizonyítékot ad vissza.",
       "inputs": "Feladat, képességengedély, kontextus, költségkeret",
       "outputs": "Eredmény, megfigyelt bizonyíték, ismeretlenek, fogyasztás",
