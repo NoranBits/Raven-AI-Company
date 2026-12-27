@@ -1,12 +1,13 @@
 """One disposable, real-Atlas cross-revision vector-reuse acceptance fixture."""
 from collections import Counter
+from copy import deepcopy
 from hashlib import blake2b, sha256
 from pathlib import Path
 import shutil
 import tempfile
 import unittest
 
-from raven_core.records import ReadScope
+from raven_core.records import ReadScope, Source, build_record, verify_packet
 from raven_knowledge import flow
 from raven_knowledge.adapters import convert_file, load_atlas
 from raven_knowledge.index import KnowledgeIndex, record_text, tokens
@@ -28,35 +29,43 @@ def manifest(project):
 
 class CountingContentEmbedder:
     incremental = True
+    corpus_invariant_incremental = True
     semantic = False
     dense = False
     dimensions = 128
 
-    def __init__(self, model_id, stats):
+    def __init__(self, model_id, stats, *, config="default", algorithm="blake2b-token-slots-v1",
+                 corpus_invariant=True, fingerprint=True):
         self._model_id = model_id
         self.stats = stats
+        self.config = config
+        self.algorithm = algorithm
+        self.corpus_invariant_incremental = corpus_invariant
+        self.derivation_fingerprint = (f"{model_id}|{config}|{algorithm}|dimensions={self.dimensions}"
+                                       if fingerprint else None)
 
     @property
     def model_id(self):
         return self._model_id
 
     @staticmethod
-    def _vector(text):
+    def _vector(text, config, algorithm):
         counts = Counter(tokens(text))
         vector = {}
         for token, count in counts.items():
-            slot = int.from_bytes(blake2b(token.encode("utf-8"), digest_size=4).digest(), "big") % 128
-            vector[slot] = vector.get(slot, 0.0) + float(count)
+            material = f"{algorithm}\0{config}\0{token}".encode("utf-8")
+            slot = int.from_bytes(blake2b(material, digest_size=4).digest(), "big") % 128
+            vector[slot] = vector.get(slot, 0.0) + float(count * (2 if config == "scale-two" else 1))
         return vector
 
     def fit(self, texts):
         values = list(texts)
         self.stats["fit_texts"].extend(values)
-        return [self._vector(text) for text in values]
+        return [self._vector(text, self.config, self.algorithm) for text in values]
 
     def embed(self, text):
         self.stats["query_texts"].append(text)
-        return self._vector(text)
+        return self._vector(text, self.config, self.algorithm)
 
 
 class CrossRevisionVectorReuseTests(unittest.TestCase):
@@ -227,6 +236,64 @@ class CrossRevisionVectorReuseTests(unittest.TestCase):
             changed = original.refresh(after, target_scope=target_scope, embedder=changed_model)
             self.assertEqual(len(changed_stats["fit_texts"]), len(after))
             self.assertEqual(changed.vectors, clean.vectors)
+
+            no_reuse_cases = (
+                ("same model id, changed config/algorithm",
+                 CountingContentEmbedder("n6-content-v1", {"fit_texts": [], "query_texts": []},
+                                         config="scale-two", algorithm="sha256-token-slots-v2")),
+                ("missing full derivation fingerprint",
+                 CountingContentEmbedder("n6-content-v1", {"fit_texts": [], "query_texts": []},
+                                         fingerprint=False)),
+                ("non-corpus-invariant embedder",
+                 CountingContentEmbedder("n6-content-v1", {"fit_texts": [], "query_texts": []},
+                                         corpus_invariant=False)),
+            )
+            for reason, no_reuse_model in no_reuse_cases:
+                target_stats_for_case = no_reuse_model.stats
+                rebuilt = original.refresh(after, target_scope=target_scope, embedder=no_reuse_model)
+                self.assertEqual(len(target_stats_for_case["fit_texts"]), len(after), reason)
+                clean_model = CountingContentEmbedder(
+                    no_reuse_model.model_id, {"fit_texts": [], "query_texts": []},
+                    config=no_reuse_model.config, algorithm=no_reuse_model.algorithm,
+                    corpus_invariant=no_reuse_model.corpus_invariant_incremental,
+                    fingerprint=no_reuse_model.derivation_fingerprint is not None,
+                )
+                clean_rebuild = KnowledgeIndex(after, target_scope, embedder=clean_model)
+                self.assertEqual(rebuilt.vectors, clean_rebuild.vectors, reason)
+
+            def rebuild_packet(packet, *, status=None, changed_payload=False):
+                source = Source(**packet["source"]) if packet.get("source") else None
+                payload = dict(packet["payload"])
+                if changed_payload:
+                    payload["n6_conflict_marker"] = "different record bytes"
+                return build_record(
+                    project=packet["project"], workspace=packet["workspace"],
+                    kind=packet["kind"], anchor=packet["anchor"], revision=packet["revision"],
+                    adapter=packet["adapter"], extractor_version=packet["extractor_version"],
+                    payload=payload, status=status or packet["status"], source=source,
+                    parent_id=packet["parent_id"],
+                    evidence=packet["evidence"], relations=packet["relations"],
+                ).to_json()
+
+            for make_invalid in (
+                lambda rows: [*rows, rows[0]],
+                lambda rows: [*rows, rebuild_packet(rows[0], changed_payload=True)],
+                lambda rows: [*rows[:-1], {**rows[-1], "version_id": "0" * 64}],
+                lambda rows: [*rows[:-1], None],
+            ):
+                invalid_stats = {"fit_texts": [], "query_texts": []}
+                invalid_model = CountingContentEmbedder("n6-content-v1", invalid_stats)
+                with self.assertRaises(ValueError):
+                    original.refresh(make_invalid(after), target_scope=target_scope,
+                                     embedder=invalid_model)
+                self.assertEqual(invalid_stats["fit_texts"], [])
+
+            stale = rebuild_packet(after[0], status="STALE")
+            filtered_stats = {"fit_texts": [], "query_texts": []}
+            filtered = original.refresh([*after, before[0], stale], target_scope=target_scope,
+                                        embedder=CountingContentEmbedder("n6-content-v1", filtered_stats))
+            self.assertEqual(filtered.vectors, refreshed.vectors)
+            self.assertEqual(len(filtered_stats["fit_texts"]), len(target_stats["fit_texts"]))
 
             old_tfidf = KnowledgeIndex(before, before_scope)
             old_query_state = old_tfidf.embedder.query_state()

@@ -14,7 +14,7 @@ from pathlib import Path
 import re
 from time import perf_counter_ns
 
-from raven_core.records import ReadScope, digest, fuse_ranked
+from raven_core.records import ReadScope, digest, fuse_ranked, verify_packet
 
 WORD = re.compile(r"[^\W_]+", re.UNICODE)
 CAMEL = re.compile(r"[A-Z]+(?=[A-Z][a-z])|[A-Z]?[a-z]+|[A-Z]+|\d+|[^\W\d_a-zA-Z]+", re.UNICODE)
@@ -308,14 +308,35 @@ class KnowledgeIndex:
 
     @staticmethod
     def _model_fingerprint(embedder):
-        model_id = getattr(embedder, "model_id", None)
-        if not isinstance(model_id, str) or not model_id:
+        # Cross-revision reuse is a contract, never inferred from model_id or class metadata.
+        if getattr(embedder, "corpus_invariant_incremental", None) is not True:
             return None
-        return digest([type(embedder).__module__, type(embedder).__qualname__, model_id,
-                       getattr(embedder, "dimensions", None),
-                       bool(getattr(embedder, "semantic", False)),
-                       bool(getattr(embedder, "dense", False)),
-                       bool(getattr(embedder, "multi_vector", False))])
+        fingerprint = getattr(embedder, "derivation_fingerprint", None)
+        if not isinstance(fingerprint, str) or not fingerprint.strip():
+            return None
+        return digest([type(embedder).__module__, type(embedder).__qualname__, fingerprint])
+
+    @staticmethod
+    def _verified_refresh_packets(packets, scope):
+        """Validate complete target input and reject duplicate identities before embedding."""
+        verified = []
+        versions, logical_ids = set(), set()
+        for packet in packets:
+            try:
+                record = verify_packet(packet)
+            except (KeyError, TypeError, ValueError) as exc:
+                raise ValueError("Refresh contains an invalid canonical packet") from exc
+            canonical = record.to_json()
+            if not scope.permits(canonical):
+                continue
+            if record.version_id in versions:
+                raise ValueError("Refresh contains a duplicate target version")
+            if record.logical_id in logical_ids:
+                raise ValueError("Refresh contains conflicting target logical identities")
+            versions.add(record.version_id)
+            logical_ids.add(record.logical_id)
+            verified.append(canonical)
+        return verified
 
     def _build_lexical(self, texts):
         self.postings, self.lengths = defaultdict(dict), {}
@@ -480,6 +501,14 @@ class KnowledgeIndex:
         if cross_revision and target_embedder is self.embedder:
             raise ValueError("Cross-revision refresh cannot share mutable embedder state")
 
+        old_packets = None
+        if cross_revision:
+            packets = self._verified_refresh_packets(packets, target_scope)
+            old_packets = self._verified_refresh_packets(self.packets.values(), self.scope)
+            if len(old_packets) != len(self.packets):
+                raise ValueError("Existing index contains conflicting canonical identities")
+            if any(version != packet["version_id"] for version, packet in self.packets.items()):
+                raise ValueError("Existing index packet keys do not match canonical versions")
         permitted = [packet for packet in packets if target_scope.permits(packet)]
         incremental = bool(getattr(target_embedder, "incremental", False))
         if not incremental or self.vectors is None:
@@ -494,26 +523,31 @@ class KnowledgeIndex:
                 and packet_by_version == self.packets:
             return self
 
-        same_model = (self.model_fingerprint is not None
-                      and self.model_fingerprint == self._model_fingerprint(target_embedder))
-        old_by_logical = {packet["logical_id"]: packet for packet in self.packets.values()}
+        same_model = (not cross_revision or
+                      (self.model_fingerprint is not None
+                       and self.model_fingerprint == self._model_fingerprint(target_embedder)))
         reusable = {}
         if same_model and getattr(self.embedder, "incremental", False):
-            for version, packet in packet_by_version.items():
-                previous = old_by_logical.get(packet["logical_id"])
-                if previous is None:
-                    continue
-                if record_text(previous) != record_text(packet):
-                    continue
-                old_source, new_source = previous.get("source"), packet.get("source")
-                if (old_source is None) != (new_source is None):
-                    continue
-                if old_source is not None:
-                    old_hash = old_source.get("content_sha256") if isinstance(old_source, dict) else None
-                    new_hash = new_source.get("content_sha256") if isinstance(new_source, dict) else None
-                    if not old_hash or old_hash != new_hash:
+            if not cross_revision:
+                reusable = {version: self.vectors[version]
+                            for version in packet_by_version if version in self.vectors}
+            else:
+                old_by_logical = {packet["logical_id"]: packet for packet in old_packets}
+                for version, packet in packet_by_version.items():
+                    previous = old_by_logical.get(packet["logical_id"])
+                    if previous is None:
                         continue
-                reusable[version] = deepcopy(self.vectors[previous["version_id"]])
+                    if record_text(previous) != record_text(packet):
+                        continue
+                    old_source, new_source = previous.get("source"), packet.get("source")
+                    if (old_source is None) != (new_source is None):
+                        continue
+                    if old_source is not None:
+                        old_hash = old_source.get("content_sha256") if isinstance(old_source, dict) else None
+                        new_hash = new_source.get("content_sha256") if isinstance(new_source, dict) else None
+                        if not old_hash or old_hash != new_hash:
+                            continue
+                    reusable[version] = deepcopy(self.vectors[previous["version_id"]])
 
         missing = [version for version in sorted(packet_by_version) if version not in reusable]
         encoded = (target_embedder.fit([record_text(packet_by_version[version]) for version in missing])
