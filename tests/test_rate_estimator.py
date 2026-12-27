@@ -38,14 +38,70 @@ class RateEstimatorTests(unittest.TestCase):
         self.assertEqual(estimate["pricing_cost"]["value"], "0.027202")
         self.assertEqual(estimate["rate_snapshot"]["retrieved_on"], "2026-12-26")
 
-        small = usage()
-        exact = estimate_usage(small)
-        self.assertEqual(exact["pricing_cost"]["value"], "0.00000305")
-        self.assertEqual(exact["credit_estimate"]["value"], "0.000305")
-        self.assertEqual(exact["comparison_cost"]["value"], "305000")
-        actual = usage(cost={"unit": "nano_aiu", "value": 305000,
-                             "basis": "provider_reported"})
-        self.assertEqual(reconcile_estimate(exact, actual)["status"], "MATCH")
+    def test_copilot_tier_is_selected_from_supplied_snapshot_bounds(self):
+        standard = next(s for s in RATE_SNAPSHOTS
+                        if s.provider == "copilot" and s.tier == "standard")
+        long = next(s for s in RATE_SNAPSHOTS
+                    if s.provider == "copilot" and s.tier == "long")
+        custom_standard = replace(standard, min_input_tokens=0, max_input_tokens=100_000)
+        custom_long = replace(long, min_input_tokens=100_001, max_input_tokens=None)
+        snapshots = (custom_standard, custom_long)
+
+        estimate = estimate_usage(
+            usage(input_tokens=150_000, cache_read=0, cache_write=0),
+            rate_snapshots=snapshots,
+        )
+
+        self.assertEqual(estimate["status"], "ESTIMATED")
+        self.assertEqual(estimate["tier"], "long")
+        self.assertEqual(estimate["rate_snapshot"]["snapshot_id"], custom_long.snapshot_id)
+
+    def test_exact_tier_boundary_uses_snapshot_bounds(self):
+        standard = next(s for s in RATE_SNAPSHOTS
+                        if s.provider == "copilot" and s.tier == "standard")
+        long = next(s for s in RATE_SNAPSHOTS
+                    if s.provider == "copilot" and s.tier == "long")
+        custom_standard = replace(standard, min_input_tokens=0, max_input_tokens=150_000)
+        custom_long = replace(long, min_input_tokens=150_001, max_input_tokens=None)
+        snapshots = (custom_standard, custom_long)
+
+        estimate = estimate_usage(
+            usage(input_tokens=150_000, cache_read=0, cache_write=0),
+            rate_snapshots=snapshots,
+        )
+
+        self.assertEqual(estimate["status"], "ESTIMATED")
+        self.assertEqual(estimate["tier"], "standard")
+        self.assertEqual(estimate["rate_snapshot"]["snapshot_id"], custom_standard.snapshot_id)
+
+    def test_overlapping_snapshot_tiers_are_unknown(self):
+        standard = next(s for s in RATE_SNAPSHOTS
+                        if s.provider == "copilot" and s.tier == "standard")
+        long = next(s for s in RATE_SNAPSHOTS
+                    if s.provider == "copilot" and s.tier == "long")
+        custom_standard = replace(standard, min_input_tokens=0, max_input_tokens=200_000)
+        custom_long = replace(long, min_input_tokens=100_000, max_input_tokens=None)
+
+        estimate = estimate_usage(
+            usage(input_tokens=150_000, cache_read=0, cache_write=0),
+            rate_snapshots=(custom_standard, custom_long),
+        )
+
+        self.assertEqual(estimate["status"], "UNKNOWN")
+        self.assertEqual(estimate["reason"], "missing_or_ambiguous_rate_snapshot")
+
+    def test_snapshot_without_applicable_tier_is_unknown(self):
+        standard = next(s for s in RATE_SNAPSHOTS
+                        if s.provider == "copilot" and s.tier == "standard")
+        bounded = replace(standard, min_input_tokens=0, max_input_tokens=100_000)
+
+        estimate = estimate_usage(
+            usage(input_tokens=150_000, cache_read=0, cache_write=0),
+            rate_snapshots=(bounded,),
+        )
+
+        self.assertEqual(estimate["status"], "UNKNOWN")
+        self.assertEqual(estimate["reason"], "missing_or_ambiguous_rate_snapshot")
 
     def test_codex_uses_explicit_standard_speed_and_does_not_add_reasoning(self):
         record = usage("codex")
@@ -76,6 +132,13 @@ class RateEstimatorTests(unittest.TestCase):
         record = usage()
         estimate = estimate_usage(record)
         self.assertEqual(reconcile_estimate(estimate, record)["status"], "UNKNOWN")
+        exact = estimate_usage(usage())
+        self.assertEqual(exact["pricing_cost"]["value"], "0.00000305")
+        self.assertEqual(exact["credit_estimate"]["value"], "0.000305")
+        self.assertEqual(exact["comparison_cost"]["value"], "305000")
+        actual = usage(cost={"unit": "nano_aiu", "value": 305000,
+                             "basis": "provider_reported"})
+        self.assertEqual(reconcile_estimate(exact, actual)["status"], "MATCH")
         zero = usage(cost={"unit": "nano_aiu", "value": 0, "basis": "provider_reported"})
         result = reconcile_estimate(estimate, zero)
         self.assertEqual(result["status"], "ZERO_ACTUAL")

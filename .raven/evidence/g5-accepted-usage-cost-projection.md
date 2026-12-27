@@ -1,0 +1,37 @@
+# G5 accepted usage cost projection
+
+## Scope and evidence
+
+This checkpoint copies the five parked G5 files into the isolated PR #6 worktree and adds a focused correction/test for usage packet scope validation and provider-account/unit aggregation. It does not alter the original checkout.
+
+The accepted-usage projection now excludes unaccepted records before overlap analysis, so an unaccepted same-turn row cannot suppress an accepted estimate. Copilot tier selection uses the supplied rate snapshot token bounds. A unique matching tier is estimated; missing or ambiguous bounds return `UNKNOWN`. Existing aggregate keys remain, while `cost_by_account_unit` keeps provider accounts and cost units separate. The legacy `cost_nano_aiu` aggregate is available only for one known provider account and one `nano_aiu` unit; mixed or unknown dimensions remain unknown.
+
+Packet creation preserves exact duplicate replay idempotency, rejects conflicting duplicate record IDs, and refuses project/run/revision scope mismatches. Budget estimates remain local projections and do not represent provider billing, host enforcement, or a reservation/ledger.
+
+## Test result
+
+Command, using the existing Python 3.11.18 environment:
+
+```text
+python -m unittest tests.test_usage_memory tests.test_usage tests.test_budget_estimate_projection tests.test_rate_estimator -v
+```
+
+Result: **49 tests run, 47 passed, 2 skipped**. Both skips are the existing live persistence/reopen cases; they require a loopback SurrealDB server and SDK environment and were not activated. Therefore live persisted/reopen compatibility is not verified by this checkpoint.
+
+The focused checks cover exact duplicate replay, conflicting duplicate rejection, invalid project/run/revision scope, account/unit separation, accepted-only overlap math, supplied tier bounds including a boundary, and missing/overlapping tier snapshots returning `UNKNOWN`.
+
+## Parked-file fingerprints
+
+The original checkout's five uncommitted G5 file blobs were recorded before copying and are unchanged by this work:
+
+| File | Parked blob |
+| --- | --- |
+| `raven_memory/usage.py` | `5aea682cb4786c12348b05d7f2fa6fe52d9a0ed8` |
+| `raven_telemetry/budget_estimate.py` | `56e6f6b55e2fc29d86ecdaad558ffc767ba46e99` |
+| `raven_telemetry/rates.py` | `6cd8e47a99121ab5df1d7a79f83f4a581ec47590` |
+| `tests/test_budget_estimate_projection.py` | `e872e893d73e35339d47549b77fda5d640e188ae` |
+| `tests/test_rate_estimator.py` | `62a389ebc0cebbf88833b8b6f89230ef7d8b1214` |
+
+## Limits
+
+No live database, provider, dispatch, or spending was used. Exact live persistence/reopen behavior, actual provider billing, and host-side budget enforcement remain open. G4 remains partial; see `g4-cpp-semantic-blind-check.md` for its deferred in-range wrong/swapped source-map and malformed-Atlas structural integrity case.

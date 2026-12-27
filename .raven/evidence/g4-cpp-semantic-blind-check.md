@@ -31,4 +31,8 @@ A same-length mismatch probe paired an Atlas record parsed from literal `Alpha` 
 
 The exporter now requires the record source hash to match the supplied bytes and every structural node to have a verifiable in-range source span. Missing/mismatched hashes or unavailable/invalid maps produce `PARTIAL` with an explicit `UNKNOWN` reason and no semantic output.
 
+## Status and deferred hardening
+
+G4 remains **PARTIAL** overall. The two exact fixture comparisons above passed for the bounded supported subset. The current source-binding guard proves byte identity and that spans are in range; it does not prove that an in-range span belongs to the intended parsed node. A swapped or otherwise wrong in-range source map, or malformed Atlas structure paired with matching source bytes, remains a deferred hardening case. No cryptographic AST integrity claim is made, and no further reconstruction was run for this checkpoint.
+
 Focused command: `C:/Users/nono/Epic Games/Raven-AI-Company/.raven/cache/g3-semantic-venv/Scripts/python.exe -m unittest tests.test_g4_cpp_semantics -v` from the isolated G4 worktree, with `PYTHONPATH` set to its pinned Atlas submodule — **5 passed**. The suite covers two distinct literal values, ordered output and `endl` effects, comment/source-map separation, unsupported operands and escapes, and missing/mismatched source identity.

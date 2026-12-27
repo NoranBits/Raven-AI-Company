@@ -98,9 +98,9 @@ def project_budget_estimates(records: list[dict], *, accepted_record_ids: set[st
         found_ids = {record.get("record_id") for record in unique}
         if not accepted_record_ids.issubset(found_ids):
             raise ValueError("Accepted usage record ID is absent from input")
-        # Keep U2's overlap policy as the source of truth; the private projection only
-        # consumes its overlap section, not the aggregate totals.
-        canonical = _aggregate_overlap_view(unique)
+        # Acceptance is an explicit caller decision; unaccepted rows cannot affect its U2 view.
+        selected = [record for record in unique if record["record_id"] in accepted_record_ids]
+        canonical = _aggregate_overlap_view(selected)
     except (KeyError, TypeError, ValueError) as exc:
         return {"status": "UNKNOWN", "reason": str(exc), "records": [],
                 "eligible_count": 0, "unknown_count": len(records), "ineligible_count": 0,

@@ -16,12 +16,9 @@ INCREMENTAL_KINDS = frozenset({"persisted_call_usage", "compaction_usage", "turn
 
 def usage_packets(records: list[dict[str, Any]], *, project: str, run_id: str, revision: str) -> list[dict[str, Any]]:
     """One EVENT packet per distinct record; the record_id is the stable identity."""
-    seen, out = set(), []
+    seen, out = {}, []
     for rec in records:
         rid = rec["record_id"]
-        if rid in seen:
-            continue
-        seen.add(rid)
         stable = dict(rec)
         # Collector observation time changes on replay; preserve the host event time when supplied,
         # otherwise omit the volatile field so the same source event has the same canonical version.
@@ -30,9 +27,20 @@ def usage_packets(records: list[dict[str, Any]], *, project: str, run_id: str, r
             stable["observed_at_utc"] = event_time
         else:
             stable.pop("observed_at_utc", None)
-        out.append(build_record(
+        canonical = build_record(
             project=project, workspace=run_id, kind="EVENT", anchor=rid, revision=revision,
-            adapter="g0-lifecycle", extractor_version="1", payload=stable, status="OBSERVED").to_json())
+            adapter="g0-lifecycle", extractor_version="1", payload=stable, status="OBSERVED").to_json()
+        scope = stable.get("scope")
+        if (not isinstance(scope, dict) or scope.get("project") != project
+                or scope.get("run_id") != run_id or scope.get("revision") != revision):
+            raise ValueError("Usage record does not match supplied project/run/revision scope")
+        prior = seen.get(rid)
+        if prior is not None:
+            if prior != canonical["version_id"]:
+                raise ValueError("Conflicting duplicate usage record")
+            continue
+        seen[rid] = canonical["version_id"]
+        out.append(canonical)
     return out
 
 
@@ -62,8 +70,25 @@ def _window_id(record: dict[str, Any]) -> str:
 def _usage_metrics(items: list[dict[str, Any]]) -> dict[str, Any]:
     tokens = {k: _sum_known([(r.get("tokens") or {}).get(k) for r in items])
               for k in ("input", "output", "cache_read", "cache_write", "reasoning")}
-    costs = [(r.get("cost") or {}).get("value") for r in items]
-    return {"events": len(items), "tokens": tokens, "cost_nano_aiu": _sum_known(costs)}
+    costs: dict[tuple[str, str], list[Any]] = {}
+    for record in items:
+        cost = record.get("cost") or {}
+        unit = cost.get("unit") or "UNKNOWN"
+        scope = record.get("scope") or {}
+        account = scope.get("provider_account_ref") or "UNKNOWN"
+        key = (account, unit)
+        costs.setdefault(key, []).append(cost.get("value"))
+    cost_totals = {
+        account: {unit: _sum_known(costs[(account, unit)])
+                  for unit in sorted(unit for acc, unit in costs if acc == account)}
+        for account in sorted({account for account, _ in costs})
+    }
+    legacy_nano = (_sum_known(costs[next(iter(costs))])
+                   if len(costs) == 1 and next(iter(costs))[0] != "UNKNOWN"
+                   and next(iter(costs))[1] == "nano_aiu" else
+                   {"known_sum": None, "unknown_count": len(items)})
+    return {"events": len(items), "tokens": tokens, "cost_nano_aiu": legacy_nano,
+            "cost_by_account_unit": cost_totals}
 
 
 def _codex_turn_source(record: dict[str, Any]) -> str | None:
