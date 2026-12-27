@@ -69,6 +69,11 @@ class UnknownRegistryTests(unittest.TestCase):
         self.assertTrue(all(item["provenance_status"] == "BOUND" for item in occurrences))
         self.assertTrue(all(item["record_binding_status"] == "VERIFIED" for item in occurrences))
         self.assertTrue(all(item["location"]["status"] == "VERIFIED" for item in occurrences))
+        for row in rows:
+            self.assertEqual(row["origin_tag"], {"kind": "LANGUAGE_CORE", "language": row["language"]})
+            self.assertEqual(row["cause_tag"], {"kind": "UNSUPPORTED_OPERATION"})
+            self.assertEqual(row["lead"]["status"], "POINTER_ONLY")
+            self.assertIs(row["lead"]["authoritative"], False)
         py_locations = [item["location"]["span_utf8_bytes"] for item in occurrences
                         if item["path"].endswith(".py")]
         self.assertEqual(len(set(tuple(span) for span in py_locations)), 2)
@@ -113,6 +118,9 @@ class UnknownRegistryTests(unittest.TestCase):
         self.assertEqual(result["ready_source_count"], 0)
         row, = self.rows()
         self.assertEqual(row["reason_code"], "EXPORT_BINDING_UNVERIFIED")
+        self.assertEqual(row["origin_tag"], {"kind": "SOURCE_BINDING", "language": "cpp"})
+        self.assertEqual(row["cause_tag"], {"kind": "BINDING_UNVERIFIED"})
+        self.assertEqual(row["lead"]["status"], "NONE")
         self.assertIsNone(row["parser_version"])
         self.assertNotIn("forged-parser", self.output.read_text(encoding="utf-8"))
         self.assertNotIn("forged-version", self.output.read_text(encoding="utf-8"))
@@ -145,12 +153,61 @@ class UnknownRegistryTests(unittest.TestCase):
             self.collect("../outside.py")
         with self.assertRaises(unknowns.RegistryError):
             self.collect(source, output=self.root.parent / "outside.jsonl")
+        with self.assertRaises(unknowns.RegistryError):
+            self.collect(source, output=self.root / "src" / "unrelated.jsonl")
+        with self.assertRaises(unknowns.RegistryError):
+            self.collect(source, output=self.root / ".raven" / "other.jsonl")
         self.output.parent.mkdir(parents=True, exist_ok=True)
         self.output.write_text('{"schema_version":1,"schema_version":1}\n', encoding="utf-8")
         before = self.output.read_bytes()
         with self.assertRaises(unknowns.RegistryError):
             self.collect(source)
         self.assertEqual(self.output.read_bytes(), before)
+
+    def test_v1_migration_preserves_group_and_occurrence_ids(self):
+        source = self.write("src/partial.py", PY_PARTIAL)
+        self.collect(source, revision="r1")
+        current, = self.rows()
+        occurrence_id = current["occurrences"][0]["occurrence_id"]
+        legacy = {key: value for key, value in current.items()
+                  if key not in {"classification_version", "origin_tag", "cause_tag", "lead"}}
+        legacy["schema_version"] = 1
+        legacy["collector_version"] = "raven-atlas-unknowns-v1"
+        legacy_bytes = (json.dumps(legacy, sort_keys=True, separators=(",", ":")) + "\n").encode()
+        self.output.write_bytes(legacy_bytes)
+
+        replay = self.collect(source, revision="r1")
+        migrated, = self.rows()
+        self.assertEqual(replay["new_occurrence_count"], 0)
+        self.assertEqual(migrated["schema_version"], 2)
+        self.assertEqual(migrated["group_id"], current["group_id"])
+        self.assertEqual(migrated["occurrences"][0]["occurrence_id"], occurrence_id)
+        self.assertEqual(migrated["lead"]["status"], "POINTER_ONLY")
+
+    def test_unavailable_parser_has_closed_tags_and_no_lead(self):
+        source = self.write("src/partial.py", PY_PARTIAL)
+        with patch.object(unknowns, "load_atlas", return_value=None):
+            self.collect(source)
+        row, = self.rows()
+        self.assertEqual(row["reason_code"], "PARSER_UNAVAILABLE")
+        self.assertEqual(row["origin_tag"], {"kind": "PARSER", "language": "python"})
+        self.assertEqual(row["cause_tag"], {"kind": "PARSER_UNAVAILABLE"})
+        self.assertEqual(row["lead"], {"status": "NONE", "reason": "NO_VERIFIED_RULE_OR_DOCUMENT_POINTER"})
+
+    def test_tampered_origin_cause_or_lead_is_rejected(self):
+        source = self.write("src/partial.py", PY_PARTIAL)
+        self.collect(source)
+        canonical = self.output.read_bytes()
+        for field, hostile in (("origin_tag", {"kind": "FRAMEWORK", "language": "python"}),
+                               ("cause_tag", {"kind": "SOLUTION_READY"}),
+                               ("lead", {"status": "POINTER_ONLY", "kind": "DOC", "ref": "../../secret"})):
+            row, = self.rows()
+            row[field] = hostile
+            self.output.write_text(json.dumps(row, sort_keys=True, separators=(",", ":")) + "\n",
+                                   encoding="utf-8")
+            with self.subTest(field=field), self.assertRaises(unknowns.RegistryError):
+                self.collect(source)
+            self.output.write_bytes(canonical)
 
 
 if __name__ == "__main__":

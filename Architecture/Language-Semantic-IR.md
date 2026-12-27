@@ -47,6 +47,10 @@ The Python source-encoding rule follows the [Python 3.11 lexical-analysis refere
 
 Each later building block is a separately reviewed bounded adapter slice. Add positive values and boundaries, negative/ambiguous syntax, tampered byte/record cases, semantic-conflict cases, and cross-language packet parity before claiming it. Where Python and C++ differ, normalize only with a written, testable target contract; otherwise return `PARTIAL/UNKNOWN`. Do not infer native semantics from names or comments.
 
+### Next building block: independent reference interpreter
+
+Following the Astra plan, add a tiny deterministic interpreter for the already-supported v1 IR before implementing arithmetic. It should consume verified IR only, emit the specified stdout bytes and exit status, and be checked against hand-authored expected results and exporter packets. It must not parse, execute, or inspect source, and it must not upgrade an UNKNOWN packet. Arithmetic is a later slice after the interpreter contract and its boundary tests are independently reviewed.
+
 ## Evidence boundary
 
 Finite parser and validator tests establish only this subset. A blind candidate is evaluated separately against the original fixture using exact raw stdout bytes and exact integer exit status, without formatting normalization. Agreement does not establish general Python or C++ equivalence. Provider/model usage remains UNKNOWN unless an authorized host reports measured usage.

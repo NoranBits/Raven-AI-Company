@@ -22,8 +22,11 @@ from raven_knowledge.python_semantics import RULESET_VERSION as PYTHON_RULESET_V
 from raven_knowledge.python_semantics import export_python_semantics
 from raven_knowledge.semantic_ir import TRUSTED_UNKNOWN_REASONS, cpp_packet_to_semantic_ir, verify_semantic_ir
 
-REGISTRY_SCHEMA_VERSION = 1
-COLLECTOR_VERSION = "raven-atlas-unknowns-v1"
+REGISTRY_SCHEMA_VERSION = 2
+GROUP_ID_SCHEMA_VERSION = 1
+LEGACY_COLLECTOR_VERSION = "raven-atlas-unknowns-v1"
+COLLECTOR_VERSION = "raven-atlas-unknowns-v2"
+CLASSIFICATION_VERSION = "atlas-unknown-classification-v1"
 DEFAULT_REGISTRY_RELATIVE = Path(".raven") / "atlas" / "unknowns.jsonl"
 CPP_UNKNOWN_REASONS = frozenset({
     "CPP_PARSE_RECORD_UNAVAILABLE", "CPP_TRANSLATION_UNIT_REQUIRED",
@@ -46,6 +49,18 @@ LANGUAGE_RULES = {"python": PYTHON_RULESET_VERSION, "cpp": CPP_RULESET_VERSION}
 PROVENANCE_STATES = frozenset({"BOUND", "BYTES_ONLY", "SCOPE_ONLY"})
 BINDING_STATES = frozenset({"VERIFIED", "UNVERIFIED", "NOT_AVAILABLE"})
 STALE_STATES = frozenset({"CURRENT", "STALE", "OUT_OF_SCOPE"})
+PARSER_REASONS = frozenset({"PARSER_UNAVAILABLE", "PINNED_ATLAS_PARSER_UNAVAILABLE",
+                            "SOURCE_PARSE_FAILED", "CPP_PARSE_RECORD_UNAVAILABLE",
+                            "TOKENIZATION_INCOMPLETE"})
+BINDING_REASONS = frozenset({"EXPORT_BINDING_UNVERIFIED", "EXPORT_PACKET_INVALID",
+                             "SOURCE_RECORD_UNVERIFIABLE", "SOURCE_HASH_MISMATCH",
+                             "SOURCE_STRUCTURE_MISMATCH"})
+READ_REASONS = frozenset({"SOURCE_READ_REFUSED", "SOURCE_TOO_LARGE", "SOURCE_ENCODING_INVALID",
+                          "SOURCE_ENCODING_UNSUPPORTED", "SOURCE_UTF8_INVALID"})
+LANGUAGE_CORE_REASONS = ((TRUSTED_UNKNOWN_REASONS | CPP_UNKNOWN_REASONS)
+                         - PARSER_REASONS - BINDING_REASONS - READ_REASONS)
+ORIGIN_KINDS = frozenset({"LANGUAGE_CORE", "PARSER", "SOURCE_BINDING", "IMPORT", "FRAMEWORK",
+                          "LIBRARY", "UNRESOLVED", "UNAVAILABLE"})
 
 
 class RegistryError(ValueError):
@@ -58,8 +73,46 @@ def _canonical(value: Any) -> bytes:
 
 
 def _group_id(language: str, reason: str, parser_version: str | None, ruleset_version: str) -> str:
-    return sha256(_canonical([REGISTRY_SCHEMA_VERSION, language, reason, parser_version,
+    return sha256(_canonical([GROUP_ID_SCHEMA_VERSION, language, reason, parser_version,
                               ruleset_version])).hexdigest()
+
+
+def _classification(language: str, reason: str, ruleset_version: str) -> tuple[dict[str, str], dict[str, str], dict[str, Any]]:
+    if reason in BINDING_REASONS:
+        origin, cause = "SOURCE_BINDING", {
+            "EXPORT_PACKET_INVALID": "MALFORMED_EVIDENCE",
+            "SOURCE_HASH_MISMATCH": "SOURCE_HASH_MISMATCH",
+            "SOURCE_STRUCTURE_MISMATCH": "SOURCE_STRUCTURE_MISMATCH",
+            "SOURCE_RECORD_UNVERIFIABLE": "SOURCE_RECORD_UNVERIFIABLE",
+            "EXPORT_BINDING_UNVERIFIED": "BINDING_UNVERIFIED",
+        }[reason]
+    elif reason in PARSER_REASONS:
+        origin = "PARSER"
+        cause = {"PARSER_UNAVAILABLE": "PARSER_UNAVAILABLE",
+                 "PINNED_ATLAS_PARSER_UNAVAILABLE": "PARSER_UNAVAILABLE",
+                 "SOURCE_PARSE_FAILED": "PARSE_FAILED",
+                 "CPP_PARSE_RECORD_UNAVAILABLE": "PARSE_RECORD_UNAVAILABLE",
+                 "TOKENIZATION_INCOMPLETE": "PARSER_INCOMPLETE"}[reason]
+    elif reason in READ_REASONS:
+        origin = "UNAVAILABLE"
+        cause = {"SOURCE_READ_REFUSED": "SOURCE_READ_REFUSED", "SOURCE_TOO_LARGE": "SOURCE_SIZE_LIMIT",
+                 "SOURCE_ENCODING_INVALID": "INPUT_ENCODING_INVALID",
+                 "SOURCE_ENCODING_UNSUPPORTED": "INPUT_ENCODING_UNSUPPORTED",
+                 "SOURCE_UTF8_INVALID": "INPUT_ENCODING_INVALID"}[reason]
+    elif reason in LANGUAGE_CORE_REASONS:
+        origin, cause = "LANGUAGE_CORE", "UNSUPPORTED_OPERATION"
+    else:
+        origin, cause = "UNRESOLVED", "UNCLASSIFIED_REASON"
+
+    origin_tag = {"kind": origin, "language": language}
+    cause_tag = {"kind": cause}
+    if origin == "LANGUAGE_CORE" and ruleset_version == LANGUAGE_RULES[language]:
+        lead = {"status": "POINTER_ONLY", "kind": "VERSIONED_RULESET",
+                "ref": f"raven_knowledge/{'python_semantics' if language == 'python' else 'cpp_semantics'}.py#RULESET_VERSION",
+                "version": ruleset_version, "authoritative": False}
+    else:
+        lead = {"status": "NONE", "reason": "NO_VERIFIED_RULE_OR_DOCUMENT_POINTER"}
+    return origin_tag, cause_tag, lead
 
 
 def _occurrence_identity(group_id: str, occurrence: dict[str, Any]) -> dict[str, Any]:
@@ -531,14 +584,21 @@ def _validate_occurrence(group_id: str, value: Any) -> dict[str, Any]:
 
 
 def _validate_group(value: Any) -> dict[str, Any]:
-    fields = {"schema_version", "collector_version", "group_id", "language", "reason_code",
-              "parser_version", "ruleset_version", "revision_history", "occurrences"}
-    if not isinstance(value, dict) or set(value) != fields:
+    if not isinstance(value, dict) or type(value.get("schema_version")) is not int:
         raise RegistryError("Registry group fields are not canonical")
-    if type(value["schema_version"]) is not int or value["schema_version"] != REGISTRY_SCHEMA_VERSION:
+    version = value["schema_version"]
+    base_fields = {"schema_version", "collector_version", "group_id", "language", "reason_code",
+                   "parser_version", "ruleset_version", "revision_history", "occurrences"}
+    v2_fields = base_fields | {"classification_version", "origin_tag", "cause_tag", "lead"}
+    if version == 1:
+        if set(value) != base_fields or value["collector_version"] != LEGACY_COLLECTOR_VERSION:
+            raise RegistryError("Legacy registry group fields are not canonical")
+    elif version == REGISTRY_SCHEMA_VERSION:
+        if (set(value) != v2_fields or value["collector_version"] != COLLECTOR_VERSION
+                or value["classification_version"] != CLASSIFICATION_VERSION):
+            raise RegistryError("Registry group fields are not canonical")
+    else:
         raise RegistryError("Unsupported registry schema")
-    if value["collector_version"] != COLLECTOR_VERSION:
-        raise RegistryError("Unsupported registry collector version")
     language, reason = value["language"], value["reason_code"]
     if (not isinstance(language, str) or language not in LANGUAGE_RULES
             or not isinstance(reason, str) or reason not in ALL_REASONS):
@@ -562,7 +622,21 @@ def _validate_group(value: Any) -> dict[str, Any]:
         raise RegistryError("Registry revision history does not match its occurrences")
     if ids != sorted(ids):
         raise RegistryError("Registry occurrences are not deterministically ordered")
-    return value
+    origin_tag, cause_tag, lead = _classification(language, reason, value["ruleset_version"])
+    if version == REGISTRY_SCHEMA_VERSION:
+        if (not isinstance(value["origin_tag"], dict)
+                or not isinstance(value["origin_tag"].get("kind"), str)
+                or value["origin_tag"].get("kind") not in ORIGIN_KINDS
+                or value["origin_tag"] != origin_tag or value["cause_tag"] != cause_tag
+                or value["lead"] != lead):
+            raise RegistryError("Registry classification tags or lead do not match trusted reason mapping")
+        return value
+    # v1 group/occurrence identities remain unchanged; only the derived fields and schema envelope advance.
+    upgraded = dict(value)
+    upgraded.update({"schema_version": REGISTRY_SCHEMA_VERSION, "collector_version": COLLECTOR_VERSION,
+                     "classification_version": CLASSIFICATION_VERSION, "origin_tag": origin_tag,
+                     "cause_tag": cause_tag, "lead": lead})
+    return upgraded
 
 
 def _valid_registry_span(span: Any) -> bool:
@@ -597,9 +671,12 @@ def _add_finding(groups: dict[str, dict[str, Any]], finding) -> bool:
     (language, reason, parser_version, ruleset_version), group_id, occurrence = finding
     group = groups.get(group_id)
     if group is None:
+        origin_tag, cause_tag, lead = _classification(language, reason, ruleset_version)
         group = {"schema_version": REGISTRY_SCHEMA_VERSION, "collector_version": COLLECTOR_VERSION,
+                 "classification_version": CLASSIFICATION_VERSION,
                  "group_id": group_id, "language": language, "reason_code": reason,
                  "parser_version": parser_version, "ruleset_version": ruleset_version,
+                 "origin_tag": origin_tag, "cause_tag": cause_tag, "lead": lead,
                  "revision_history": [], "occurrences": []}
         groups[group_id] = group
     if any(item["occurrence_id"] == occurrence["occurrence_id"] for item in group["occurrences"]):
@@ -658,6 +735,9 @@ def _registry_path(root: Path, output_path: str | Path | None, selected: list[st
         resolved.relative_to(root)
     except ValueError as exc:
         raise RegistryError("Registry output cannot resolve outside the project root") from exc
+    designated = (root / DEFAULT_REGISTRY_RELATIVE).resolve(strict=False)
+    if resolved != designated:
+        raise RegistryError("Registry output must be the designated .raven/atlas/unknowns.jsonl file")
     if any(resolved == (root / path).resolve(strict=False) for path in selected):
         raise RegistryError("Registry output cannot replace a selected source file")
     return resolved
