@@ -3,6 +3,7 @@
 ## Scope and toolchain
 
 - Baseline: `experimental` at `31eb5ac3fc76ad6e1921d41cfc3e60d55ab1a0fa`.
+- Implementation under evaluation: `fb101b147e639f025e0744bd1cdcb61ecdf7bbf2` on draft PR #6.
 - Pseudo Atlas: `7f4dd29730a9a06b094765748c401f114e9e806a`.
 - Parser: Python 3.11.18, `tree-sitter==0.25.2`, `tree-sitter-cpp==0.23.4`.
 - Compiler for both original fixtures and frozen reconstructions: MSVC 19.52.37032, `/std:c++20 /EHsc /W4`.
@@ -30,4 +31,4 @@ A same-length mismatch probe paired an Atlas record parsed from literal `Alpha` 
 
 The exporter now requires the record source hash to match the supplied bytes and every structural node to have a verifiable in-range source span. Missing/mismatched hashes or unavailable/invalid maps produce `PARTIAL` with an explicit `UNKNOWN` reason and no semantic output.
 
-Focused command: `.raven/cache/g3-semantic-venv/Scripts/python.exe -m unittest tests.test_g4_cpp_semantics -v` — **5 passed**. The suite covers two distinct literal values, ordered output and `endl` effects, comment/source-map separation, unsupported operands and escapes, and missing/mismatched source identity.
+Focused command: `C:/Users/nono/Epic Games/Raven-AI-Company/.raven/cache/g3-semantic-venv/Scripts/python.exe -m unittest tests.test_g4_cpp_semantics -v` from the isolated G4 worktree, with `PYTHONPATH` set to its pinned Atlas submodule — **5 passed**. The suite covers two distinct literal values, ordered output and `endl` effects, comment/source-map separation, unsupported operands and escapes, and missing/mismatched source identity.
