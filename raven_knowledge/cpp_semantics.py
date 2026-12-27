@@ -317,21 +317,49 @@ def _include_is(node, header):
 def _i32_cast_literal(record, source, node):
     if node.get("syntax") != "call_expression":
         return None, "INTEGER_ADD_OPERANDS_NOT_I32_LITERALS"
+    call_edges = _children(node)
+    if (len(call_edges) != 2 or [edge.get("field") for edge in call_edges] != ["function", "arguments"]
+            or any(_tree_has_error(edge["node"]) for edge in call_edges)):
+        return None, "INTEGER_ADD_OPERANDS_NOT_I32_LITERALS"
     function = _field(node, "function")
     if function is None or function.get("syntax") != "template_function":
         return None, "INTEGER_ADD_OPERANDS_NOT_I32_LITERALS"
-    if _token_text(_field(function, "name") or {}) != "static_cast":
+    function_edges = _children(function)
+    name = _field(function, "name")
+    if (len(function_edges) != 2 or [edge.get("field") for edge in function_edges] != ["name", "arguments"]
+            or name is None or name.get("syntax") != "identifier" or name.get("text") != "static_cast"
+            or _children(name)):
         return None, "INTEGER_ADD_OPERANDS_NOT_I32_LITERALS"
     template = _field(function, "arguments")
     template_children = _named_children(template) if template is not None else []
-    if len(template_children) != 1 or template_children[0].get("syntax") != "type_descriptor":
+    template_edges = _children(template) if template is not None else []
+    if (template is None or template.get("syntax") != "template_argument_list" or len(template_edges) != 3
+            or [edge["node"].get("syntax") for edge in template_edges] != ["<", "type_descriptor", ">"]
+            or [edge.get("field") for edge in template_edges] != [None, None, None]
+            or len(template_children) != 1 or template_children[0].get("syntax") != "type_descriptor"):
         return None, "INTEGER_ADD_OPERANDS_NOT_I32_LITERALS"
-    target = _field(template_children[0], "type")
-    if target is None or not _is_qualified_name(target, "std::int32_t"):
+    type_descriptor = template_children[0]
+    descriptor_edges = _children(type_descriptor)
+    target = _field(type_descriptor, "type")
+    target_edges = _children(target) if target is not None else []
+    if (len(descriptor_edges) != 1 or descriptor_edges[0].get("field") != "type"
+            or target is None or target.get("syntax") != "qualified_identifier"
+            or _token_text(target) != "std::int32_t" or len(target_edges) != 3
+            or [edge.get("field") for edge in target_edges] != ["scope", None, "name"]
+            or [edge["node"].get("syntax") for edge in target_edges]
+            != ["namespace_identifier", "::", "type_identifier"]
+            or target_edges[0]["node"].get("text") != "std"
+            or target_edges[2]["node"].get("text") != "int32_t"):
         return None, "INTEGER_ADD_OPERANDS_NOT_I32_LITERALS"
     arguments = _field(node, "arguments")
     values = _named_children(arguments) if arguments is not None else []
-    if len(values) != 1 or values[0].get("syntax") != "number_literal":
+    argument_edges = _children(arguments) if arguments is not None else []
+    if (arguments is None or arguments.get("syntax") != "argument_list" or len(argument_edges) != 3
+            or [edge["node"].get("syntax") for edge in argument_edges]
+            != ["(", "number_literal", ")"]
+            or [edge.get("field") for edge in argument_edges] != [None, None, None]
+            or len(values) != 1 or values[0].get("syntax") != "number_literal"
+            or _children(values[0])):
         return None, "INTEGER_ADD_OPERANDS_NOT_I32_LITERALS"
     spelling = _span_text(record, source, values[0])
     import re
@@ -344,6 +372,11 @@ def _i32_cast_literal(record, source, node):
     if not -(2 ** 31) <= value <= 2 ** 31 - 1:
         return None, "INTEGER_ADD_OPERAND_OUT_OF_I32_RANGE"
     return value, None
+
+
+def _tree_has_error(node):
+    return (not isinstance(node, dict) or node.get("missing") is True or node.get("syntax") == "ERROR"
+            or any(_tree_has_error(edge.get("node")) for edge in node.get("children", ())))
 
 
 def export_cpp_i32_add_semantics(record: dict, source: str | bytes) -> dict:
@@ -421,7 +454,11 @@ def export_cpp_i32_add_semantics(record: dict, source: str | bytes) -> dict:
     if len(inner) != 1 or inner[0].get("syntax") != "binary_expression":
         return unknown("INTEGER_ADD_OPERANDS_NOT_I32_LITERALS", operands[1])
     addition = inner[0]
-    if _token_text(_field(addition, "operator") or {}) != "+":
+    addition_edges = _children(addition)
+    if (len(addition_edges) != 3 or [edge.get("field") for edge in addition_edges]
+            != ["left", "operator", "right"]
+            or addition_edges[1]["node"].get("syntax") != "+"
+            or _token_text(addition_edges[1]["node"]) != "+"):
         return unknown("INTEGER_ADD_OPERANDS_NOT_I32_LITERALS", addition)
     left, right = _field(addition, "left"), _field(addition, "right")
     left_value, left_error = _i32_cast_literal(record, raw, left or {})

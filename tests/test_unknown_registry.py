@@ -114,6 +114,27 @@ class UnknownRegistryTests(unittest.TestCase):
         self.assertEqual(row["ruleset_version"], "cpp-cstdint-i32-add-v1")
         self.assertNotIn("2147483647", self.output.read_text(encoding="utf-8"))
 
+    def test_cpp_i32_pointer_reference_and_qualified_casts_are_unknown_once(self):
+        paths = []
+        for label, cast_type in (("pointer", "std::int32_t*"),
+                                 ("reference", "std::int32_t&"),
+                                 ("const", "const std::int32_t")):
+            source = ("#include <iostream>\n#include <cstdint>\n"
+                      f"int main() {{ std::cout << (static_cast<{cast_type}>(1) + "
+                      f"static_cast<{cast_type}>(2)) << std::endl; return 0; }}\n").encode()
+            paths.append(self.write(f"src/{label}.cpp", source))
+        result = self.collect(*paths)
+        self.assertEqual(result["ready_source_count"], 0)
+        self.assertEqual(result["occurrence_count"], 3)
+        [row] = self.rows()
+        self.assertEqual(row["reason_code"], "INTEGER_ADD_OPERANDS_NOT_I32_LITERALS")
+        self.assertEqual(row["ruleset_version"], "cpp-cstdint-i32-add-v1")
+        self.assertEqual(len(row["occurrences"]), 3)
+        self.assertEqual({item["path"] for item in row["occurrences"]}, set(paths))
+        self.assertTrue(all(item["record_binding_status"] == "VERIFIED"
+                            and item["location"]["status"] == "VERIFIED"
+                            for item in row["occurrences"]))
+
     def test_real_python_and_cpp_unknowns_keep_distinct_bound_spans(self):
         py1 = self.write("src/py_one.py", b"# line marker\n" + PY_PARTIAL)
         py2 = self.write("src/py_two.py", b"\n\n" + PY_PARTIAL)

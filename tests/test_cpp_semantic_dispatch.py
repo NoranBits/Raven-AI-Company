@@ -72,6 +72,20 @@ class CppSemanticDispatchTests(unittest.TestCase):
         self.assertNotEqual(mismatch["blind_input"]["status"], "READY")
         self.assertEqual(mismatch["source_evidence"]["semantic_selection"], "SOURCE_BINDING_FAILED")
 
+    def test_v2_rejects_non_scalar_or_qualified_cast_types_with_bound_location(self):
+        for cast_type in ("std::int32_t*", "std::int32_t&", "const std::int32_t"):
+            with self.subTest(cast_type=cast_type):
+                source = ("#include <iostream>\n#include <cstdint>\n"
+                          f"int main() {{ std::cout << (static_cast<{cast_type}>(1) + "
+                          f"static_cast<{cast_type}>(2)) << std::endl; return 0; }}\n").encode()
+                selected = export_cpp_semantics_dispatch(parsed(source), source)
+                self.assertEqual(selected["source_evidence"]["semantic_selection"], "V2_I32_ADD")
+                self.assertEqual(selected["blind_input"]["status"], "PARTIAL")
+                self.assertEqual(selected["blind_input"]["unknowns"][0]["reason"],
+                                 "INTEGER_ADD_OPERANDS_NOT_I32_LITERALS")
+                self.assertEqual(selected["source_evidence"]["unsupported"]["source_location"]["status"],
+                                 "VERIFIED")
+
     def test_unrelated_or_ambiguous_add_shapes_do_not_select_v2(self):
         unrelated = (b"#include <iostream>\n#include <cstdint>\n"
                      b"int main() { const std::int32_t value = 2 + 3; std::cout << value << std::endl; return 0; }\n")
