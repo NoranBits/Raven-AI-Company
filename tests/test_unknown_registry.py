@@ -69,6 +69,28 @@ class UnknownRegistryTests(unittest.TestCase):
         self.assertEqual(row["lead"]["status"], "POINTER_ONLY")
         self.assertTrue(row["occurrences"][0]["location"]["status"] == "VERIFIED")
 
+    def test_cpp_local_binding_unknown_is_captured_without_duplicating_ready_binding(self):
+        ready = self.write("src/ready_binding.cpp", (
+            b"#include <iostream>\n#include <cstdint>\n"
+            b"int main() { const std::int32_t meter = -23; std::cout << meter << std::endl; return 0; }\n"))
+        suspicious = self.write("src/extra_binding.cpp", (
+            b"#include <iostream>\n#include <cstdint>\n"
+            b'int main() { const std::int32_t meter = -23, extra = '
+            b'(std::cout << "extra", 0); std::cout << meter << std::endl; return 0; }\n'))
+        result = self.collect(ready, suspicious)
+        self.assertEqual(result["ready_source_count"], 1)
+        self.assertEqual(result["occurrence_count"], 1)
+        row, = self.rows()
+        self.assertEqual(row["language"], "cpp")
+        self.assertEqual(row["reason_code"], "I32_LOCAL_BINDING_STATEMENT_SHAPE_UNSUPPORTED")
+        self.assertEqual(row["ruleset_version"], "cpp-cstdint-single-local-binding-v1")
+        self.assertEqual(row["origin_tag"], {"kind": "LANGUAGE_CORE", "language": "cpp"})
+        self.assertEqual(row["cause_tag"], {"kind": "UNSUPPORTED_OPERATION"})
+        self.assertEqual(row["lead"]["status"], "POINTER_ONLY")
+        self.assertEqual(row["occurrences"][0]["path"], suspicious)
+        self.assertEqual(row["occurrences"][0]["record_binding_status"], "VERIFIED")
+        self.assertEqual(row["occurrences"][0]["location"]["status"], "VERIFIED")
+
     def test_real_python_and_cpp_unknowns_keep_distinct_bound_spans(self):
         py1 = self.write("src/py_one.py", b"# line marker\n" + PY_PARTIAL)
         py2 = self.write("src/py_two.py", b"\n\n" + PY_PARTIAL)

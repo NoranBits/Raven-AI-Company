@@ -464,6 +464,32 @@ def _cpp_binding_location(record: dict, node: dict | None) -> dict:
             "span_utf8_bytes": list(span)}
 
 
+def is_cpp_local_binding_candidate(record: dict) -> bool:
+    """Select only parsed main functions that combine a local declaration and output statement."""
+    if (not isinstance(record, dict) or record.get("language") != "cpp"
+            or record.get("status") != "PARSED"):
+        return False
+    structure = record.get("structure")
+    if not isinstance(structure, dict) or structure.get("syntax") != "translation_unit":
+        return False
+    functions = [node for node in _named_children(structure)
+                 if node.get("syntax") == "function_definition"]
+    if len(functions) != 1:
+        return False
+    function = functions[0]
+    declarators = [node for node in _named_children(function)
+                   if node.get("syntax") == "function_declarator"]
+    names = [_token_text(node) for declaration in declarators for node in _named_children(declaration)
+             if node.get("syntax") == "identifier"]
+    bodies = [node for node in _named_children(function) if node.get("syntax") == "compound_statement"]
+    if names != ["main"] or len(bodies) != 1:
+        return False
+    statements = [node for node in _named_children(bodies[0]) if node.get("syntax") != "comment"]
+    kinds = [node.get("syntax") for node in statements]
+    has_stdout_reference = any(_is_qualified_name(node, "std::cout") for node in _walk(bodies[0]))
+    return ("declaration" in kinds and "expression_statement" in kinds and has_stdout_reference)
+
+
 def export_cpp_i32_local_binding_semantics(record: dict, source: str | bytes) -> dict:
     """Export one const std::int32_t binding, one read and decimal output as v3 IR."""
     raw = source.encode("utf-8") if isinstance(source, str) else bytes(source)
@@ -512,14 +538,29 @@ def export_cpp_i32_local_binding_semantics(record: dict, source: str | bytes) ->
     bodies = [node for node in _named_children(function) if node.get("syntax") == "compound_statement"]
     params = [node for declaration in declarations for node in _named_children(declaration)
               if node.get("syntax") == "parameter_list"]
+    function_children = _named_children(function)
+    declaration_children = _named_children(declarations[0]) if len(declarations) == 1 else []
     if (names != ["main"] or len(types) != 1 or _token_text(types[0]) != "int"
             or len(params) != 1 or _named_children(params[0]) or len(bodies) != 1):
+        return unknown("I32_LOCAL_BINDING_SCOPE_UNSUPPORTED", function)
+    if (len(function_children) != 3 or function_children[0] is not types[0]
+            or function_children[1] is not declarations[0] or function_children[2] is not bodies[0]
+            or len(declaration_children) != 2 or declaration_children[0].get("syntax") != "identifier"
+            or declaration_children[1] is not params[0]):
         return unknown("I32_LOCAL_BINDING_SCOPE_UNSUPPORTED", function)
     statements = [node for node in _named_children(bodies[0]) if node.get("syntax") != "comment"]
     if (len(statements) != 3 or [node.get("syntax") for node in statements]
             != ["declaration", "expression_statement", "return_statement"]):
         kinds = [node.get("syntax") for node in statements]
-        if kinds and kinds[0] == "expression_statement" and "declaration" in kinds[1:]:
+        later_declarations = [node for node in statements[1:] if node.get("syntax") == "declaration"]
+        later_names = {_token_text(name_node) for node in later_declarations
+                       for declarator_node in _named_children(node)
+                       if declarator_node.get("syntax") == "init_declarator"
+                       for name_node in [_field(declarator_node, "declarator")]
+                       if isinstance(name_node, dict) and name_node.get("syntax") == "identifier"}
+        earlier_reads = {_token_text(node) for node in _walk(statements[0])
+                         if node.get("syntax") == "identifier"} if statements else set()
+        if kinds and kinds[0] == "expression_statement" and later_names & earlier_reads:
             reason = "I32_LOCAL_BINDING_USE_BEFORE_DEFINITION"
         elif kinds and kinds[0] == "declaration" and kinds.count("declaration") > 1:
             reason = "I32_LOCAL_BINDING_REASSIGNMENT_UNSUPPORTED"
@@ -528,6 +569,7 @@ def export_cpp_i32_local_binding_semantics(record: dict, source: str | bytes) ->
         return unknown(reason, bodies[0])
 
     declaration, output_statement, return_statement = statements
+    declaration_children = _named_children(declaration)
     qualifiers = [node for node in _named_children(declaration) if node.get("syntax") == "type_qualifier"]
     declared_type = _field(declaration, "type")
     declarator = _field(declaration, "declarator")
@@ -537,10 +579,14 @@ def export_cpp_i32_local_binding_semantics(record: dict, source: str | bytes) ->
         reason = ("I32_LOCAL_BINDING_TYPE_UNSUPPORTED"
                   if declared_type is not None else "I32_LOCAL_BINDING_STATEMENT_SHAPE_UNSUPPORTED")
         return unknown(reason, declaration)
+    if (len(declaration_children) != 3 or declaration_children[0] is not qualifiers[0]
+            or declaration_children[1] is not declared_type or declaration_children[2] is not declarator):
+        return unknown("I32_LOCAL_BINDING_STATEMENT_SHAPE_UNSUPPORTED", declaration)
     name_node = _field(declarator, "declarator")
     value_node = _field(declarator, "value")
     if (not isinstance(name_node, dict) or name_node.get("syntax") != "identifier"
-            or not isinstance(value_node, dict) or value_node.get("syntax") != "number_literal"):
+            or not isinstance(value_node, dict) or value_node.get("syntax") != "number_literal"
+            or _named_children(declarator) != [name_node, value_node]):
         return unknown("I32_LOCAL_BINDING_LITERAL_INVALID", declarator)
     name = _token_text(name_node)
     spelling = _span_text(record, raw, value_node)
@@ -561,6 +607,8 @@ def export_cpp_i32_local_binding_semantics(record: dict, source: str | bytes) ->
     if (len(expressions) != 1 or len(returns) != 1 or returns[0].get("syntax") != "number_literal"
             or _token_text(returns[0]) != "0"):
         return unknown("I32_LOCAL_BINDING_STATEMENT_SHAPE_UNSUPPORTED", output_statement)
+    if _named_children(output_statement) != expressions or _named_children(return_statement) != returns:
+        return unknown("I32_LOCAL_BINDING_STATEMENT_SHAPE_UNSUPPORTED", output_statement)
     operands, flatten_error = _flatten_left_shift(expressions[0])
     if (flatten_error or len(operands) != 3 or not _is_qualified_name(operands[0], "std::cout")
             or not _is_qualified_name(operands[2], "std::endl")):
@@ -576,4 +624,5 @@ def export_cpp_i32_local_binding_semantics(record: dict, source: str | bytes) ->
 
 __all__ = ["I32_ADD_RULESET_VERSION", "LOCAL_BINDING_RULESET_VERSION", "RULESET_VERSION",
            "export_cpp_i32_add_semantics", "export_cpp_i32_local_binding_semantics",
+           "is_cpp_local_binding_candidate",
            "export_cpp_semantics"]

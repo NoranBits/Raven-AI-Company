@@ -16,14 +16,17 @@ from raven_core.records import path_validate
 from raven_knowledge.adapters import load_atlas, load_tree_sitter
 from raven_knowledge.cpp_semantics import (I32_ADD_RULESET_VERSION as CPP_I32_ADD_RULESET_VERSION,
                                           LOCAL_BINDING_RULESET_VERSION as CPP_LOCAL_BINDING_RULESET_VERSION,
-                                          RULESET_VERSION as CPP_RULESET_VERSION, export_cpp_semantics)
+                                          RULESET_VERSION as CPP_RULESET_VERSION,
+                                          export_cpp_i32_local_binding_semantics, export_cpp_semantics,
+                                          is_cpp_local_binding_candidate)
 from raven_knowledge.inventory import (MAX_TEXT_BYTES, ProjectReader, ReadRefused, ScopeError,
                                        _ignored_by_manifest, _secret_name, load_manifest, read_grant)
 from raven_knowledge.python_semantics import (I32_ADD_RULESET_VERSION as PYTHON_I32_ADD_RULESET_VERSION,
                                               LOCAL_BINDING_RULESET_VERSION as PYTHON_LOCAL_BINDING_RULESET_VERSION,
                                               RULESET_VERSION as PYTHON_RULESET_VERSION,
                                               export_python_semantics)
-from raven_knowledge.semantic_ir import TRUSTED_UNKNOWN_REASONS, cpp_packet_to_semantic_ir, verify_semantic_ir
+from raven_knowledge.semantic_ir import (I32_LOCAL_BINDING_SCHEMA_VERSION, TRUSTED_UNKNOWN_REASONS,
+                                         cpp_packet_to_semantic_ir, verify_semantic_ir)
 
 REGISTRY_SCHEMA_VERSION = 2
 GROUP_ID_SCHEMA_VERSION = 1
@@ -416,8 +419,10 @@ def _cpp_findings(raw: bytes, *, project: str, workspace: str, path: str, revisi
         return [_diagnostic("cpp", "EXPORT_BINDING_UNVERIFIED", project=project, workspace=workspace,
                             path=path, revision=revision, source_hash=source_hash,
                             provenance="BYTES_ONLY", binding="UNVERIFIED")]
+    local_binding_candidate = is_cpp_local_binding_candidate(record)
     try:
-        exported = export_cpp_semantics(record, raw)
+        exported = (export_cpp_i32_local_binding_semantics(record, raw) if local_binding_candidate
+                    else export_cpp_semantics(record, raw))
     except (TypeError, ValueError, UnicodeError, RecursionError):
         return [_diagnostic("cpp", "EXPORT_PACKET_INVALID", project=project, workspace=workspace,
                             path=path, revision=revision, source_hash=source_hash,
@@ -437,6 +442,49 @@ def _cpp_findings(raw: bytes, *, project: str, workspace: str, path: str, revisi
                             path=path, revision=revision, source_hash=source_hash,
                             provenance="BYTES_ONLY", binding="UNVERIFIED")]
     packet = exported.get("blind_input")
+    if local_binding_candidate:
+        try:
+            verified_packet = verify_semantic_ir(packet)
+        except (TypeError, ValueError):
+            return [_diagnostic("cpp", "EXPORT_PACKET_INVALID", project=project, workspace=workspace,
+                                path=path, revision=revision, source_hash=source_hash,
+                                provenance="BOUND", binding="VERIFIED", parser_version=record["parser"])]
+        if verified_packet["schema_version"] != I32_LOCAL_BINDING_SCHEMA_VERSION:
+            return [_diagnostic("cpp", "EXPORT_PACKET_INVALID", project=project, workspace=workspace,
+                                path=path, revision=revision, source_hash=source_hash,
+                                provenance="BOUND", binding="VERIFIED", parser_version=record["parser"])]
+        if verified_packet["status"] == "READY":
+            return []
+        unknowns = verified_packet["unknowns"]
+        unsupported = evidence.get("unsupported")
+        if (len(unknowns) != 1 or not isinstance(unsupported, dict)
+                or set(unsupported) != {"reason", "source_location"}
+                or unsupported["reason"] != unknowns[0]["reason"]
+                or evidence.get("ruleset_version") != CPP_LOCAL_BINDING_RULESET_VERSION):
+            return [_diagnostic("cpp", "EXPORT_PACKET_INVALID", project=project, workspace=workspace,
+                                path=path, revision=revision, source_hash=source_hash,
+                                provenance="BOUND", binding="VERIFIED", parser_version=record["parser"])]
+        raw_location = unsupported["source_location"]
+        location = None
+        if isinstance(raw_location, dict) and raw_location.get("status") == "VERIFIED":
+            location = _verified_location(record, raw, raw_location.get("node_id"),
+                                          raw_location.get("syntax"))
+            if location != raw_location:
+                return [_diagnostic("cpp", "EXPORT_PACKET_INVALID", project=project, workspace=workspace,
+                                    path=path, revision=revision, source_hash=source_hash,
+                                    provenance="BOUND", binding="VERIFIED", parser_version=record["parser"])]
+        elif raw_location != {"status": "UNAVAILABLE", "reason": "NODE_SPAN_UNAVAILABLE"}:
+            return [_diagnostic("cpp", "EXPORT_PACKET_INVALID", project=project, workspace=workspace,
+                                path=path, revision=revision, source_hash=source_hash,
+                                provenance="BOUND", binding="VERIFIED", parser_version=record["parser"])]
+        reason = unknowns[0]["reason"]
+        group_id, occurrence = _new_occurrence(
+            language="cpp", reason=reason, parser_version=record["parser"],
+            project=project, workspace=workspace, path=path, revision=revision,
+            source_sha256=source_hash, provenance_status="BOUND", record_binding_status="VERIFIED",
+            location=location, ruleset_version=CPP_LOCAL_BINDING_RULESET_VERSION)
+        return [(("cpp", reason, record["parser"], CPP_LOCAL_BINDING_RULESET_VERSION),
+                 group_id, occurrence)]
     if not isinstance(packet, dict):
         return [_diagnostic("cpp", "EXPORT_PACKET_INVALID", project=project, workspace=workspace,
                             path=path, revision=revision, source_hash=source_hash,

@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from copy import deepcopy
 from hashlib import sha256
+import json
 import unittest
 
 from raven_knowledge.adapters import load_atlas, load_tree_sitter
@@ -125,6 +126,24 @@ class I32LocalBindingTests(unittest.TestCase):
                     verify_semantic_ir(candidate)
                 with self.assertRaises(ReferenceExecutionError):
                     interpret_semantic_ir(candidate)
+
+    def test_existing_frozen_v3_packet_bytes_are_unchanged(self):
+        packet = export_python(b"meter = -23\nprint(meter, flush=True)\n")["blind_input"]
+        encoded = json.dumps(packet, sort_keys=True, separators=(",", ":"), ensure_ascii=True,
+                             allow_nan=False).encode("ascii")
+        self.assertEqual(len(encoded), 792)
+        self.assertEqual(sha256(encoded).hexdigest(),
+                         "a031a7725c87d3d04ec67ccd48f8c635e6fca1ae51c310378a639537267e55cc")
+
+    def test_cpp_comma_declarator_cannot_hide_a_second_initializer_or_side_effect(self):
+        source = (b'#include <iostream>\n#include <cstdint>\n'
+                  b'int main() { const std::int32_t meter = -23, extra = '
+                  b'(std::cout << "extra", 0); std::cout << meter << std::endl; return 0; }\n')
+        result = export_cpp(source)
+        self.assertEqual(result["blind_input"]["status"], "PARTIAL")
+        self.assertEqual(result["blind_input"]["unknowns"][0]["reason"],
+                         "I32_LOCAL_BINDING_STATEMENT_SHAPE_UNSUPPORTED")
+        self.assertEqual(result["source_evidence"]["unsupported"]["source_location"]["status"], "VERIFIED")
 
 
 if __name__ == "__main__":
