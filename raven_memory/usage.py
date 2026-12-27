@@ -248,13 +248,22 @@ def aggregate(records: list[dict[str, Any]]) -> dict[str, Any]:
 
 
 def cost_per_accepted(records: list[dict[str, Any]], accepted: int) -> dict[str, Any]:
-    """Known cost divided by accepted results; UNKNOWN when any cost is missing or no result was accepted."""
+    """Pool nano-AIU only when every contributing group has one known account and unit."""
     total = aggregate(records)
     overlap = total.get("_overlap")
     if overlap and overlap.get("status") == "UNKNOWN":
         return {"nano_aiu_per_accepted": "UNKNOWN", "accepted": accepted}
-    costs = [group["cost_nano_aiu"] for group in total.values()
-             if isinstance(group, dict) and "cost_nano_aiu" in group]
-    if not costs or any(c["unknown_count"] for c in costs) or accepted <= 0:
+    groups = [group for group in total.values()
+              if isinstance(group, dict) and "cost_by_account_unit" in group]
+    account_units = {
+        (account, unit)
+        for group in groups
+        for account, units in group["cost_by_account_unit"].items()
+        for unit in units
+    }
+    costs = [group["cost_nano_aiu"] for group in groups]
+    if (len(account_units) != 1 or next(iter(account_units))[0] == "UNKNOWN"
+            or next(iter(account_units))[1] != "nano_aiu" or not costs
+            or any(c["unknown_count"] for c in costs) or accepted <= 0):
         return {"nano_aiu_per_accepted": "UNKNOWN", "accepted": accepted}
     return {"nano_aiu_per_accepted": sum(c["known_sum"] for c in costs) / accepted, "accepted": accepted}

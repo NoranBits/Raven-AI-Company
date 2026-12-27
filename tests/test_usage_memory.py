@@ -57,6 +57,30 @@ class AggregationTests(unittest.TestCase):
         })
         self.assertEqual(totals["cost_nano_aiu"], {"known_sum": None, "unknown_count": 3})
 
+    def test_cost_per_accepted_pools_one_account_and_unit_across_models(self):
+        records = [call("a", model="m1", value=100), call("b", model="m2", value=50)]
+
+        result = cost_per_accepted(records, accepted=3)
+
+        self.assertEqual(result["nano_aiu_per_accepted"], 50)
+
+    def test_cost_per_accepted_rejects_ambiguous_account_or_unit(self):
+        account_mismatch = [call("a", model="m1", value=100), call("b", model="m2", value=50)]
+        account_mismatch[1]["scope"]["provider_account_ref"] = "account2"
+
+        missing_account = [call("a", model="m1", value=100), call("b", model="m2", value=50)]
+        missing_account[1]["scope"].pop("provider_account_ref")
+
+        unit_mismatch = [call("a", model="m1", value=100), call("b", model="m2", value=50)]
+        unit_mismatch[1]["cost"]["unit"] = "usd_micros"
+
+        for records in (account_mismatch, missing_account, unit_mismatch):
+            with self.subTest(records=records):
+                self.assertEqual(
+                    cost_per_accepted(records, accepted=3)["nano_aiu_per_accepted"],
+                    "UNKNOWN",
+                )
+
     def test_snapshots_never_count_as_incremental(self):
         snap = call("s", kind="session_cost", value=10**12)
         got = aggregate([snap, call("a", value=5)])

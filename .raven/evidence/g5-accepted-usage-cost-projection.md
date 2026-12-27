@@ -20,6 +20,12 @@ Result: **49 tests run, 47 passed, 2 skipped**. Both skips are the existing live
 
 The focused checks cover exact duplicate replay, conflicting duplicate rejection, invalid project/run/revision scope, account/unit separation, accepted-only overlap math, supplied tier bounds including a boundary, and missing/overlapping tier snapshots returning `UNKNOWN`.
 
+## Cross-model accepted-cost pooling follow-up
+
+`cost_per_accepted` now pools model/provider groups only when their combined provenance contains exactly one known provider account and exactly the `nano_aiu` unit. Cross-account, missing-account, and mixed-unit inputs return `UNKNOWN`; rows from different models under the same known account and unit still combine.
+
+Focused command: `python -m unittest tests.test_usage_memory -v` using the same existing environment. Result: **18 run, 16 passed, 2 skipped**. The two skips are the same live persistence/reopen cases above; no database was started.
+
 ## Parked-file fingerprints
 
 The original checkout's five uncommitted G5 file blobs were recorded before copying and are unchanged by this work:
