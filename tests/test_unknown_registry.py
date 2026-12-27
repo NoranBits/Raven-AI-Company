@@ -184,6 +184,28 @@ class UnknownRegistryTests(unittest.TestCase):
             self.assertEqual(rows[language]["ruleset_version"], ruleset)
             self.assertEqual(rows[language]["occurrences"][0]["location"]["status"], "VERIFIED")
 
+    def test_counted_loop_ready_and_wrong_step_are_captured_once(self):
+        ready_py = self.write("src/loop.py", b"counter = 0\nwhile counter < 3:\n    print(counter, flush=True)\n    counter += 1\n")
+        ready_cpp = self.write("src/loop.cpp", (
+            b"#include <iostream>\n#include <cstdint>\n"
+            b"int main() { std::int32_t counter = static_cast<std::int32_t>(0); "
+            b"while (counter < static_cast<std::int32_t>(3)) { std::cout << counter << std::endl; "
+            b"counter += static_cast<std::int32_t>(1); } return 0; }\n"))
+        bad_py = self.write("src/bad-loop.py", b"counter = 0\nwhile counter < 3:\n    print(counter, flush=True)\n    counter -= 1\n")
+        bad_cpp = self.write("src/bad-loop.cpp", (
+            b"#include <iostream>\n#include <cstdint>\n"
+            b"int main() { std::int32_t counter = static_cast<std::int32_t>(0); "
+            b"while (counter < static_cast<std::int32_t>(3)) { std::cout << counter << std::endl; "
+            b"counter -= static_cast<std::int32_t>(1); } return 0; }\n"))
+        result = self.collect(ready_py, ready_cpp, bad_py, bad_cpp)
+        self.assertEqual(result["ready_source_count"], 2)
+        self.assertEqual(result["occurrence_count"], 2)
+        rows = self.rows()
+        self.assertEqual({row["reason_code"] for row in rows}, {"I32_LOOP_STEP_UNSUPPORTED"})
+        self.assertEqual({row["ruleset_version"] for row in rows}, {
+            "python-console-i32-counted-while-v1", "cpp-cstdint-counted-while-v1"})
+        self.assertTrue(all(row["occurrences"][0]["location"]["status"] == "VERIFIED" for row in rows))
+
     def test_real_python_and_cpp_unknowns_keep_distinct_bound_spans(self):
         py1 = self.write("src/py_one.py", b"# line marker\n" + PY_PARTIAL)
         py2 = self.write("src/py_two.py", b"\n\n" + PY_PARTIAL)

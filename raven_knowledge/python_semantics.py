@@ -12,10 +12,12 @@ from typing import Any
 from raven_knowledge.adapters import load_atlas
 from raven_knowledge.semantic_ir import (I32_ADD_SCHEMA_VERSION, I32_BINDING_ADD_SCHEMA_VERSION,
                                          I32_CONDITION_SCHEMA_VERSION,
+                                         I32_LOOP_MAX_ITERATIONS, I32_LOOP_SCHEMA_VERSION,
                                          I32_LOCAL_BINDING_SCHEMA_VERSION,
                                          SCHEMA, SCHEMA_VERSION, TARGET, make_i32_add_packet,
                                          make_i32_binding_add_packet, make_i32_local_binding_packet,
                                          make_i32_condition_packet,
+                                         make_i32_counted_loop_packet,
                                          partial_semantic_ir,
                                          verify_semantic_ir)
 
@@ -24,6 +26,7 @@ I32_ADD_RULESET_VERSION = "python-console-print-ascii-i32-add-v2"
 LOCAL_BINDING_RULESET_VERSION = "python-console-single-i32-binding-v1"
 I32_BINDING_ADD_RULESET_VERSION = "python-console-i32-binding-plus-literal-v1"
 I32_CONDITION_RULESET_VERSION = "python-console-i32-gt-if-else-v1"
+I32_LOOP_RULESET_VERSION = "python-console-i32-counted-while-v1"
 
 
 def _partial(reason: str) -> dict[str, Any]:
@@ -247,6 +250,86 @@ def _is_i32_condition_candidate(module: ast.Module) -> bool:
     return any(isinstance(statement, ast.If) for statement in module.body)
 
 
+def _is_i32_loop_candidate(module: ast.Module) -> bool:
+    return any(isinstance(node, ast.While) for node in ast.walk(module))
+
+
+def _export_python_i32_loop(module: ast.Module, evidence: dict[str, Any],
+                            record: dict[str, Any], *, utf8_bom: bool) -> dict[str, Any]:
+    versioned = {**evidence, "ruleset_version": I32_LOOP_RULESET_VERSION}
+
+    def unknown(reason: str, node: ast.AST) -> dict[str, Any]:
+        return _unsupported(reason, versioned, record, node, utf8_bom=utf8_bom,
+                            schema_version=I32_LOOP_SCHEMA_VERSION)
+
+    body = module.body
+    if (len(body) != 2 or not isinstance(body[0], ast.Assign) or not isinstance(body[1], ast.While)):
+        node = next((node for node in ast.walk(module) if isinstance(node, ast.While)), module)
+        return unknown("I32_LOOP_STATEMENT_SHAPE_UNSUPPORTED", node)
+    assignment, loop = body
+    if (len(assignment.targets) != 1 or not isinstance(assignment.targets[0], ast.Name)
+            or not isinstance(assignment.value, (ast.Constant, ast.UnaryOp))):
+        return unknown("I32_LOOP_STATEMENT_SHAPE_UNSUPPORTED", assignment)
+    name = assignment.targets[0].id
+    if not name.isascii() or not name.isidentifier() or name == "print":
+        return unknown("I32_LOOP_TYPE_UNSUPPORTED", assignment.targets[0])
+    start, start_error = _signed_i32_literal(assignment.value)
+    if start_error:
+        reason = ("I32_LOOP_TYPE_UNSUPPORTED" if start_error == "INTEGER_ADD_OPERANDS_NOT_I32_LITERALS"
+                  else "I32_LOOP_LITERAL_INVALID")
+        return unknown(reason, assignment.value)
+    if not 0 <= start <= 2 ** 31 - 1:
+        return unknown("I32_LOOP_LITERAL_INVALID", assignment.value)
+    if loop.orelse:
+        return unknown("I32_LOOP_STATEMENT_SHAPE_UNSUPPORTED", loop)
+    test = loop.test
+    if (not isinstance(test, ast.Compare) or len(test.ops) != 1 or len(test.comparators) != 1
+            or not isinstance(test.left, ast.Name) or test.left.id != name):
+        return unknown("I32_LOOP_TYPE_UNSUPPORTED", test)
+    if not isinstance(test.ops[0], ast.Lt):
+        return unknown("I32_LOOP_OPERATOR_UNSUPPORTED", test)
+    bound, bound_error = _signed_i32_literal(test.comparators[0])
+    if bound_error:
+        reason = ("I32_LOOP_TYPE_UNSUPPORTED" if bound_error == "INTEGER_ADD_OPERANDS_NOT_I32_LITERALS"
+                  else "I32_LOOP_LITERAL_INVALID")
+        return unknown(reason, test.comparators[0])
+    if not 0 <= bound <= 2 ** 31 - 1:
+        return unknown("I32_LOOP_LITERAL_INVALID", test.comparators[0])
+    statements = loop.body
+    if len(statements) != 2:
+        node = statements[2] if len(statements) > 2 else loop
+        return unknown("I32_LOOP_STATEMENT_SHAPE_UNSUPPORTED", node)
+    output_statement, update = statements
+    if not isinstance(output_statement, ast.Expr) or not isinstance(output_statement.value, ast.Call):
+        return unknown("I32_LOOP_STATEMENT_SHAPE_UNSUPPORTED", output_statement)
+    call = output_statement.value
+    if (not isinstance(call.func, ast.Name) or call.func.id != "print" or len(call.args) != 1
+            or not isinstance(call.args[0], ast.Name) or call.args[0].id != name
+            or len(call.keywords) != 1 or call.keywords[0].arg != "flush"
+            or not isinstance(call.keywords[0].value, ast.Constant)
+            or call.keywords[0].value.value is not True):
+        return unknown("I32_LOOP_STATEMENT_SHAPE_UNSUPPORTED", call)
+    if (not isinstance(update, ast.AugAssign) or not isinstance(update.target, ast.Name)
+            or update.target.id != name or not isinstance(update.op, ast.Add)):
+        return unknown("I32_LOOP_STEP_UNSUPPORTED", update)
+    step, step_error = _signed_i32_literal(update.value)
+    if step_error:
+        reason = ("I32_LOOP_TYPE_UNSUPPORTED" if step_error == "INTEGER_ADD_OPERANDS_NOT_I32_LITERALS"
+                  else "I32_LOOP_LITERAL_INVALID")
+        return unknown(reason, update.value)
+    if step <= 0:
+        return unknown("I32_LOOP_STEP_UNSUPPORTED", update.value)
+    if step > 2 ** 31 - 1:
+        return unknown("I32_LOOP_LITERAL_INVALID", update.value)
+    iterations = ((bound - start + step - 1) // step) if start < bound else 0
+    if iterations > I32_LOOP_MAX_ITERATIONS:
+        return unknown("I32_LOOP_ITERATION_LIMIT", loop)
+    if start + iterations * step > 2 ** 31 - 1:
+        return unknown("I32_LOOP_UPDATE_OVERFLOW", update.value)
+    packet = make_i32_counted_loop_packet(start, bound, step, name=name, scope="module")
+    return {"blind_input": packet, "source_evidence": versioned}
+
+
 def _export_python_i32_condition(module: ast.Module, evidence: dict[str, Any],
                                  record: dict[str, Any], *, utf8_bom: bool) -> dict[str, Any]:
     versioned = {**evidence, "ruleset_version": I32_CONDITION_RULESET_VERSION}
@@ -405,6 +488,8 @@ def export_python_semantics(record: dict[str, Any], source: bytes) -> dict[str, 
         module = ast.parse(text, filename=record["path"], type_comments=True)
     except (SyntaxError, ValueError, RecursionError):
         return _unverified(raw_hash, "SOURCE_PARSE_FAILED")
+    if _is_i32_loop_candidate(module):
+        return _export_python_i32_loop(module, evidence, record, utf8_bom=utf8_bom)
     if _is_i32_condition_candidate(module):
         return _export_python_i32_condition(module, evidence, record, utf8_bom=utf8_bom)
     if _is_local_binding_candidate(module):
@@ -453,5 +538,5 @@ def export_python_semantics(record: dict[str, Any], source: bytes) -> dict[str, 
 
 
 __all__ = ["I32_ADD_RULESET_VERSION", "LOCAL_BINDING_RULESET_VERSION", "RULESET_VERSION",
-           "I32_BINDING_ADD_RULESET_VERSION", "I32_CONDITION_RULESET_VERSION",
+           "I32_BINDING_ADD_RULESET_VERSION", "I32_CONDITION_RULESET_VERSION", "I32_LOOP_RULESET_VERSION",
            "export_python_semantics"]

@@ -1,0 +1,6 @@
+.raven/evidence/semantic-batch-v1.json -text
+.raven/evidence/g4-i32-add-blind/packet.json -text
+.raven/evidence/g4-i32-local-binding-blind/packet.json -text
+.raven/evidence/g4-i32-binding-add-blind/packet.json -text
+.raven/evidence/g4-i32-gt-if-else/packets/*.json -text
+.raven/evidence/g4-semantic-building-blocks/*-packet.json -text

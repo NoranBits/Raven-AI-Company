@@ -6,7 +6,7 @@ import json
 import math
 from typing import Any
 
-from raven_knowledge.semantic_ir import verify_semantic_ir
+from raven_knowledge.semantic_ir import I32_LOOP_MAX_ITERATIONS, verify_semantic_ir
 
 
 class ReferenceExecutionError(ValueError):
@@ -76,7 +76,7 @@ def _validate_execution_contract(packet: Any) -> dict[str, Any]:
         raise ReferenceExecutionError("packet fields are not canonical")
     if (type(packet["schema"]) is not str or packet["schema"] != "raven.semantic-ir"
             or type(packet["schema_version"]) is not int
-            or packet["schema_version"] not in {1, 2, 3, 4, 5}):
+            or packet["schema_version"] not in {1, 2, 3, 4, 5, 6}):
         raise ReferenceExecutionError("unsupported semantic IR version")
     if packet["status"] != "READY" or packet["unknowns"] != []:
         raise ReferenceExecutionError("reference interpreter accepts READY packets only")
@@ -286,6 +286,121 @@ def _validate_execution_contract(packet: Any) -> dict[str, Any]:
                     or type(arm["value"]) is not int or not minimum <= arm["value"] <= maximum):
                 raise ReferenceExecutionError("both branches require exact signed-i32 output literals")
         return packet
+    if packet["schema_version"] == 6:
+        if not isinstance(operations, list) or len(operations) != 11:
+            raise ReferenceExecutionError("loop IR requires one fixed loop template")
+        bind, condition_read, compare, loop_test, body_read, append, newline, add, assign, back_edge, loop_exit = operations
+        binding = bind.get("operand") if isinstance(bind, dict) else None
+        minimum, maximum = -(2 ** 31), 2 ** 31 - 1
+        if (not isinstance(bind, dict) or set(bind) != {"operation", "operand", "effects"}
+                or bind["operation"] != "local.bind_i32_mutable_literal"
+                or bind["effects"] != ["bind_mutable_i32_literal"]
+                or not isinstance(binding, dict)
+                or set(binding) != {"binding_id", "name", "scope", "type", "value"}
+                or type(binding["binding_id"]) is not int or binding["binding_id"] != 0
+                or type(binding["name"]) is not str or not binding["name"].isascii()
+                or not binding["name"].isidentifier()
+                or type(binding["scope"]) is not str or binding["scope"] not in {"module", "entry-block"}
+                or type(binding["type"]) is not str or binding["type"] != "signed-i32"
+                or type(binding["value"]) is not int or not 0 <= binding["value"] <= maximum):
+            raise ReferenceExecutionError("loop must bind one nonnegative mutable signed-i32 counter")
+
+        def exact_read(operation: Any, purpose: str) -> bool:
+            operand = operation.get("operand") if isinstance(operation, dict) else None
+            return (isinstance(operation, dict) and set(operation) == {"operation", "operand", "effects"}
+                    and operation["operation"] == "local.read_i32"
+                    and operation["effects"] == ["read_bound_i32"]
+                    and isinstance(operand, dict)
+                    and set(operand) == {"binding_id", "name", "scope", "type", "purpose", "loop_id"}
+                    and type(operand["binding_id"]) is int and operand["binding_id"] == 0
+                    and type(operand["name"]) is str and operand["name"] == binding["name"]
+                    and type(operand["scope"]) is str and operand["scope"] == binding["scope"]
+                    and type(operand["type"]) is str and operand["type"] == "signed-i32"
+                    and type(operand["purpose"]) is str and operand["purpose"] == purpose
+                    and type(operand["loop_id"]) is int and operand["loop_id"] == 0)
+        if not exact_read(condition_read, "loop-condition") or not exact_read(body_read, "loop-body"):
+            raise ReferenceExecutionError("loop reads must preserve binding, scope and purpose")
+        condition = compare.get("operand") if isinstance(compare, dict) else None
+        if (not isinstance(compare, dict) or set(compare) != {"operation", "operand", "effects"}
+                or compare["operation"] != "integer.compare_lt_i32"
+                or compare["effects"] != ["compare_signed_i32_lt"]
+                or not isinstance(condition, dict)
+                or set(condition) != {"type", "operator", "read_result_of", "literal"}
+                or type(condition["type"]) is not str or condition["type"] != "signed-i32-comparison"
+                or type(condition["operator"]) is not str or condition["operator"] != "<"
+                or type(condition["read_result_of"]) is not int or condition["read_result_of"] != 1
+                or type(condition["literal"]) is not int or not 0 <= condition["literal"] <= maximum):
+            raise ReferenceExecutionError("loop condition is not exact signed-i32 less-than")
+        header = loop_test.get("operand") if isinstance(loop_test, dict) else None
+        expected_header = {"loop_id": 0, "condition_result_of": 2, "body_start_operation": 4,
+                           "back_edge_operation": 9, "exit_operation": 10,
+                           "max_iterations": I32_LOOP_MAX_ITERATIONS}
+        if (not isinstance(loop_test, dict) or set(loop_test) != {"operation", "operand", "effects"}
+                or loop_test["operation"] != "control.while_test"
+                or loop_test["effects"] != ["enter_body_if_true", "exit_if_false", "enforce_iteration_cap"]
+                or not isinstance(header, dict) or set(header) != set(expected_header)
+                or any(type(header[key]) is not int for key in expected_header)
+                or header != expected_header):
+            raise ReferenceExecutionError("loop control edges or fixed iteration cap are invalid")
+        append_operand = append.get("operand") if isinstance(append, dict) else None
+        if (not isinstance(append, dict) or set(append) != {"operation", "operand", "effects"}
+                or append["operation"] != "stdout.append_decimal"
+                or not isinstance(append_operand, dict)
+                or set(append_operand) != {"type", "result_of"}
+                or type(append_operand["type"]) is not str or append_operand["type"] != "decimal-i32-result"
+                or type(append_operand["result_of"]) is not int or append_operand["result_of"] != 4
+                or append["effects"] != ["format_base10", "append_text"]
+                or not isinstance(newline, dict) or set(newline) != {"operation", "operand", "effects"}
+                or newline["operation"] != "stdout.newline_flush"
+                or newline["operand"] != {"type": "line-terminator", "value": "\n"}
+                or newline["effects"] != ["append_line_terminator", "flush_stdout"]):
+            raise ReferenceExecutionError("loop body output must read the current counter")
+        add_operand = add.get("operand") if isinstance(add, dict) else None
+        if (not isinstance(add, dict) or set(add) != {"operation", "operand", "effects"}
+                or add["operation"] != "integer.add_i32"
+                or add["effects"] != ["checked_signed_i32_add"]
+                or not isinstance(add_operand, dict)
+                or set(add_operand) != {"type", "read_result_of", "literal"}
+                or type(add_operand["type"]) is not str or add_operand["type"] != "signed-i32-read-plus-literal"
+                or type(add_operand["read_result_of"]) is not int or add_operand["read_result_of"] != 4
+                or type(add_operand["literal"]) is not int
+                or not 1 <= add_operand["literal"] <= maximum):
+            raise ReferenceExecutionError("loop update must add a positive signed-i32 literal")
+        assignment = assign.get("operand") if isinstance(assign, dict) else None
+        if (not isinstance(assign, dict) or set(assign) != {"operation", "operand", "effects"}
+                or assign["operation"] != "local.assign_i32"
+                or assign["effects"] != ["update_mutable_i32_binding"]
+                or not isinstance(assignment, dict)
+                or set(assignment) != {"binding_id", "name", "scope", "type", "result_of"}
+                or type(assignment["binding_id"]) is not int or assignment["binding_id"] != 0
+                or type(assignment["name"]) is not str or assignment["name"] != binding["name"]
+                or type(assignment["scope"]) is not str or assignment["scope"] != binding["scope"]
+                or type(assignment["type"]) is not str or assignment["type"] != "signed-i32"
+                or type(assignment["result_of"]) is not int or assignment["result_of"] != 7):
+            raise ReferenceExecutionError("loop assignment must update the exact mutable binding")
+        back_edge_operand = back_edge.get("operand") if isinstance(back_edge, dict) else None
+        exit_operand = loop_exit.get("operand") if isinstance(loop_exit, dict) else None
+        if (not isinstance(back_edge, dict) or set(back_edge) != {"operation", "operand", "effects"}
+                or back_edge["operation"] != "control.loop_back_edge"
+                or not isinstance(back_edge_operand, dict)
+                or set(back_edge_operand) != {"loop_id", "target_operation"}
+                or any(type(value) is not int for value in back_edge_operand.values())
+                or back_edge_operand != {"loop_id": 0, "target_operation": 1}
+                or back_edge["effects"] != ["repeat_condition"]
+                or not isinstance(loop_exit, dict) or set(loop_exit) != {"operation", "operand", "effects"}
+                or loop_exit["operation"] != "control.loop_exit"
+                or not isinstance(exit_operand, dict)
+                or set(exit_operand) != {"loop_id", "condition_result_of"}
+                or any(type(value) is not int for value in exit_operand.values())
+                or exit_operand != {"loop_id": 0, "condition_result_of": 2}
+                or loop_exit["effects"] != ["exit_loop"]):
+            raise ReferenceExecutionError("loop back-edge or exit is malformed")
+        bound, step = condition["literal"], add_operand["literal"]
+        iterations = ((bound - binding["value"] + step - 1) // step) if binding["value"] < bound else 0
+        if (iterations > I32_LOOP_MAX_ITERATIONS
+                or binding["value"] + iterations * step > maximum):
+            raise ReferenceExecutionError("loop exceeds iteration cap or i32 update range")
+        return packet
     if not isinstance(operations, list) or len(operations) != 2:
         raise ReferenceExecutionError("operation sequence must contain text then newline/flush")
     append, finish = operations
@@ -371,6 +486,43 @@ def interpret_semantic_ir(packet: Any, *, output_encoding: str = "ascii",
         text = str(output_value)
         output.extend(text.encode("ascii"))
         events.append(ReferenceEvent("stdout_append_decimal", text))
+    elif contract["schema_version"] == 6:
+        operations = contract["operations"]
+        binding = operations[0]["operand"]
+        bound = operations[2]["operand"]["literal"]
+        step = operations[7]["operand"]["literal"]
+        current = binding["value"]
+        iterations = 0
+        events.append(ReferenceEvent("local_bind", current))
+        while True:
+            events.append(ReferenceEvent("loop_condition_read", current))
+            condition_value = current < bound
+            events.append(ReferenceEvent("integer_compare_lt", condition_value))
+            events.append(ReferenceEvent("while_test", condition_value))
+            if not condition_value:
+                events.append(ReferenceEvent("loop_exit", 0))
+                break
+            if iterations >= I32_LOOP_MAX_ITERATIONS:
+                raise ReferenceExecutionError("loop iteration cap exceeded")
+            events.append(ReferenceEvent("local_read", binding["name"]))
+            text = str(current)
+            output.extend(text.encode("ascii"))
+            events.append(ReferenceEvent("stdout_append_decimal", text))
+            newline_bytes = b"\n" if newline_mode == "LF" else b"\r\n"
+            output.extend(newline_bytes)
+            events.extend((ReferenceEvent("stdout_newline", newline_mode),
+                           ReferenceEvent("stdout_flush", True)))
+            updated = current + step
+            if not -(2 ** 31) <= updated <= 2 ** 31 - 1:
+                raise ReferenceExecutionError("loop signed-i32 update overflow")
+            events.extend((ReferenceEvent("integer_add", updated),
+                           ReferenceEvent("local_assign", updated),
+                           ReferenceEvent("loop_back_edge", 0)))
+            current = updated
+            iterations += 1
+        events.append(ReferenceEvent("process_exit", contract["entry"]["process_exit_status"]))
+        return ReferenceResult(bytes(output), b"", contract["entry"]["process_exit_status"],
+                               tuple(events), output_encoding, newline_mode)
     else:
         for segment in contract["operations"][0]["operand"]["segments"]:
             output.extend(segment.encode("ascii"))
