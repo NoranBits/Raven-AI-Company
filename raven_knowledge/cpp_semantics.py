@@ -32,24 +32,23 @@ def _walk(node):
 def _source_bytes(source, span):
     raw = source.encode("utf-8") if isinstance(source, str) else bytes(source)
     start_line, start_column, end_line, end_column = span
-    lines = raw.splitlines(keepends=True)
-    if not raw or raw.endswith(b"\n"):
-        lines.append(b"")
+    # Tree-sitter advances rows only on LF; a bare CR remains a byte column.
+    lines = raw.split(b"\n")
     if start_line < 1 or end_line < start_line or end_line > len(lines):
         raise ValueError("source span is outside the supplied bytes")
     if min(start_column, end_column) < 0:
         raise ValueError("source span contains a negative byte column")
-    start_limit = len(lines[start_line - 1].rstrip(b"\r\n"))
-    end_limit = len(lines[end_line - 1].rstrip(b"\r\n"))
+    start_limit = len(lines[start_line - 1])
+    end_limit = len(lines[end_line - 1])
     if start_column > start_limit or end_column > end_limit:
         raise ValueError("source span byte column is outside the supplied bytes")
     if start_line == end_line:
         if end_column < start_column:
             raise ValueError("source span ends before it starts")
         return lines[start_line - 1][start_column:end_column]
-    return b"".join([lines[start_line - 1][start_column:],
-                     *lines[start_line:end_line - 1],
-                     lines[end_line - 1][:end_column]])
+    return b"\n".join([lines[start_line - 1][start_column:],
+                       *lines[start_line:end_line - 1],
+                       lines[end_line - 1][:end_column]])
 
 
 def _span_text(record, source, node):
@@ -102,7 +101,7 @@ def _source_binding_error(record, raw):
 
 
 def _unbound_result(record, raw, reason):
-    structure = record.get("structure", {})
+    safe_record = record if isinstance(record, dict) else {}
     packet = {
         "schema_version": 1,
         "target": {"language": "C++", "standard": "C++20",
@@ -111,14 +110,15 @@ def _unbound_result(record, raw, reason):
         "entry_point": None,
         "required_standard_library": [],
         "stdout_sequence": [],
-        "unknowns": [_unknown(structure, reason)],
+        # Binding failures must not copy untrusted node identifiers or syntax labels.
+        "unknowns": [_unknown({}, reason)],
     }
     return {"blind_input": packet,
             "source_evidence": {"source_sha256": sha256(raw).hexdigest(),
-                                "record_source_sha256": record.get("source_sha256"),
+                                "record_source_sha256": safe_record.get("source_sha256"),
                                 "source_binding_status": reason,
-                                "parser": record.get("parser"),
-                                "version_id": record.get("version_id")}}
+                                "parser": safe_record.get("parser"),
+                                "version_id": safe_record.get("version_id")}}
 
 
 def _literal_value(record, source, node):
@@ -189,6 +189,8 @@ def export_cpp_semantics(record: dict, source: str | bytes) -> dict:
     Every other executable form is surfaced as UNKNOWN rather than inferred.
     """
     raw = source.encode("utf-8") if isinstance(source, str) else bytes(source)
+    if not isinstance(record, dict):
+        return _unbound_result({}, raw, "SOURCE_RECORD_UNVERIFIABLE")
     structure = record.get("structure", {})
     binding_error = _source_binding_error(record, raw)
     if binding_error:

@@ -12,11 +12,15 @@
 
 `export_cpp_semantics` now verifies the exact source SHA-256, then reparses those exact UTF-8 bytes with the existing pinned Pseudo Atlas C++ converter and the record's explicit path/project/revision. It emits semantic output only when deterministic JSON for the complete supplied record exactly matches the fresh parser result. This checks native structure, child order, source map, parser/version metadata, status, diagnostics, coverage and identity together; JSON comparison preserves the distinction between booleans and integers. Parser absence/failure, unavailable identity or mismatched/malformed parser output returns a PARTIAL packet with no semantic actions. The byte-span bounds also exclude both bytes of CRLF terminators.
 
+## Malformed-record and line-ending guard
+
+Binding failures now create the UNKNOWN entry from a fixed empty node, so untrusted root `node_id` or `syntax` values are not copied into blind input. A non-dictionary record is rejected before field access. Span extraction now splits rows only at LF, matching Tree-sitter; bare CR remains an in-row byte column, while CRLF retains the CR byte before the LF row break.
+
 ## Focused result
 
-Command: `python -m unittest tests.test_g4_cpp_semantics -v` with the existing Python 3.11.18 venv.
+Final focused command after the malformed-record guard: `python -m unittest tests.test_g4_cpp_semantics -v` with the existing Python 3.11.18 venv.
 
-Result: **9 tests passed**. Coverage includes distinct literal values and order under LF and CRLF, in-range swapped `string_literal` and `string_content` spans, malformed child structure, changed child order, a `bool` field changed to integer `1`, unavailable parser, source-hash mismatch/missing hash/map, comments kept outside blind input, and unsupported literal/operand cases.
+Result: **10 tests passed**. Coverage includes distinct literal values and order under LF, CRLF and bare CR; in-range swapped `string_literal` and `string_content` spans; malformed child structure and null/list roots; untrusted node metadata suppression; changed child order; a `bool` field changed to integer `1`; unavailable parser; non-dictionary records; source-hash mismatch/missing hash/map; comments kept outside blind input; and unsupported literal/operand cases.
 
 `git diff --check` passed before the run. The parser-level suite exercised the real installed pinned parser; no test-only semantic substitute was used.
 

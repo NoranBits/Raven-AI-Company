@@ -109,14 +109,22 @@ class CppSemanticExportTests(unittest.TestCase):
         self.assertEqual(unverified_map["stdout_sequence"], [])
 
 
-    def test_two_distinct_literals_retain_tree_sitter_order_and_crlf_spans(self):
-        source = ('#include <iostream>\r\nint main() { std::cout << "Alpha" << "Omega" '
-                  '<< std::endl; return 0; }\r\n')
-        packet = convert(source)["blind_input"]
-        self.assertEqual(packet["status"], "READY")
-        self.assertEqual([action.get("operand", {}).get("value")
-                          for action in packet["stdout_sequence"]
-                          if action["operation"] == "ostream_insert"], ["Alpha", "Omega"])
+    def test_two_distinct_literals_retain_order_for_lf_crlf_and_bare_cr(self):
+        fixtures = (
+            '#include <iostream>\nint main() { std::cout << "Alpha" << "Omega" '
+            '<< std::endl; return 0; }\n',
+            '#include <iostream>\r\nint main() { std::cout << "Alpha" << "Omega" '
+            '<< std::endl; return 0; }\r\n',
+            '#include <iostream>\nint main() {\rstd::cout << "Alpha" << "Omega" '
+            '<< std::endl; return 0; }\n',
+        )
+        for source in fixtures:
+            with self.subTest(line_endings=repr(source)):
+                packet = convert(source)["blind_input"]
+                self.assertEqual(packet["status"], "READY")
+                self.assertEqual([action.get("operand", {}).get("value")
+                                  for action in packet["stdout_sequence"]
+                                  if action["operation"] == "ostream_insert"], ["Alpha", "Omega"])
 
     def test_in_range_swapped_literal_and_content_spans_fail_closed(self):
         source = ('#include <iostream>\nint main() { std::cout << "Alpha" << "Omega" '
@@ -165,6 +173,27 @@ class CppSemanticExportTests(unittest.TestCase):
         self.assertEqual(result["status"], "PARTIAL")
         self.assertEqual(result["stdout_sequence"], [])
         self.assertEqual(result["unknowns"][0]["reason"], "PARSER_UNAVAILABLE")
+
+    def test_malformed_roots_and_untrusted_markers_are_not_echoed(self):
+        source = '#include <iostream>\nint main() { std::cout << "Alpha" << std::endl; return 0; }\n'
+        for root in (None, [], {"node_id": "UNTRUSTED-NODE-MARKER",
+                                "syntax": "UNTRUSTED-SYNTAX-MARKER"}):
+            record = parse(source)
+            record["structure"] = root
+            result = export_cpp_semantics(record, source)["blind_input"]
+            self.assertEqual(result["status"], "PARTIAL")
+            self.assertEqual(result["stdout_sequence"], [])
+            self.assertEqual(result["unknowns"], [{
+                "status": "UNKNOWN", "node_id": None, "syntax_kind": "UNKNOWN",
+                "reason": "SOURCE_STRUCTURE_MISMATCH",
+            }])
+            self.assertNotIn("UNTRUSTED", str(result))
+
+        for record in (None, []):
+            result = export_cpp_semantics(record, source)["blind_input"]
+            self.assertEqual(result["status"], "PARTIAL")
+            self.assertEqual(result["stdout_sequence"], [])
+            self.assertEqual(result["unknowns"][0]["reason"], "SOURCE_RECORD_UNVERIFIABLE")
 
 
 if __name__ == "__main__":
