@@ -101,6 +101,20 @@ class ReferenceInterpreterTests(unittest.TestCase):
         with self.assertRaises(ReferenceExecutionError):
             interpret_semantic_ir(packet(["x"]), newline_mode="NATIVE")
 
+    def test_snapshot_rejects_tuple_keys_cycles_and_unexpected_python_values(self):
+        tuple_operations = packet(["x"])
+        tuple_operations["operations"] = tuple(tuple_operations["operations"])
+        non_string_key = packet(["x"])
+        non_string_key[1] = "would be stringified by json.dumps"
+        cyclic = packet(["x"])
+        cyclic["extra"] = cyclic
+        unexpected = packet(["x"])
+        unexpected["extra"] = object()
+        for candidate in (tuple_operations, non_string_key, cyclic, unexpected):
+            with self.subTest(candidate=type(candidate.get("extra"))):
+                with self.assertRaises(ReferenceExecutionError):
+                    interpret_semantic_ir(candidate)
+
 
 if __name__ == "__main__":
     unittest.main()

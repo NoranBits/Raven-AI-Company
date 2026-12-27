@@ -9,8 +9,11 @@ from hashlib import sha256
 import json
 
 from raven_knowledge.adapters import load_tree_sitter
+from raven_knowledge.semantic_ir import (I32_ADD_SCHEMA_VERSION, make_i32_add_packet,
+                                         partial_semantic_ir)
 
 RULESET_VERSION = "cpp-console-literal-stream-v1"
+I32_ADD_RULESET_VERSION = "cpp-cstdint-i32-add-v1"
 
 
 def _children(node):
@@ -300,3 +303,149 @@ def export_cpp_semantics(record: dict, source: str | bytes) -> dict:
                             "source_map": record.get("source_map", {}),
                             "comments": comments},
     }
+
+
+def _include_is(node, header):
+    return (node.get("syntax") == "preproc_include"
+            and any(child.get("syntax") == "system_lib_string" and _token_text(child) == header
+                    for child in _named_children(node)))
+
+
+def _i32_cast_literal(record, source, node):
+    if node.get("syntax") != "call_expression":
+        return None, "INTEGER_ADD_OPERANDS_NOT_I32_LITERALS"
+    function = _field(node, "function")
+    if function is None or function.get("syntax") != "template_function":
+        return None, "INTEGER_ADD_OPERANDS_NOT_I32_LITERALS"
+    if _token_text(_field(function, "name") or {}) != "static_cast":
+        return None, "INTEGER_ADD_OPERANDS_NOT_I32_LITERALS"
+    template = _field(function, "arguments")
+    template_children = _named_children(template) if template is not None else []
+    if len(template_children) != 1 or template_children[0].get("syntax") != "type_descriptor":
+        return None, "INTEGER_ADD_OPERANDS_NOT_I32_LITERALS"
+    target = _field(template_children[0], "type")
+    if target is None or not _is_qualified_name(target, "std::int32_t"):
+        return None, "INTEGER_ADD_OPERANDS_NOT_I32_LITERALS"
+    arguments = _field(node, "arguments")
+    values = _named_children(arguments) if arguments is not None else []
+    if len(values) != 1 or values[0].get("syntax") != "number_literal":
+        return None, "INTEGER_ADD_OPERANDS_NOT_I32_LITERALS"
+    spelling = _span_text(record, source, values[0])
+    import re
+    if re.fullmatch(r"-?(?:0|[1-9][0-9]*)", spelling) is None:
+        return None, "INTEGER_ADD_OPERANDS_NOT_I32_LITERALS"
+    value = int(spelling, 10)
+    if not -(2 ** 31) <= value <= 2 ** 31 - 1:
+        return None, "INTEGER_ADD_OPERAND_OUT_OF_I32_RANGE"
+    return value, None
+
+
+def export_cpp_i32_add_semantics(record: dict, source: str | bytes) -> dict:
+    """Export only ``std::int32_t`` literal addition through a separate IR v2 adapter."""
+    raw = source.encode("utf-8") if isinstance(source, str) else bytes(source)
+    source_hash = sha256(raw).hexdigest()
+    legacy = export_cpp_semantics(record, raw)
+    evidence = legacy.get("source_evidence") if isinstance(legacy, dict) else None
+    bound = (isinstance(record, dict) and isinstance(evidence, dict)
+             and "source_binding_status" not in evidence
+             and evidence.get("source_sha256") == source_hash
+             and evidence.get("parser") == record.get("parser")
+             and evidence.get("version_id") == record.get("version_id")
+             and evidence.get("source_map") == record.get("source_map"))
+    if not bound:
+        raw_reason = evidence.get("source_binding_status") if isinstance(evidence, dict) else None
+        if raw_reason == "SOURCE_HASH_MISMATCH":
+            reason = "SOURCE_HASH_MISMATCH"
+        elif raw_reason == "PARSER_UNAVAILABLE":
+            reason = "PINNED_ATLAS_PARSER_UNAVAILABLE"
+        elif raw_reason in {"SOURCE_RECORD_UNVERIFIABLE", "SOURCE_HASH_MISSING",
+                            "SOURCE_MAP_UNAVAILABLE", "SOURCE_IDENTITY_UNAVAILABLE"}:
+            reason = "SOURCE_RECORD_UNVERIFIABLE"
+        else:
+            reason = "SOURCE_STRUCTURE_MISMATCH"
+        return {"blind_input": partial_semantic_ir(reason, schema_version=I32_ADD_SCHEMA_VERSION),
+                "source_evidence": {"source_sha256": source_hash,
+                                    "source_binding_status": "UNVERIFIED"}}
+
+    structure = record["structure"]
+    top = [node for node in _named_children(structure) if node.get("syntax") != "comment"]
+    includes = [node for node in top if node.get("syntax") == "preproc_include"]
+    functions = [node for node in top if node.get("syntax") == "function_definition"]
+    if (structure.get("syntax") != "translation_unit" or len(includes) != 2
+            or sum(_include_is(node, "<iostream>") for node in includes) != 1
+            or sum(_include_is(node, "<cstdint>") for node in includes) != 1
+            or len(functions) != 1 or len(top) != 3):
+        reason = "INTEGER_ADD_OPERANDS_NOT_I32_LITERALS"
+        return {"blind_input": partial_semantic_ir(reason, schema_version=I32_ADD_SCHEMA_VERSION),
+                "source_evidence": {**evidence, "ruleset_version": I32_ADD_RULESET_VERSION,
+                                    "unsupported": {"reason": reason}}}
+
+    function = functions[0]
+    declarations = [node for node in _named_children(function) if node.get("syntax") == "function_declarator"]
+    names = [_token_text(node) for declaration in declarations
+             for node in _named_children(declaration) if node.get("syntax") == "identifier"]
+    types = [node for node in _named_children(function) if node.get("syntax") == "primitive_type"]
+    bodies = [node for node in _named_children(function) if node.get("syntax") == "compound_statement"]
+    parameters = [node for declaration in declarations for node in _named_children(declaration)
+                  if node.get("syntax") == "parameter_list"]
+    if (names != ["main"] or len(types) != 1 or _token_text(types[0]) != "int"
+            or len(parameters) != 1 or _named_children(parameters[0]) or len(bodies) != 1):
+        reason = "INTEGER_ADD_OPERANDS_NOT_I32_LITERALS"
+        return {"blind_input": partial_semantic_ir(reason, schema_version=I32_ADD_SCHEMA_VERSION),
+                "source_evidence": {**evidence, "ruleset_version": I32_ADD_RULESET_VERSION,
+                                    "unsupported": {"reason": reason}}}
+    statements = [node for node in _named_children(bodies[0]) if node.get("syntax") != "comment"]
+    if (len(statements) != 2 or [node.get("syntax") for node in statements]
+            != ["expression_statement", "return_statement"]):
+        reason = "INTEGER_ADD_OPERANDS_NOT_I32_LITERALS"
+        return {"blind_input": partial_semantic_ir(reason, schema_version=I32_ADD_SCHEMA_VERSION),
+                "source_evidence": {**evidence, "ruleset_version": I32_ADD_RULESET_VERSION,
+                                    "unsupported": {"reason": reason}}}
+
+    expressions = _named_children(statements[0])
+    return_values = _named_children(statements[1])
+    if (len(expressions) != 1 or len(return_values) != 1
+            or return_values[0].get("syntax") != "number_literal" or _token_text(return_values[0]) != "0"):
+        reason = "INTEGER_ADD_OPERANDS_NOT_I32_LITERALS"
+        return {"blind_input": partial_semantic_ir(reason, schema_version=I32_ADD_SCHEMA_VERSION),
+                "source_evidence": {**evidence, "ruleset_version": I32_ADD_RULESET_VERSION,
+                                    "unsupported": {"reason": reason}}}
+
+    operands, flatten_error = _flatten_left_shift(expressions[0])
+    if (flatten_error or len(operands) != 3 or not _is_qualified_name(operands[0], "std::cout")
+            or not _is_qualified_name(operands[2], "std::endl")
+            or operands[1].get("syntax") != "parenthesized_expression"):
+        reason = "INTEGER_ADD_OPERANDS_NOT_I32_LITERALS"
+        return {"blind_input": partial_semantic_ir(reason, schema_version=I32_ADD_SCHEMA_VERSION),
+                "source_evidence": {**evidence, "ruleset_version": I32_ADD_RULESET_VERSION,
+                                    "unsupported": {"reason": reason}}}
+    inner = _named_children(operands[1])
+    if len(inner) != 1 or inner[0].get("syntax") != "binary_expression":
+        reason = "INTEGER_ADD_OPERANDS_NOT_I32_LITERALS"
+        return {"blind_input": partial_semantic_ir(reason, schema_version=I32_ADD_SCHEMA_VERSION),
+                "source_evidence": {**evidence, "ruleset_version": I32_ADD_RULESET_VERSION,
+                                    "unsupported": {"reason": reason}}}
+    addition = inner[0]
+    if _token_text(_field(addition, "operator") or {}) != "+":
+        reason = "INTEGER_ADD_OPERANDS_NOT_I32_LITERALS"
+        return {"blind_input": partial_semantic_ir(reason, schema_version=I32_ADD_SCHEMA_VERSION),
+                "source_evidence": {**evidence, "ruleset_version": I32_ADD_RULESET_VERSION,
+                                    "unsupported": {"reason": reason}}}
+    left, right = _field(addition, "left"), _field(addition, "right")
+    left_value, left_error = _i32_cast_literal(record, raw, left or {})
+    right_value, right_error = _i32_cast_literal(record, raw, right or {})
+    if left_error or right_error:
+        reason = left_error or right_error
+    elif not -(2 ** 31) <= left_value + right_value <= 2 ** 31 - 1:
+        reason = "INTEGER_ADD_RESULT_OVERFLOW"
+    else:
+        result = make_i32_add_packet(left_value, right_value)
+        return {"blind_input": result,
+                "source_evidence": {**evidence, "ruleset_version": I32_ADD_RULESET_VERSION}}
+    return {"blind_input": partial_semantic_ir(reason, schema_version=I32_ADD_SCHEMA_VERSION),
+            "source_evidence": {**evidence, "ruleset_version": I32_ADD_RULESET_VERSION,
+                                "unsupported": {"reason": reason}}}
+
+
+__all__ = ["I32_ADD_RULESET_VERSION", "RULESET_VERSION", "export_cpp_i32_add_semantics",
+           "export_cpp_semantics"]

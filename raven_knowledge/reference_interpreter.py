@@ -3,13 +3,14 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 import json
+import math
 from typing import Any
 
 from raven_knowledge.semantic_ir import verify_semantic_ir
 
 
 class ReferenceExecutionError(ValueError):
-    """The packet or requested console environment is outside the v1 contract."""
+    """The packet or requested console environment is outside supported IR contracts."""
 
 
 @dataclass(frozen=True)
@@ -30,10 +31,41 @@ class ReferenceResult:
 
 def _snapshot(packet: Any) -> Any:
     """Freeze a JSON packet before validation and interpretation."""
+    active: set[int] = set()
+
+    def exact_json_value(value: Any) -> None:
+        value_type = type(value)
+        if value is None or value_type in {str, bool, int}:
+            return
+        if value_type is float:
+            if not math.isfinite(value):
+                raise ReferenceExecutionError("packet contains a non-finite number")
+            return
+        if value_type not in {dict, list}:
+            raise ReferenceExecutionError("packet contains a non-JSON Python value")
+        identity = id(value)
+        if identity in active:
+            raise ReferenceExecutionError("packet contains a cycle")
+        active.add(identity)
+        try:
+            if value_type is dict:
+                for key, child in value.items():
+                    if type(key) is not str:
+                        raise ReferenceExecutionError("packet object keys must be exact strings")
+                    exact_json_value(child)
+            else:
+                for child in value:
+                    exact_json_value(child)
+        finally:
+            active.remove(identity)
+
     try:
+        exact_json_value(packet)
         encoded = json.dumps(packet, ensure_ascii=True, separators=(",", ":"), allow_nan=False)
         return json.loads(encoded)
     except (TypeError, ValueError, RecursionError) as exc:
+        if isinstance(exc, ReferenceExecutionError):
+            raise
         raise ReferenceExecutionError("packet must be finite JSON data") from exc
 
 
@@ -43,7 +75,8 @@ def _validate_execution_contract(packet: Any) -> dict[str, Any]:
             "schema", "schema_version", "status", "target", "entry", "operations", "unknowns"}:
         raise ReferenceExecutionError("packet fields are not canonical")
     if (type(packet["schema"]) is not str or packet["schema"] != "raven.semantic-ir"
-            or type(packet["schema_version"]) is not int or packet["schema_version"] != 1):
+            or type(packet["schema_version"]) is not int
+            or packet["schema_version"] not in {1, 2}):
         raise ReferenceExecutionError("unsupported semantic IR version")
     if packet["status"] != "READY" or packet["unknowns"] != []:
         raise ReferenceExecutionError("reference interpreter accepts READY packets only")
@@ -55,6 +88,34 @@ def _validate_execution_contract(packet: Any) -> dict[str, Any]:
             or type(entry["process_exit_status"]) is not int or entry["process_exit_status"] != 0):
         raise ReferenceExecutionError("unsupported or inexact process exit status")
     operations = packet["operations"]
+    if packet["schema_version"] == 2:
+        if not isinstance(operations, list) or len(operations) != 3:
+            raise ReferenceExecutionError("i32 addition requires add, decimal append, newline and flush")
+        add, append, finish = operations
+        if (not isinstance(add, dict) or set(add) != {"operation", "operand", "effects"}
+                or add["operation"] != "integer.add_i32"
+                or add["effects"] != ["checked_signed_i32_add"]):
+            raise ReferenceExecutionError("first arithmetic operation is not checked i32 addition")
+        operand = add["operand"]
+        minimum, maximum = -(2 ** 31), 2 ** 31 - 1
+        if (not isinstance(operand, dict) or set(operand) != {"type", "left", "right"}
+                or operand["type"] != "signed-i32-literals"
+                or type(operand["left"]) is not int or type(operand["right"]) is not int
+                or not minimum <= operand["left"] <= maximum
+                or not minimum <= operand["right"] <= maximum
+                or not minimum <= operand["left"] + operand["right"] <= maximum):
+            raise ReferenceExecutionError("addition operands/result do not fit signed i32")
+        if (not isinstance(append, dict) or set(append) != {"operation", "operand", "effects"}
+                or append["operation"] != "stdout.append_decimal"
+                or append["operand"] != {"type": "decimal-i32-result", "result_of": 0}
+                or append["effects"] != ["format_base10", "append_text"]):
+            raise ReferenceExecutionError("second operation must append the decimal add result")
+        if (not isinstance(finish, dict) or set(finish) != {"operation", "operand", "effects"}
+                or finish["operation"] != "stdout.newline_flush"
+                or finish["operand"] != {"type": "line-terminator", "value": "\n"}
+                or finish["effects"] != ["append_line_terminator", "flush_stdout"]):
+            raise ReferenceExecutionError("final operation must append newline and model a flush")
+        return packet
     if not isinstance(operations, list) or len(operations) != 2:
         raise ReferenceExecutionError("operation sequence must contain text then newline/flush")
     append, finish = operations
@@ -85,7 +146,7 @@ def interpret_semantic_ir(packet: Any, *, output_encoding: str = "ascii",
     The flush event is modeled in the returned trace; no real stream is flushed.
     """
     if output_encoding != "ascii":
-        raise ReferenceExecutionError("v1 reference output encoding is fixed to ASCII")
+        raise ReferenceExecutionError("reference output encoding is fixed to ASCII")
     if not isinstance(newline_mode, str) or newline_mode not in {"LF", "CRLF"}:
         raise ReferenceExecutionError("newline_mode must be LF or CRLF")
     snapshot = _snapshot(packet)
@@ -97,9 +158,17 @@ def interpret_semantic_ir(packet: Any, *, output_encoding: str = "ascii",
 
     output = bytearray()
     events: list[ReferenceEvent] = []
-    for segment in contract["operations"][0]["operand"]["segments"]:
-        output.extend(segment.encode("ascii"))
-        events.append(ReferenceEvent("stdout_append", segment))
+    if contract["schema_version"] == 2:
+        operand = contract["operations"][0]["operand"]
+        value = operand["left"] + operand["right"]
+        events.append(ReferenceEvent("integer_add", value))
+        text = str(value)
+        output.extend(text.encode("ascii"))
+        events.append(ReferenceEvent("stdout_append_decimal", text))
+    else:
+        for segment in contract["operations"][0]["operand"]["segments"]:
+            output.extend(segment.encode("ascii"))
+            events.append(ReferenceEvent("stdout_append", segment))
     newline_bytes = b"\n" if newline_mode == "LF" else b"\r\n"
     output.extend(newline_bytes)
     events.extend((ReferenceEvent("stdout_newline", newline_mode),

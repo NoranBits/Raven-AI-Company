@@ -10,9 +10,11 @@ import tokenize
 from typing import Any
 
 from raven_knowledge.adapters import load_atlas
-from raven_knowledge.semantic_ir import SCHEMA, SCHEMA_VERSION, TARGET, verify_semantic_ir
+from raven_knowledge.semantic_ir import (I32_ADD_SCHEMA_VERSION, SCHEMA, SCHEMA_VERSION, TARGET,
+                                         make_i32_add_packet, partial_semantic_ir, verify_semantic_ir)
 
 RULESET_VERSION = "python-console-print-ascii-v1"
+I32_ADD_RULESET_VERSION = "python-console-print-ascii-i32-add-v2"
 
 
 def _partial(reason: str) -> dict[str, Any]:
@@ -82,10 +84,39 @@ def _verified_location(record: dict[str, Any], node: ast.AST | None, *, utf8_bom
 
 
 def _unsupported(reason: str, evidence: dict[str, Any], record: dict[str, Any],
-                 node: ast.AST | None, *, utf8_bom: bool) -> dict[str, Any]:
+                 node: ast.AST | None, *, utf8_bom: bool,
+                 schema_version: int = SCHEMA_VERSION) -> dict[str, Any]:
     evidence["unsupported"] = {"reason": reason,
                                 "source_location": _verified_location(record, node, utf8_bom=utf8_bom)}
-    return {"blind_input": _partial(reason), "source_evidence": evidence}
+    unknown = (_partial(reason) if schema_version == SCHEMA_VERSION
+               else partial_semantic_ir(reason, schema_version=schema_version))
+    return {"blind_input": unknown, "source_evidence": evidence}
+
+
+def _signed_i32_literal(node: ast.AST) -> tuple[int | None, str | None]:
+    value = None
+    if isinstance(node, ast.Constant) and type(node.value) is int:
+        value = node.value
+    elif (isinstance(node, ast.UnaryOp) and isinstance(node.op, (ast.UAdd, ast.USub))
+          and isinstance(node.operand, ast.Constant) and type(node.operand.value) is int):
+        value = node.operand.value if isinstance(node.op, ast.UAdd) else -node.operand.value
+    if value is None:
+        return None, "INTEGER_ADD_OPERANDS_NOT_I32_LITERALS"
+    if not -(2 ** 31) <= value <= 2 ** 31 - 1:
+        return None, "INTEGER_ADD_OPERAND_OUT_OF_I32_RANGE"
+    return value, None
+
+
+def _integer_add_values(node: ast.AST) -> tuple[int | None, int | None, str | None] | None:
+    if not isinstance(node, ast.BinOp) or not isinstance(node.op, ast.Add):
+        return None
+    left, left_error = _signed_i32_literal(node.left)
+    right, right_error = _signed_i32_literal(node.right)
+    if left_error or right_error:
+        return None, None, left_error or right_error
+    if not -(2 ** 31) <= left + right <= 2 ** 31 - 1:
+        return None, None, "INTEGER_ADD_RESULT_OVERFLOW"
+    return left, right, None
 
 
 def _unverified(raw_hash: str, reason: str) -> dict[str, Any]:
@@ -194,6 +225,15 @@ def export_python_semantics(record: dict[str, Any], source: bytes) -> dict[str, 
     except RecursionError:
         segments = None
     if segments is None:
+        integer_add = _integer_add_values(call.args[0])
+        if integer_add is not None:
+            left, right, arithmetic_error = integer_add
+            if arithmetic_error:
+                return _unsupported(arithmetic_error, evidence, record, call.args[0],
+                                    utf8_bom=utf8_bom, schema_version=I32_ADD_SCHEMA_VERSION)
+            arithmetic_evidence = {**evidence, "ruleset_version": I32_ADD_RULESET_VERSION}
+            return {"blind_input": make_i32_add_packet(left, right),
+                    "source_evidence": arithmetic_evidence}
         return _unsupported("OUTPUT_REQUIRES_PRINTABLE_ASCII_STRING_LITERAL_CONCATENATION",
                             evidence, record, call.args[0], utf8_bom=utf8_bom)
 
@@ -210,4 +250,4 @@ def export_python_semantics(record: dict[str, Any], source: bytes) -> dict[str, 
     return {"blind_input": verify_semantic_ir(packet), "source_evidence": evidence}
 
 
-__all__ = ["export_python_semantics"]
+__all__ = ["I32_ADD_RULESET_VERSION", "RULESET_VERSION", "export_python_semantics"]

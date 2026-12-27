@@ -5,6 +5,7 @@ from typing import Any
 
 SCHEMA = "raven.semantic-ir"
 SCHEMA_VERSION = 1
+I32_ADD_SCHEMA_VERSION = 2
 TARGET = {"language": "C++", "standard": "C++20", "program_kind": "standalone-console"}
 TEXT_EFFECTS = ["append_text"]
 NEWLINE_EFFECTS = ["append_line_terminator", "flush_stdout"]
@@ -14,13 +15,17 @@ TRUSTED_UNKNOWN_REASONS = frozenset({
     "SOURCE_PARSE_FAILED", "SOURCE_STRUCTURE_MISMATCH", "TOKENIZATION_INCOMPLETE",
     "MODULE_MUST_CONTAIN_ONE_OUTPUT_EXPRESSION", "OUTPUT_MUST_BE_ONE_BUILTIN_PRINT_WITH_FLUSH_TRUE",
     "OUTPUT_REQUIRES_PRINTABLE_ASCII_STRING_LITERAL_CONCATENATION",
+    "INTEGER_ADD_OPERANDS_NOT_I32_LITERALS", "INTEGER_ADD_OPERAND_OUT_OF_I32_RANGE",
+    "INTEGER_ADD_RESULT_OVERFLOW", "OUTPUT_REQUIRES_STRING_OR_I32_LITERAL_ADD",
 })
 
 
-def _partial(reason: str) -> dict[str, Any]:
+def _partial(reason: str, *, schema_version: int = SCHEMA_VERSION) -> dict[str, Any]:
     if not isinstance(reason, str) or reason not in TRUSTED_UNKNOWN_REASONS:
         raise ValueError("unregistered semantic IR unknown reason")
-    return {"schema": SCHEMA, "schema_version": SCHEMA_VERSION, "status": "PARTIAL",
+    if schema_version not in {SCHEMA_VERSION, I32_ADD_SCHEMA_VERSION}:
+        raise ValueError("unsupported semantic IR schema version")
+    return {"schema": SCHEMA, "schema_version": schema_version, "status": "PARTIAL",
             "target": dict(TARGET), "entry": None, "operations": [],
             "unknowns": [{"reason": reason}]}
 
@@ -30,7 +35,8 @@ def verify_semantic_ir(packet: Any) -> dict[str, Any]:
     fields = {"schema", "schema_version", "status", "target", "entry", "operations", "unknowns"}
     if not isinstance(packet, dict) or set(packet) != fields:
         raise ValueError("semantic IR fields are not canonical")
-    if packet["schema"] != SCHEMA or type(packet["schema_version"]) is not int or packet["schema_version"] != SCHEMA_VERSION:
+    if (packet["schema"] != SCHEMA or type(packet["schema_version"]) is not int
+            or packet["schema_version"] not in {SCHEMA_VERSION, I32_ADD_SCHEMA_VERSION}):
         raise ValueError("unsupported semantic IR schema")
     if not isinstance(packet["target"], dict) or packet["target"] != TARGET:
         raise ValueError("unsupported semantic IR target")
@@ -50,6 +56,8 @@ def verify_semantic_ir(packet: Any) -> dict[str, Any]:
     if (not isinstance(entry, dict) or set(entry) != {"process_exit_status"}
             or type(entry["process_exit_status"]) is not int or entry["process_exit_status"] != 0):
         raise ValueError("unsupported entry or exit contract")
+    if packet["schema_version"] == I32_ADD_SCHEMA_VERSION:
+        return _verify_i32_add_ir(packet)
     operations = packet["operations"]
     if not isinstance(operations, list) or len(operations) != 2:
         raise ValueError("complete output requires text append followed by newline and flush")
@@ -70,6 +78,72 @@ def verify_semantic_ir(packet: Any) -> dict[str, Any]:
             or finish["effects"] != NEWLINE_EFFECTS):
         raise ValueError("final operation must append one newline and flush stdout")
     return packet
+
+
+def _verify_i32_add_ir(packet: dict[str, Any]) -> dict[str, Any]:
+    if packet["status"] != "READY" or packet["unknowns"] != []:
+        raise ValueError("ready arithmetic IR cannot contain unknowns")
+    entry = packet["entry"]
+    if (not isinstance(entry, dict) or set(entry) != {"process_exit_status"}
+            or type(entry["process_exit_status"]) is not int or entry["process_exit_status"] != 0):
+        raise ValueError("unsupported arithmetic entry or exit contract")
+    operations = packet["operations"]
+    if not isinstance(operations, list) or len(operations) != 3:
+        raise ValueError("i32 addition requires add, decimal append, newline and flush")
+    add, append, finish = operations
+    if (not isinstance(add, dict) or set(add) != {"operation", "operand", "effects"}
+            or add["operation"] != "integer.add_i32"
+            or add["effects"] != ["checked_signed_i32_add"]):
+        raise ValueError("first arithmetic operation must be checked signed i32 addition")
+    operand = add["operand"]
+    minimum, maximum = -(2 ** 31), 2 ** 31 - 1
+    if (not isinstance(operand, dict) or set(operand) != {"type", "left", "right"}
+            or operand["type"] != "signed-i32-literals"
+            or type(operand["left"]) is not int or type(operand["right"]) is not int
+            or not minimum <= operand["left"] <= maximum
+            or not minimum <= operand["right"] <= maximum
+            or not minimum <= operand["left"] + operand["right"] <= maximum):
+        raise ValueError("addition operands and result must fit signed i32")
+    if (not isinstance(append, dict) or set(append) != {"operation", "operand", "effects"}
+            or append["operation"] != "stdout.append_decimal"
+            or append["operand"] != {"type": "decimal-i32-result", "result_of": 0}
+            or append["effects"] != ["format_base10", "append_text"]):
+        raise ValueError("second operation must append the decimal add result")
+    if (not isinstance(finish, dict) or set(finish) != {"operation", "operand", "effects"}
+            or finish["operation"] != "stdout.newline_flush"
+            or finish["operand"] != {"type": "line-terminator", "value": "\n"}
+            or finish["effects"] != NEWLINE_EFFECTS):
+        raise ValueError("final operation must append one newline and flush stdout")
+    return packet
+
+
+def make_i32_add_packet(left: int, right: int) -> dict[str, Any]:
+    """Build the v2 typed operation packet; operands stay intact until interpretation."""
+    minimum, maximum = -(2 ** 31), 2 ** 31 - 1
+    if type(left) is not int or type(right) is not int:
+        return _partial("INTEGER_ADD_OPERANDS_NOT_I32_LITERALS", schema_version=I32_ADD_SCHEMA_VERSION)
+    if not minimum <= left <= maximum or not minimum <= right <= maximum:
+        return _partial("INTEGER_ADD_OPERAND_OUT_OF_I32_RANGE", schema_version=I32_ADD_SCHEMA_VERSION)
+    if not minimum <= left + right <= maximum:
+        return _partial("INTEGER_ADD_RESULT_OVERFLOW", schema_version=I32_ADD_SCHEMA_VERSION)
+    packet = {"schema": SCHEMA, "schema_version": I32_ADD_SCHEMA_VERSION, "status": "READY",
+              "target": dict(TARGET), "entry": {"process_exit_status": 0},
+              "operations": [
+                  {"operation": "integer.add_i32",
+                   "operand": {"type": "signed-i32-literals", "left": left, "right": right},
+                   "effects": ["checked_signed_i32_add"]},
+                  {"operation": "stdout.append_decimal",
+                   "operand": {"type": "decimal-i32-result", "result_of": 0},
+                   "effects": ["format_base10", "append_text"]},
+                  {"operation": "stdout.newline_flush",
+                   "operand": {"type": "line-terminator", "value": "\n"},
+                   "effects": list(NEWLINE_EFFECTS)}], "unknowns": []}
+    return verify_semantic_ir(packet)
+
+
+def partial_semantic_ir(reason: str, *, schema_version: int = SCHEMA_VERSION) -> dict[str, Any]:
+    """Create a registered UNKNOWN packet for a source adapter without changing v1 defaults."""
+    return verify_semantic_ir(_partial(reason, schema_version=schema_version))
 
 
 def cpp_packet_to_semantic_ir(packet: dict[str, Any]) -> dict[str, Any]:
@@ -131,5 +205,6 @@ def cpp_packet_to_semantic_ir(packet: dict[str, Any]) -> dict[str, Any]:
                                     "effects": list(NEWLINE_EFFECTS)}], "unknowns": []})
 
 
-__all__ = ["SCHEMA", "SCHEMA_VERSION", "TRUSTED_UNKNOWN_REASONS",
-           "cpp_packet_to_semantic_ir", "verify_semantic_ir"]
+__all__ = ["I32_ADD_SCHEMA_VERSION", "SCHEMA", "SCHEMA_VERSION", "TRUSTED_UNKNOWN_REASONS",
+           "cpp_packet_to_semantic_ir", "make_i32_add_packet", "partial_semantic_ir",
+           "verify_semantic_ir"]

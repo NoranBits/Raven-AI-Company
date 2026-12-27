@@ -55,12 +55,12 @@ The A–J coordination smoke-test rows are read-only. The owner separately appro
 RUN_ID: raven-g1-record-interop-20261226-01
 STATUS: IDLE
 AUTHORITY: Owner delegates Dot as scope/priority approval coordinator for bounded local Raven development through G6, within approved resources, branch and acceptance boundaries. L2–L3, N1, the exact N2-A shallow non-recursive checkout/Python validation, and the precise N2-B-R1 scratch test correction plus installation of the three preverified parser wheels into the existing CPython 3.11 venv are approved and complete. No other parser installation is approved. No new paid expenditure, unreviewed dependency changes, unapproved service starts, other external repository/host access, G7 production/game attachment, merge or destructive actions. The owner separately authorized a scoped normal push to existing draft PR #6 after this package's focused tests pass; no merge is authorized.
-LAST_TASK: G4-SEMANTIC-IR-V1-REFERENCE-INTERPRETER
+LAST_TASK: G4-SEMANTIC-IR-V2-I32-LITERAL-ADDITION
 LAST_STATUS: DONE_LOCAL_FOCUSED
 USAGE: UNKNOWN
-NEXT_TASK: OWNER-REVIEW-G4-SEMANTIC-IR-REFERENCE-INTERPRETER-ON-PR-6
-BLOCKER: Implemented the pure verified-IR v1 reference interpreter. Focused suite: 5 passed, 0 failed, 0 skipped. It returns raw bytes, exact exit status and modeled event trace, without source execution or actual stream flush. Evidence: `.raven/evidence/semantic-ir-reference-interpreter.md`; API and environment contract: `Architecture/Language-Semantic-IR.md`. G4 remains PARTIAL; usage UNKNOWN.
-PROPOSED_NEXT_TASK: Review the bounded IR interpreter checkpoint on existing draft PR #6. Keep broader language fidelity and real runtime behavior open; do not advance to arithmetic or G5/G6/G7.
+NEXT_TASK: OWNER-REVIEW-G4-SEMANTIC-IR-V2-I32-ADDITION-ON-PR-6
+BLOCKER: Added a separate schema-v2 signed-i32 literal-add operation while retaining v1 string packets and the legacy C++ exporter. Focused command `python -m unittest tests.test_i32_add_ir tests.test_reference_interpreter tests.test_python_semantics -v`: 20 passed, 0 failed, 0 skipped. Five safe Python/C++ runtime cases matched exact Windows CRLF stdout bytes and exit 0 under Python 3.11.18 and MSVC 19.52.37032 x64. Frozen C++-exported packet: `.raven/evidence/g4-i32-add-blind/packet.json`, SHA-256 `6a71e5af19e7f8121814af6e59b946d78208f229bde42217ac4dac3a0a8f8144`. Full scope, matrix and limits: `.raven/evidence/g4-i32-add.md`; API contract: `Architecture/Language-Semantic-IR.md`. G4 remains PARTIAL; flush is modeled only; usage/cost UNKNOWN.
+PROPOSED_NEXT_TASK: Review this bounded arithmetic packet on existing draft PR #6 and coordinate blind reconstruction separately. Keep general arithmetic, variables, division/modulo, wider values and broader runtime equivalence open; do not advance to G5/G6/G7.
 
 PR #4 publication audit and G4 review follow-up: `.raven/evidence/pr-publication-audit.md` records the earlier failure and the current passing rerun (113 run, 105 passed, 0 failed, 8 skipped). The `zebraColor` assertion remains unchanged. This task's exact PR #4 push was owner-authorized; no merge occurred or is authorized by this note. Provider usage is UNKNOWN.
 QUEUE:
