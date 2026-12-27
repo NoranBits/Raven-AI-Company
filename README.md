@@ -6,6 +6,9 @@ Project-agnostic development alpha. No installed or running architecture yet.
 
 [![Raven AI Company – top-down architecture map](Architecture/Raven-Map.svg)](Architecture/README.md)
 
+**[Visual Guide](https://noranbits.github.io/Raven-AI-Company/)** — Choose the language inside the guide.
+For offline use, download `Documentation/Visual/guide/index.html` from GitHub with **Raw**, then open it in a browser. The guide runs offline; its versioned source links need network access. GitHub’s Markdown preview does not execute the interactive HTML.
+
 ### 🧭 Visual and AI views
 - **[Docusaurus · primary local visual documentation](Documentation/README.md)** · searchable local module sources; Markdown/JSON remains authoritative.
 - **[AI-readable architecture index (MD)](Architecture/README.md)** · generated module list and incoming/outgoing references, examples, question graph, risks and gaps.

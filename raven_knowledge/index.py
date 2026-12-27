@@ -477,6 +477,7 @@ class KnowledgeIndex:
             packet_by_version = {packet["version_id"]: packet for packet in permitted}
             if packet_by_version == self.packets:
                 return self
+            started = perf_counter_ns()
             reusable = {version: self.vectors[version]
                         for version in packet_by_version if version in self.vectors}
             missing = [version for version in sorted(packet_by_version) if version not in reusable]
@@ -485,7 +486,9 @@ class KnowledgeIndex:
             if len(encoded) != len(missing):
                 raise ValueError("Incremental embedding count does not match new records")
             reusable.update(zip(missing, encoded))
-            return KnowledgeIndex(permitted, self.scope, embedder=self.embedder, vectors=reusable)
+            refreshed = KnowledgeIndex(permitted, self.scope, embedder=self.embedder, vectors=reusable)
+            refreshed.vector_build_ns = perf_counter_ns() - started
+            return refreshed
         cross_revision = target_scope.revision != self.scope.revision
         target_embedder = embedder
         if target_embedder is None:

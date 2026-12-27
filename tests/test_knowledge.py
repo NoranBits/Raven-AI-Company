@@ -502,6 +502,12 @@ class FlowTests(Project):
             def current_records(self, scope, *, limit):
                 return list(self.packets)
 
+            def head_version(self, logical_id, revision, workspace):
+                matches = {packet["version_id"] for packet in self.packets
+                           if (packet["logical_id"], packet["revision"], packet["workspace"])
+                           == (logical_id, revision, workspace)}
+                return next(iter(matches)) if len(matches) == 1 else None
+
         class FailingIncrementalEmbedder:
             semantic = False
             dense = False
