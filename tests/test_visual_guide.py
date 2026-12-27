@@ -9,7 +9,7 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'Documentation/scripts'))
 from generate_module_views import build_outputs, EN
-from guide.generator import generate, _model, _read, _validate
+from guide.generator import generate, _model, _locale_registry, _read, _validate
 
 def projections():
     return build_outputs(lambda p:(ROOT/p).read_text(encoding='utf-8'),lambda p:(ROOT/p).exists())[0]
@@ -79,6 +79,9 @@ class VisualGuideTests(unittest.TestCase):
             self.assertEqual(generate(self.projected,target,check=True),second)
 
     def test_locale_picker_is_keyboard_native_and_bundled(self):
+        registry=_locale_registry()
+        self.assertEqual([x['code'] for x in registry],['en','hu'])
+        self.assertTrue(all((ROOT/'Documentation/scripts/guide'/x['overlay']).is_file() for x in registry))
         with tempfile.TemporaryDirectory() as tmp:
             pages=generate(self.projected,Path(tmp)/'guide')
             html=pages[Path(tmp)/'guide'/'index.html'].decode('utf-8')
@@ -87,11 +90,13 @@ class VisualGuideTests(unittest.TestCase):
             self.assertIn('aria-label="${x.name}"',html)
             self.assertIn('aria-current="page"',html)
             self.assertIn('<details class="locale">',html)
-            self.assertIn("file:'hu.html'",html)
+            self.assertIn('href="${x.file}"',html)
             self.assertIn('c798166a0dea31dd09f6d23d6d46dd82a680ae98',html)
             self.assertIn('f33dbb2a747ad16f52b203328c9419971ffb3fa2',html)
             self.assertIn('files([r.path],r.commit)',html)
             self.assertIn('link(p,r.commit)',html)
+            self.assertIn('const LANGUAGES=D.locales',html)
+            self.assertNotIn("const LANGUAGES=[",html)
 
     def test_public_work_snapshot_is_dated_and_not_live_telemetry(self):
         model=_model('en',self.en,self.core,self.plan,self.fixtures,self.en)
@@ -105,6 +110,7 @@ class VisualGuideTests(unittest.TestCase):
                 self.assertIn("Raven-AI-Company/pull/'+w.pr",page)
                 self.assertIn('Promotion not evidenced' if lang=='en' else 'Továbblépés nem igazolt',page)
                 self.assertIn('PR open status does not mean work is actively running.' if lang=='en' else 'A nyitott PR nem jelenti azt, hogy a munka éppen fut.',page)
+                if lang=='hu': self.assertIn('D.workValidation||w.validation',page)
                 self.assertIn('@media(prefers-reduced-motion:reduce)',page)
 
 if __name__=='__main__': unittest.main()

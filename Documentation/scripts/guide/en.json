@@ -6,7 +6,7 @@
     "state": "OPEN",
     "target": "experimental",
     "next": "main",
-    "validation": "No workflow run reported at snapshot time"
+    "validation": "7 local Visual Guide tests passed · no PR workflow run reported"
   },
   "modules": {
     "owner": {

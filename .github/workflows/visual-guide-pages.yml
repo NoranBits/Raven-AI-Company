@@ -57,6 +57,10 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@v6
+      - name: Identify the merge-ref checkout under test
+        run: |
+          echo "Test checkout: $GITHUB_REF @ $GITHUB_SHA"
+          echo "PR source head: ${{ github.event.pull_request.head.sha }}"
       - name: Regenerate and validate the guide without publishing
         run: |
           python Documentation/scripts/generate.py
