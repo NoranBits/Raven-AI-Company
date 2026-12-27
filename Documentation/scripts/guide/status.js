@@ -15,4 +15,21 @@ function normalizePublicPull(payload,snapshot,checkedAt){
  if(state==='UNKNOWN'||!target)return fallback;
  return {state,target,checkedAt:typeof checkedAt==='string'?checkedAt:null,source:'github',stale:false};
 }
-if(typeof module!=='undefined')module.exports={normalizePublicPull,safePublicBranch};
+function applyPublicPullStatus(status,nodes,labels,repositoryUrl){
+ if(!nodes.state)return;
+ const stageClass=status.state==='MERGED'?'accepted':status.state==='OPEN'||status.state==='DRAFT'?'review':status.state==='CLOSED'?'closed':'unknown';
+ nodes.state.textContent=labels.state(status.state);
+ nodes.state.className='work-state '+status.state.toLowerCase();
+ if(nodes.stage)nodes.stage.className='work-stage '+stageClass;
+ if(nodes.light)nodes.light.className='work-light '+status.state.toLowerCase();
+ if(nodes.target){
+  nodes.target.className='work-stage '+stageClass;
+  if(status.target==='UNKNOWN')nodes.target.removeAttribute('href');
+  else nodes.target.href=repositoryUrl+'/tree/'+encodeURIComponent(status.target);
+ }
+ if(nodes.targetName)nodes.targetName.textContent=status.target;
+ if(nodes.targetNote)nodes.targetNote.textContent=labels.target(status.state);
+ if(nodes.checked)nodes.checked.textContent=labels.checked(status);
+ if(nodes.source)nodes.source.textContent=labels.source(status);
+}
+if(typeof module!=='undefined')module.exports={normalizePublicPull,safePublicBranch,applyPublicPullStatus};

@@ -119,11 +119,14 @@ class VisualGuideTests(unittest.TestCase):
                 self.assertIn('Public work status' if lang=='en' else 'Nyilvános munkaállapot',page)
                 self.assertIn("Raven-AI-Company/pull/'+w.pr",page)
                 self.assertIn('Promotion not evidenced' if lang=='en' else 'Továbblépés nem igazolt',page)
-                self.assertIn('no agent activity is inferred' if lang=='en' else 'nem következtetünk agent-aktivitásra',page)
+                self.assertIn('no agent activity is inferred' if lang=='en' else 'agent-aktivitásra nem következtetünk',page)
                 self.assertIn('normalizePublicPull',page)
+                self.assertIn('work-target-name',page)
+                self.assertNotIn('target.textContent=status.target',page)
                 self.assertIn("credentials:'omit'",page)
                 self.assertEqual(page.count('api.github.com/repos/NoranBits/Raven-AI-Company/pulls/'),1)
                 self.assertNotIn('setInterval(',page)
+                self.assertIn('PR #8 status only' if lang=='en' else 'Csak a 8-as PR állapota',page)
                 self.assertIn('@media(prefers-reduced-motion:reduce)',page)
 
     def test_hierarchy_and_tour_icons_reference_bundled_symbols(self):
