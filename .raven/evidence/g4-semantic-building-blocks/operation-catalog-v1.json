@@ -68,8 +68,7 @@
         "cpp": {"ruleset": "cpp-cstdint-counted-while-v1", "syntax_api": "entry-block mutable std::int32_t; while; std::cout << counter << std::endl; counter += std::int32_t literal", "status": "EQUIVALENT_FOR_TESTED_CONTRACT", "evidence": ["tests/test_i32_loop.py", ".raven/evidence/g4-semantic-building-blocks/v6-cpp.cpp", ".raven/evidence/g4-semantic-building-blocks/v6-cpp.stdout", "tests/test_semantic_composition.py"]}
       },
       "known_differences": [{"dimension": "scope", "status": "DIFFERS", "detail": "Python binding is module-scoped; C++ binding is local to main's entry block."}, {"dimension": "domain", "status": "DIFFERS", "detail": "Python native integers are unbounded; this contract bounds to signed i32 and refuses negative initial/bound literals, nonpositive steps, overflow and more than 32 iterations."}, {"dimension": "flush", "status": "UNKNOWN", "detail": "Both source APIs request flush/newline; runtime bytes match, but physical flush timing is not instrumented."}]
-    }
-  ],
+    },
     {
       "family": "control.gt_branch_inside_bounded_i32_loop",
       "ir_versions": [7],
@@ -85,7 +84,8 @@
         {"dimension": "integer_domain", "status": "DIFFERS", "detail": "Python integers are unbounded; this adapter enforces signed-i32 and checks every update including the final update."},
         {"dimension": "flush", "status": "UNKNOWN", "detail": "Runtime bytes and exits match, but physical flush timing is uninstrumented."}
       ]
-    },
+    }
+  ],
   "language_onboarding_checklist": [
     "Select one operation family and explicit source-language version.",
     "Find the language rule and pinned parser/source API that exposes the relevant structure.",

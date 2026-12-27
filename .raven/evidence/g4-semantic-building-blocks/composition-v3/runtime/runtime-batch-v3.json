@@ -1,0 +1,127 @@
+{
+  "adapter_baseline_revision": "eafbcbcfb74d8dd7e88789737f46f075d0963b6a",
+  "cases": [
+    {
+      "case_id": "v1-text",
+      "packet_sha256": "60c4cf5b0bde81a78e3fdf08a1ad3f3db71eebb614301248591413608cd3f564",
+      "status": "PASS"
+    },
+    {
+      "case_id": "v2-literal-add",
+      "packet_sha256": "6a71e5af19e7f8121814af6e59b946d78208f229bde42217ac4dac3a0a8f8144",
+      "status": "PASS"
+    },
+    {
+      "case_id": "v3-binding-read",
+      "packet_sha256": "a031a7725c87d3d04ec67ccd48f8c635e6fca1ae51c310378a639537267e55cc",
+      "status": "PASS"
+    },
+    {
+      "case_id": "v4-binding-add",
+      "packet_sha256": "71238ea2171ac8f47666ccae5a7342670b8b5c2234dad4011179c536e10e707e",
+      "status": "PASS"
+    },
+    {
+      "case_id": "v5-cpp-true",
+      "packet_sha256": "393b957f90e828a8da0dc0c6657b948265c8b4926ad5bc3f05ea8bcddea13a96",
+      "status": "PASS"
+    },
+    {
+      "case_id": "v5-python-true",
+      "packet_sha256": "ce0d78d1136afe74b83654d0394108ef0add055665883ff92e011270e13cb61a",
+      "status": "PASS"
+    },
+    {
+      "case_id": "v5-python-false",
+      "packet_sha256": "06143c126effee5eecfa5fa3dcaff7e3a3ce7345cea29ea757fd227ea393f5d4",
+      "status": "PASS"
+    },
+    {
+      "case_id": "v5-cpp-false",
+      "packet_sha256": "8c3519d1a73fb18240cf7d05d5299e040430b64fd9f98cc12d46b790d8865e84",
+      "status": "PASS"
+    },
+    {
+      "case_id": "v6-python-zero-iterations",
+      "packet_sha256": "a86a75a7fc5a8b25df51031386e25d211b07d3654bcd7bc3fb07d09854cf04c6",
+      "status": "PASS"
+    },
+    {
+      "case_id": "v6-cpp-zero-iterations",
+      "packet_sha256": "1c86a7d4f5d69701ed49006428b959bf87969c59412bad1492a82aa977edcbba",
+      "status": "PASS"
+    },
+    {
+      "case_id": "v6-python-two-iterations",
+      "packet_sha256": "13546511f8cc3bfd7e5faa4158e6ab2ef17f90b79a1118603f81d6f60641cd45",
+      "status": "PASS"
+    },
+    {
+      "case_id": "v6-cpp-two-iterations",
+      "packet_sha256": "2dbc013ec9008e1ef6ccfd1ef809f709306aa044080b9b1e34c3326717ae83e8",
+      "status": "PASS"
+    },
+    {
+      "case_id": "v7-python-0-iterations",
+      "packet_sha256": "dbd0b9c245d0e91c8c2a07f8da15d1cd785dac4b55305ba690c8c47d9b6f5195",
+      "status": "PASS"
+    },
+    {
+      "case_id": "v7-cpp-0-iterations",
+      "packet_sha256": "85fd9ed8beb08638468e522fef8dd64158c3b5bca2f500ca7648869e686087a6",
+      "status": "PASS"
+    },
+    {
+      "case_id": "v7-python-1-iterations",
+      "packet_sha256": "8a467a2e437d4a9b9209b256de982c797780eb995ba78f6f9e231081f7efff95",
+      "status": "PASS"
+    },
+    {
+      "case_id": "v7-cpp-1-iterations",
+      "packet_sha256": "89c3625bd225d88d7afb75ec68a3c003cdf2f20a3d4828b3e406ca4b1221a4c0",
+      "status": "PASS"
+    },
+    {
+      "case_id": "v7-python-2-iterations",
+      "packet_sha256": "6bd20a36ad449abb98dabca31dd840a8d02f0045becfd5653bab1a7e78b4556e",
+      "status": "PASS"
+    },
+    {
+      "case_id": "v7-cpp-2-iterations",
+      "packet_sha256": "6a2476e2e358994b326d606afd5538386e14f67549ceb647dc6335bc23301f2c",
+      "status": "PASS"
+    },
+    {
+      "case_id": "v7-python-32-iterations",
+      "packet_sha256": "7bdc03826e60241e1efb6de9145a09d6fd05a78f245bca9d88e4990232950907",
+      "status": "PASS"
+    },
+    {
+      "case_id": "v7-cpp-32-iterations",
+      "packet_sha256": "24a536d616c6b389bef8302805b3aa9ff5794d009e5b54a811224e6b52189cb6",
+      "status": "PASS"
+    }
+  ],
+  "counts": {
+    "BLOCKED": 0,
+    "FAIL": 0,
+    "PASS": 20,
+    "UNKNOWN": 0
+  },
+  "evaluated_git_revision": "eafbcbcfb74d8dd7e88789737f46f075d0963b6a",
+  "evaluated_module_sha256": {
+    "raven_knowledge/adapters.py": "3bf1887111c85d32a03d38503e6d4ac1cdbbd79707fabdf28a269b359b515a99",
+    "raven_knowledge/cpp_semantics.py": "f9d2ed845e79777510aa8614cc77c767a55605d71923c5d1ddd11f21ac1f61fc",
+    "raven_knowledge/python_semantics.py": "c4725980bc4792dbc26f0f3bc74b98cb5819f20d611f3d5e71ba4e20b4bb0353",
+    "raven_knowledge/reference_interpreter.py": "6bdeb034d1179357530b8062d51609e917f656f884bac94db08b47a9818179f2",
+    "raven_knowledge/semantic_batch.py": "961c35ee10a7c96c50d6ba38eb16c348cf3f8d2ae6c22e6bfbef34e97d2ccdcf",
+    "raven_knowledge/semantic_ir.py": "4aa5fe205a215c84d8b4bb62bd7ddc5537fa7c595b1ae69d656fcb12d69910cd"
+  },
+  "identity_status": "VERIFIED",
+  "manifest_sha256": "e491e84793612956d5aab07bea1a1b025f409cd51f8d59edde6dad8ee1e4d5cf",
+  "newline_mode": "CRLF",
+  "pinned_atlas_revision": "7f4dd29730a9a06b094765748c401f114e9e806a",
+  "schema": "raven.semantic-batch",
+  "status": "PASS",
+  "version": 3
+}

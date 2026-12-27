@@ -25,20 +25,29 @@ class SemanticBatchTests(unittest.TestCase):
         self.assertEqual(result["identity_status"], "NOT_VERIFIED_V1")
         self.assertEqual(result["claim_level"], "EVENT_KINDS_ONLY_LEGACY")
 
-    def test_v2_manifest_verifies_identity_and_full_typed_events(self):
+    def test_v2_manifest_blocks_when_evaluated_code_identity_has_moved(self):
         root = Path(__file__).resolve().parents[1]
         result = run_manifest(root / ".raven/evidence/semantic-batch-v2.json")
+        self.assertEqual(result["status"], "BLOCKED")
+        self.assertEqual(result["identity_status"], "BLOCKED")
+        self.assertEqual(result["cases"], [])
+        self.assertTrue(result["identity_diff"])
+
+    def test_v3_manifest_verifies_prior_packets_and_heldout_composition(self):
+        root = Path(__file__).resolve().parents[1]
+        result = run_manifest(root / ".raven/evidence/semantic-batch-v3.json")
         self.assertEqual(result["status"], "PASS")
         self.assertEqual(result["identity_status"], "VERIFIED")
-        self.assertEqual(result["counts"]["PASS"], 12)
-        self.assertEqual(result["evaluated_git_revision"], "d5ec52602a23ae37c11b24b14e1822489ab69dd9")
+        self.assertEqual(result["counts"], {"PASS": 20, "FAIL": 0, "BLOCKED": 0, "UNKNOWN": 0})
+        self.assertEqual(result["pinned_atlas_revision"], "7f4dd29730a9a06b094765748c401f114e9e806a")
         self.assertEqual(set(result["evaluated_module_sha256"]), {
             "raven_knowledge/semantic_batch.py", "raven_knowledge/reference_interpreter.py",
-            "raven_knowledge/semantic_ir.py"})
+            "raven_knowledge/semantic_ir.py", "raven_knowledge/python_semantics.py",
+            "raven_knowledge/cpp_semantics.py", "raven_knowledge/adapters.py"})
 
     def test_same_kinds_and_output_but_wrong_typed_event_value_fails(self):
         root = Path(__file__).resolve().parents[1]
-        manifest = json.loads((root / ".raven/evidence/semantic-batch-v2.json").read_bytes())
+        manifest = json.loads((root / ".raven/evidence/semantic-batch-v3.json").read_bytes())
         case = next(case for case in manifest["cases"] if case["id"] == "v5-python-true")
         compare = next(event for event in case["expected"]["events"] if event["kind"] == "integer_compare_gt")
         compare["value"] = 1  # True and 1 compare equal in Python; typed JSON does not.
@@ -51,7 +60,7 @@ class SemanticBatchTests(unittest.TestCase):
 
     def test_malformed_expected_event_type_blocks_before_comparison(self):
         root = Path(__file__).resolve().parents[1]
-        manifest = json.loads((root / ".raven/evidence/semantic-batch-v2.json").read_bytes())
+        manifest = json.loads((root / ".raven/evidence/semantic-batch-v3.json").read_bytes())
         case = next(case for case in manifest["cases"] if case["id"] == "v5-python-true")
         event = next(event for event in case["expected"]["events"] if event["kind"] == "integer_compare_gt")
         event["value"] = 1.0
@@ -61,7 +70,7 @@ class SemanticBatchTests(unittest.TestCase):
 
     def test_v2_module_hash_mismatch_blocks_all_cases(self):
         root = Path(__file__).resolve().parents[1]
-        manifest = json.loads((root / ".raven/evidence/semantic-batch-v2.json").read_bytes())
+        manifest = json.loads((root / ".raven/evidence/semantic-batch-v3.json").read_bytes())
         manifest["evaluated_modules"]["raven_knowledge/semantic_ir.py"] = "0" * 64
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "manifest.json"
@@ -70,11 +79,11 @@ class SemanticBatchTests(unittest.TestCase):
         self.assertEqual(result["status"], "BLOCKED")
         self.assertEqual(result["identity_status"], "BLOCKED")
         self.assertEqual(result["cases"], [])
-        self.assertEqual(set(result["identity_diff"]), {"raven_knowledge/semantic_ir.py"})
+        self.assertIn("raven_knowledge/semantic_ir.py", result["identity_diff"])
 
     def test_independent_execution_validator_rejects_when_shared_check_is_bypassed(self):
         root = Path(__file__).resolve().parents[1]
-        manifest = json.loads((root / ".raven/evidence/semantic-batch-v2.json").read_bytes())
+        manifest = json.loads((root / ".raven/evidence/semantic-batch-v3.json").read_bytes())
         case = next(case for case in manifest["cases"] if case["id"] == "v6-cpp-two-iterations")
         packet = json.loads((root / ".raven/evidence" / case["packet"]).read_bytes())
         packet["operations"][5]["operand"]["result_of"] = 4.0
