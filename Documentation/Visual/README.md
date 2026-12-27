@@ -1,4 +1,8 @@
-# Raven Connection Atlas
+# Raven Visual Guide
+
+Run `python Documentation/scripts/generate.py` from the repository root. Open [English](../static/generated/guide/index.html) or [Magyar](../static/generated/guide/hu.html) locally. [Verification and source policy](../scripts/guide/README.md).
+
+## Historical Connection Atlas
 
 Generated visual snapshot of `64be1a4ed22ceae432532e555135635053c29581`. Not live runtime status or a second canonical source.
 

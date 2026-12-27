@@ -108,7 +108,11 @@ def run():
         (out/"Raven-Connection-Atlas.html").write_text(result,encoding="utf-8")
         shutil.copyfile(p/"modules.svg",out/"Raven-Company-Connections.svg")
         shutil.copyfile(p/"gates.svg",out/"Raven-Generation-Gates.svg")
-        md=f"""# Raven Connection Atlas
+        md=f"""# Raven Visual Guide
+
+Run `python Documentation/scripts/generate.py` from the repository root. Open [English](../static/generated/guide/index.html) or [Magyar](../static/generated/guide/hu.html) locally. [Verification and source policy](../scripts/guide/README.md).
+
+## Historical Connection Atlas
 
 Generated visual snapshot of `{d['revision']}`. Not live runtime status or a second canonical source.
 

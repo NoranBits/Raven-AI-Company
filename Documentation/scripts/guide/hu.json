@@ -1,0 +1,433 @@
+{
+  "modules": {
+    "owner": {
+      "title": "Actual human owner",
+      "intro": "Az ember adja a célt, költségkeretet, hatókört és fenntartott döntéseket. A felhatalmazás kifejezett és visszavonható.",
+      "inputs": "Jóváhagyott cél és véges költségkeret",
+      "outputs": "Korlátozott felhatalmazás és döntési rekord",
+      "failure": "Nincs önkényes jogosultság; tisztázatlan cél esetén meg kell állni.",
+      "future": "A felhatalmazás lejártának, visszavonásának és host-szintű érvényesítésének igazolása."
+    },
+    "boards": {
+      "title": "Strategic & technical boards",
+      "intro": "A stratégiai Board prioritást és erőforrást választ. A technikai Board a függőségeket, minőséget és ütközéseket vizsgálja. Egyszerű feladathoz nem kell minden réteg.",
+      "inputs": "Tulajdonosi felhatalmazás, bizonyíték és fennmaradó keret",
+      "outputs": "Korlátozott prioritások, döntések és összefoglalók",
+      "failure": "Apró döntésért ne induljon ismétlődő modellhívás.",
+      "future": "A szükséges Board-mélység és tagság igazolása."
+    },
+    "ceo": {
+      "title": "CEO / local coordinator",
+      "intro": "A célt függőségi sorrendbe tett csomagokra bontja, felelősöket, elfogadási feltételeket és foglalásokat rendel hozzá. Rövid bizonyítékösszesítést ad vissza.",
+      "inputs": "Cél, korlátozott jog, feladatok és fennmaradó keret",
+      "outputs": "Munkacsomagok, tesztkapuk és igazolt átadás",
+      "failure": "Egy feladatazonosító, egy író; nincs párhuzamos ismétlés.",
+      "future": "Valódi host-koordinátor és átadás ellenőrzése."
+    },
+    "workshop": {
+      "title": "Workshop",
+      "intro": "Közös munkaterület feladatállapotnak, bizonyítéknak, átmeneti jegyzeteknek és elkülönített szerkeszthető fájloknak. A jelölt tudás nem kerül automatikusan a főmemóriába.",
+      "inputs": "Feladat, korlátozott munkaterület, revízió és társak jegyzetei",
+      "outputs": "Jelölt javítócsomag, bizonyíték és szerepspecifikus átadás",
+      "failure": "Ütköző írások elkülönítése; csak igazoltan azonos tudás egyesíthető.",
+      "future": "Tartós workshop-állapot és jogosultsággal ellenőrzött memóriába felvétel igazolása."
+    },
+    "agent": {
+      "title": "Agent / worker",
+      "intro": "A korlátozott dolgozó utasítást, releváns készségeket, eszközöket, memóriát és megállási feltételt kap; eredményt és bizonyítékot ad vissza.",
+      "inputs": "Feladat, képességengedély, kontextus, költségkeret",
+      "outputs": "Eredmény, megfigyelt bizonyíték, ismeretlenek, fogyasztás",
+      "failure": "A szerep vagy a visszakeresett szöveg nem ad eszközjogot.",
+      "future": "Éles provider-interfészek és jogérvényesítés ellenőrzése."
+    },
+    "runtime": {
+      "title": "CoALA decision cycle",
+      "intro": "Megfigyelés → csak szükséges tudás visszakeresése → javaslat → értékelés → választás → engedélyezett művelet → ellenőrzés → tanulás vagy leállás.",
+      "inputs": "Aktuális állapot, kérdésfa, engedélyezett művelet",
+      "outputs": "Egy igazolt lépés, mentési pont vagy leállás",
+      "failure": "Korlátozd az ismétlést; érzékeld az elavult visszajelzést és a haladás hiányát.",
+      "future": "Szüneteltetés, folytatás, megszakítás és mért hatékonyság igazolása."
+    },
+    "budget": {
+      "title": "Budget & authority",
+      "intro": "A szülő lefoglalja saját erőforrásait, és a maradékból oszt. A token, a számlázott kredit, az idő és a gépi erőforrás elkülönül. Végrehajtás előtt foglalás, utána a tényleges fogyasztás elszámolása.",
+      "inputs": "Tulajdonosi plafon, provider-/fiókazonosság, mért fogyasztás",
+      "outputs": "Foglalás, engedélyezés/tiltás, egyeztetés, fennmaradó egyenleg",
+      "failure": "Az UNKNOWN nem nulla; nincs dupla foglalás és a szülő kerete nem sokszorozható.",
+      "future": "Éles host-jogérvényesítés és tartós tranzakciós főkönyv igazolása."
+    },
+    "devices": {
+      "title": "Execution devices & platforms",
+      "intro": "Egy végrehajtó csomópont csak igazolt képességeket ad. Asztali gép, laptop vagy felhő-host nem szervezeti rang.",
+      "inputs": "Engedélyezett eszköz, tool és pontos checkout",
+      "outputs": "Igazolt képesség/foglalás és végrehajtási bizonyíték",
+      "failure": "Az offline csomópont vár; ugyanaz a feladat ne fusson kétszer.",
+      "future": "Gépek közötti útvonal, terhelés és jogosultság igazolása."
+    },
+    "structure": {
+      "title": "Organization builder",
+      "intro": "Jóváhagyott szerep-, készség- és leállási szerződésekből kisebb, beágyazott szervezetet alkot, csak ha független feladat indokolja.",
+      "inputs": "Tulajdonosi cél, szerepszerződés, keret",
+      "outputs": "Javasolt topológia és szűkebb feladatszerződések",
+      "failure": "Nincs ellenőrizetlen rekurzió vagy automatikus jogosultságöröklés.",
+      "future": "A rekurzív topológia megvalósítása és ellenőrzése automatizálás előtt."
+    },
+    "pseudo": {
+      "title": "Pseudo Atlas",
+      "intro": "Egy determinisztikus nyelvi adapter a forrást szerkezeti információvá, verziózott szemantikai IR-ré és forráshivatkozásokká alakítja. Az ismeretlen szintaxis rögzül; az eredeti forrás megmarad.",
+      "inputs": "Rögzített forrásbájtok, parser, nyelvi szabályok",
+      "outputs": "Strukturált pszeudokód, eredet, UNKNOWN vagy LEAD",
+      "failure": "Tilos szemantikát kitalálni; kimeneti egyezés nem teljes szemantikai azonosság.",
+      "future": "Összeépíthető támogatott szabályok bővítése, nyelvek és dekóderek független mérése."
+    },
+    "rollup": {
+      "title": "File, folder & project builder",
+      "intro": "Gyermek-forrásrekordokból, függőségekből és verziózott összefoglalókból építi a szülői tudást, nem találgatja az egész projektet.",
+      "inputs": "Forráshoz kötött fájlrekordok és függőségi élek",
+      "outputs": "Mappa-/projektösszesítés, függőségi gráf, revíziók",
+      "failure": "Csak az érintett rekordokat frissítsd; elavult bizonyíték nem maradhat aktuális.",
+      "future": "Inkrementális frissítés és függőség-érvénytelenítés igazolása projektszinten."
+    },
+    "acquire": {
+      "title": "Documentation builder / crawler",
+      "intro": "Hivatalos, releváns, verzióazonos dokumentációt keres, és pontos forrásképességhez köti. A crawler opcionális.",
+      "inputs": "Ismeretlen szerkezet, csomag-/API-verzió, engedélyezett forrás",
+      "outputs": "Forráshivatkozás, dokumentált szabály vagy UNKNOWN",
+      "failure": "Irreleváns vagy nem engedélyezett anyagot ne használj; rögzítsd az eredetet és hatókört.",
+      "future": "Verzióazonos forrásbeszerzés és újrafelhasználható képességteszt igazolása."
+    },
+    "memory": {
+      "title": "Raven Memory Engine",
+      "intro": "Egy kanonikus, hatókör szerint szűrt tároló. A munkamemória, epizodikus, szemantikus és procedurális tudás elkülönül az operatív rekordoktól; bizonyíték és verzió követhető.",
+      "inputs": "Validált rekord, rekordtípus, bizonyíték, revízió és hatókör",
+      "outputs": "Tartós verzió, hivatkozás, indexállapot",
+      "failure": "Ellentétes szemantikát ne egyesíts, bizonyítatlan tanulságot ne fogadj el.",
+      "future": "Tartós SurrealDB-elfogadás újraigazolása közös revízión és biztonságos felvétel."
+    },
+    "retrieval": {
+      "title": "Hybrid RAG / retrieval",
+      "intro": "Hatókör- és revíziószűrés után exact, lexical, vector, hierarchy és graph útvonalakon választja ki a legkisebb elegendő kontextust.",
+      "inputs": "Kérdés, revízió, hatókör és kontextuskorlát",
+      "outputs": "Rangsorolt bizonyítékcsomag és kifejezett ismeretlenek",
+      "failure": "A hasonlóság nem igazság; először szűrd az elavult vagy jogosulatlan rekordokat.",
+      "future": "Lexical, helyi hybrid és natív keresés mérése előre nem látott, hatókörös kérdéseken."
+    },
+    "proof": {
+      "title": "Evidence, QA & pilot",
+      "intro": "Forrásrevíziót, elfogadási feltételeket, teszteredményeket és futási megfigyeléseket párosít. A sikertelen eredmény jelölt tanulság, nem elfogadott tudás.",
+      "inputs": "Műtermék, elvárt eredmény, tesztelt revízió, környezet",
+      "outputs": "Pass/fail/blocked/unknown, bizonyíték és tanulság",
+      "failure": "Képernyőkép vagy sikeres fordítás nem bizonyít futási egyezést.",
+      "future": "Közös kapu és független teljes folyamat bizonyítékának igazolása."
+    },
+    "adapter": {
+      "title": "Adapter builder / integration",
+      "intro": "Megvizsgálja a célt, rögzíti az API-t és licencet, definiálja az interfészt, izolált adatokkal tesztel és csak igazolt képességet regisztrál.",
+      "inputs": "Jóváhagyott hatókör, API-verzió, képesség és licenc",
+      "outputs": "Igazolt adapterszerződés, import/visszaolvasási bizonyíték",
+      "failure": "Nincs váratlan telepítés, drága provider-hívás vagy sémafeltételezés.",
+      "future": "Külső host-integráció igazolása külön a belső kódtól."
+    },
+    "vector": {
+      "title": "Vector index / alternative database",
+      "intro": "Származtatott, újraépíthető keresési index, amely embeddingeket kanonikus rekordazonosítókhoz rendel. Nem válhat versengő főtárolóvá.",
+      "inputs": "Szöveg/pszeudokód, embedding-verzió, rekordazonosító",
+      "outputs": "Rangsorolt azonosítók, index-metaadatok, mérések",
+      "failure": "Szűrd hatókör/revízió szerint, mérd az előnyt második tároló előtt.",
+      "future": "Alternatívát csak igazolt szűk keresztmetszetre mérj."
+    },
+    "components": {
+      "title": "Three primary components",
+      "intro": "A Control Core felel a célokért, jogosultságokért és szervezésért. A Pseudo Atlas forrástudást ad. A Memory Engine a kanonikus tárolásért és visszakeresésért felel. Ezek határok, nem feltétlen külön szerverek.",
+      "inputs": "Cél, forráspillanatkép, szerződés, keret",
+      "outputs": "Kompatibilis rekordok és önálló komponensek",
+      "failure": "Ne duplázd a főmemóriát és ne sértsd meg csendben a komponenshatárt.",
+      "future": "Teljes integráció bizonyítása közös revízión."
+    },
+    "queue": {
+      "title": "Write queue & conflict handling",
+      "intro": "Determinisztikus sor rendezi az ütköző írásokat erőforrás/revízió szerint, független munka pedig haladhat. Idempotencia és foglalás teszi biztonságossá az újrapróbálást.",
+      "inputs": "Feladatazonosító, erőforrás-azonosító, várt revízió, foglalás",
+      "outputs": "Tartós írási nyugta vagy ütközés és következő lépés",
+      "failure": "Újabb revízió nem írható felül; igazolatlan foglalást ne engedj el.",
+      "future": "Összeomlás/újranyitás, torlódás és valódi ütközés-helyreállítás igazolása."
+    },
+    "context": {
+      "title": "Context Builder",
+      "intro": "A kijelölt mezőket, bizonyítékot, nyitott kapcsolatokat és bizonytalanságot kisméretű csomagba gyűjti egy konkrét kérdéshez.",
+      "inputs": "Kérdés, engedélyezett hatókör, revízió, tokenplafon",
+      "outputs": "Kompakt kontextuscsomag forrásazonosítókkal és ismeretlenekkel",
+      "failure": "Nincs teljes beszélgetésdump és nincs igazolatlan következtetés tényként.",
+      "future": "Kontextuscsökkentés mérése a válasz helyességének elvesztése nélkül."
+    },
+    "license": {
+      "title": "License & integration gate",
+      "intro": "Ellenőrzi a pontos függőségrevíziót, a teljes licenc/NOTICE tartalmát, felhasználási módot és kötelezettségeket, ahol kell, emberi döntéssel.",
+      "inputs": "Forráspin, licenc, cél és hatókör",
+      "outputs": "Ellenőrzött engedély, korlátozás vagy tiltott állapot",
+      "failure": "A repó láthatósága nem telepítési vagy terjesztési engedély.",
+      "future": "Terjesztési kötelezettségek igazolása kiadás előtt."
+    }
+  },
+  "gates": {
+    "G0_discovery": {
+      "name": "Discovery & scope",
+      "future": "Hitelesített host-képességek és feladat-/agent-hozzárendelés.",
+      "input": "Projekt, checkout-revízió, engedélyezett eszközök, licenc és elérhető keret azonosítása.",
+      "deliver": "Verziózott manifeszt, leltár, igazolt pinek és hatókör.",
+      "accept": "Hiányzó hatókör és találgatott képesség elutasítása; nincs csendes telepítés vagy végrehajtás."
+    },
+    "G1_shared": {
+      "name": "Canonical records",
+      "future": "Valódi host-jogosultság és séma/export átjárhatóság ellenőrzése.",
+      "input": "Kanonikus azonosság, forrástartományok, típus, hatókör és revízió meghatározása.",
+      "deliver": "Verziózott rekordok és determinisztikus ID-k, típusos hibák, közös szerződések.",
+      "accept": "Idempotencia, pontos azonosság, elavult/jogosulatlan elutasítás, ellentétes jelentések elkülönítése."
+    },
+    "G2_memory": {
+      "name": "Memory Engine",
+      "future": "Javítások újbóli izolált élő SurrealDB-próbája, tartós G6 integráció.",
+      "input": "A választott SurrealDB-port tartós rekordokhoz, élekhez, outboxhoz és atomi CAS-hoz.",
+      "deliver": "Tartós memória, verziózott írás, igazolt visszaolvasás és helyreállítás.",
+      "accept": "Írás/olvasás, újranyitás, bejárás, tranzakciómegszakítás, konkurencia és helyreállítás."
+    },
+    "G3_search": {
+      "name": "Hybrid retrieval",
+      "future": "Nem látott hatókörös hivatkozásminőség, költség és hitelesített host-átadás mérése.",
+      "input": "Exact, lexical, vector, hierarchy és graph lekérdezés hatókörös bizonyítékszerződéssel.",
+      "deliver": "Rangsorolt kanonikus ID-k, forrásbizonyíték és kompakt Context Builder-csomag.",
+      "accept": "Recall/precision, hideg/meleg időzítés, token, elavult és jogosulatlan találatok ellenőrzése."
+    },
+    "G4_atlas": {
+      "name": "Pseudo Atlas & knowledge",
+      "future": "Összeépíthető grammatika, pontos típusos hatások, forráshoz kötött UNKNOWN és független páros futásteszt.",
+      "input": "Forráshoz kötött determinisztikus nyelvi adapterek, inkrementális builder, UNKNOWN-regiszter és hivatalos dokumentáció.",
+      "deliver": "Verziózott szemantikai rekordok, fájlok közötti kapcsolatok és újrahasználható műveletkatalógus.",
+      "accept": "Elvárt hatások, natív futások, UNKNOWN, helyesség és példafüggő felismerés hiányának független igazolása."
+    },
+    "G5_control": {
+      "name": "Control Core & budgets",
+      "future": "Host-jogérvényesítés, költségfoglalás, összeomlás utáni helyreállítás és UNKNOWN fogyasztás hitelesítése.",
+      "input": "Feladatfák, képességengedélyek, erőforrás-foglalás és determinisztikus kiosztás.",
+      "deliver": "Korlátozott feladat/foglalás/budget állapot, igazolt fogyasztás és kompakt átadás.",
+      "accept": "Sorütközés, összeomlás/újrapróbálás, jogtiltás, fel nem használt keret visszaadása."
+    },
+    "G6_integrate": {
+      "name": "Integrated Raven",
+      "future": "Közös revízió rögzítése; valódi G2, újranyitás, jogosultság és helyreállítás tesztelése.",
+      "input": "Felderítés, feladat, visszakeresés, kontrollált írás, bizonyíték és tulajdonosi riport egy revízión.",
+      "deliver": "Reprodukálható helyi integrált futás és pontos bizonyítékcsomag.",
+      "accept": "Pinek, műtermékhash-ek, hibák, jogosultságok és helyreállítás igazolása valós komponenseken."
+    },
+    "G7_attach": {
+      "name": "Host attachment",
+      "future": "Külön tulajdonosi jóváhagyás, csak olvasó felderítés, adapterteszt és külön elfogadás.",
+      "input": "Külön jóváhagyott csatlakozás a kiválasztott host-projekthez; előbb csak olvasó vizsgálat.",
+      "deliver": "Igazolt képességspecifikus adapter és tulajdonos által jóváhagyott host-bizonyíték.",
+      "accept": "Nincs váratlan repómódosítás, IDE-indítás, build vagy külső végrehajtás."
+    }
+  },
+  "tours": {
+    "organization": {
+      "title": "A céltól az eredményig",
+      "intro": "A cél lefelé halad, az igazolt bizonyíték felfelé tér vissza.",
+      "steps": [
+        {
+          "text": "A tulajdonos meghatározza az engedélyezett célt, keretet és elfogadási feltételeket."
+        },
+        {
+          "text": "A Board prioritásokat és technikai határokat választ."
+        },
+        {
+          "text": "A CEO függőségi sorrendben korlátozott csomagokra bontja."
+        },
+        {
+          "text": "A workshop elkülönített szerkesztési területeket és egy közös munkapadot ad."
+        },
+        {
+          "text": "Az agent csak a kiosztott feladatot és engedélyezett műveleteket végzi."
+        },
+        {
+          "text": "A bizonyíték összevetése független elvárt eredményekkel."
+        },
+        {
+          "text": "Egy igazolt csomag visszaadása; nyitott döntés eszkalálása."
+        }
+      ]
+    },
+    "recursive": {
+      "title": "Rekurzív agentek",
+      "intro": "Egy kisebb egység ugyanazt a szervezeti mintát használhatja, új jogosultság vagy keret teremtése nélkül.",
+      "steps": [
+        {
+          "text": "Az eredeti emberi felhatalmazás a külső határ."
+        },
+        {
+          "text": "Valóban független alfeladat és elfogadási kapu meghatározása."
+        },
+        {
+          "text": "Beágyazott egység szükségességének felismerése; nincs automatikus agentindítás."
+        },
+        {
+          "text": "CEO-, worker- és workshop-szerződések újrahasználata szűkített egységben."
+        },
+        {
+          "text": "A gyermek foglalása a szülő maradék keretéből."
+        },
+        {
+          "text": "Csak hatókörös jegyzeteket és eredményeket ossz meg; tulajdonosi határok megmaradnak."
+        },
+        {
+          "text": "Bizonyítsd az eredményt, zárd le az egységet; egy jelentést adj tovább."
+        }
+      ]
+    },
+    "pseudo": {
+      "title": "Forrásból Pseudo Atlas",
+      "intro": "Az eredeti forrás megmarad; helyi szabályok igazolható szemantikai információt állítanak elő.",
+      "steps": [
+        {
+          "text": "Engedélyezett checkout, parser-verzió és pontos bájtok azonosítása."
+        },
+        {
+          "text": "A rögzített nyelvtannal készíts AST-t, őrizd meg a forrástartományokat, és az IR előtt szűrd ki a hibás csomópontokat."
+        },
+        {
+          "text": "Szerkezeti és szemantikai IR determinisztikus kinyerése támogatott szerkezeteknél."
+        },
+        {
+          "text": "UNKNOWN rögzítése eredettel és dokumentációs LEAD-del; viselkedést ne találj ki."
+        },
+        {
+          "text": "Fájlok, függőségek és projektösszegzések kapcsolása forrásrevízió szerint."
+        },
+        {
+          "text": "Független elvárás rögzítése, csomag értelmezése, natív kimenet és hatások összevetése. A vak fordítás külön mérés."
+        },
+        {
+          "text": "Csak igazolt és jóváhagyott verziózott rekord vehető fel."
+        },
+        {
+          "text": "Az új nyelvi szakértő releváns műveleti szabályokat és ismert eltéréseket kér le."
+        }
+      ]
+    },
+    "learning": {
+      "title": "Hibából újrahasználható tudás",
+      "intro": "A hiba értékes bizonyíték, nem automatikusan új szabály.",
+      "steps": [
+        {
+          "text": "A v4 vak C++ jelölt extra elágazást adott hozzá."
+        },
+        {
+          "text": "Sikeresen fordult, de 1-es kilépés és üres kimenet, az eredetiek 0-s kilépésével szemben. A jelölt és nyers bizonyíték megőrzése."
+        },
+        {
+          "text": "Hibamátrix: extra kötés/ellenőrzés, hatókör és signed túlcsordulás; megfigyelés és javításjavaslat külön."
+        },
+        {
+          "text": "Szűk verziózott szabály tanítása független ellenpéldákkal és pontos típus-/hatásszemantikával."
+        },
+        {
+          "text": "Regressziós újrafuttatás. A v7 20 batch esete és nyolc natív futása egyezett egy másik, korlátozott szerződésben; a v4 vak eset továbbra is sikertelen."
+        },
+        {
+          "text": "Felvétel előtt eredet, verzió, tesztelt hatókör és hatásbizonyíték jóváhagyása; G2 felvétel továbbra is külön kapu."
+        },
+        {
+          "text": "Másik szakértő lekéri a releváns szabályt, forrásbizonyítékot és elkerülendő hibát; a hasonlóság nem azonosság."
+        }
+      ]
+    },
+    "memory": {
+      "title": "Memória és célzott visszakeresés",
+      "intro": "A workshop átmeneti; a kanonikus Memory Engine jóváhagyott rekordokat tárol.",
+      "steps": [
+        {
+          "text": "Jelölt megfigyelések, feladatállapot és bizonyíték rögzítése."
+        },
+        {
+          "text": "Pontos azonosság, forrás, hatókör és konfliktusok ellenőrzése."
+        },
+        {
+          "text": "Commit idempotens, verziózott íráson és nyugtán át."
+        },
+        {
+          "text": "Négy memóriakategória és külön operatív rekordok tárolása."
+        },
+        {
+          "text": "Származtatott keresési index, a jogosultság duplikálása nélkül."
+        },
+        {
+          "text": "Hatókör/revízió szűrése, majd exact, lexical, vector, hierarchy és graph jelöltek rangsorolása."
+        },
+        {
+          "text": "Kis, forráshivatkozott kontextuscsomag összerakása."
+        },
+        {
+          "text": "Releváns bizonyíték felhasználása; visszakeresett szöveg nem ad jogot."
+        }
+      ]
+    },
+    "budget": {
+      "title": "Budget és jogosultság az egész rendszerben",
+      "intro": "A Budget keresztmetszeti kapu, nem helyi agentkvóta.",
+      "steps": [
+        {
+          "text": "Véges teljes plafon erőforrásonként és a végrehajtható műveletek meghatározása."
+        },
+        {
+          "text": "Döntési és felülvizsgálati költség foglalása, csak a maradék kiosztása."
+        },
+        {
+          "text": "Feladatonként egyedi foglalás és várt elfogadási költség."
+        },
+        {
+          "text": "Provider/fiók, maradék keret és hatókör ellenőrzése kiosztás előtt. Az UNKNOWN tiltott vagy külön tisztázandó."
+        },
+        {
+          "text": "Csak az engedélyezett végrehajtó eszköz és tool használható."
+        },
+        {
+          "text": "Tényleges műveletek mérése. A helyi determinisztikus teszt nem modellhívás. Leállás korlátnál, hibánál vagy megszakításnál."
+        },
+        {
+          "text": "A megfigyelt provider-fogyasztás külön egyeztetése a becsléstől; nincs dupla számlázási azonosság."
+        },
+        {
+          "text": "Igazolt fel nem használt foglalás visszaadása a szülőnek; egy összesített jelentés."
+        }
+      ]
+    },
+    "host": {
+      "title": "Raven csatlakoztatása projekthez",
+      "intro": "A G7 tervezett ellenőrzött csatlakoztatás; a szimulált G6 nem éles működési bizonyíték.",
+      "steps": [
+        {
+          "text": "Célprojekt, képességek és keret jóváhagyása."
+        },
+        {
+          "text": "G0 csak olvasó leltár azonosítja a hatókört, checkoutot és helyi eszközöket."
+        },
+        {
+          "text": "Pontos függőségi licenc és engedélyezett felhasználás felülvizsgálata."
+        },
+        {
+          "text": "Szűk host-adapter definiálása és validálása."
+        },
+        {
+          "text": "Meglévő forrás indexelése a kód cseréje nélkül."
+        },
+        {
+          "text": "Igazolt rekordok importálása, azonosság és hatókör megőrzése."
+        },
+        {
+          "text": "Munka kiosztása kifejezett elfogadással és kerettel."
+        },
+        {
+          "text": "G6 közös revíziós integráció; G7 külön host-elfogadás tulajdonosi jóváhagyás után."
+        }
+      ]
+    }
+  }
+}
