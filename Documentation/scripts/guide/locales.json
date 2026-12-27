@@ -1,0 +1,21 @@
+{
+  "canonical": "en",
+  "locales": [
+    {
+      "code": "en",
+      "name": "English",
+      "file": "index.html",
+      "overlay": "en.json",
+      "map": "Documentation/src/data/architecture-map.json",
+      "flag": "flag-en"
+    },
+    {
+      "code": "hu",
+      "name": "Magyar",
+      "file": "hu.html",
+      "overlay": "hu.json",
+      "map": "Documentation/src/data/architecture-map.hu.json",
+      "flag": "flag-hu"
+    }
+  ]
+}

@@ -29,14 +29,19 @@ def main():
     args=parser.parse_args()
     global MAP
     projected,_=build_outputs(lambda p:(ROOT/p).read_text(encoding='utf-8'),lambda p:(ROOT/p).exists())
+    from guide import generate
+    guide_targets=(ASSETS/'guide',ROOT/'Documentation/Visual/guide')
     if args.check:
+        for target in guide_targets: generate(projected,target,check=True)
         stale=[p for p,body in projected.items() if not (ROOT/p).is_file() or (ROOT/p).read_text(encoding="utf-8")!=body]
         if stale: raise SystemExit("Stale generated views: "+", ".join(stale))
         print("Canonical generated projections are current; no files rewritten.")
         return
     MAP=json.loads(projected[EN])
-    for key in ('Documentation/src/data/architecture-map.json','Documentation/src/data/architecture-map.hu.json'):
-        (ROOT/key).write_text(projected[key],encoding='utf-8')
+    for key,body in projected.items():
+        dest=ROOT/key
+        dest.parent.mkdir(parents=True,exist_ok=True)
+        dest.write_text(body,encoding='utf-8')
     paths=[]
     for base in ['Architecture','Knowledge-Builder','Organization','References']:
         for p in ((ROOT/base).glob('*') if base == 'References' else (ROOT/base).rglob('*')):
@@ -53,6 +58,7 @@ def main():
     if ASSETS.exists(): shutil.rmtree(ASSETS)
     OUT.mkdir(parents=True)
     ASSETS.mkdir(parents=True)
+    for target in guide_targets: generate(projected,target)
     pins={}
     try:
         config=configparser.ConfigParser();config.read(ROOT/'.gitmodules',encoding='utf-8')
@@ -126,7 +132,7 @@ def main():
             write(pathlib.Path('source')/(path_id(p)+'.md'),front(title,'/source/'+path_id(p))+'**Original file:** \x60'+p+'\x60\n\n'+body)
         grouped.setdefault(p.split('/')[0] if '/' in p else 'Project',[]).append((title,p))
         index.append({'title':title,'path':p,'url':link(p),'body':body})
-    lines=['Canonical Markdown/JSON is authoritative. This library is its locally generated reader view.']
+    lines=['[Visual Guide](/generated/guide/index.html) · [Magyar](/generated/guide/hu.html)', 'Canonical Markdown/JSON is authoritative. This library is its locally generated reader view.']
     for group, items in grouped.items():
         lines.append('## '+group)
         lines.extend(f'- [{t}]({link(p)}) — \x60{p}\x60' for t,p in items)

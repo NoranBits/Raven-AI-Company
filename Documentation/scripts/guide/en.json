@@ -1,0 +1,564 @@
+{
+  "workSnapshot": {
+    "verified": "2026-12-27",
+    "pr": 8,
+    "title": "Integrate living bilingual Visual Guide",
+    "state": "OPEN",
+    "target": "experimental",
+    "next": "main",
+    "validation": "7 local Visual Guide tests passed · no PR workflow run reported"
+  },
+  "modules": {
+    "owner": {
+      "title": "Human owner",
+      "intro": "The person sets the goal, budget, scope and reserved decisions. Delegation is explicit and revocable.",
+      "inputs": "Approved goal and finite budget",
+      "outputs": "Scoped mandate and decision record",
+      "failure": "No self-granted authority; unclear intent stops the task.",
+      "future": "Verify delegation expiration, revocation and host enforcement.",
+      "icon": "person"
+    },
+    "boards": {
+      "title": "Strategic & technical boards",
+      "intro": "The strategic board chooses priorities and resources. The technical board checks dependencies, quality and conflicts. A simple task need not use every layer.",
+      "inputs": "Owner mandate, evidence and available budget",
+      "outputs": "Bounded priorities, decisions and summaries",
+      "failure": "Do not launch repeated reviews for marginal decisions.",
+      "future": "Validate appropriate board depth and membership.",
+      "icon": "board"
+    },
+    "ceo": {
+      "title": "CEO / local coordinator",
+      "intro": "Turns goals into dependency-ordered packages, assigns owners, acceptance criteria and leases. Returns a compact evidence summary.",
+      "inputs": "Goal, scoped authority, tasks and remaining budget",
+      "outputs": "Work packages, test gates and a verified handoff",
+      "failure": "One task ID, one writer, no duplicate execution.",
+      "future": "Verify a real host coordinator and handoff delivery.",
+      "icon": "raven"
+    },
+    "workshop": {
+      "title": "Workshop",
+      "intro": "A collaborative working area for task state, evidence, temporary notes and separate writable files. Its draft knowledge is not automatically canonical memory.",
+      "inputs": "Task, scoped workspace, revision and peer notes",
+      "outputs": "Candidate patch, evidence and role-specific handoff",
+      "failure": "Separate competing writes; merge only verified equivalent knowledge.",
+      "future": "Verify durable workshop state and scoped canonical admission.",
+      "icon": "workbench"
+    },
+    "agent": {
+      "title": "Agent / worker",
+      "intro": "A bounded worker receives an instruction, relevant skills, tools, memory and a stop condition; it returns results and evidence.",
+      "inputs": "Task, capability grant, context, budget",
+      "outputs": "Result, observed evidence, unknowns, usage",
+      "failure": "Do not infer tool access from the role or retrieved text.",
+      "future": "Validate live provider interfaces and enforcement.",
+      "icon": "bot"
+    },
+    "runtime": {
+      "title": "CoALA decision cycle",
+      "intro": "Observe → retrieve only needed knowledge → propose → evaluate → choose → authorized action → verify → learn or stop.",
+      "inputs": "Current state, question tree, allowed action",
+      "outputs": "One verified step, checkpoint or stop",
+      "failure": "Bound retries; detect stale feedback and no progress.",
+      "future": "Verify pause/resume, cancellation and measured efficiency.",
+      "icon": "sync"
+    },
+    "budget": {
+      "title": "Budget & authority",
+      "intro": "The parent reserves its own resources and allocates from the remainder. Tokens, billed credits, time and machine resources stay separate. Reserve before execution and reconcile measured use afterwards.",
+      "inputs": "Owner cap, provider/account identity, measured usage",
+      "outputs": "Reservation, allow/deny, reconciliation, remaining balance",
+      "failure": "UNKNOWN is not zero; never duplicate reservations or multiply the parent budget.",
+      "future": "Verify live host enforcement and a durable transactional ledger.",
+      "icon": "shield"
+    },
+    "devices": {
+      "title": "Execution devices & platforms",
+      "intro": "An execution node supplies only verified capabilities. A desktop, laptop or cloud host is not an organizational rank.",
+      "inputs": "Authorized device, tool and exact checkout",
+      "outputs": "Verified capability/lease and execution evidence",
+      "failure": "Offline nodes pause; never run the same job twice.",
+      "future": "Verify cross-device routing, load and permissions.",
+      "icon": "screen"
+    },
+    "structure": {
+      "title": "Organization builder",
+      "intro": "Reuses approved role, skill and stop contracts to form a smaller nested organization only when independent work requires it.",
+      "inputs": "Owner goal, role contract, budget",
+      "outputs": "Proposed topology and narrower task contracts",
+      "failure": "No uncontrolled recursion or automatic permission inheritance.",
+      "future": "Implement and verify recursive topology before automation.",
+      "icon": "tree"
+    },
+    "pseudo": {
+      "title": "Pseudo Atlas",
+      "intro": "A deterministic language adapter maps source to structural information, versioned semantic IR and source references. Unknown syntax is recorded; original source is preserved.",
+      "inputs": "Pinned source bytes, parser, language rules",
+      "outputs": "Structured pseudocode, provenance, UNKNOWN or LEAD",
+      "failure": "Do not invent semantics; output parity is not full semantic equivalence.",
+      "future": "Expand composable supported rules, independently compare languages and decoders.",
+      "icon": "code"
+    },
+    "rollup": {
+      "title": "File, folder & project builder",
+      "intro": "Builds parent knowledge from child source records, dependencies and versioned summaries, not a whole-project hallucination.",
+      "inputs": "Source-bound file records and import edges",
+      "outputs": "Folder/project rollup, dependency graph, revisions",
+      "failure": "Refresh only affected records; stale evidence must not remain current.",
+      "future": "Verify incremental refresh and dependency invalidation at project scale.",
+      "icon": "stack"
+    },
+    "acquire": {
+      "title": "Documentation builder / crawler",
+      "intro": "Finds official, relevant, version-matched documentation and binds it to a precise source capability. The crawler is optional.",
+      "inputs": "Unknown construct, package/API version, approved source",
+      "outputs": "Source reference, documented rule or UNKNOWN",
+      "failure": "Do not use irrelevant or unlicensed material; document origin and scope.",
+      "future": "Verify version-matched acquisition and reusable capability testing.",
+      "icon": "book"
+    },
+    "memory": {
+      "title": "Raven Memory Engine",
+      "intro": "One canonical, scoped store. It separates working, episodic, semantic and procedural knowledge from operational records; evidence and versions remain traceable.",
+      "inputs": "Validated record, record type, evidence, revision and scope",
+      "outputs": "Persistent version, reference, index state",
+      "failure": "Do not merge opposing semantics or admit unproven lessons.",
+      "future": "Re-verify durable SurrealDB acceptance at the common revision and safe admission.",
+      "icon": "db"
+    },
+    "retrieval": {
+      "title": "Hybrid RAG / retrieval",
+      "intro": "Selects the smallest sufficient context via exact, lexical, vector, hierarchy and graph routes after scope/revision filtering.",
+      "inputs": "Question, revision, scope and context cap",
+      "outputs": "Ranked evidence packet and explicit unknowns",
+      "failure": "Similarity is not truth; filter stale or unauthorized records first.",
+      "future": "Compare lexical, local hybrid and native search on held-out scoped questions.",
+      "icon": "search"
+    },
+    "proof": {
+      "title": "Evidence, QA & pilot",
+      "intro": "Matches source revision, acceptance conditions, test results and runtime observations. A failed result becomes a candidate lesson, not accepted knowledge.",
+      "inputs": "Artifact, expected result, tested revision, environment",
+      "outputs": "Pass/fail/blocked/unknown, evidence, lesson",
+      "failure": "A screenshot or compile success does not prove runtime parity.",
+      "future": "Verify common gate and independent end-to-end evidence.",
+      "icon": "check"
+    },
+    "adapter": {
+      "title": "Adapter builder / integration",
+      "intro": "Inspects the target, pins its API and license, defines the interface, tests isolated data and registers only verified capabilities.",
+      "inputs": "Approved scope, API version, capability and license",
+      "outputs": "Verified adapter contract, import/readback proof",
+      "failure": "No surprise install, expensive provider call or schema assumption.",
+      "future": "Verify external host integration separately from internal code.",
+      "icon": "plug"
+    },
+    "vector": {
+      "title": "Vector index / alternative database",
+      "intro": "A derived, rebuildable search index maps embeddings to canonical record IDs. It must not become a competing primary store.",
+      "inputs": "Text/pseudocode, embedding version, record ID",
+      "outputs": "Ranked IDs, index metadata, measurements",
+      "failure": "Filter scope/revision and compare measured benefit before a second store.",
+      "future": "Benchmark alternatives only for a demonstrated bottleneck.",
+      "icon": "vector"
+    },
+    "components": {
+      "title": "Three primary components",
+      "intro": "Control Core owns goals, permissions and orchestration. Pseudo Atlas provides source knowledge. Memory Engine owns canonical storage and retrieval. These are boundaries, not necessarily separate servers.",
+      "inputs": "Goal, source snapshot, contract, budget",
+      "outputs": "Compatible records and independent components",
+      "failure": "Do not duplicate canonical memory or silently violate a component boundary.",
+      "future": "Prove end-to-end integration on a shared revision.",
+      "icon": "box"
+    },
+    "queue": {
+      "title": "Write queue & conflict handling",
+      "intro": "A deterministic queue serializes conflicting writes by resource/revision and permits independent work. Idempotency and leases make retries safe.",
+      "inputs": "Task ID, resource ID, expected revision, reservation",
+      "outputs": "Durable write receipt or conflict and next step",
+      "failure": "No overwrite of a newer revision; do not release an unverified lease.",
+      "future": "Verify crash/reopen, backpressure and real conflict recovery.",
+      "icon": "list"
+    },
+    "context": {
+      "title": "Context Builder",
+      "intro": "Collects selected fields, evidence, unresolved relations and uncertainty into a compact packet for a specific question.",
+      "inputs": "Question, authorized scope, revision, token cap",
+      "outputs": "Compact context packet with source IDs and unknowns",
+      "failure": "No entire transcript dump or unverified inference as fact.",
+      "future": "Measure context reduction without losing answer correctness.",
+      "icon": "file"
+    },
+    "license": {
+      "title": "License & integration gate",
+      "intro": "Checks exact dependency pin, complete license/NOTICE, intended use and obligations with an explicit human decision where needed.",
+      "inputs": "Source pin, license, purpose and scope",
+      "outputs": "Reviewed permission, restriction or blocked status",
+      "failure": "Repository visibility is not permission to install or redistribute.",
+      "future": "Verify distribution obligations before release.",
+      "icon": "lock"
+    }
+  },
+  "gates": {
+    "G0_discovery": {
+      "name": "Discovery & scope",
+      "future": "Authenticate host capabilities and task/agent attribution.",
+      "input": "Identify the project, checked-out revision, permitted tools, license and available budget.",
+      "deliver": "Versioned manifest, inventory, confirmed pins and scope.",
+      "accept": "Reject missing scope and guessed capabilities; never silently install or execute.",
+      "evidence": [
+        ".raven/evidence/g0-telemetry-audit-fb5f2712-20261225.md",
+        "Architecture/Usage-Telemetry-and-Adaptive-Budget.md"
+      ]
+    },
+    "G1_shared": {
+      "name": "Canonical records",
+      "future": "Validate real host permissions and schema/export interoperability.",
+      "input": "Define canonical identity, source spans, types, scope and revision.",
+      "deliver": "Versioned records and deterministic IDs, typed errors, shared contracts.",
+      "accept": "Test idempotency, exact identity, stale and unauthorized rejection, distinct opposing meaning.",
+      "evidence": [
+        ".raven/evidence/g0-g5-ingest-rag-progress-20261225.md",
+        "raven_core/records.py",
+        "Knowledge-Builder/Record-Contract.md"
+      ]
+    },
+    "G2_memory": {
+      "name": "Memory Engine",
+      "future": "Re-run isolated live SurrealDB with the fixes; verify durable G6 integration.",
+      "input": "Use the chosen SurrealDB port for persistent records, edges, outbox and atomic CAS.",
+      "deliver": "Durable memory, versioned writes, verified readback and recovery.",
+      "accept": "Write/read, reopen, traversal, transaction abort, concurrency and recovery.",
+      "evidence": [
+        ".raven/evidence/g2-live-memory-fdf4d53.md",
+        ".raven/evidence/g2-phase4-acceptance-closure.md",
+        ".raven/evidence/g2-p1-review-fixes.md",
+        "raven_memory/surreal_port.py"
+      ]
+    },
+    "G3_search": {
+      "name": "Hybrid retrieval",
+      "future": "Compare held-out scoped citation quality, cost and authenticated host delivery.",
+      "input": "Query exact, lexical, vector, hierarchy and graph using a scoped evidence contract.",
+      "deliver": "Ranked canonical IDs, source evidence and compact Context Builder packet.",
+      "accept": "Control recall/precision, cold/warm timing, tokens, stale and unauthorized hits.",
+      "evidence": [
+        ".raven/evidence/g3-live-retrieval-main-memory.md",
+        ".raven/evidence/g3-semantic-tokenizer-diagnostic.md",
+        "raven_knowledge/index.py"
+      ]
+    },
+    "G4_atlas": {
+      "name": "Pseudo Atlas & knowledge",
+      "future": "Composable grammar, exact typed effects, source-bound UNKNOWN and independent paired runtime tests.",
+      "input": "Source-bound deterministic language adapters, incremental builder, unknown registry and official docs.",
+      "deliver": "Versioned semantic records, cross-file relations and reusable operation catalogue.",
+      "accept": "Independently verify expected effects, native runtimes, UNKNOWN, correctness and no fixture recognition.",
+      "evidence": [
+        ".raven/evidence/g4-semantic-building-blocks/README.md",
+        ".raven/evidence/g4-semantic-building-blocks/semantic-ir-v8-contract-proposal.md",
+        ".raven/evidence/g4-i32-binding-add-blind-roundtrip/README.md",
+        "Architecture/Language-Semantic-IR.md"
+      ]
+    },
+    "G5_control": {
+      "name": "Control Core & budgets",
+      "future": "Authenticate host enforcement, cost reservations, crash recovery and UNKNOWN usage.",
+      "input": "Use task trees, capability grants, resource reservations and deterministic dispatch.",
+      "deliver": "Bounded task/lease/budget state, verified usage and compact handoff.",
+      "accept": "Queue conflicts, crash/retry, authorization denial, unspent budget return.",
+      "evidence": [
+        ".raven/evidence/g5-accepted-usage-cost-projection.md",
+        "Architecture/Capability-Grants.md",
+        "raven_core/budget.py"
+      ]
+    },
+    "G6_integrate": {
+      "name": "Integrated Raven",
+      "future": "Pin a common revision; test real G2, reopen, permissions and recovery.",
+      "input": "Connect discovery, task, retrieval, controlled writes, evidence and owner reporting at one revision.",
+      "deliver": "A reproducible local integrated run and exact evidence bundle.",
+      "accept": "Verify pins, artifact hashes, failures, permissions and recovery on real components.",
+      "evidence": [
+        ".raven/evidence/g6-local-integrated-acceptance.md",
+        "Architecture/Implementation-Runbook.md"
+      ]
+    },
+    "G7_attach": {
+      "name": "Host attachment",
+      "future": "Separate owner approval, read-only discovery, adapter test and specific acceptance.",
+      "input": "Separate approved attachment to the selected host project; inspect read-only before acting.",
+      "deliver": "A verified capability-specific adapter and owner-approved host evidence.",
+      "accept": "No surprise repo change, IDE launch, build, or external execution.",
+      "evidence": [
+        "START.md",
+        ".raven/START.md",
+        "Architecture/Project-Entrypoint-Template.md",
+        ".raven/evidence/g6-g7-gitdiag-fb5f2712-20261225.md"
+      ]
+    }
+  },
+  "tours": {
+    "organization": {
+      "title": "From mandate to result",
+      "intro": "The goal moves down; verified evidence comes back up.",
+      "icon": "board",
+      "steps": [
+        {
+          "text": "Set the authorized goal, budget and acceptance criteria.",
+          "module": "owner"
+        },
+        {
+          "text": "Choose priorities and technical boundaries.",
+          "module": "boards"
+        },
+        {
+          "text": "Divide it into bounded dependency-ordered packages.",
+          "module": "ceo"
+        },
+        {
+          "text": "Provide isolated edit areas and one common workbench.",
+          "module": "workshop"
+        },
+        {
+          "text": "Execute only the assigned task and authorized operations.",
+          "module": "agent"
+        },
+        {
+          "text": "Compare evidence with independent expected results.",
+          "module": "proof"
+        },
+        {
+          "text": "Return one validated package; escalate unresolved decisions.",
+          "module": "ceo"
+        }
+      ]
+    },
+    "recursive": {
+      "title": "Recursive agents",
+      "intro": "A smaller unit can reuse the same organization pattern, without creating authority or budget.",
+      "icon": "tree",
+      "steps": [
+        {
+          "text": "The original human mandate is the outer boundary.",
+          "module": "owner"
+        },
+        {
+          "text": "Define a truly independent subtask and acceptance gate.",
+          "module": "ceo"
+        },
+        {
+          "text": "Identify the need for a nested unit; do not spawn automatically.",
+          "module": "agent"
+        },
+        {
+          "text": "Reuse CEO, worker and workshop contracts in a narrowed unit.",
+          "module": "structure"
+        },
+        {
+          "text": "Reserve the child allocation from the parent’s remaining budget.",
+          "module": "budget"
+        },
+        {
+          "text": "Share only scoped notes and results; maintain ownership.",
+          "module": "workshop"
+        },
+        {
+          "text": "Prove the result and terminate the unit; propagate one handoff.",
+          "module": "proof"
+        }
+      ]
+    },
+    "pseudo": {
+      "title": "Source to Pseudo Atlas",
+      "intro": "Preserve the original source; local rules produce verifiable semantic information.",
+      "icon": "code",
+      "steps": [
+        {
+          "text": "Identify the authorized checkout, parser version and exact bytes.",
+          "module": "devices"
+        },
+        {
+          "module": "adapter",
+          "text": "Select the pinned language grammar. Parse bytes to an AST, retain spans and reject error nodes before lowering to IR."
+        },
+        {
+          "text": "Extract structural and semantic IR deterministically for supported constructs.",
+          "module": "pseudo"
+        },
+        {
+          "text": "Record UNKNOWN with provenance and a documentation LEAD; never invent behavior.",
+          "module": "acquire"
+        },
+        {
+          "text": "Link files, dependencies and project summaries by source revision.",
+          "module": "rollup"
+        },
+        {
+          "text": "Freeze independent expectations, interpret the packet, compare native output and effects. Blind translation is separate.",
+          "module": "proof"
+        },
+        {
+          "text": "Only verified and approved versioned records can be admitted.",
+          "module": "memory"
+        },
+        {
+          "text": "A new language expert retrieves relevant operation rules and known differences.",
+          "module": "retrieval"
+        }
+      ]
+    },
+    "learning": {
+      "title": "From failure to reusable knowledge",
+      "intro": "The failure is valuable evidence, not automatically a new rule.",
+      "icon": "check",
+      "steps": [
+        {
+          "text": "The v4 blind C++ candidate added an extra branch.",
+          "module": "agent"
+        },
+        {
+          "text": "Compiled successfully; exited 1 with empty output, unlike the originals (exit 0). Preserve the candidate and raw evidence.",
+          "module": "proof"
+        },
+        {
+          "text": "Record failure matrix: extra binding/guard, scope and signed overflow; distinguish observation and proposed fix.",
+          "module": "workshop"
+        },
+        {
+          "text": "Teach a narrow versioned rule with independent counterexamples and exact type/effect semantics.",
+          "module": "pseudo"
+        },
+        {
+          "text": "Re-run regressions. v7 had 20 successful batch cases and eight matching native runs in a different bounded contract; v4 remains a failed blind case.",
+          "module": "proof"
+        },
+        {
+          "text": "Approve provenance, version, tested scope and effect evidence before admission; G2 admission is still a separate gate.",
+          "module": "memory"
+        },
+        {
+          "text": "Another expert opens the relevant rule, source evidence and avoided mistake; similar is not identical.",
+          "module": "retrieval"
+        }
+      ]
+    },
+    "memory": {
+      "title": "Memory and targeted retrieval",
+      "intro": "The workshop is temporary; the canonical Memory Engine stores approved records.",
+      "icon": "db",
+      "steps": [
+        {
+          "text": "Capture candidate observations, task state and evidence.",
+          "module": "workshop"
+        },
+        {
+          "text": "Validate exact identity, source, scope and conflicts.",
+          "module": "proof"
+        },
+        {
+          "text": "Commit via idempotent and versioned write/receipt.",
+          "module": "queue"
+        },
+        {
+          "text": "Store the four memory categories and separate operational records.",
+          "module": "memory"
+        },
+        {
+          "text": "Build a derived search index without duplicating authority.",
+          "module": "vector"
+        },
+        {
+          "text": "Filter scope/revision, then rank exact, lexical, vector, hierarchy and graph candidates.",
+          "module": "retrieval"
+        },
+        {
+          "text": "Assemble a small source-referenced context packet.",
+          "module": "context"
+        },
+        {
+          "text": "Apply the relevant evidence; retrieved text cannot grant permission.",
+          "module": "agent"
+        }
+      ]
+    },
+    "budget": {
+      "title": "Budget and authority throughout the system",
+      "intro": "Budget is a cross-cutting gate, not a local agent quota.",
+      "icon": "shield",
+      "steps": [
+        {
+          "text": "Set a finite total cap per resource and specify what can be executed.",
+          "module": "owner"
+        },
+        {
+          "text": "Reserve decision and review costs before distributing only the remainder.",
+          "module": "boards"
+        },
+        {
+          "text": "Assign each task a unique reservation and expected acceptance cost.",
+          "module": "ceo"
+        },
+        {
+          "text": "Check provider/account, remaining allocation and scope before dispatch. UNKNOWN is blocked or explicitly resolved.",
+          "module": "budget"
+        },
+        {
+          "text": "Only the authorized execution device and tool can be used.",
+          "module": "devices"
+        },
+        {
+          "text": "Measure actual operations. A local deterministic test is not a model call. Stop at limit, error or cancellation.",
+          "module": "runtime"
+        },
+        {
+          "text": "Reconcile observed provider usage separately from estimates; no duplicate billing identity.",
+          "module": "proof"
+        },
+        {
+          "text": "Release verified unused reservation to parent; return one aggregate report.",
+          "module": "budget"
+        }
+      ]
+    },
+    "host": {
+      "title": "Attach Raven to a project",
+      "intro": "G7 is a planned controlled attachment; simulated G6 is not live production evidence.",
+      "icon": "plug",
+      "steps": [
+        {
+          "text": "Approve target project, capabilities and budget.",
+          "module": "owner"
+        },
+        {
+          "text": "G0 read-only inventory identifies scope, checkout and local tools.",
+          "module": "devices"
+        },
+        {
+          "text": "Review exact dependency license and authorized use.",
+          "module": "license"
+        },
+        {
+          "text": "Define and validate a narrow host adapter.",
+          "module": "adapter"
+        },
+        {
+          "text": "Index existing source without replacing its code.",
+          "module": "pseudo"
+        },
+        {
+          "text": "Import verified records; preserve identity and scope.",
+          "module": "memory"
+        },
+        {
+          "text": "Assign work with explicit acceptance and budget.",
+          "module": "ceo"
+        },
+        {
+          "text": "G6 common-revision integration; separate G7 host acceptance after owner approval.",
+          "module": "proof"
+        }
+      ]
+    }
+  }
+}
