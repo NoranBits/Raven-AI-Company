@@ -106,9 +106,13 @@ def _verify_i32_add_ir(packet: dict[str, Any]) -> dict[str, Any]:
         raise ValueError("addition operands and result must fit signed i32")
     if (not isinstance(append, dict) or set(append) != {"operation", "operand", "effects"}
             or append["operation"] != "stdout.append_decimal"
-            or append["operand"] != {"type": "decimal-i32-result", "result_of": 0}
             or append["effects"] != ["format_base10", "append_text"]):
         raise ValueError("second operation must append the decimal add result")
+    append_operand = append["operand"]
+    if (not isinstance(append_operand, dict) or set(append_operand) != {"type", "result_of"}
+            or append_operand["type"] != "decimal-i32-result"
+            or type(append_operand["result_of"]) is not int or append_operand["result_of"] != 0):
+        raise ValueError("decimal output must reference the exact integer-add result")
     if (not isinstance(finish, dict) or set(finish) != {"operation", "operand", "effects"}
             or finish["operation"] != "stdout.newline_flush"
             or finish["operand"] != {"type": "line-terminator", "value": "\n"}

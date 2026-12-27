@@ -334,7 +334,10 @@ def _i32_cast_literal(record, source, node):
     import re
     if re.fullmatch(r"-?(?:0|[1-9][0-9]*)", spelling) is None:
         return None, "INTEGER_ADD_OPERANDS_NOT_I32_LITERALS"
-    value = int(spelling, 10)
+    try:
+        value = int(spelling, 10)
+    except ValueError:
+        return None, "INTEGER_ADD_OPERAND_OUT_OF_I32_RANGE"
     if not -(2 ** 31) <= value <= 2 ** 31 - 1:
         return None, "INTEGER_ADD_OPERAND_OUT_OF_I32_RANGE"
     return value, None

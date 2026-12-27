@@ -1,7 +1,8 @@
 # G4 bounded signed-i32 addition
 
-- Tested source revision: `50bee9a381e01d43abe37a11f433b5c4d5877610` on `codex/g4-cpp-helloworld-blind`; Pseudo Atlas pin `7f4dd29730a9a06b094765748c401f114e9e806a`.
-- Focused command: `python -m unittest tests.test_i32_add_ir tests.test_reference_interpreter tests.test_python_semantics -v`, using the existing Python 3.11.18 environment and local pinned parsers. Result: 20 passed, 0 failed, 0 skipped.
+- Starting baseline: `50bee9a381e01d43abe37a11f433b5c4d5877610`; implementation checkpoint: `28bbfded968911b8be10f38f7ea65fc52cd9f18d` on `codex/g4-cpp-helloworld-blind`; Pseudo Atlas pin `7f4dd29730a9a06b094765748c401f114e9e806a`.
+- Focused command: `python -m unittest tests.test_i32_add_ir tests.test_reference_interpreter tests.test_python_semantics -v`, using the existing Python 3.11.18 environment and local pinned parsers. The initial arithmetic package's 20-pass run was on its pre-commit working tree, before checkpoint `28bbfded`; it was not run against that commit after commit creation.
+- Integrity follow-up reproduced and closed the `False`/`0.0` result-reference acceptance in both validators. It also makes an oversized 5,000-digit C++ literal return UNKNOWN rather than allowing `int()` conversion to raise. The same focused command passed 20 tests (0 failed, 0 skipped) on the follow-up pre-commit working tree based on `28bbfded`; this follow-up run is not evidence against its later commit object.
 - Coverage includes source-byte binding and real pinned Python/C++ parser records; the v2 typed operation; exact-int validation; safe negative, zero and near-boundary values; overflow, out-of-range, bool, suffix and cast-type UNKNOWN cases; altered effects/result reference; malformed `_snapshot` inputs (tuple, non-string key, cycle and non-JSON object); and unchanged v1/legacy C++ normalization.
 - The independent interpreter returns exact ASCII decimal bytes under LF or CRLF and records the add, append, newline, modeled flush and exit sequence. It does not run source or flush a real stream.
 

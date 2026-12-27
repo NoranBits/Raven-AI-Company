@@ -82,6 +82,7 @@ class I32AddSemanticTests(unittest.TestCase):
                 (cpp_source("2147483647", "1"), "INTEGER_ADD_RESULT_OVERFLOW"),
                 (cpp_source("2147483648", "0"), "INTEGER_ADD_OPERAND_OUT_OF_I32_RANGE"),
                 (cpp_source("2L", "1"), "INTEGER_ADD_OPERANDS_NOT_I32_LITERALS"),
+                (cpp_source("9" * 5000, "1"), "INTEGER_ADD_OPERAND_OUT_OF_I32_RANGE"),
                 (cpp_source("2", "1", right_type="std::uint32_t"),
                  "INTEGER_ADD_OPERANDS_NOT_I32_LITERALS")):
             with self.subTest(source=source):
@@ -105,6 +106,12 @@ class I32AddSemanticTests(unittest.TestCase):
         wrong_reference["operations"][1] = {**wrong_reference["operations"][1],
                                              "operand": {"type": "decimal-i32-result", "result_of": 1}}
         mutations.append(wrong_reference)
+        for invalid_reference in (False, 0.0):
+            wrong_reference_type = {**base, "operations": [dict(op) for op in base["operations"]]}
+            wrong_reference_type["operations"][1] = {
+                **wrong_reference_type["operations"][1],
+                "operand": {"type": "decimal-i32-result", "result_of": invalid_reference}}
+            mutations.append(wrong_reference_type)
         for candidate in mutations:
             with self.assertRaises(ValueError):
                 verify_semantic_ir(candidate)
