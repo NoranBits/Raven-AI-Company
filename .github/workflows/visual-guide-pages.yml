@@ -21,6 +21,7 @@ on:
       - 'Documentation/Visual/guide/**'
       - '.github/workflows/visual-guide-pages.yml'
       - 'tests/test_visual_guide.py'
+      - 'tests/test_guide_status.js'
   push:
     branches: [experimental]
     paths:
@@ -40,6 +41,7 @@ on:
       - 'Documentation/Visual/guide/**'
       - '.github/workflows/visual-guide-pages.yml'
       - 'tests/test_visual_guide.py'
+      - 'tests/test_guide_status.js'
   workflow_dispatch:
 
 permissions:
@@ -65,6 +67,7 @@ jobs:
         run: |
           python Documentation/scripts/generate.py
           python -m unittest tests.test_visual_guide -v
+          node tests/test_guide_status.js
           python Documentation/scripts/generate.py --check
           test -s Documentation/Visual/guide/index.html
           test -s Documentation/Visual/guide/hu.html
@@ -92,6 +95,7 @@ jobs:
         run: |
           python Documentation/scripts/generate.py
           python -m unittest tests.test_visual_guide -v
+          node tests/test_guide_status.js
           python Documentation/scripts/generate.py --check
           test -s Documentation/Visual/guide/index.html
           test -s Documentation/Visual/guide/hu.html
