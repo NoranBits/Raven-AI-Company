@@ -30,9 +30,19 @@ def _source_bytes(source, span):
     raw = source.encode("utf-8") if isinstance(source, str) else bytes(source)
     start_line, start_column, end_line, end_column = span
     lines = raw.splitlines(keepends=True)
+    if not raw or raw.endswith(b"\n"):
+        lines.append(b"")
     if start_line < 1 or end_line < start_line or end_line > len(lines):
         raise ValueError("source span is outside the supplied bytes")
+    if min(start_column, end_column) < 0:
+        raise ValueError("source span contains a negative byte column")
+    start_limit = len(lines[start_line - 1].rstrip(b"\n"))
+    end_limit = len(lines[end_line - 1].rstrip(b"\n"))
+    if start_column > start_limit or end_column > end_limit:
+        raise ValueError("source span byte column is outside the supplied bytes")
     if start_line == end_line:
+        if end_column < start_column:
+            raise ValueError("source span ends before it starts")
         return lines[start_line - 1][start_column:end_column]
     return b"".join([lines[start_line - 1][start_column:],
                      *lines[start_line:end_line - 1],
@@ -55,6 +65,49 @@ def _token_text(node):
 def _unknown(node, reason):
     return {"status": "UNKNOWN", "node_id": node.get("node_id"),
             "syntax_kind": node.get("syntax", "UNKNOWN"), "reason": reason}
+
+
+def _source_binding_error(record, raw):
+    source_hash = record.get("source_sha256")
+    actual_hash = sha256(raw).hexdigest()
+    if not isinstance(source_hash, str) or not source_hash:
+        return "SOURCE_HASH_MISSING"
+    if source_hash != actual_hash:
+        return "SOURCE_HASH_MISMATCH"
+    source_map = record.get("source_map")
+    if not isinstance(source_map, dict):
+        return "SOURCE_MAP_UNAVAILABLE"
+    for node in _walk(record.get("structure", {})):
+        node_id = node.get("node_id")
+        span = source_map.get(node_id)
+        if (not isinstance(node_id, str) or not isinstance(span, (list, tuple))
+                or len(span) != 4 or any(not isinstance(value, int) for value in span)):
+            return "SOURCE_MAP_UNVERIFIABLE"
+        try:
+            _source_bytes(raw, span)
+        except ValueError:
+            return "SOURCE_MAP_UNVERIFIABLE"
+    return None
+
+
+def _unbound_result(record, raw, reason):
+    structure = record.get("structure", {})
+    packet = {
+        "schema_version": 1,
+        "target": {"language": "C++", "standard": "C++20",
+                   "program_kind": "standalone command-line program"},
+        "status": "PARTIAL",
+        "entry_point": None,
+        "required_standard_library": [],
+        "stdout_sequence": [],
+        "unknowns": [_unknown(structure, reason)],
+    }
+    return {"blind_input": packet,
+            "source_evidence": {"source_sha256": sha256(raw).hexdigest(),
+                                "record_source_sha256": record.get("source_sha256"),
+                                "source_binding_status": reason,
+                                "parser": record.get("parser"),
+                                "version_id": record.get("version_id")}}
 
 
 def _literal_value(record, source, node):
@@ -126,6 +179,9 @@ def export_cpp_semantics(record: dict, source: str | bytes) -> dict:
     """
     raw = source.encode("utf-8") if isinstance(source, str) else bytes(source)
     structure = record.get("structure", {})
+    binding_error = _source_binding_error(record, raw)
+    if binding_error:
+        return _unbound_result(record, raw, binding_error)
     unknowns = []
     if record.get("language") != "cpp" or record.get("status") != "PARSED":
         unknowns.append(_unknown(structure, "CPP_PARSE_RECORD_UNAVAILABLE"))

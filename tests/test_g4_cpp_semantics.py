@@ -11,8 +11,12 @@ if PARSER is None:
 CONVERT, SUFFIXES = PARSER
 
 
+def parse(source):
+    return CONVERT(source, "fixture.cpp", "g4-cpp-semantics", "fixture-r1", language="cpp")
+
+
 def convert(source):
-    record = CONVERT(source, "fixture.cpp", "g4-cpp-semantics", "fixture-r1", language="cpp")
+    record = parse(source)
     return export_cpp_semantics(record, source)
 
 
@@ -73,6 +77,27 @@ class CppSemanticExportTests(unittest.TestCase):
         self.assertEqual(packet["status"], "PARTIAL")
         self.assertIn("OUTPUT_OPERAND_NOT_STRING_LITERAL",
                       [issue["reason"] for issue in packet["unknowns"]])
+
+    def test_source_record_binding_fails_closed_when_missing_or_mismatched(self):
+        source = '#include <iostream>\nint main() { std::cout << "Alpha" << std::endl; return 0; }\n'
+        record = parse(source)
+        replacement = source.replace("Alpha", "Omega")
+        mismatch = export_cpp_semantics(record, replacement)["blind_input"]
+        self.assertEqual(mismatch["status"], "PARTIAL")
+        self.assertEqual(mismatch["stdout_sequence"], [])
+        self.assertEqual(mismatch["unknowns"][0]["reason"], "SOURCE_HASH_MISMATCH")
+
+        missing_hash = dict(record)
+        missing_hash.pop("source_sha256")
+        missing = export_cpp_semantics(missing_hash, source)["blind_input"]
+        self.assertEqual(missing["unknowns"][0]["reason"], "SOURCE_HASH_MISSING")
+        self.assertEqual(missing["stdout_sequence"], [])
+
+        missing_map = dict(record)
+        missing_map.pop("source_map")
+        unverified_map = export_cpp_semantics(missing_map, source)["blind_input"]
+        self.assertEqual(unverified_map["unknowns"][0]["reason"], "SOURCE_MAP_UNAVAILABLE")
+        self.assertEqual(unverified_map["stdout_sequence"], [])
 
 
 if __name__ == "__main__":
