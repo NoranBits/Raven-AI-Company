@@ -1,6 +1,26 @@
 name: Publish Visual Guide
 
 on:
+  pull_request:
+    branches: [experimental]
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - 'README.md'
+      - 'Architecture/Architecture-Graph.json'
+      - 'Architecture/Regression-Fixtures.json'
+      - '.raven/generation-plan.json'
+      - '.raven/evidence/**'
+      - 'Documentation/src/data/architecture-map*.json'
+      - 'Documentation/src/data/architecture-visual-extras.json'
+      - 'Documentation/src/data/architecture-translations.hu.json'
+      - 'Documentation/scripts/generate.py'
+      - 'Documentation/scripts/generate_module_views.py'
+      - 'Documentation/scripts/quality_views.py'
+      - 'Documentation/scripts/guide/**'
+      - 'Documentation/Visual/README.md'
+      - 'Documentation/Visual/guide/**'
+      - '.github/workflows/visual-guide-pages.yml'
+      - 'tests/test_visual_guide.py'
   push:
     branches: [experimental]
     paths:
@@ -30,8 +50,34 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  validate:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v6
+      - name: Regenerate and validate the guide without publishing
+        run: |
+          python Documentation/scripts/generate.py
+          python -m unittest tests.test_visual_guide -v
+          python Documentation/scripts/generate.py --check
+          test -s Documentation/Visual/guide/index.html
+          test -s Documentation/Visual/guide/hu.html
+      - name: Check published files for local paths or credentials
+        run: |
+          if grep -R -n -E '([A-Za-z]:\\|/Users/|Bearer[[:space:]]+[A-Za-z0-9])' Documentation/Visual/guide; then
+            echo 'Refusing to publish an absolute local path or credential-like string.' >&2
+            exit 1
+          fi
+          expected=$(printf '%s\n' hu.html icons.svg index.html style.css)
+          actual=$(find Documentation/Visual/guide -type f -printf '%P\n' | sort)
+          if [ "$actual" != "$expected" ]; then
+            echo 'Refusing files outside the reviewed Visual Guide allowlist.' >&2
+            exit 1
+          fi
   build:
-    if: github.ref == 'refs/heads/experimental'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/experimental'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -63,7 +109,7 @@ jobs:
           path: Documentation/Visual/guide
 
   deploy:
-    if: github.ref == 'refs/heads/experimental'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/experimental'
     needs: build
     runs-on: ubuntu-latest
     permissions:

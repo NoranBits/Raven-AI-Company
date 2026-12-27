@@ -10,12 +10,12 @@ LOCALES=('en','hu')
 def _read(path): return json.loads((ROOT/path).read_text(encoding='utf-8'))
 def _current_revision():
  try:
-  return subprocess.run(['git','-C',str(ROOT),'rev-parse','--verify','HEAD'],check=True,capture_output=True,text=True).stdout.strip()
+  return subprocess.run(['git','-c',f'safe.directory={ROOT}','-C',str(ROOT),'rev-parse','--verify','HEAD'],check=True,capture_output=True,text=True).stdout.strip()
  except (OSError,subprocess.CalledProcessError):
   return 'UNKNOWN'
 def _current_branch():
  try:
-  name=subprocess.run(['git','-C',str(ROOT),'branch','--show-current'],check=True,capture_output=True,text=True).stdout.strip()
+  name=subprocess.run(['git','-c',f'safe.directory={ROOT}','-C',str(ROOT),'branch','--show-current'],check=True,capture_output=True,text=True).stdout.strip()
   return name or 'DETACHED'
  except (OSError,subprocess.CalledProcessError):
   return 'UNKNOWN'
