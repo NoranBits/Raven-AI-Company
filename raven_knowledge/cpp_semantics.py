@@ -10,11 +10,13 @@ import json
 
 from raven_knowledge.adapters import load_tree_sitter
 from raven_knowledge.semantic_ir import (I32_ADD_SCHEMA_VERSION, I32_BINDING_ADD_SCHEMA_VERSION,
+                                         I32_BRANCH_LOOP_SCHEMA_VERSION,
                                          I32_CONDITION_SCHEMA_VERSION,
                                          I32_LOOP_MAX_ITERATIONS, I32_LOOP_SCHEMA_VERSION,
                                          I32_LOCAL_BINDING_SCHEMA_VERSION, make_i32_add_packet,
                                          make_i32_binding_add_packet, make_i32_local_binding_packet,
                                          make_i32_condition_packet,
+                                         make_i32_branch_loop_packet,
                                          make_i32_counted_loop_packet,
                                          partial_semantic_ir)
 
@@ -24,6 +26,7 @@ LOCAL_BINDING_RULESET_VERSION = "cpp-cstdint-single-local-binding-v1"
 I32_BINDING_ADD_RULESET_VERSION = "cpp-cstdint-binding-plus-literal-v1"
 I32_CONDITION_RULESET_VERSION = "cpp-cstdint-gt-if-else-v1"
 I32_LOOP_RULESET_VERSION = "cpp-cstdint-counted-while-v1"
+I32_BRANCH_LOOP_RULESET_VERSION = "cpp-cstdint-gt-branch-counted-while-v1"
 SEMANTIC_DISPATCH_VERSION = "cpp-semantic-selection-v1"
 
 
@@ -887,6 +890,213 @@ def export_cpp_i32_loop_semantics(record: dict, source: str | bytes) -> dict:
             "source_evidence": source_evidence}
 
 
+def is_cpp_i32_branch_loop_candidate(record: dict) -> bool:
+    if (not isinstance(record, dict) or record.get("language") != "cpp"
+            or record.get("status") != "PARSED"):
+        return False
+    structure = record.get("structure")
+    return (isinstance(structure, dict) and structure.get("syntax") == "translation_unit"
+            and any(node.get("syntax") == "while_statement"
+                    and any(child.get("syntax") == "if_statement" for child in _walk(node))
+                    for node in _walk(structure)))
+
+
+def export_cpp_i32_branch_loop_semantics(record: dict, source: str | bytes) -> dict:
+    """Export one exact GT branch inside the bounded mutable i32 loop composition."""
+    raw = source.encode("utf-8") if isinstance(source, str) else bytes(source)
+    source_hash = sha256(raw).hexdigest()
+    legacy = export_cpp_semantics(record, raw)
+    evidence = legacy.get("source_evidence") if isinstance(legacy, dict) else None
+    bound = (isinstance(record, dict) and isinstance(evidence, dict)
+             and "source_binding_status" not in evidence
+             and evidence.get("source_sha256") == source_hash
+             and evidence.get("parser") == record.get("parser")
+             and evidence.get("version_id") == record.get("version_id")
+             and evidence.get("source_map") == record.get("source_map"))
+    if not bound:
+        return {"blind_input": partial_semantic_ir("SOURCE_RECORD_UNVERIFIABLE",
+                                                   schema_version=I32_BRANCH_LOOP_SCHEMA_VERSION),
+                "source_evidence": {"source_sha256": source_hash,
+                                    "source_binding_status": "UNVERIFIED"}}
+    source_evidence = {**evidence, "ruleset_version": I32_BRANCH_LOOP_RULESET_VERSION}
+
+    def unknown(reason: str, node: dict | None) -> dict:
+        return {"blind_input": partial_semantic_ir(reason, schema_version=I32_BRANCH_LOOP_SCHEMA_VERSION),
+                "source_evidence": {**source_evidence,
+                                    "unsupported": {"reason": reason,
+                                                    "source_location": _cpp_binding_location(record, node)}}}
+
+    structure = record.get("structure")
+    top = [node for node in _named_children(structure) if node.get("syntax") != "comment"]
+    includes = [node for node in top if node.get("syntax") == "preproc_include"]
+    functions = [node for node in top if node.get("syntax") == "function_definition"]
+    if (structure.get("syntax") != "translation_unit" or len(top) != 3 or len(includes) != 2
+            or sum(_include_is(node, "<iostream>") for node in includes) != 1
+            or sum(_include_is(node, "<cstdint>") for node in includes) != 1 or len(functions) != 1):
+        return unknown("I32_BRANCH_LOOP_STATEMENT_SHAPE_UNSUPPORTED", structure)
+    function = functions[0]
+    function_edges, function_nodes = _children(function), _named_children(function)
+    declarators = [node for node in function_nodes if node.get("syntax") == "function_declarator"]
+    return_types = [node for node in function_nodes if node.get("syntax") == "primitive_type"]
+    bodies = [node for node in function_nodes if node.get("syntax") == "compound_statement"]
+    if (len(function_nodes) != 3 or len(function_edges) != 3
+            or [edge.get("field") for edge in function_edges] != ["type", "declarator", "body"]
+            or len(return_types) != 1 or _token_text(return_types[0]) != "int"
+            or len(declarators) != 1 or len(bodies) != 1):
+        return unknown("I32_BRANCH_LOOP_STATEMENT_SHAPE_UNSUPPORTED", function)
+    declaration = declarators[0]
+    decl_children = _named_children(declaration)
+    parameters = [node for node in decl_children if node.get("syntax") == "parameter_list"]
+    identifiers = [node for node in decl_children if node.get("syntax") == "identifier"]
+    if (len(parameters) != 1 or len(identifiers) != 1 or _token_text(identifiers[0]) != "main"
+            or _named_children(parameters[0]) or len(decl_children) != 2):
+        return unknown("I32_BRANCH_LOOP_STATEMENT_SHAPE_UNSUPPORTED", declaration)
+    statements = [node for node in _named_children(bodies[0]) if node.get("syntax") != "comment"]
+    body_edges = _children(bodies[0])
+    if ([node.get("syntax") for node in statements] != ["declaration", "while_statement", "return_statement"]
+            or [edge["node"].get("syntax") for edge in body_edges]
+            != ["{", "declaration", "while_statement", "return_statement", "}"]):
+        return unknown("I32_BRANCH_LOOP_STATEMENT_SHAPE_UNSUPPORTED", bodies[0])
+    declaration_node, while_node, return_node = statements
+    declaration_edges, declaration_nodes = _children(declaration_node), _named_children(declaration_node)
+    types = [node for node in declaration_nodes if node.get("syntax") == "qualified_identifier"]
+    initializers = [node for node in declaration_nodes if node.get("syntax") == "init_declarator"]
+    if (len(declaration_nodes) != 2 or len(declaration_edges) != 3
+            or [edge.get("field") for edge in declaration_edges] != ["type", "declarator", None]
+            or [edge["node"].get("syntax") for edge in declaration_edges]
+            != ["qualified_identifier", "init_declarator", ";"]
+            or len(types) != 1 or not _is_qualified_name(types[0], "std::int32_t") or len(initializers) != 1):
+        return unknown("I32_BRANCH_LOOP_TYPE_UNSUPPORTED", declaration_node)
+    init = initializers[0]
+    init_edges, init_nodes = _children(init), _named_children(init)
+    name_node, initial_node = _field(init, "declarator"), _field(init, "value")
+    if (len(init_edges) != 3 or [edge.get("field") for edge in init_edges] != ["declarator", None, "value"]
+            or len(init_nodes) != 2 or name_node is None or name_node.get("syntax") != "identifier"
+            or initial_node is None or init_nodes != [name_node, initial_node]):
+        return unknown("I32_BRANCH_LOOP_STATEMENT_SHAPE_UNSUPPORTED", init)
+    name = _token_text(name_node)
+    start, error = _i32_cast_literal(record, raw, initial_node)
+    if error or start < 0:
+        return unknown("I32_BRANCH_LOOP_TYPE_UNSUPPORTED" if error == "INTEGER_ADD_OPERANDS_NOT_I32_LITERALS"
+                       else "I32_BRANCH_LOOP_LITERAL_INVALID", initial_node)
+
+    while_edges = _children(while_node)
+    condition_clause, loop_body = _field(while_node, "condition"), _field(while_node, "body")
+    if (len(while_edges) != 3 or [edge.get("field") for edge in while_edges] != [None, "condition", "body"]
+            or while_edges[0]["node"].get("syntax") != "while"
+            or condition_clause is None or condition_clause.get("syntax") != "condition_clause"
+            or loop_body is None or loop_body.get("syntax") != "compound_statement"
+            or any(_tree_has_error(edge["node"]) for edge in while_edges)):
+        return unknown("I32_BRANCH_LOOP_STATEMENT_SHAPE_UNSUPPORTED", while_node)
+
+    def parse_comparison(clause: dict, operator_text: str, low: int, high: int):
+        if not isinstance(clause, dict):
+            return None, "I32_BRANCH_LOOP_STATEMENT_SHAPE_UNSUPPORTED", structure
+        edges = _children(clause)
+        comparison = _field(clause, "value")
+        cmp_edges = _children(comparison) if isinstance(comparison, dict) else []
+        if ([edge["node"].get("syntax") for edge in edges] != ["(", "binary_expression", ")"]
+                or [edge.get("field") for edge in edges] != [None, "value", None]
+                or not isinstance(comparison, dict) or len(cmp_edges) != 3
+                or [edge.get("field") for edge in cmp_edges] != ["left", "operator", "right"]):
+            return None, "I32_BRANCH_LOOP_STATEMENT_SHAPE_UNSUPPORTED", clause
+        operator = _field(comparison, "operator")
+        if operator is None or _token_text(operator) != operator_text:
+            return None, "I32_BRANCH_LOOP_OPERATOR_UNSUPPORTED", operator or comparison
+        left, right = _field(comparison, "left"), _field(comparison, "right")
+        if left is None or left.get("syntax") != "identifier" or _token_text(left) != name:
+            return None, "I32_BRANCH_LOOP_TYPE_UNSUPPORTED", left or comparison
+        value, parse_error = _i32_cast_literal(record, raw, right or {})
+        if parse_error:
+            reason = ("I32_BRANCH_LOOP_TYPE_UNSUPPORTED"
+                      if parse_error == "INTEGER_ADD_OPERANDS_NOT_I32_LITERALS"
+                      else "I32_BRANCH_LOOP_LITERAL_INVALID")
+            return None, reason, right or comparison
+        if not low <= value <= high:
+            return None, "I32_BRANCH_LOOP_LITERAL_INVALID", right
+        return value, None, None
+
+    bound, error, bad = parse_comparison(condition_clause, "<", 0, 2 ** 31 - 1)
+    if error:
+        return unknown(error, bad)
+    loop_statements = [node for node in _named_children(loop_body) if node.get("syntax") != "comment"]
+    loop_edges = _children(loop_body)
+    if ([node.get("syntax") for node in loop_statements] != ["if_statement", "expression_statement"]
+            or [edge["node"].get("syntax") for edge in loop_edges]
+            != ["{", "if_statement", "expression_statement", "}"]):
+        return unknown("I32_BRANCH_LOOP_STATEMENT_SHAPE_UNSUPPORTED", loop_body)
+    if_node, update_statement = loop_statements
+    if_edges = _children(if_node)
+    if_clause, then_body, alternative = (_field(if_node, "condition"), _field(if_node, "consequence"),
+                                         _field(if_node, "alternative"))
+    if (len(if_edges) != 4 or [edge.get("field") for edge in if_edges]
+            != [None, "condition", "consequence", "alternative"]
+            or if_edges[0]["node"].get("syntax") != "if"
+            or then_body is None or then_body.get("syntax") != "compound_statement"
+            or alternative is None or alternative.get("syntax") != "else_clause"):
+        return unknown("I32_BRANCH_LOOP_STATEMENT_SHAPE_UNSUPPORTED", if_node)
+    branch_edges = _children(alternative)
+    else_body = branch_edges[1]["node"] if len(branch_edges) == 2 else None
+    if ([edge["node"].get("syntax") for edge in branch_edges] != ["else", "compound_statement"]
+            or len(branch_edges) != 2 or else_body is None or else_body.get("syntax") != "compound_statement"):
+        return unknown("I32_BRANCH_LOOP_STATEMENT_SHAPE_UNSUPPORTED", alternative)
+    threshold, error, bad = parse_comparison(if_clause, ">", -(2 ** 31), 2 ** 31 - 1)
+    if error:
+        return unknown(error, bad)
+
+    def parse_output(compound: dict):
+        body = [node for node in _named_children(compound) if node.get("syntax") != "comment"]
+        edges = _children(compound)
+        if (len(body) != 1 or body[0].get("syntax") != "expression_statement"
+                or len(edges) != 3 or [edge["node"].get("syntax") for edge in edges]
+                != ["{", "expression_statement", "}"]):
+            return None, body[0] if body else compound
+        statement_children = _named_children(body[0])
+        if len(statement_children) != 1:
+            return None, body[0]
+        operands, stream_error = _flatten_left_shift(statement_children[0])
+        if (stream_error or len(operands) != 3 or not _is_qualified_name(operands[0], "std::cout")
+                or not _is_qualified_name(operands[2], "std::endl")):
+            return None, statement_children[0]
+        value, parse_error = _i32_cast_literal(record, raw, operands[1])
+        return (value, None) if parse_error is None else (None, operands[1])
+
+    then_value, bad = parse_output(then_body)
+    if bad is not None:
+        return unknown("I32_BRANCH_LOOP_STATEMENT_SHAPE_UNSUPPORTED", bad)
+    else_value, bad = parse_output(else_body)
+    if bad is not None:
+        return unknown("I32_BRANCH_LOOP_STATEMENT_SHAPE_UNSUPPORTED", bad)
+    update_children = _named_children(update_statement)
+    update = update_children[0] if len(update_children) == 1 else None
+    update_edges = _children(update) if isinstance(update, dict) else []
+    update_name, update_operator, step_node = (_field(update, "left"), _field(update, "operator"), _field(update, "right")) \
+        if isinstance(update, dict) else (None, None, None)
+    if (not isinstance(update, dict) or update.get("syntax") != "assignment_expression"
+            or len(update_edges) != 3 or [edge.get("field") for edge in update_edges]
+            != ["left", "operator", "right"] or update_name is None
+            or update_name.get("syntax") != "identifier" or _token_text(update_name) != name
+            or update_operator is None or _token_text(update_operator) != "+="):
+        return unknown("I32_BRANCH_LOOP_STATEMENT_SHAPE_UNSUPPORTED", update or update_statement)
+    step, error = _i32_cast_literal(record, raw, step_node or {})
+    if error or step <= 0:
+        return unknown("I32_BRANCH_LOOP_LITERAL_INVALID" if error != "INTEGER_ADD_OPERANDS_NOT_I32_LITERALS"
+                       else "I32_BRANCH_LOOP_TYPE_UNSUPPORTED", step_node or update)
+    return_nodes = _named_children(return_node)
+    if (len(return_nodes) != 1 or return_nodes[0].get("syntax") != "number_literal"
+            or _token_text(return_nodes[0]) != "0"):
+        return unknown("I32_BRANCH_LOOP_STATEMENT_SHAPE_UNSUPPORTED", return_node)
+    iterations = ((bound - start + step - 1) // step) if start < bound else 0
+    if iterations > I32_LOOP_MAX_ITERATIONS:
+        return unknown("I32_BRANCH_LOOP_ITERATION_LIMIT", while_node)
+    if start + iterations * step > 2 ** 31 - 1:
+        return unknown("I32_BRANCH_LOOP_UPDATE_OVERFLOW", step_node)
+    return {"blind_input": make_i32_branch_loop_packet(start, bound, step, threshold,
+                                                        then_value, else_value,
+                                                        name=name, scope="entry-block"),
+            "source_evidence": source_evidence}
+
+
 def is_cpp_i32_add_candidate(record: dict) -> bool:
     """Select a source-bound main output expression that structurally contains integer addition."""
     if (not isinstance(record, dict) or record.get("language") != "cpp"
@@ -1088,7 +1298,7 @@ def export_cpp_i32_local_binding_semantics(record: dict, source: str | bytes) ->
 
 
 def export_cpp_semantics_dispatch(record: dict, source: str | bytes) -> dict:
-    """Select one source-bound v1-v6 contract with versioned structural rules.
+    """Select one source-bound v1-v7 contract with versioned structural rules.
 
     Selection is structural and ordered: counted loop, condition, local binding,
     typed integer addition, then the backward-compatible v1 literal-stream exporter. A binding failure cannot
@@ -1098,6 +1308,8 @@ def export_cpp_semantics_dispatch(record: dict, source: str | bytes) -> dict:
     binding_error = _source_binding_error(record, raw) if isinstance(record, dict) else "SOURCE_RECORD_UNVERIFIABLE"
     if binding_error is not None:
         selection, result = "SOURCE_BINDING_FAILED", export_cpp_semantics(record, raw)
+    elif is_cpp_i32_branch_loop_candidate(record):
+        selection, result = "V7_I32_GT_BRANCH_COUNTED_WHILE", export_cpp_i32_branch_loop_semantics(record, raw)
     elif is_cpp_i32_loop_candidate(record):
         selection, result = "V6_I32_COUNTED_WHILE", export_cpp_i32_loop_semantics(record, raw)
     elif is_cpp_i32_condition_candidate(record):
@@ -1126,10 +1338,13 @@ def export_cpp_semantics_dispatch(record: dict, source: str | bytes) -> dict:
 __all__ = ["I32_ADD_RULESET_VERSION", "LOCAL_BINDING_RULESET_VERSION", "RULESET_VERSION",
            "SEMANTIC_DISPATCH_VERSION",
            "I32_BINDING_ADD_RULESET_VERSION", "I32_CONDITION_RULESET_VERSION", "I32_LOOP_RULESET_VERSION",
+           "I32_BRANCH_LOOP_RULESET_VERSION",
            "export_cpp_i32_add_semantics",
            "export_cpp_i32_condition_semantics",
            "export_cpp_i32_loop_semantics",
+           "export_cpp_i32_branch_loop_semantics",
            "export_cpp_i32_local_binding_semantics",
            "export_cpp_semantics_dispatch", "is_cpp_i32_add_candidate",
            "is_cpp_i32_condition_candidate", "is_cpp_i32_loop_candidate",
+           "is_cpp_i32_branch_loop_candidate",
            "is_cpp_local_binding_candidate", "export_cpp_semantics"]

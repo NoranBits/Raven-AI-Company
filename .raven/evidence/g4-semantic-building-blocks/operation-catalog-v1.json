@@ -35,13 +35,13 @@
     },
     {
       "family": "local.binding_and_read.signed_i32",
-      "ir_versions": [3, 4, 5, 6],
-      "contract": "Preserve one binding identity, name, scope, type, value and exact ordered reads; v6 explicitly permits one bounded mutable counter update.",
+      "ir_versions": [3, 4, 5, 6, 7],
+      "contract": "Preserve one binding identity, name, scope, type, value and exact ordered reads; v6/v7 permit one bounded mutable counter update.",
       "runtime_output_status": "UNKNOWN",
       "semantic_fidelity_status": "DIFFERS",
       "adapters": {
-        "python": {"rulesets": ["python-console-single-i32-binding-v1", "python-console-i32-binding-plus-literal-v1", "python-console-i32-gt-if-else-v1", "python-console-i32-counted-while-v1"], "syntax_api": "module assignment/read; v6 augmented assignment", "status": "EQUIVALENT_FOR_TESTED_CONTRACT", "evidence": ["tests/test_i32_local_binding.py", "tests/test_i32_condition.py", "tests/test_i32_loop.py"]},
-        "cpp": {"rulesets": ["cpp-cstdint-single-local-binding-v1", "cpp-cstdint-binding-plus-literal-v1", "cpp-cstdint-gt-if-else-v1", "cpp-cstdint-counted-while-v1"], "syntax_api": "main entry-block std::int32_t binding; v3-v5 accepted binding is const, v6 counter is mutable", "status": "EQUIVALENT_FOR_TESTED_CONTRACT", "evidence": ["tests/test_i32_local_binding.py", "tests/test_i32_condition.py", "tests/test_i32_loop.py"]}
+        "python": {"rulesets": ["python-console-single-i32-binding-v1", "python-console-i32-binding-plus-literal-v1", "python-console-i32-gt-if-else-v1", "python-console-i32-counted-while-v1", "python-console-i32-gt-branch-counted-while-v1"], "syntax_api": "module assignment/read; v6 augmented assignment", "status": "EQUIVALENT_FOR_TESTED_CONTRACT", "evidence": ["tests/test_i32_local_binding.py", "tests/test_i32_condition.py", "tests/test_i32_loop.py"]},
+        "cpp": {"rulesets": ["cpp-cstdint-single-local-binding-v1", "cpp-cstdint-binding-plus-literal-v1", "cpp-cstdint-gt-if-else-v1", "cpp-cstdint-counted-while-v1", "cpp-cstdint-gt-branch-counted-while-v1"], "syntax_api": "main entry-block std::int32_t binding; v3-v5 accepted binding is const, v6 counter is mutable", "status": "EQUIVALENT_FOR_TESTED_CONTRACT", "evidence": ["tests/test_i32_local_binding.py", "tests/test_i32_condition.py", "tests/test_i32_loop.py"]}
       },
       "known_differences": [{"dimension": "scope", "status": "DIFFERS", "detail": "Python packet scope is module; C++ packet scope is entry-block."}, {"dimension": "mutability", "status": "DIFFERS", "detail": "v3 has no mutability field and Python source is not const; v5 carries an immutable bind effect and its C++ adapter requires const; v6 explicitly carries mutable bind/assign effects."}]
     },
@@ -59,17 +59,33 @@
     },
     {
       "family": "control.counted_while_lt_mutable_i32",
-      "ir_versions": [6],
-      "contract": "One nonnegative signed-i32 counter, fixed positive literal step, counter < literal bound, at most 32 iterations, checked update, decimal line output, explicit back-edge and false exit.",
+      "ir_versions": [6, 7],
+      "contract": "One nonnegative signed-i32 counter, fixed positive literal step, counter < literal bound, at most 32 iterations, checked update, explicit back-edge and false exit; v7 composes a > branch and selected literal output in each body.",
       "runtime_output_status": "EQUIVALENT_FOR_TESTED_CONTRACT",
       "semantic_fidelity_status": "DIFFERS",
       "adapters": {
-        "python": {"ruleset": "python-console-i32-counted-while-v1", "syntax_api": "module assignment; while; print(counter, flush=True); counter += literal", "status": "EQUIVALENT_FOR_TESTED_CONTRACT", "evidence": ["tests/test_i32_loop.py", ".raven/evidence/g4-semantic-building-blocks/v6-python.py", ".raven/evidence/g4-semantic-building-blocks/v6-python.stdout"]},
-        "cpp": {"ruleset": "cpp-cstdint-counted-while-v1", "syntax_api": "entry-block mutable std::int32_t; while; std::cout << counter << std::endl; counter += std::int32_t literal", "status": "EQUIVALENT_FOR_TESTED_CONTRACT", "evidence": ["tests/test_i32_loop.py", ".raven/evidence/g4-semantic-building-blocks/v6-cpp.cpp", ".raven/evidence/g4-semantic-building-blocks/v6-cpp.stdout"]}
+        "python": {"ruleset": "python-console-i32-counted-while-v1", "syntax_api": "module assignment; while; print(counter, flush=True); counter += literal", "status": "EQUIVALENT_FOR_TESTED_CONTRACT", "evidence": ["tests/test_i32_loop.py", ".raven/evidence/g4-semantic-building-blocks/v6-python.py", ".raven/evidence/g4-semantic-building-blocks/v6-python.stdout", "tests/test_semantic_composition.py"]},
+        "cpp": {"ruleset": "cpp-cstdint-counted-while-v1", "syntax_api": "entry-block mutable std::int32_t; while; std::cout << counter << std::endl; counter += std::int32_t literal", "status": "EQUIVALENT_FOR_TESTED_CONTRACT", "evidence": ["tests/test_i32_loop.py", ".raven/evidence/g4-semantic-building-blocks/v6-cpp.cpp", ".raven/evidence/g4-semantic-building-blocks/v6-cpp.stdout", "tests/test_semantic_composition.py"]}
       },
       "known_differences": [{"dimension": "scope", "status": "DIFFERS", "detail": "Python binding is module-scoped; C++ binding is local to main's entry block."}, {"dimension": "domain", "status": "DIFFERS", "detail": "Python native integers are unbounded; this contract bounds to signed i32 and refuses negative initial/bound literals, nonpositive steps, overflow and more than 32 iterations."}, {"dimension": "flush", "status": "UNKNOWN", "detail": "Both source APIs request flush/newline; runtime bytes match, but physical flush timing is not instrumented."}]
     }
   ],
+    {
+      "family": "control.gt_branch_inside_bounded_i32_loop",
+      "ir_versions": [7],
+      "contract": "Compose one mutable signed-i32 counter and counted while loop with a per-iteration signed-i32 > comparison and two literal output arms. Preserve dependencies, selected arm, emitted value, checked update, assignment, back-edge and exit; maximum 32 iterations.",
+      "runtime_output_status": "EQUIVALENT_FOR_TESTED_CONTRACT",
+      "semantic_fidelity_status": "DIFFERS",
+      "adapters": {
+        "python": {"ruleset": "python-console-i32-gt-branch-counted-while-v1", "syntax_api": "module counter; while counter < bound; one if/else print in each arm; checked positive += step", "status": "EQUIVALENT_FOR_TESTED_CONTRACT", "evidence": ["tests/test_semantic_composition.py", ".raven/evidence/g4-semantic-building-blocks/composition-v3/runtime/python-runtime.json"]},
+        "cpp": {"ruleset": "cpp-cstdint-gt-branch-counted-while-v1", "syntax_api": "main entry-block mutable std::int32_t; while and one if/else; explicit casts; std::endl; checked positive += step", "status": "EQUIVALENT_FOR_TESTED_CONTRACT", "evidence": ["tests/test_semantic_composition.py", ".raven/evidence/g4-semantic-building-blocks/composition-v3/runtime/runtime-comparison.json"]}
+      },
+      "known_differences": [
+        {"dimension": "scope", "status": "DIFFERS", "detail": "Python binding scope is module; C++ binding scope is main entry-block."},
+        {"dimension": "integer_domain", "status": "DIFFERS", "detail": "Python integers are unbounded; this adapter enforces signed-i32 and checks every update including the final update."},
+        {"dimension": "flush", "status": "UNKNOWN", "detail": "Runtime bytes and exits match, but physical flush timing is uninstrumented."}
+      ]
+    },
   "language_onboarding_checklist": [
     "Select one operation family and explicit source-language version.",
     "Find the language rule and pinned parser/source API that exposes the relevant structure.",

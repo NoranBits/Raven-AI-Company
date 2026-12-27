@@ -11,6 +11,7 @@ I32_BINDING_ADD_SCHEMA_VERSION = 4
 I32_CONDITION_SCHEMA_VERSION = 5
 I32_LOOP_SCHEMA_VERSION = 6
 I32_LOOP_MAX_ITERATIONS = 32
+I32_BRANCH_LOOP_SCHEMA_VERSION = 7
 TARGET = {"language": "C++", "standard": "C++20", "program_kind": "standalone-console"}
 TEXT_EFFECTS = ["append_text"]
 NEWLINE_EFFECTS = ["append_line_terminator", "flush_stdout"]
@@ -34,6 +35,9 @@ TRUSTED_UNKNOWN_REASONS = frozenset({
     "I32_LOOP_STATEMENT_SHAPE_UNSUPPORTED", "I32_LOOP_TYPE_UNSUPPORTED",
     "I32_LOOP_OPERATOR_UNSUPPORTED", "I32_LOOP_STEP_UNSUPPORTED",
     "I32_LOOP_ITERATION_LIMIT", "I32_LOOP_UPDATE_OVERFLOW", "I32_LOOP_LITERAL_INVALID",
+    "I32_BRANCH_LOOP_STATEMENT_SHAPE_UNSUPPORTED", "I32_BRANCH_LOOP_OPERATOR_UNSUPPORTED",
+    "I32_BRANCH_LOOP_TYPE_UNSUPPORTED", "I32_BRANCH_LOOP_LITERAL_INVALID",
+    "I32_BRANCH_LOOP_ITERATION_LIMIT", "I32_BRANCH_LOOP_UPDATE_OVERFLOW",
 })
 
 
@@ -42,7 +46,7 @@ def _partial(reason: str, *, schema_version: int = SCHEMA_VERSION) -> dict[str, 
         raise ValueError("unregistered semantic IR unknown reason")
     if schema_version not in {SCHEMA_VERSION, I32_ADD_SCHEMA_VERSION, I32_LOCAL_BINDING_SCHEMA_VERSION,
                               I32_BINDING_ADD_SCHEMA_VERSION, I32_CONDITION_SCHEMA_VERSION,
-                              I32_LOOP_SCHEMA_VERSION}:
+                              I32_LOOP_SCHEMA_VERSION, I32_BRANCH_LOOP_SCHEMA_VERSION}:
         raise ValueError("unsupported semantic IR schema version")
     return {"schema": SCHEMA, "schema_version": schema_version, "status": "PARTIAL",
             "target": dict(TARGET), "entry": None, "operations": [],
@@ -57,7 +61,8 @@ def verify_semantic_ir(packet: Any) -> dict[str, Any]:
     if (packet["schema"] != SCHEMA or type(packet["schema_version"]) is not int
             or packet["schema_version"] not in {
                 SCHEMA_VERSION, I32_ADD_SCHEMA_VERSION, I32_LOCAL_BINDING_SCHEMA_VERSION,
-                I32_BINDING_ADD_SCHEMA_VERSION, I32_CONDITION_SCHEMA_VERSION, I32_LOOP_SCHEMA_VERSION}):
+                I32_BINDING_ADD_SCHEMA_VERSION, I32_CONDITION_SCHEMA_VERSION, I32_LOOP_SCHEMA_VERSION,
+                I32_BRANCH_LOOP_SCHEMA_VERSION}):
         raise ValueError("unsupported semantic IR schema")
     if not isinstance(packet["target"], dict) or packet["target"] != TARGET:
         raise ValueError("unsupported semantic IR target")
@@ -87,6 +92,8 @@ def verify_semantic_ir(packet: Any) -> dict[str, Any]:
         return _verify_i32_condition_ir(packet)
     if packet["schema_version"] == I32_LOOP_SCHEMA_VERSION:
         return _verify_i32_loop_ir(packet)
+    if packet["schema_version"] == I32_BRANCH_LOOP_SCHEMA_VERSION:
+        return _verify_i32_branch_loop_ir(packet)
     operations = packet["operations"]
     if not isinstance(operations, list) or len(operations) != 2:
         raise ValueError("complete output requires text append followed by newline and flush")
@@ -590,6 +597,209 @@ def _verify_i32_loop_ir(packet: dict[str, Any]) -> dict[str, Any]:
     return packet
 
 
+def _verify_i32_branch_loop_ir(packet: dict[str, Any]) -> dict[str, Any]:
+    """Validate one reusable GT branch nested in a bounded mutable-i32 loop."""
+    operations = packet["operations"]
+    if not isinstance(operations, list) or len(operations) != 11:
+        raise ValueError("composed loop requires binding, tests, branch, update and control edges")
+    (bind, condition_read, loop_compare, loop_test, body_read, branch_compare,
+     branch, add, assign, back_edge, loop_exit) = operations
+    maximum, minimum = 2 ** 31 - 1, -(2 ** 31)
+    binding = bind.get("operand") if isinstance(bind, dict) else None
+    if (not isinstance(bind, dict) or set(bind) != {"operation", "operand", "effects"}
+            or bind["operation"] != "local.bind_i32_mutable_literal"
+            or bind["effects"] != ["bind_mutable_i32_literal"]
+            or not isinstance(binding, dict)
+            or set(binding) != {"binding_id", "name", "scope", "type", "value"}
+            or type(binding["binding_id"]) is not int or binding["binding_id"] != 0
+            or not _valid_binding_name(binding["name"])
+            or type(binding["scope"]) is not str or binding["scope"] not in {"module", "entry-block"}
+            or type(binding["type"]) is not str or binding["type"] != "signed-i32"
+            or type(binding["value"]) is not int or not 0 <= binding["value"] <= maximum):
+        raise ValueError("composition requires one mutable nonnegative signed-i32 binding")
+
+    def exact_read(operation: Any, purpose: str) -> bool:
+        operand = operation.get("operand") if isinstance(operation, dict) else None
+        return (isinstance(operation, dict) and set(operation) == {"operation", "operand", "effects"}
+                and operation["operation"] == "local.read_i32"
+                and operation["effects"] == ["read_bound_i32"]
+                and isinstance(operand, dict)
+                and set(operand) == {"binding_id", "name", "scope", "type", "purpose", "loop_id"}
+                and type(operand["binding_id"]) is int and operand["binding_id"] == 0
+                and type(operand["name"]) is str and operand["name"] == binding["name"]
+                and type(operand["scope"]) is str and operand["scope"] == binding["scope"]
+                and type(operand["type"]) is str and operand["type"] == "signed-i32"
+                and type(operand["purpose"]) is str and operand["purpose"] == purpose
+                and type(operand["loop_id"]) is int and operand["loop_id"] == 0)
+    if not exact_read(condition_read, "loop-condition") or not exact_read(body_read, "loop-body"):
+        raise ValueError("composition reads must preserve exact binding identity and purpose")
+
+    def exact_compare(operation: Any, *, name: str, ref: int, literal_min: int,
+                      literal_max: int, operator: str, effects: list[str]) -> int:
+        operand = operation.get("operand") if isinstance(operation, dict) else None
+        if (not isinstance(operation, dict) or set(operation) != {"operation", "operand", "effects"}
+                or operation["operation"] != name or operation["effects"] != effects
+                or not isinstance(operand, dict)
+                or set(operand) != {"type", "operator", "read_result_of", "literal"}
+                or type(operand["type"]) is not str or operand["type"] != "signed-i32-comparison"
+                or type(operand["operator"]) is not str or operand["operator"] != operator
+                or type(operand["read_result_of"]) is not int or operand["read_result_of"] != ref
+                or type(operand["literal"]) is not int
+                or not literal_min <= operand["literal"] <= literal_max):
+            raise ValueError("composition comparison is malformed or has an invalid dependency")
+        return operand["literal"]
+    bound = exact_compare(loop_compare, name="integer.compare_lt_i32", ref=1,
+                          literal_min=0, literal_max=maximum, operator="<",
+                          effects=["compare_signed_i32_lt"])
+    threshold = exact_compare(branch_compare, name="integer.compare_gt_i32", ref=4,
+                              literal_min=minimum, literal_max=maximum, operator=">",
+                              effects=["compare_signed_i32_gt"])
+
+    header = loop_test.get("operand") if isinstance(loop_test, dict) else None
+    expected_header = {"loop_id": 0, "condition_result_of": 2, "body_start_operation": 4,
+                       "back_edge_operation": 9, "exit_operation": 10,
+                       "max_iterations": I32_LOOP_MAX_ITERATIONS}
+    if (not isinstance(loop_test, dict) or set(loop_test) != {"operation", "operand", "effects"}
+            or loop_test["operation"] != "control.while_test"
+            or loop_test["effects"] != ["enter_body_if_true", "exit_if_false", "enforce_iteration_cap"]
+            or not isinstance(header, dict) or set(header) != set(expected_header)
+            or any(type(header[key]) is not int for key in expected_header) or header != expected_header):
+        raise ValueError("composition loop control edges or cap are invalid")
+
+    branch_operand = branch.get("operand") if isinstance(branch, dict) else None
+    if (not isinstance(branch, dict) or set(branch) != {"operation", "operand", "effects"}
+            or branch["operation"] != "control.if_else_stdout_i32"
+            or branch["effects"] != ["select_then_or_else_branch", "format_base10", "append_text",
+                                     "append_line_terminator", "flush_stdout"]
+            or not isinstance(branch_operand, dict)
+            or set(branch_operand) != {"type", "condition_result_of", "then", "else"}
+            or type(branch_operand["type"]) is not str
+            or branch_operand["type"] != "if-else-decimal-i32-output"
+            or type(branch_operand["condition_result_of"]) is not int
+            or branch_operand["condition_result_of"] != 5):
+        raise ValueError("composition branch must depend on its exact GT comparison")
+    for arm in ("then", "else"):
+        value = branch_operand[arm]
+        if (not isinstance(value, dict) or set(value) != {"type", "value"}
+                or type(value["type"]) is not str or value["type"] != "signed-i32-literal"
+                or type(value["value"]) is not int or not minimum <= value["value"] <= maximum):
+            raise ValueError("composition branches require exact signed-i32 literal outputs")
+
+    update = add.get("operand") if isinstance(add, dict) else None
+    if (not isinstance(add, dict) or set(add) != {"operation", "operand", "effects"}
+            or add["operation"] != "integer.add_i32" or add["effects"] != ["checked_signed_i32_add"]
+            or not isinstance(update, dict)
+            or set(update) != {"type", "read_result_of", "literal"}
+            or type(update["type"]) is not str or update["type"] != "signed-i32-read-plus-literal"
+            or type(update["read_result_of"]) is not int or update["read_result_of"] != 4
+            or type(update["literal"]) is not int or not 1 <= update["literal"] <= maximum):
+        raise ValueError("composition update must add a positive i32 step to the body read")
+    assignment = assign.get("operand") if isinstance(assign, dict) else None
+    if (not isinstance(assign, dict) or set(assign) != {"operation", "operand", "effects"}
+            or assign["operation"] != "local.assign_i32"
+            or assign["effects"] != ["update_mutable_i32_binding"]
+            or not isinstance(assignment, dict)
+            or set(assignment) != {"binding_id", "name", "scope", "type", "result_of"}
+            or type(assignment["binding_id"]) is not int or assignment["binding_id"] != 0
+            or type(assignment["name"]) is not str or assignment["name"] != binding["name"]
+            or type(assignment["scope"]) is not str or assignment["scope"] != binding["scope"]
+            or type(assignment["type"]) is not str or assignment["type"] != "signed-i32"
+            or type(assignment["result_of"]) is not int or assignment["result_of"] != 7):
+        raise ValueError("composition update must assign the exact mutable binding")
+    back_operand = back_edge.get("operand") if isinstance(back_edge, dict) else None
+    exit_operand = loop_exit.get("operand") if isinstance(loop_exit, dict) else None
+    if (not isinstance(back_edge, dict) or set(back_edge) != {"operation", "operand", "effects"}
+            or back_edge["operation"] != "control.loop_back_edge"
+            or not isinstance(back_operand, dict) or set(back_operand) != {"loop_id", "target_operation"}
+            or any(type(value) is not int for value in back_operand.values())
+            or back_operand != {"loop_id": 0, "target_operation": 1}
+            or back_edge["effects"] != ["repeat_condition"]
+            or not isinstance(loop_exit, dict) or set(loop_exit) != {"operation", "operand", "effects"}
+            or loop_exit["operation"] != "control.loop_exit"
+            or not isinstance(exit_operand, dict) or set(exit_operand) != {"loop_id", "condition_result_of"}
+            or any(type(value) is not int for value in exit_operand.values())
+            or exit_operand != {"loop_id": 0, "condition_result_of": 2}
+            or loop_exit["effects"] != ["exit_loop"]):
+        raise ValueError("composition back-edge or loop exit is malformed")
+    start, step = binding["value"], update["literal"]
+    if not _i32_loop_bounds_are_safe(start, bound, step):
+        raise ValueError("composition exceeds iteration cap or i32 update range")
+    # The branch literal was validated above; retain explicit access to require both values.
+    if type(threshold) is not int:
+        raise ValueError("composition branch threshold is invalid")
+    return packet
+
+
+def make_i32_branch_loop_packet(start: int, bound: int, step: int, threshold: int,
+                                then_value: int, else_value: int, *, name: str, scope: str) -> dict[str, Any]:
+    """Compose one checked counted loop with one GT branch and branch-specific output."""
+    values = (start, bound, step, threshold, then_value, else_value)
+    minimum, maximum = -(2 ** 31), 2 ** 31 - 1
+    if any(type(value) is not int for value in values):
+        return _partial("I32_BRANCH_LOOP_TYPE_UNSUPPORTED", schema_version=I32_BRANCH_LOOP_SCHEMA_VERSION)
+    if (not 0 <= start <= maximum or not 0 <= bound <= maximum
+            or not minimum <= threshold <= maximum
+            or not minimum <= then_value <= maximum or not minimum <= else_value <= maximum):
+        return _partial("I32_BRANCH_LOOP_LITERAL_INVALID", schema_version=I32_BRANCH_LOOP_SCHEMA_VERSION)
+    if not 1 <= step <= maximum:
+        return _partial("I32_BRANCH_LOOP_LITERAL_INVALID", schema_version=I32_BRANCH_LOOP_SCHEMA_VERSION)
+    iterations = ((bound - start + step - 1) // step) if start < bound else 0
+    if iterations > I32_LOOP_MAX_ITERATIONS:
+        return _partial("I32_BRANCH_LOOP_ITERATION_LIMIT", schema_version=I32_BRANCH_LOOP_SCHEMA_VERSION)
+    if start + iterations * step > maximum:
+        return _partial("I32_BRANCH_LOOP_UPDATE_OVERFLOW", schema_version=I32_BRANCH_LOOP_SCHEMA_VERSION)
+    if not _valid_binding_name(name) or type(scope) is not str or scope not in {"module", "entry-block"}:
+        return _partial("I32_BRANCH_LOOP_STATEMENT_SHAPE_UNSUPPORTED",
+                        schema_version=I32_BRANCH_LOOP_SCHEMA_VERSION)
+    packet = {"schema": SCHEMA, "schema_version": I32_BRANCH_LOOP_SCHEMA_VERSION, "status": "READY",
+              "target": dict(TARGET), "entry": {"process_exit_status": 0}, "operations": [
+                  {"operation": "local.bind_i32_mutable_literal",
+                   "operand": {"binding_id": 0, "name": name, "scope": scope,
+                               "type": "signed-i32", "value": start},
+                   "effects": ["bind_mutable_i32_literal"]},
+                  {"operation": "local.read_i32",
+                   "operand": {"binding_id": 0, "name": name, "scope": scope, "type": "signed-i32",
+                               "purpose": "loop-condition", "loop_id": 0},
+                   "effects": ["read_bound_i32"]},
+                  {"operation": "integer.compare_lt_i32",
+                   "operand": {"type": "signed-i32-comparison", "operator": "<",
+                               "read_result_of": 1, "literal": bound},
+                   "effects": ["compare_signed_i32_lt"]},
+                  {"operation": "control.while_test",
+                   "operand": {"loop_id": 0, "condition_result_of": 2, "body_start_operation": 4,
+                               "back_edge_operation": 9, "exit_operation": 10,
+                               "max_iterations": I32_LOOP_MAX_ITERATIONS},
+                   "effects": ["enter_body_if_true", "exit_if_false", "enforce_iteration_cap"]},
+                  {"operation": "local.read_i32",
+                   "operand": {"binding_id": 0, "name": name, "scope": scope, "type": "signed-i32",
+                               "purpose": "loop-body", "loop_id": 0},
+                   "effects": ["read_bound_i32"]},
+                  {"operation": "integer.compare_gt_i32",
+                   "operand": {"type": "signed-i32-comparison", "operator": ">",
+                               "read_result_of": 4, "literal": threshold},
+                   "effects": ["compare_signed_i32_gt"]},
+                  {"operation": "control.if_else_stdout_i32",
+                   "operand": {"type": "if-else-decimal-i32-output", "condition_result_of": 5,
+                               "then": {"type": "signed-i32-literal", "value": then_value},
+                               "else": {"type": "signed-i32-literal", "value": else_value}},
+                   "effects": ["select_then_or_else_branch", "format_base10", "append_text",
+                               "append_line_terminator", "flush_stdout"]},
+                  {"operation": "integer.add_i32",
+                   "operand": {"type": "signed-i32-read-plus-literal", "read_result_of": 4,
+                               "literal": step},
+                   "effects": ["checked_signed_i32_add"]},
+                  {"operation": "local.assign_i32",
+                   "operand": {"binding_id": 0, "name": name, "scope": scope,
+                               "type": "signed-i32", "result_of": 7},
+                   "effects": ["update_mutable_i32_binding"]},
+                  {"operation": "control.loop_back_edge",
+                   "operand": {"loop_id": 0, "target_operation": 1}, "effects": ["repeat_condition"]},
+                  {"operation": "control.loop_exit",
+                   "operand": {"loop_id": 0, "condition_result_of": 2}, "effects": ["exit_loop"]}],
+              "unknowns": []}
+    return verify_semantic_ir(packet)
+
+
 def make_i32_counted_loop_packet(start: int, bound: int, step: int, *, name: str, scope: str) -> dict[str, Any]:
     """Build one bounded ``while counter < bound`` template with a mutable i32 counter."""
     values = (start, bound, step)
@@ -720,7 +930,8 @@ def cpp_packet_to_semantic_ir(packet: dict[str, Any]) -> dict[str, Any]:
 
 __all__ = ["I32_ADD_SCHEMA_VERSION", "I32_LOCAL_BINDING_SCHEMA_VERSION", "SCHEMA", "SCHEMA_VERSION",
            "I32_BINDING_ADD_SCHEMA_VERSION", "I32_CONDITION_SCHEMA_VERSION", "I32_LOOP_SCHEMA_VERSION",
-           "I32_LOOP_MAX_ITERATIONS", "TRUSTED_UNKNOWN_REASONS",
-           "make_i32_condition_packet", "make_i32_counted_loop_packet", "cpp_packet_to_semantic_ir",
+           "I32_BRANCH_LOOP_SCHEMA_VERSION", "I32_LOOP_MAX_ITERATIONS", "TRUSTED_UNKNOWN_REASONS",
+           "make_i32_condition_packet", "make_i32_counted_loop_packet", "make_i32_branch_loop_packet",
+           "cpp_packet_to_semantic_ir",
            "make_i32_add_packet", "make_i32_binding_add_packet", "make_i32_local_binding_packet",
            "partial_semantic_ir", "verify_semantic_ir"]

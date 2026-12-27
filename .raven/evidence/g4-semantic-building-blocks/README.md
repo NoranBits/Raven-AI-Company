@@ -1,4 +1,4 @@
-# G4 semantic building blocks v6 and frozen batch checkpoint
+# G4 semantic building blocks v1-v7 and frozen batch checkpoints
 
 ## v6 bounded loop
 
@@ -30,6 +30,14 @@ python -m raven_knowledge.semantic_batch .raven/evidence/semantic-batch-v2.json 
 
 The canonical adapter/version/status matrix and repeatable onboarding checklist are in `operation-catalog-v1.json`; contract definitions remain in `Architecture/Language-Semantic-IR.md`. Output parity and language-level fidelity have separate status fields. The catalog records module versus entry-block scope, Python's unbounded integer domain versus this signed-i32 subset and C++ fixed-width rules, mutability requirements, and modeled versus physically unobserved flush behavior. Unpaired or untested dimensions stay UNKNOWN.
 
+## v7 branch and loop composition
+
+Schema v7 reuses the bounded mutable i32 binding/read, `<` loop test, `>` comparison, selected two-arm output, checked update, assignment, back-edge and false exit operations. The source subset is one exact non-nested `if/else` inside the counted loop. Python scope remains module; C++ scope remains `main` entry-block. The loop stays a template in the packet and interpreter; it is not lowered to an unrolled output list.
+
+The holdout contract was frozen before exporting these cases in `composition-holdout-v3.json` (SHA-256 `fc88fe8a2ff67426d64672d0acf6c30c685d6ae696d9b04c7d5411d559f81956`). It covers 0, 1, 2 and 32 iterations, both branch arms, a 33-iteration rejection and an update-overflow rejection where the final emitted counter still fits. Python and C++ source packets and separate source provenance are in `composition-v3/`; the eight raw original runtime comparisons are in `composition-v3/runtime/runtime-comparison.json`. Python 3.11.18 and MSVC C++20 x64 19.52.37032 emitted exact frozen bytes with empty stderr and exit 0. `stdout_flush` remains a modeled event; physical flush timing was not instrumented.
+
+Batch v3 carries all 12 prior v1-v6 cases plus eight v7 language/count cases. It compares exact ordered typed effects and raw output/exit values, verifies SHA-256 for the runner, interpreter, common validator, both language adapters and loader, checks the clean tracked identity files and requires the pinned Pseudo Atlas gitlink. The manifest is `.raven/evidence/semantic-batch-v3.json`; the captured result is `composition-v3/runtime/runtime-batch-v3.json`. Manifest v2 remains historical and now blocks against changed module hashes.
+
 ## Verification
 
 Focused CPython 3.11.18 command:
@@ -40,4 +48,12 @@ python -m unittest tests.test_i32_loop tests.test_semantic_batch tests.test_refe
 
 Gate A focused CPython 3.11.18 run: `python -m unittest tests.test_semantic_batch -v` — **9 passed**. The v2 CLI reported **12 PASS, 0 FAIL/BLOCKED/UNKNOWN**, `identity_status: VERIFIED`, and observed Git revision `d5ec52602a23ae37c11b24b14e1822489ab69dd9`, separately from baseline `bf07afc598b7ebcb133f20e45ab79c9e4ab50be2`. Its manifest SHA-256 is `6716ab7f33fad3d3392e19316a2564cd7ade20e283a3ba359b795d3f32089f20`. The actual evaluated module hashes and complete result are in `runtime-batch-v2.json`. V1 remains supported as the limited legacy format above. `git diff --check` passed; Git emitted only LF-to-CRLF working-copy warnings.
 
-This establishes only the listed finite parser, IR, interpreter and original-runtime cases. It does not establish general loop semantics, arbitrary signed starts, `break`/`continue`, nested control flow, type or scope equivalence, or physical flush timing. G4 remains PARTIAL overall. Usage and cost are UNKNOWN.
+Gate B focused commands:
+
+```powershell
+python -m unittest tests.test_semantic_composition -v
+python -m unittest tests.test_semantic_batch -v
+python -m raven_knowledge.semantic_batch .raven/evidence/semantic-batch-v3.json --newline CRLF
+```
+
+The focused composition suite passed 4 tests, including the 0/1/2/32 heldout packets for both languages, both selected arms, source-bound operator UNKNOWN, the 33-iteration and final-update-overflow rejections, and an independent-validator tamper check. Batch suite results and exact module hashes are in the captured report. This establishes only the listed finite parser, IR, interpreter and original-runtime cases. It does not establish general loop semantics, arbitrary signed starts, `break`/`continue`, nested control flow, full type/scope equivalence, or physical flush timing. G4 remains PARTIAL overall. Usage and cost are UNKNOWN.

@@ -11,10 +11,12 @@ from typing import Any
 
 from raven_knowledge.adapters import load_atlas
 from raven_knowledge.semantic_ir import (I32_ADD_SCHEMA_VERSION, I32_BINDING_ADD_SCHEMA_VERSION,
+                                         I32_BRANCH_LOOP_SCHEMA_VERSION,
                                          I32_CONDITION_SCHEMA_VERSION,
                                          I32_LOOP_MAX_ITERATIONS, I32_LOOP_SCHEMA_VERSION,
                                          I32_LOCAL_BINDING_SCHEMA_VERSION,
                                          SCHEMA, SCHEMA_VERSION, TARGET, make_i32_add_packet,
+                                         make_i32_branch_loop_packet,
                                          make_i32_binding_add_packet, make_i32_local_binding_packet,
                                          make_i32_condition_packet,
                                          make_i32_counted_loop_packet,
@@ -27,6 +29,7 @@ LOCAL_BINDING_RULESET_VERSION = "python-console-single-i32-binding-v1"
 I32_BINDING_ADD_RULESET_VERSION = "python-console-i32-binding-plus-literal-v1"
 I32_CONDITION_RULESET_VERSION = "python-console-i32-gt-if-else-v1"
 I32_LOOP_RULESET_VERSION = "python-console-i32-counted-while-v1"
+I32_BRANCH_LOOP_RULESET_VERSION = "python-console-i32-gt-branch-counted-while-v1"
 
 
 def _partial(reason: str) -> dict[str, Any]:
@@ -252,6 +255,96 @@ def _is_i32_condition_candidate(module: ast.Module) -> bool:
 
 def _is_i32_loop_candidate(module: ast.Module) -> bool:
     return any(isinstance(node, ast.While) for node in ast.walk(module))
+
+
+def _is_i32_branch_loop_candidate(module: ast.Module) -> bool:
+    return any(isinstance(node, ast.While) and any(isinstance(child, ast.If) for child in ast.walk(node))
+               for node in ast.walk(module))
+
+
+def _export_python_i32_branch_loop(module: ast.Module, evidence: dict[str, Any],
+                                   record: dict[str, Any], *, utf8_bom: bool) -> dict[str, Any]:
+    versioned = {**evidence, "ruleset_version": I32_BRANCH_LOOP_RULESET_VERSION}
+
+    def unknown(reason: str, node: ast.AST) -> dict[str, Any]:
+        return _unsupported(reason, versioned, record, node, utf8_bom=utf8_bom,
+                            schema_version=I32_BRANCH_LOOP_SCHEMA_VERSION)
+
+    body = module.body
+    if len(body) != 2 or not isinstance(body[0], ast.Assign) or not isinstance(body[1], ast.While):
+        node = next((node for node in ast.walk(module) if isinstance(node, ast.While)), module)
+        return unknown("I32_BRANCH_LOOP_STATEMENT_SHAPE_UNSUPPORTED", node)
+    assignment, loop = body
+    if (len(assignment.targets) != 1 or not isinstance(assignment.targets[0], ast.Name)
+            or not isinstance(assignment.value, (ast.Constant, ast.UnaryOp))):
+        return unknown("I32_BRANCH_LOOP_STATEMENT_SHAPE_UNSUPPORTED", assignment)
+    name = assignment.targets[0].id
+    if not name.isascii() or not name.isidentifier() or name == "print":
+        return unknown("I32_BRANCH_LOOP_TYPE_UNSUPPORTED", assignment.targets[0])
+    start, error = _signed_i32_literal(assignment.value)
+    if error or start < 0:
+        return unknown("I32_BRANCH_LOOP_LITERAL_INVALID" if error != "INTEGER_ADD_OPERANDS_NOT_I32_LITERALS"
+                       else "I32_BRANCH_LOOP_TYPE_UNSUPPORTED", assignment.value)
+    if loop.orelse or not isinstance(loop.test, ast.Compare) or len(loop.test.ops) != 1 \
+            or len(loop.test.comparators) != 1 or not isinstance(loop.test.left, ast.Name) \
+            or loop.test.left.id != name:
+        return unknown("I32_BRANCH_LOOP_STATEMENT_SHAPE_UNSUPPORTED", loop.test)
+    if not isinstance(loop.test.ops[0], ast.Lt):
+        return unknown("I32_BRANCH_LOOP_OPERATOR_UNSUPPORTED", loop.test)
+    bound, error = _signed_i32_literal(loop.test.comparators[0])
+    if error or bound < 0:
+        return unknown("I32_BRANCH_LOOP_LITERAL_INVALID" if error != "INTEGER_ADD_OPERANDS_NOT_I32_LITERALS"
+                       else "I32_BRANCH_LOOP_TYPE_UNSUPPORTED", loop.test.comparators[0])
+    if len(loop.body) != 2 or not isinstance(loop.body[0], ast.If):
+        return unknown("I32_BRANCH_LOOP_STATEMENT_SHAPE_UNSUPPORTED", loop)
+    conditional, update = loop.body
+    if (conditional.orelse is None or len(conditional.orelse) != 1
+            or not isinstance(conditional.test, ast.Compare) or len(conditional.test.ops) != 1
+            or len(conditional.test.comparators) != 1 or not isinstance(conditional.test.left, ast.Name)
+            or conditional.test.left.id != name):
+        return unknown("I32_BRANCH_LOOP_STATEMENT_SHAPE_UNSUPPORTED", conditional)
+    if not isinstance(conditional.test.ops[0], ast.Gt):
+        return unknown("I32_BRANCH_LOOP_OPERATOR_UNSUPPORTED", conditional.test)
+    threshold, error = _signed_i32_literal(conditional.test.comparators[0])
+    if error:
+        return unknown("I32_BRANCH_LOOP_LITERAL_INVALID" if error != "INTEGER_ADD_OPERANDS_NOT_I32_LITERALS"
+                       else "I32_BRANCH_LOOP_TYPE_UNSUPPORTED", conditional.test.comparators[0])
+
+    def output_value(statements: list[ast.stmt]) -> tuple[int | None, ast.AST | None]:
+        if len(statements) != 1 or not isinstance(statements[0], ast.Expr) \
+                or not isinstance(statements[0].value, ast.Call):
+            return None, statements[0] if statements else conditional
+        call = statements[0].value
+        if (not isinstance(call.func, ast.Name) or call.func.id != "print" or len(call.args) != 1
+                or len(call.keywords) != 1 or call.keywords[0].arg != "flush"
+                or not isinstance(call.keywords[0].value, ast.Constant)
+                or call.keywords[0].value.value is not True):
+            return None, call
+        value, literal_error = _signed_i32_literal(call.args[0])
+        return (value, None) if literal_error is None else (None, call.args[0])
+
+    then_value, bad_node = output_value(conditional.body)
+    if bad_node is not None:
+        return unknown("I32_BRANCH_LOOP_STATEMENT_SHAPE_UNSUPPORTED", bad_node)
+    else_value, bad_node = output_value(conditional.orelse)
+    if bad_node is not None:
+        return unknown("I32_BRANCH_LOOP_STATEMENT_SHAPE_UNSUPPORTED", bad_node)
+    if (not isinstance(update, ast.AugAssign) or not isinstance(update.target, ast.Name)
+            or update.target.id != name or not isinstance(update.op, ast.Add)):
+        return unknown("I32_BRANCH_LOOP_STATEMENT_SHAPE_UNSUPPORTED", update)
+    step, error = _signed_i32_literal(update.value)
+    if error or step <= 0:
+        return unknown("I32_BRANCH_LOOP_LITERAL_INVALID" if error != "INTEGER_ADD_OPERANDS_NOT_I32_LITERALS"
+                       else "I32_BRANCH_LOOP_TYPE_UNSUPPORTED", update.value)
+    iterations = ((bound - start + step - 1) // step) if start < bound else 0
+    if iterations > I32_LOOP_MAX_ITERATIONS:
+        return unknown("I32_BRANCH_LOOP_ITERATION_LIMIT", loop)
+    if start + iterations * step > 2 ** 31 - 1:
+        return unknown("I32_BRANCH_LOOP_UPDATE_OVERFLOW", update.value)
+    return {"blind_input": make_i32_branch_loop_packet(start, bound, step, threshold,
+                                                         then_value, else_value,
+                                                         name=name, scope="module"),
+            "source_evidence": versioned}
 
 
 def _export_python_i32_loop(module: ast.Module, evidence: dict[str, Any],
@@ -488,6 +581,8 @@ def export_python_semantics(record: dict[str, Any], source: bytes) -> dict[str, 
         module = ast.parse(text, filename=record["path"], type_comments=True)
     except (SyntaxError, ValueError, RecursionError):
         return _unverified(raw_hash, "SOURCE_PARSE_FAILED")
+    if _is_i32_branch_loop_candidate(module):
+        return _export_python_i32_branch_loop(module, evidence, record, utf8_bom=utf8_bom)
     if _is_i32_loop_candidate(module):
         return _export_python_i32_loop(module, evidence, record, utf8_bom=utf8_bom)
     if _is_i32_condition_candidate(module):

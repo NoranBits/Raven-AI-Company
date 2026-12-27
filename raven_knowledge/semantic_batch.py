@@ -12,11 +12,15 @@ from raven_knowledge.reference_interpreter import interpret_semantic_ir
 
 
 MANIFEST_SCHEMA = "raven.semantic-batch"
-MANIFEST_VERSION = 2
+MANIFEST_VERSION = 3
 CASE_STATUSES = {"PASS", "FAIL", "BLOCKED", "UNKNOWN"}
 IDENTITY_MODULES = ("raven_knowledge/semantic_batch.py",
                     "raven_knowledge/reference_interpreter.py",
                     "raven_knowledge/semantic_ir.py")
+COMPOSITION_IDENTITY_MODULES = IDENTITY_MODULES + (
+    "raven_knowledge/python_semantics.py", "raven_knowledge/cpp_semantics.py",
+    "raven_knowledge/adapters.py")
+PINNED_ATLAS_REVISION = "7f4dd29730a9a06b094765748c401f114e9e806a"
 
 
 def _failure(case_id: str, status: str, reason: str, **details: Any) -> dict[str, Any]:
@@ -66,7 +70,7 @@ def run_manifest(manifest_path: str | Path, *, newline_mode: str = "CRLF") -> di
     if (not isinstance(manifest, dict)
             or manifest.get("schema") != MANIFEST_SCHEMA
             or type(manifest.get("version")) is not int
-            or manifest["version"] not in {1, 2}
+            or manifest["version"] not in {1, 2, 3}
             or not isinstance(manifest.get("cases"), list) or not manifest["cases"]):
         return {"schema": MANIFEST_SCHEMA, "version": MANIFEST_VERSION, "status": "BLOCKED",
                 "manifest": str(path), "manifest_error": "MANIFEST_SHAPE_INVALID", "cases": []}
@@ -75,8 +79,12 @@ def run_manifest(manifest_path: str | Path, *, newline_mode: str = "CRLF") -> di
     if version == 1:
         expected_top_level = {"schema", "version", "tested_source_revision", "cases"}
         baseline_key = "tested_source_revision"
-    else:
+    elif version == 2:
         expected_top_level = {"schema", "version", "adapter_baseline_revision", "evaluated_modules", "cases"}
+        baseline_key = "adapter_baseline_revision"
+    else:
+        expected_top_level = {"schema", "version", "adapter_baseline_revision", "evaluated_modules",
+                              "pinned_atlas_revision", "cases"}
         baseline_key = "adapter_baseline_revision"
     baseline = manifest.get(baseline_key)
     if (set(manifest) != expected_top_level or not isinstance(baseline, str)
@@ -85,17 +93,19 @@ def run_manifest(manifest_path: str | Path, *, newline_mode: str = "CRLF") -> di
                 "manifest": str(path), "manifest_error": "REVISION_OR_MANIFEST_IDENTITY_INVALID", "cases": []}
 
     repo_root = Path(__file__).resolve().parents[1]
-    evaluated_revision = _git_revision(repo_root) if version == 2 else None
+    evaluated_revision = _git_revision(repo_root) if version in {2, 3} else None
     evaluated_modules: dict[str, str] = {}
-    if version == 2:
+    atlas_revision = None
+    if version in {2, 3}:
+        identity_modules = IDENTITY_MODULES if version == 2 else COMPOSITION_IDENTITY_MODULES
         expected_modules = manifest["evaluated_modules"]
-        if (not isinstance(expected_modules, dict) or set(expected_modules) != set(IDENTITY_MODULES)
+        if (not isinstance(expected_modules, dict) or set(expected_modules) != set(identity_modules)
                 or any(type(digest) is not str or len(digest) != 64
                        or any(character not in "0123456789abcdef" for character in digest)
                        for digest in expected_modules.values())):
             return {"schema": MANIFEST_SCHEMA, "version": version, "status": "BLOCKED",
                     "manifest": str(path), "manifest_error": "MODULE_IDENTITY_INVALID", "cases": []}
-        for module_path in IDENTITY_MODULES:
+        for module_path in identity_modules:
             module_file = (repo_root / module_path).resolve()
             try:
                 module_file.relative_to(repo_root.resolve())
@@ -105,7 +115,28 @@ def run_manifest(manifest_path: str | Path, *, newline_mode: str = "CRLF") -> di
                         "manifest": str(path), "manifest_error": "EVALUATED_MODULE_UNAVAILABLE",
                         "module": module_path, "cases": []}
         mismatches = {module: {"expected": expected_modules[module], "actual": evaluated_modules[module]}
-                      for module in IDENTITY_MODULES if expected_modules[module] != evaluated_modules[module]}
+                      for module in identity_modules if expected_modules[module] != evaluated_modules[module]}
+        if version == 3:
+            try:
+                result = subprocess.run(["git", "status", "--porcelain=v1", "--untracked-files=no", "--",
+                                         *identity_modules], cwd=repo_root, stdout=subprocess.PIPE,
+                                        stderr=subprocess.PIPE, text=True, timeout=3, check=True)
+                tracked_identity_changes = result.stdout
+            except (OSError, subprocess.SubprocessError):
+                tracked_identity_changes = "STATUS_UNAVAILABLE"
+            if tracked_identity_changes:
+                mismatches["tracked_identity_worktree"] = {
+                    "expected": "clean", "actual": tracked_identity_changes.strip()}
+            try:
+                result = subprocess.run(["git", "-C", str(repo_root / "References" / "Pseudo-Atlas"),
+                                         "rev-parse", "HEAD"], cwd=repo_root, stdout=subprocess.PIPE,
+                                        stderr=subprocess.PIPE, text=True, timeout=3, check=True)
+                atlas_revision = result.stdout.strip()
+            except (OSError, subprocess.SubprocessError):
+                atlas_revision = None
+            if atlas_revision != manifest.get("pinned_atlas_revision") or atlas_revision != PINNED_ATLAS_REVISION:
+                mismatches["References/Pseudo-Atlas"] = {
+                    "expected": manifest.get("pinned_atlas_revision"), "actual": atlas_revision}
         if evaluated_revision is None or mismatches:
             return {"schema": MANIFEST_SCHEMA, "version": version, "status": "BLOCKED",
                     "manifest_sha256": sha256(manifest_bytes).hexdigest(),
@@ -123,7 +154,7 @@ def run_manifest(manifest_path: str | Path, *, newline_mode: str = "CRLF") -> di
                 "manifest": str(path), "manifest_error": "CASE_IDS_INVALID_OR_DUPLICATED", "cases": []}
     required = {"id", "packet", "packet_sha256", "expected"}
     expected_fields = {"status", "stdout_hex", "stderr_hex", "exit_status", "event_kinds"}
-    if version == 2:
+    if version in {2, 3}:
         expected_fields.add("events")
     for item in manifest["cases"]:
         case_id = item.get("id", "<invalid>") if isinstance(item, dict) else "<invalid>"
@@ -168,7 +199,7 @@ def run_manifest(manifest_path: str | Path, *, newline_mode: str = "CRLF") -> di
         actual = {"stdout_hex": interpreted.stdout.hex(), "stderr_hex": interpreted.stderr.hex(),
                   "exit_status": interpreted.process_exit_status,
                   "event_kinds": [event.kind for event in interpreted.events]}
-        if version == 2:
+        if version in {2, 3}:
             actual["events"] = [{"kind": event.kind, "value": event.value} for event in interpreted.events]
             try:
                 expected_event_bytes = _typed_event_bytes(expected["events"])
@@ -199,9 +230,13 @@ def run_manifest(manifest_path: str | Path, *, newline_mode: str = "CRLF") -> di
     if version == 1:
         result.update({"tested_source_revision": baseline, "identity_status": "NOT_VERIFIED_V1",
                        "claim_level": "EVENT_KINDS_ONLY_LEGACY"})
-    else:
+    elif version == 2:
         result.update({"adapter_baseline_revision": baseline, "evaluated_git_revision": evaluated_revision,
                        "evaluated_module_sha256": evaluated_modules, "identity_status": "VERIFIED"})
+    else:
+        result.update({"adapter_baseline_revision": baseline, "evaluated_git_revision": evaluated_revision,
+                       "evaluated_module_sha256": evaluated_modules, "pinned_atlas_revision": atlas_revision,
+                       "identity_status": "VERIFIED"})
     return result
 
 
