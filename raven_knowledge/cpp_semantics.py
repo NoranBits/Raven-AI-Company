@@ -9,11 +9,13 @@ from hashlib import sha256
 import json
 
 from raven_knowledge.adapters import load_tree_sitter
-from raven_knowledge.semantic_ir import (I32_ADD_SCHEMA_VERSION, make_i32_add_packet,
+from raven_knowledge.semantic_ir import (I32_ADD_SCHEMA_VERSION, I32_LOCAL_BINDING_SCHEMA_VERSION,
+                                         make_i32_add_packet, make_i32_local_binding_packet,
                                          partial_semantic_ir)
 
 RULESET_VERSION = "cpp-console-literal-stream-v1"
 I32_ADD_RULESET_VERSION = "cpp-cstdint-i32-add-v1"
+LOCAL_BINDING_RULESET_VERSION = "cpp-cstdint-single-local-binding-v1"
 
 
 def _children(node):
@@ -450,5 +452,128 @@ def export_cpp_i32_add_semantics(record: dict, source: str | bytes) -> dict:
                                 "unsupported": {"reason": reason}}}
 
 
-__all__ = ["I32_ADD_RULESET_VERSION", "RULESET_VERSION", "export_cpp_i32_add_semantics",
+def _cpp_binding_location(record: dict, node: dict | None) -> dict:
+    if not isinstance(node, dict):
+        return {"status": "UNAVAILABLE", "reason": "NODE_SPAN_UNAVAILABLE"}
+    node_id, syntax = node.get("node_id"), node.get("syntax")
+    span = record.get("source_map", {}).get(node_id) if isinstance(node_id, str) else None
+    if (not isinstance(syntax, str) or not isinstance(span, list) or len(span) != 4
+            or any(type(value) is not int for value in span)):
+        return {"status": "UNAVAILABLE", "reason": "NODE_SPAN_UNAVAILABLE"}
+    return {"status": "VERIFIED", "node_id": node_id, "syntax": syntax,
+            "span_utf8_bytes": list(span)}
+
+
+def export_cpp_i32_local_binding_semantics(record: dict, source: str | bytes) -> dict:
+    """Export one const std::int32_t binding, one read and decimal output as v3 IR."""
+    raw = source.encode("utf-8") if isinstance(source, str) else bytes(source)
+    source_hash = sha256(raw).hexdigest()
+    legacy = export_cpp_semantics(record, raw)
+    evidence = legacy.get("source_evidence") if isinstance(legacy, dict) else None
+    bound = (isinstance(record, dict) and isinstance(evidence, dict)
+             and "source_binding_status" not in evidence
+             and evidence.get("source_sha256") == source_hash
+             and evidence.get("parser") == record.get("parser")
+             and evidence.get("version_id") == record.get("version_id")
+             and evidence.get("source_map") == record.get("source_map"))
+    if not bound:
+        raw_reason = evidence.get("source_binding_status") if isinstance(evidence, dict) else None
+        reason = (raw_reason if raw_reason in {"SOURCE_HASH_MISMATCH", "SOURCE_RECORD_UNVERIFIABLE",
+                                               "SOURCE_STRUCTURE_MISMATCH"}
+                  else "SOURCE_RECORD_UNVERIFIABLE")
+        return {"blind_input": partial_semantic_ir(reason,
+                                                   schema_version=I32_LOCAL_BINDING_SCHEMA_VERSION),
+                "source_evidence": {"source_sha256": source_hash,
+                                    "source_binding_status": "UNVERIFIED"}}
+
+    source_evidence = {**evidence, "ruleset_version": LOCAL_BINDING_RULESET_VERSION}
+
+    def unknown(reason: str, node: dict | None) -> dict:
+        return {"blind_input": partial_semantic_ir(reason,
+                                                   schema_version=I32_LOCAL_BINDING_SCHEMA_VERSION),
+                "source_evidence": {**source_evidence,
+                                    "unsupported": {"reason": reason,
+                                                    "source_location": _cpp_binding_location(record, node)}}}
+
+    structure = record.get("structure")
+    top = [node for node in _named_children(structure) if node.get("syntax") != "comment"]
+    includes = [node for node in top if node.get("syntax") == "preproc_include"]
+    functions = [node for node in top if node.get("syntax") == "function_definition"]
+    if (not isinstance(structure, dict) or structure.get("syntax") != "translation_unit"
+            or len(includes) != 2 or sum(_include_is(node, "<iostream>") for node in includes) != 1
+            or sum(_include_is(node, "<cstdint>") for node in includes) != 1
+            or len(functions) != 1 or len(top) != 3):
+        return unknown("I32_LOCAL_BINDING_STATEMENT_SHAPE_UNSUPPORTED", structure)
+    function = functions[0]
+    declarations = [node for node in _named_children(function) if node.get("syntax") == "function_declarator"]
+    names = [_token_text(node) for declaration in declarations
+             for node in _named_children(declaration) if node.get("syntax") == "identifier"]
+    types = [node for node in _named_children(function) if node.get("syntax") == "primitive_type"]
+    bodies = [node for node in _named_children(function) if node.get("syntax") == "compound_statement"]
+    params = [node for declaration in declarations for node in _named_children(declaration)
+              if node.get("syntax") == "parameter_list"]
+    if (names != ["main"] or len(types) != 1 or _token_text(types[0]) != "int"
+            or len(params) != 1 or _named_children(params[0]) or len(bodies) != 1):
+        return unknown("I32_LOCAL_BINDING_SCOPE_UNSUPPORTED", function)
+    statements = [node for node in _named_children(bodies[0]) if node.get("syntax") != "comment"]
+    if (len(statements) != 3 or [node.get("syntax") for node in statements]
+            != ["declaration", "expression_statement", "return_statement"]):
+        kinds = [node.get("syntax") for node in statements]
+        if kinds and kinds[0] == "expression_statement" and "declaration" in kinds[1:]:
+            reason = "I32_LOCAL_BINDING_USE_BEFORE_DEFINITION"
+        elif kinds and kinds[0] == "declaration" and kinds.count("declaration") > 1:
+            reason = "I32_LOCAL_BINDING_REASSIGNMENT_UNSUPPORTED"
+        else:
+            reason = "I32_LOCAL_BINDING_STATEMENT_SHAPE_UNSUPPORTED"
+        return unknown(reason, bodies[0])
+
+    declaration, output_statement, return_statement = statements
+    qualifiers = [node for node in _named_children(declaration) if node.get("syntax") == "type_qualifier"]
+    declared_type = _field(declaration, "type")
+    declarator = _field(declaration, "declarator")
+    if (len(qualifiers) != 1 or _token_text(qualifiers[0]) != "const"
+            or not _is_qualified_name(declared_type or {}, "std::int32_t")
+            or not isinstance(declarator, dict) or declarator.get("syntax") != "init_declarator"):
+        reason = ("I32_LOCAL_BINDING_TYPE_UNSUPPORTED"
+                  if declared_type is not None else "I32_LOCAL_BINDING_STATEMENT_SHAPE_UNSUPPORTED")
+        return unknown(reason, declaration)
+    name_node = _field(declarator, "declarator")
+    value_node = _field(declarator, "value")
+    if (not isinstance(name_node, dict) or name_node.get("syntax") != "identifier"
+            or not isinstance(value_node, dict) or value_node.get("syntax") != "number_literal"):
+        return unknown("I32_LOCAL_BINDING_LITERAL_INVALID", declarator)
+    name = _token_text(name_node)
+    spelling = _span_text(record, raw, value_node)
+    import re
+    if not name or not name.isascii() or not name.isidentifier():
+        return unknown("I32_LOCAL_BINDING_READ_UNRESOLVED", name_node)
+    if re.fullmatch(r"-?(?:0|[1-9][0-9]*)", spelling) is None:
+        return unknown("I32_LOCAL_BINDING_LITERAL_INVALID", value_node)
+    try:
+        value = int(spelling, 10)
+    except ValueError:
+        return unknown("I32_LOCAL_BINDING_VALUE_OUT_OF_I32_RANGE", value_node)
+    if not -(2 ** 31) <= value <= 2 ** 31 - 1:
+        return unknown("I32_LOCAL_BINDING_VALUE_OUT_OF_I32_RANGE", value_node)
+
+    expressions = _named_children(output_statement)
+    returns = _named_children(return_statement)
+    if (len(expressions) != 1 or len(returns) != 1 or returns[0].get("syntax") != "number_literal"
+            or _token_text(returns[0]) != "0"):
+        return unknown("I32_LOCAL_BINDING_STATEMENT_SHAPE_UNSUPPORTED", output_statement)
+    operands, flatten_error = _flatten_left_shift(expressions[0])
+    if (flatten_error or len(operands) != 3 or not _is_qualified_name(operands[0], "std::cout")
+            or not _is_qualified_name(operands[2], "std::endl")):
+        return unknown("I32_LOCAL_BINDING_STATEMENT_SHAPE_UNSUPPORTED", expressions[0])
+    if operands[1].get("syntax") != "identifier" or _token_text(operands[1]) != name:
+        reason = ("I32_LOCAL_BINDING_READ_UNRESOLVED"
+                  if operands[1].get("syntax") == "identifier"
+                  else "I32_LOCAL_BINDING_STATEMENT_SHAPE_UNSUPPORTED")
+        return unknown(reason, operands[1])
+    return {"blind_input": make_i32_local_binding_packet(value, name=name, scope="entry-block"),
+            "source_evidence": source_evidence}
+
+
+__all__ = ["I32_ADD_RULESET_VERSION", "LOCAL_BINDING_RULESET_VERSION", "RULESET_VERSION",
+           "export_cpp_i32_add_semantics", "export_cpp_i32_local_binding_semantics",
            "export_cpp_semantics"]

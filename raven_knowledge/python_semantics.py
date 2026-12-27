@@ -10,11 +10,14 @@ import tokenize
 from typing import Any
 
 from raven_knowledge.adapters import load_atlas
-from raven_knowledge.semantic_ir import (I32_ADD_SCHEMA_VERSION, SCHEMA, SCHEMA_VERSION, TARGET,
-                                         make_i32_add_packet, partial_semantic_ir, verify_semantic_ir)
+from raven_knowledge.semantic_ir import (I32_ADD_SCHEMA_VERSION, I32_LOCAL_BINDING_SCHEMA_VERSION,
+                                         SCHEMA, SCHEMA_VERSION, TARGET, make_i32_add_packet,
+                                         make_i32_local_binding_packet, partial_semantic_ir,
+                                         verify_semantic_ir)
 
 RULESET_VERSION = "python-console-print-ascii-v1"
 I32_ADD_RULESET_VERSION = "python-console-print-ascii-i32-add-v2"
+LOCAL_BINDING_RULESET_VERSION = "python-console-single-i32-binding-v1"
 
 
 def _partial(reason: str) -> dict[str, Any]:
@@ -119,6 +122,101 @@ def _integer_add_values(node: ast.AST) -> tuple[int | None, int | None, str | No
     return left, right, None
 
 
+def _is_local_binding_candidate(module: ast.Module) -> bool:
+    has_binding = any(isinstance(node, (ast.Assign, ast.AnnAssign, ast.AugAssign))
+                      for statement in module.body for node in ast.walk(statement))
+    has_name_output = any(isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
+                          and node.func.id == "print"
+                          and any(isinstance(arg, ast.Name) for arg in node.args)
+                          for statement in module.body for node in ast.walk(statement))
+    return has_binding and has_name_output
+
+
+def _local_binding_unknown(reason: str, evidence: dict[str, Any], record: dict[str, Any],
+                           node: ast.AST | None, *, utf8_bom: bool) -> dict[str, Any]:
+    evidence = {**evidence, "ruleset_version": LOCAL_BINDING_RULESET_VERSION}
+    return _unsupported(reason, evidence, record, node, utf8_bom=utf8_bom,
+                        schema_version=I32_LOCAL_BINDING_SCHEMA_VERSION)
+
+
+def _export_python_local_i32_binding(module: ast.Module, evidence: dict[str, Any],
+                                     record: dict[str, Any], *, utf8_bom: bool) -> dict[str, Any]:
+    body = module.body
+    nested_scope = next((node for statement in body for node in ast.walk(statement)
+                         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef,
+                                              ast.Lambda, ast.ListComp, ast.SetComp, ast.DictComp,
+                                              ast.GeneratorExp))), None)
+    if nested_scope is not None:
+        return _local_binding_unknown("I32_LOCAL_BINDING_SHADOWING_UNSUPPORTED", evidence,
+                                      record, nested_scope, utf8_bom=utf8_bom)
+    assignment_indexes = [index for index, stmt in enumerate(body)
+                          if isinstance(stmt, (ast.Assign, ast.AnnAssign, ast.AugAssign))]
+    output_indexes = [index for index, stmt in enumerate(body)
+                      if isinstance(stmt, ast.Expr) and isinstance(stmt.value, ast.Call)
+                      and isinstance(stmt.value.func, ast.Name) and stmt.value.func.id == "print"
+                      and any(isinstance(arg, ast.Name) for arg in stmt.value.args)]
+    if not assignment_indexes or not output_indexes:
+        return _local_binding_unknown("I32_LOCAL_BINDING_STATEMENT_SHAPE_UNSUPPORTED", evidence,
+                                      record, body[0] if body else module, utf8_bom=utf8_bom)
+    if len(assignment_indexes) > 1:
+        assigned_names = []
+        for index in assignment_indexes:
+            statement = body[index]
+            targets = statement.targets if isinstance(statement, ast.Assign) else [statement.target]
+            assigned_names.extend(target.id for target in targets if isinstance(target, ast.Name))
+        if len(assigned_names) != len(set(assigned_names)):
+            return _local_binding_unknown("I32_LOCAL_BINDING_REASSIGNMENT_UNSUPPORTED", evidence,
+                                          record, body[assignment_indexes[1]], utf8_bom=utf8_bom)
+        return _local_binding_unknown("I32_LOCAL_BINDING_STATEMENT_SHAPE_UNSUPPORTED", evidence,
+                                      record, body[assignment_indexes[1]], utf8_bom=utf8_bom)
+    assignment_index, output_index = assignment_indexes[0], output_indexes[0]
+    assignment = body[assignment_index]
+    if isinstance(assignment, ast.AugAssign):
+        return _local_binding_unknown("I32_LOCAL_BINDING_REASSIGNMENT_UNSUPPORTED", evidence,
+                                      record, assignment, utf8_bom=utf8_bom)
+    if output_index < assignment_index:
+        return _local_binding_unknown("I32_LOCAL_BINDING_USE_BEFORE_DEFINITION", evidence,
+                                      record, body[output_index], utf8_bom=utf8_bom)
+    if len(body) != 2 or assignment_index != 0 or output_index != 1:
+        return _local_binding_unknown("I32_LOCAL_BINDING_STATEMENT_SHAPE_UNSUPPORTED", evidence,
+                                      record, body[0], utf8_bom=utf8_bom)
+    if isinstance(assignment, ast.AnnAssign):
+        return _local_binding_unknown("I32_LOCAL_BINDING_TYPE_UNSUPPORTED", evidence,
+                                      record, assignment.annotation, utf8_bom=utf8_bom)
+    if (not isinstance(assignment, ast.Assign) or len(assignment.targets) != 1
+            or not isinstance(assignment.targets[0], ast.Name)
+            or not isinstance(assignment.value, (ast.Constant, ast.UnaryOp))):
+        return _local_binding_unknown("I32_LOCAL_BINDING_STATEMENT_SHAPE_UNSUPPORTED", evidence,
+                                      record, assignment, utf8_bom=utf8_bom)
+    name = assignment.targets[0].id
+    if not name.isascii() or not name.isidentifier() or name == "print":
+        return _local_binding_unknown("I32_LOCAL_BINDING_READ_UNRESOLVED", evidence,
+                                      record, assignment.targets[0], utf8_bom=utf8_bom)
+    value, literal_error = _signed_i32_literal(assignment.value)
+    if literal_error == "INTEGER_ADD_OPERAND_OUT_OF_I32_RANGE":
+        return _local_binding_unknown("I32_LOCAL_BINDING_VALUE_OUT_OF_I32_RANGE", evidence,
+                                      record, assignment.value, utf8_bom=utf8_bom)
+    if literal_error:
+        return _local_binding_unknown("I32_LOCAL_BINDING_LITERAL_INVALID", evidence,
+                                      record, assignment.value, utf8_bom=utf8_bom)
+    output = body[output_index].value
+    if (not isinstance(output, ast.Call) or not isinstance(output.func, ast.Name)
+            or output.func.id != "print" or len(output.args) != 1
+            or not isinstance(output.args[0], ast.Name)
+            or len(output.keywords) != 1 or output.keywords[0].arg != "flush"
+            or not isinstance(output.keywords[0].value, ast.Constant)
+            or output.keywords[0].value.value is not True):
+        return _local_binding_unknown("I32_LOCAL_BINDING_READ_UNRESOLVED", evidence,
+                                      record, output, utf8_bom=utf8_bom)
+    read_name = output.args[0].id
+    if read_name != name:
+        return _local_binding_unknown("I32_LOCAL_BINDING_READ_UNRESOLVED", evidence,
+                                      record, output.args[0], utf8_bom=utf8_bom)
+    evidence = {**evidence, "ruleset_version": LOCAL_BINDING_RULESET_VERSION}
+    return {"blind_input": make_i32_local_binding_packet(value, name=name, scope="module"),
+            "source_evidence": evidence}
+
+
 def _unverified(raw_hash: str, reason: str) -> dict[str, Any]:
     return {"blind_input": _partial(reason),
             "source_evidence": {"language": "python", "source_sha256": raw_hash,
@@ -207,6 +305,8 @@ def export_python_semantics(record: dict[str, Any], source: bytes) -> dict[str, 
         module = ast.parse(text, filename=record["path"], type_comments=True)
     except (SyntaxError, ValueError, RecursionError):
         return _unverified(raw_hash, "SOURCE_PARSE_FAILED")
+    if _is_local_binding_candidate(module):
+        return _export_python_local_i32_binding(module, evidence, record, utf8_bom=utf8_bom)
     if len(module.body) != 1 or not isinstance(module.body[0], ast.Expr):
         node = module.body[1] if len(module.body) > 1 else module.body[0] if module.body else module
         return _unsupported("MODULE_MUST_CONTAIN_ONE_OUTPUT_EXPRESSION", evidence, record, node,
@@ -250,4 +350,5 @@ def export_python_semantics(record: dict[str, Any], source: bytes) -> dict[str, 
     return {"blind_input": verify_semantic_ir(packet), "source_evidence": evidence}
 
 
-__all__ = ["I32_ADD_RULESET_VERSION", "RULESET_VERSION", "export_python_semantics"]
+__all__ = ["I32_ADD_RULESET_VERSION", "LOCAL_BINDING_RULESET_VERSION", "RULESET_VERSION",
+           "export_python_semantics"]

@@ -57,6 +57,18 @@ class UnknownRegistryTests(unittest.TestCase):
         self.assertEqual(result["occurrence_count"], 0)
         self.assertEqual(self.rows(), [])
 
+    def test_python_local_binding_unknown_keeps_versioned_bound_location_and_lead(self):
+        path = self.write("src/unresolved.py", b"value = -11\nprint(other, flush=True)\n")
+        result = self.collect(path)
+        self.assertEqual(result["occurrence_count"], 1)
+        row, = self.rows()
+        self.assertEqual(row["reason_code"], "I32_LOCAL_BINDING_READ_UNRESOLVED")
+        self.assertEqual(row["ruleset_version"], "python-console-single-i32-binding-v1")
+        self.assertEqual(row["origin_tag"], {"kind": "LANGUAGE_CORE", "language": "python"})
+        self.assertEqual(row["cause_tag"], {"kind": "UNSUPPORTED_OPERATION"})
+        self.assertEqual(row["lead"]["status"], "POINTER_ONLY")
+        self.assertTrue(row["occurrences"][0]["location"]["status"] == "VERIFIED")
+
     def test_real_python_and_cpp_unknowns_keep_distinct_bound_spans(self):
         py1 = self.write("src/py_one.py", b"# line marker\n" + PY_PARTIAL)
         py2 = self.write("src/py_two.py", b"\n\n" + PY_PARTIAL)

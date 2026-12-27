@@ -1,4 +1,4 @@
-# Language-independent semantic IR — bounded v1 and v2
+# Language-independent semantic IR — bounded v1, v2 and v3
 
 ## Purpose and boundary
 
@@ -7,6 +7,8 @@ Raven adapters deterministically parse authorized source and normalize only sema
 Version 1 is deliberately narrow: one standalone console program, ordered printable-ASCII text output, one line terminator and a final stdout flush, with process exit status zero. Python source encoding is detected using Python's tokenizer rules. The adapter accepts UTF-8 and UTF-8 with BOM; other encoding declarations, invalid encoding names and NUL source bytes fail closed. It then uses the pinned Pseudo Atlas Python AST converter and reparses the exact supplied bytes; the canonical parser record must match byte-for-byte source hash and canonical JSON structure. The first Python projection accepts only one builtin `print` call with one printable-ASCII string literal or `+` tree of such literals and explicit `flush=True`. Control characters and NUL string values are `PARTIAL/UNKNOWN`. The existing C++ exporter contract stays intact; a separate deterministic normalizer maps its supported `std::cout` literal chain ending in `std::endl` into the same IR.
 
 Version 2 adds exactly one integer operation: `integer.add_i32` over two signed 32-bit integer literals, followed by decimal output, newline and modeled flush. Both operands and their mathematical sum must fit `[-2147483648, 2147483647]`; bools, floats, suffixed or otherwise ambiguous literals, out-of-range operands and overflow are `PARTIAL/UNKNOWN`. Python's arbitrary precision is not generalized: only additions satisfying the same signed-i32 bounds are accepted. The C++ adapter requires explicit `static_cast<std::int32_t>` operands and does not infer a width for plain `int`. The operation and typed literal operands remain in the packet for independent interpretation; it is not reduced to a precomputed output literal. Division, modulo, variables, input and wider arithmetic remain unsupported.
+
+Version 3 adds one initialized signed-i32 binding and one read before decimal output. The Python adapter accepts exactly a module-level ASCII identifier assigned one signed-i32 integer literal, then read by one builtin `print(name, flush=True)`. Python's unbounded integer domain is restricted to the signed-i32 interval for this rule. The C++ adapter accepts exactly one `const std::int32_t` local initialized from a signed decimal literal inside parameterless `int main()`, then read once by `std::cout` and terminated with `std::endl`; plain `int`, mutable declarations, other types and ambiguous literal forms are UNKNOWN. The neutral operations preserve binding identity, name, scope, type and literal value, then an exact read dependency. Reassignment, augmented assignment, use before definition, shadowing, extra statements and unresolved or mismatched reads fail closed. This is a finite single-binding rule, not general variable or scope support. The reference interpreter computes decimal output from the bound value; its flush remains modeled only.
 
 ## Canonical packet shape
 
@@ -41,12 +43,23 @@ The independent validator rejects extra fields, unknown operations/reason codes,
 
 The Python source-encoding rule follows the [Python 3.11 lexical-analysis reference](https://docs.python.org/3.11/reference/lexical_analysis.html): UTF-8 is the default, an encoding declaration may select another encoding, and an initial UTF-8 BOM is ignored for UTF-8 source. Raven deliberately rejects other encodings in v1. The accepted builtin output shape follows the [Python 3.11 `print` reference](https://docs.python.org/3.11/library/functions.html): one object is written to `sys.stdout` by default, followed by the default newline, and `flush=True` forces a flush. This subset does not model redirected streams, custom builtins, non-default `sep`/`end`/`file`, or encoding/error policy.
 
+The v3 binding packet keeps the envelope and preserves the declaration/read dependency:
+
+```json
+[
+  {"operation":"local.bind_i32_literal","operand":{"binding_id":0,"name":"value","scope":"module","type":"signed-i32","value":-11},"effects":["bind_single_i32_literal"]},
+  {"operation":"local.read_i32","operand":{"binding_id":0,"name":"value","scope":"module","type":"signed-i32"},"effects":["read_bound_i32"]},
+  {"operation":"stdout.append_decimal","operand":{"type":"decimal-i32-result","result_of":1},"effects":["format_base10","append_text"]},
+  {"operation":"stdout.newline_flush","operand":{"type":"line-terminator","value":"\\n"},"effects":["append_line_terminator","flush_stdout"]}
+]
+```
+
 ## First-building-block coverage matrix
 
 | Area | v1 status | Required semantic contract before support |
 | --- | --- | --- |
 | String literals and types | Printable ASCII strings only | Preserve exact value and concatenation order. Controls/NUL and non-ASCII remain UNKNOWN; UTF-8 source encoding is required. |
-| Variables and assignment | UNKNOWN | Binding identity, initialization, mutation and evaluation order. |
+| Variables and assignment | v3: one initialized signed-i32 literal binding and one exact read; no mutation or shadowing | General binding, reassignment, aliasing, scope and evaluation rules. |
 | Arithmetic | v2: two signed-i32 literal operands and checked addition only | Division/modulo rounding and sign, variables, evaluation order and floating-point rules remain UNKNOWN. |
 | Comparison and boolean operations | UNKNOWN | Operand coercions, short-circuit order and language-specific truth rules. |
 | Branching and loops | UNKNOWN | Condition evaluation, branch selection, iteration order and break/continue effects. |
@@ -59,11 +72,11 @@ The Python source-encoding rule follows the [Python 3.11 lexical-analysis refere
 
 Each later building block is a separately reviewed bounded adapter slice. Add positive values and boundaries, negative/ambiguous syntax, tampered byte/record cases, semantic-conflict cases, and cross-language packet parity before claiming it. Where Python and C++ differ, normalize only with a written, testable target contract; otherwise return `PARTIAL/UNKNOWN`. Do not infer native semantics from names or comments.
 
-### Independent reference interpreter (v1 and v2)
+### Independent reference interpreter (v1, v2 and v3)
 
-The tiny deterministic interpreter consumes verified IR only, emits specified stdout bytes and exit status, and is checked against expected results and exporter packets. It does not parse or execute source and does not upgrade UNKNOWN. Version 2 independently computes the checked integer sum and formats its decimal result; `stdout_flush` remains a modeled event, not an observed flush.
+The tiny deterministic interpreter consumes verified IR only, emits specified stdout bytes and exit status, and is checked against expected results and exporter packets. It does not parse or execute source and does not upgrade UNKNOWN. Version 2 independently computes the checked integer sum. Version 3 resolves the exact binding/read identity and formats the stored i32 value. In both cases `stdout_flush` remains a modeled event, not an observed flush.
 
-`raven_knowledge.reference_interpreter.interpret_semantic_ir(packet, *, output_encoding="ascii", newline_mode="LF")` supports the bounded v1 and v2 subsets. Before validation it rejects non-JSON Python values, non-string object keys, tuples, cycles and non-finite numbers, then snapshots the packet. It calls the shared strict validator and independently checks the execution subset before producing a `ReferenceResult`. The result contains raw `stdout` and `stderr` bytes, exact process exit status, encoding/newline selection and an ordered event trace. `newline_mode` is explicitly `LF` or `CRLF`; the neutral packet's logical newline is translated by this environment choice. `stdout_flush` is a modeled event only: this API does not write or flush a real stream, run a source program, or access the filesystem/network. PARTIAL/UNKNOWN, malformed and unsupported packets fail before any result is returned.
+`raven_knowledge.reference_interpreter.interpret_semantic_ir(packet, *, output_encoding="ascii", newline_mode="LF")` supports the bounded v1, v2 and v3 subsets. Before validation it rejects non-JSON Python values, non-string object keys, tuples, cycles and non-finite numbers, then snapshots the packet. It calls the shared strict validator and independently checks the execution subset before producing a `ReferenceResult`. The result contains raw `stdout` and `stderr` bytes, exact process exit status, encoding/newline selection and an ordered event trace. `newline_mode` is explicitly `LF` or `CRLF`; the neutral packet's logical newline is translated by this environment choice. `stdout_flush` is a modeled event only: this API does not write or flush a real stream, run a source program, or access the filesystem/network. PARTIAL/UNKNOWN, malformed and unsupported packets fail before any result is returned.
 
 ## Evidence boundary
 

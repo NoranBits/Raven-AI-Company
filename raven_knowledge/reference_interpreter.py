@@ -76,7 +76,7 @@ def _validate_execution_contract(packet: Any) -> dict[str, Any]:
         raise ReferenceExecutionError("packet fields are not canonical")
     if (type(packet["schema"]) is not str or packet["schema"] != "raven.semantic-ir"
             or type(packet["schema_version"]) is not int
-            or packet["schema_version"] not in {1, 2}):
+            or packet["schema_version"] not in {1, 2, 3}):
         raise ReferenceExecutionError("unsupported semantic IR version")
     if packet["status"] != "READY" or packet["unknowns"] != []:
         raise ReferenceExecutionError("reference interpreter accepts READY packets only")
@@ -114,6 +114,53 @@ def _validate_execution_contract(packet: Any) -> dict[str, Any]:
                 or append_operand["type"] != "decimal-i32-result"
                 or type(append_operand["result_of"]) is not int or append_operand["result_of"] != 0):
             raise ReferenceExecutionError("decimal output must reference the exact integer-add result")
+        if (not isinstance(finish, dict) or set(finish) != {"operation", "operand", "effects"}
+                or finish["operation"] != "stdout.newline_flush"
+                or finish["operand"] != {"type": "line-terminator", "value": "\n"}
+                or finish["effects"] != ["append_line_terminator", "flush_stdout"]):
+            raise ReferenceExecutionError("final operation must append newline and model a flush")
+        return packet
+    if packet["schema_version"] == 3:
+        if not isinstance(operations, list) or len(operations) != 4:
+            raise ReferenceExecutionError("single binding requires bind, read, decimal append and newline/flush")
+        bind, read, append, finish = operations
+        if (not isinstance(bind, dict) or set(bind) != {"operation", "operand", "effects"}
+                or bind["operation"] != "local.bind_i32_literal"
+                or bind["effects"] != ["bind_single_i32_literal"]):
+            raise ReferenceExecutionError("first operation must bind one i32 literal")
+        binding = bind["operand"]
+        minimum, maximum = -(2 ** 31), 2 ** 31 - 1
+        if (not isinstance(binding, dict)
+                or set(binding) != {"binding_id", "name", "scope", "type", "value"}
+                or type(binding["binding_id"]) is not int or binding["binding_id"] != 0
+                or type(binding["name"]) is not str or not binding["name"].isascii()
+                or not binding["name"] or type(binding["scope"]) is not str
+                or binding["scope"] not in {"module", "entry-block"}
+                or binding["type"] != "signed-i32" or type(binding["value"]) is not int
+                or not minimum <= binding["value"] <= maximum):
+            raise ReferenceExecutionError("binding must be one named, scoped signed-i32 literal")
+        if (not isinstance(read, dict) or set(read) != {"operation", "operand", "effects"}
+                or read["operation"] != "local.read_i32" or read["effects"] != ["read_bound_i32"]):
+            raise ReferenceExecutionError("second operation must read the bound i32 value")
+        reference = read["operand"]
+        if (not isinstance(reference, dict)
+                or set(reference) != {"binding_id", "name", "scope", "type"}
+                or type(reference["binding_id"]) is not int or reference["binding_id"] != 0
+                or type(reference["name"]) is not str or not reference["name"]
+                or not reference["name"].isascii() or not reference["name"].isidentifier()
+                or reference["name"] != binding["name"]
+                or type(reference["scope"]) is not str or reference["scope"] != binding["scope"]
+                or type(reference["type"]) is not str or reference["type"] != "signed-i32"):
+            raise ReferenceExecutionError("read must refer to the exact binding identity")
+        if (not isinstance(append, dict) or set(append) != {"operation", "operand", "effects"}
+                or append["operation"] != "stdout.append_decimal"
+                or append["effects"] != ["format_base10", "append_text"]):
+            raise ReferenceExecutionError("third operation must append the decimal read value")
+        append_operand = append["operand"]
+        if (not isinstance(append_operand, dict) or set(append_operand) != {"type", "result_of"}
+                or append_operand["type"] != "decimal-i32-result"
+                or type(append_operand["result_of"]) is not int or append_operand["result_of"] != 1):
+            raise ReferenceExecutionError("decimal output must reference the exact binding read")
         if (not isinstance(finish, dict) or set(finish) != {"operation", "operand", "effects"}
                 or finish["operation"] != "stdout.newline_flush"
                 or finish["operand"] != {"type": "line-terminator", "value": "\n"}
@@ -166,6 +213,15 @@ def interpret_semantic_ir(packet: Any, *, output_encoding: str = "ascii",
         operand = contract["operations"][0]["operand"]
         value = operand["left"] + operand["right"]
         events.append(ReferenceEvent("integer_add", value))
+        text = str(value)
+        output.extend(text.encode("ascii"))
+        events.append(ReferenceEvent("stdout_append_decimal", text))
+    elif contract["schema_version"] == 3:
+        binding = contract["operations"][0]["operand"]
+        read = contract["operations"][1]["operand"]
+        value = binding["value"]
+        events.extend((ReferenceEvent("local_bind", value),
+                       ReferenceEvent("local_read", read["name"])))
         text = str(value)
         output.extend(text.encode("ascii"))
         events.append(ReferenceEvent("stdout_append_decimal", text))

@@ -14,12 +14,15 @@ from typing import Any
 
 from raven_core.records import path_validate
 from raven_knowledge.adapters import load_atlas, load_tree_sitter
-from raven_knowledge.cpp_semantics import RULESET_VERSION as CPP_RULESET_VERSION
-from raven_knowledge.cpp_semantics import export_cpp_semantics
+from raven_knowledge.cpp_semantics import (I32_ADD_RULESET_VERSION as CPP_I32_ADD_RULESET_VERSION,
+                                          LOCAL_BINDING_RULESET_VERSION as CPP_LOCAL_BINDING_RULESET_VERSION,
+                                          RULESET_VERSION as CPP_RULESET_VERSION, export_cpp_semantics)
 from raven_knowledge.inventory import (MAX_TEXT_BYTES, ProjectReader, ReadRefused, ScopeError,
                                        _ignored_by_manifest, _secret_name, load_manifest, read_grant)
-from raven_knowledge.python_semantics import RULESET_VERSION as PYTHON_RULESET_VERSION
-from raven_knowledge.python_semantics import export_python_semantics
+from raven_knowledge.python_semantics import (I32_ADD_RULESET_VERSION as PYTHON_I32_ADD_RULESET_VERSION,
+                                              LOCAL_BINDING_RULESET_VERSION as PYTHON_LOCAL_BINDING_RULESET_VERSION,
+                                              RULESET_VERSION as PYTHON_RULESET_VERSION,
+                                              export_python_semantics)
 from raven_knowledge.semantic_ir import TRUSTED_UNKNOWN_REASONS, cpp_packet_to_semantic_ir, verify_semantic_ir
 
 REGISTRY_SCHEMA_VERSION = 2
@@ -46,6 +49,17 @@ COLLECTOR_REASONS = frozenset({
 })
 ALL_REASONS = TRUSTED_UNKNOWN_REASONS | CPP_UNKNOWN_REASONS | COLLECTOR_REASONS
 LANGUAGE_RULES = {"python": PYTHON_RULESET_VERSION, "cpp": CPP_RULESET_VERSION}
+LANGUAGE_RULE_POINTERS = {
+    "python": {PYTHON_RULESET_VERSION: "raven_knowledge/python_semantics.py#RULESET_VERSION",
+               PYTHON_I32_ADD_RULESET_VERSION:
+                   "raven_knowledge/python_semantics.py#I32_ADD_RULESET_VERSION",
+               PYTHON_LOCAL_BINDING_RULESET_VERSION:
+                   "raven_knowledge/python_semantics.py#LOCAL_BINDING_RULESET_VERSION"},
+    "cpp": {CPP_RULESET_VERSION: "raven_knowledge/cpp_semantics.py#RULESET_VERSION",
+            CPP_I32_ADD_RULESET_VERSION: "raven_knowledge/cpp_semantics.py#I32_ADD_RULESET_VERSION",
+            CPP_LOCAL_BINDING_RULESET_VERSION:
+                "raven_knowledge/cpp_semantics.py#LOCAL_BINDING_RULESET_VERSION"},
+}
 PROVENANCE_STATES = frozenset({"BOUND", "BYTES_ONLY", "SCOPE_ONLY"})
 BINDING_STATES = frozenset({"VERIFIED", "UNVERIFIED", "NOT_AVAILABLE"})
 STALE_STATES = frozenset({"CURRENT", "STALE", "OUT_OF_SCOPE"})
@@ -106,9 +120,10 @@ def _classification(language: str, reason: str, ruleset_version: str) -> tuple[d
 
     origin_tag = {"kind": origin, "language": language}
     cause_tag = {"kind": cause}
-    if origin == "LANGUAGE_CORE" and ruleset_version == LANGUAGE_RULES[language]:
+    rule_ref = LANGUAGE_RULE_POINTERS[language].get(ruleset_version)
+    if origin == "LANGUAGE_CORE" and rule_ref:
         lead = {"status": "POINTER_ONLY", "kind": "VERSIONED_RULESET",
-                "ref": f"raven_knowledge/{'python_semantics' if language == 'python' else 'cpp_semantics'}.py#RULESET_VERSION",
+                "ref": rule_ref,
                 "version": ruleset_version, "authoritative": False}
     else:
         lead = {"status": "NONE", "reason": "NO_VERIFIED_RULE_OR_DOCUMENT_POINTER"}
@@ -212,8 +227,9 @@ def _verified_location(record: dict[str, Any], raw: bytes, node_id: Any, syntax:
 def _new_occurrence(*, language: str, reason: str, parser_version: str | None,
                     project: str, workspace: str, path: str, revision: str,
                     source_sha256: str | None, provenance_status: str,
-                    record_binding_status: str, location: dict[str, Any] | None) -> tuple[str, dict[str, Any]]:
-    ruleset = LANGUAGE_RULES[language]
+                    record_binding_status: str, location: dict[str, Any] | None,
+                    ruleset_version: str | None = None) -> tuple[str, dict[str, Any]]:
+    ruleset = ruleset_version or LANGUAGE_RULES[language]
     group_id = _group_id(language, reason, parser_version, ruleset)
     occurrence = {"project": project, "workspace": workspace, "path": path, "revision": revision,
                   "source_sha256": source_sha256, "provenance_status": provenance_status,
@@ -319,6 +335,12 @@ def _python_findings(raw: bytes, *, project: str, workspace: str, path: str, rev
                             path=path, revision=revision, source_hash=source_hash,
                             provenance="BOUND", binding="VERIFIED", parser_version=record["parser"])]
     unknown = packet["unknowns"][0]
+    ruleset_version = evidence.get("ruleset_version", PYTHON_RULESET_VERSION)
+    if (type(ruleset_version) is not str
+            or ruleset_version not in LANGUAGE_RULE_POINTERS["python"]):
+        return [_diagnostic("python", "EXPORT_PACKET_INVALID", project=project, workspace=workspace,
+                            path=path, revision=revision, source_hash=source_hash,
+                            provenance="BOUND", binding="VERIFIED", parser_version=record["parser"])]
     unsupported = evidence.get("unsupported")
     if (not isinstance(unsupported, dict) or set(unsupported) != {"reason", "source_location"}
             or unsupported["reason"] != unknown["reason"]):
@@ -341,8 +363,8 @@ def _python_findings(raw: bytes, *, project: str, workspace: str, path: str, rev
         language="python", reason=unknown["reason"], parser_version=record["parser"],
         project=project, workspace=workspace, path=path, revision=revision,
         source_sha256=source_hash, provenance_status="BOUND", record_binding_status="VERIFIED",
-        location=location)
-    return [(("python", unknown["reason"], record["parser"], PYTHON_RULESET_VERSION),
+        location=location, ruleset_version=ruleset_version)
+    return [(("python", unknown["reason"], record["parser"], ruleset_version),
              group_id, occurrence)]
 
 
