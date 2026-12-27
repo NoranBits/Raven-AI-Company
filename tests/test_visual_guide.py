@@ -147,4 +147,47 @@ class VisualGuideTests(unittest.TestCase):
                 for icon in re.findall(r'<use href="#([^"]+)"',html):
                     if not icon.startswith('${'): self.assertIn(icon,symbols,icon)
 
+    def test_original_icons_keep_shape_with_soft_gradients_and_favicon(self):
+        import re
+        from urllib.parse import unquote
+        from xml.etree import ElementTree as ET
+        source=(ROOT/'Documentation/scripts/guide/icons.svg').read_text(encoding='utf-8')
+        app=(ROOT/'Documentation/scripts/guide/app.html').read_text(encoding='utf-8')
+        css=(ROOT/'Documentation/scripts/guide/style.css').read_text(encoding='utf-8')
+        original='M8 39c6-11 13-15 18-21-3-7 2-14 10-12l10 8-11 1c-1 16-9 24-23 27l-8 0zM9 35l-5-7 14 1M22 30l-7 14'
+        raven=re.search(r'<symbol id="raven" viewBox="0 0 48 48">(.*?)</symbol>',source).group(1)
+        self.assertIn(original,raven)
+        self.assertIn('fill="#ffd27b"',raven)
+        self.assertTrue({'icon-cyan','icon-violet','icon-amber','icon-mint'}<=set(re.findall(r'<linearGradient id="([^"]+)"',source)))
+        self.assertIn('class="ico ico-${id}"',app)
+        self.assertIn('stroke:var(--icon-paint,url(#icon-cyan))',css)
+        self.assertIn('.ico-tree,.ico-code,.ico-stack,.ico-book,.ico-search,.ico-db,.ico-filter,.ico-vector,.ico-scope,.ico-lock,.ico-box,.ico-file',css)
+        with tempfile.TemporaryDirectory() as tmp:
+            pages=generate(self.projected,Path(tmp)/'guide')
+            self.assertEqual({p.name for p in pages},{'index.html','hu.html','icons.svg','style.css'})
+            for name in ('index.html','hu.html'):
+                html=pages[Path(tmp)/'guide'/name].decode('utf-8')
+                match=re.search(r'<link rel="icon" type="image/svg\+xml" href="(data:image/svg\+xml,[^"]+)"',html)
+                self.assertIsNotNone(match)
+                favicon=ET.fromstring(unquote(match.group(1).split(',',1)[1]))
+                self.assertEqual(favicon.attrib['viewBox'],'0 0 48 48')
+                self.assertEqual(favicon.find('{http://www.w3.org/2000/svg}use').attrib['href'],'#raven')
+                self.assertIn(original,unquote(match.group(1)))
+
+    def test_functional_color_roles_drive_graph_and_connection_lines(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            pages=generate(self.projected,Path(tmp)/'guide')
+            for name in ('index.html','hu.html'):
+                html=pages[Path(tmp)/'guide'/name].decode('utf-8')
+                self.assertIn('const moduleTones={owner:',html)
+                self.assertIn('const edgeTone=e=>',html)
+                self.assertIn('stroke="url(#icon-${tone})"',html)
+                self.assertIn('marker-end="url(#arrow-${tone})"',html)
+                self.assertIn('edge-arrow tone-${edgeTone(e)}',html)
+                self.assertIn('colorKey()',html)
+                self.assertIn('Evidence & verification',html)
+                self.assertIn('Bizonyíték és ellenőrzés',html)
+                self.assertIn('.tone-mint{--tone:#8cebc0}',html)
+                self.assertIn('.tone-violet{--tone:#c3a5ff}',html)
+
 if __name__=='__main__': unittest.main()

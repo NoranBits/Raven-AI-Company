@@ -2,6 +2,7 @@
 from __future__ import annotations
 import json, re, subprocess
 from pathlib import Path
+from urllib.parse import quote
 
 HERE=Path(__file__).parent
 ROOT=HERE.parents[2]
@@ -9,6 +10,13 @@ G6='f33dbb2a747ad16f52b203328c9419971ffb3fa2'
 ICON_ALIASES={'◆':'person','⬡':'board','◈':'crown','▦':'workbench','✦':'bot','↻':'sync','◫':'coin','▣':'screen','⋈':'network','⌘':'code','▤':'stack','⌕':'search','▥':'db','⌬':'filter','✓':'check','⚙':'gear','◉':'scope','◇':'box','↳':'branch','⚖':'balance'}
 def _read(path): return json.loads((ROOT/path).read_text(encoding='utf-8'))
 def _symbol_ids(): return set(re.findall(r'<symbol id="([^"]+)"', (HERE/'icons.svg').read_text(encoding='utf-8')))
+def _favicon_data_uri():
+ source=(HERE/'icons.svg').read_text(encoding='utf-8')
+ symbol=re.search(r'<symbol id="raven" viewBox="([^"]+)">.*?</symbol>',source)
+ gradients=re.findall(r'<linearGradient id="icon-(?:cyan|violet|amber|mint)"[^>]*>.*?</linearGradient>',source)
+ if not symbol or symbol.group(1)!='0 0 48 48' or len(gradients)!=4: raise ValueError('Raven favicon source or color ramps are missing')
+ svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><defs>'+''.join(gradients)+symbol.group(0)+'</defs><use href="#raven" fill="none" stroke="url(#icon-cyan)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" color="#ffd27b"/></svg>'
+ return 'data:image/svg+xml,'+quote(svg,safe='')
 def _locale_registry():
  registry=json.loads((HERE/'locales.json').read_text(encoding='utf-8'))
  locales=registry['locales']; codes=[x['code'] for x in locales]
@@ -72,7 +80,7 @@ def generate(projected, target:Path, check=False):
  outputs={}
  for locale in locales:
   lang=locale['code']; data=_model(lang,atlases['en'],core,plan,fixtures,atlases[lang],locales=locales,overlay=locale['overlay'])
-  outputs[target/locale['file']]=(HERE/'app.html').read_text(encoding='utf-8').replace('__LANG__',lang).replace('__CSS__',(HERE/'style.css').read_text(encoding='utf-8')).replace('__ICONS__',(HERE/'icons.svg').read_text(encoding='utf-8')).replace('__STATUS_HELPERS__',(HERE/'status.js').read_text(encoding='utf-8')).replace('__DATA__',json.dumps(data,ensure_ascii=False).replace('</script','<\\/script')).encode('utf-8')
+  outputs[target/locale['file']]=(HERE/'app.html').read_text(encoding='utf-8').replace('__LANG__',lang).replace('__CSS__',(HERE/'style.css').read_text(encoding='utf-8')).replace('__ICONS__',(HERE/'icons.svg').read_text(encoding='utf-8')).replace('__STATUS_HELPERS__',(HERE/'status.js').read_text(encoding='utf-8')).replace('__FAVICON__',_favicon_data_uri()).replace('__DATA__',json.dumps(data,ensure_ascii=False).replace('</script','<\\/script')).encode('utf-8')
  for name in ('style.css','icons.svg'):
   outputs[target/name]=(HERE/name).read_bytes()
  if check:
