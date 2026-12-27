@@ -55,12 +55,12 @@ The A–J coordination smoke-test rows are read-only. The owner separately appro
 RUN_ID: raven-g1-record-interop-20261226-01
 STATUS: IDLE
 AUTHORITY: Owner delegates Dot as scope/priority approval coordinator for bounded local Raven development through G6, within approved resources, branch and acceptance boundaries. L2–L3, N1, the exact N2-A shallow non-recursive checkout/Python validation, and the precise N2-B-R1 scratch test correction plus installation of the three preverified parser wheels into the existing CPython 3.11 venv are approved and complete. No other parser installation is approved. No new paid expenditure, unreviewed dependency changes, unapproved service starts, other external repository/host access, G7 production/game attachment, push, merge or destructive actions.
-LAST_TASK: G5-U7-ACCEPTED-COST-PROVENANCE-INTEGRITY
+LAST_TASK: G4-ATLAS-UNKNOWN-REGISTRY
 LAST_STATUS: DONE_LOCAL_FOCUSED
 USAGE: UNKNOWN
-NEXT_TASK: OWNER-REVIEW-G5-U7-ON-PR-6
-BLOCKER: G5-U7 keeps provider, account and native cost unit in the accepted-usage aggregate scalar; bad or invalid numeric costs remain UNKNOWN with known-sum/unknown-count evidence preserved. Focused offline suite: 39 run, 37 passed, 2 existing live persistence/reopen skips. The explicit test command and cases are in `.raven/evidence/g5-accepted-usage-cost-projection.md`. Live persistence, provider billing and host enforcement remain unverified; G5 remains PARTIAL. G4 remains PARTIAL with affected-only conversion and language-fidelity work open. No service/provider call; usage and actual billing UNKNOWN.
-PROPOSED_NEXT_TASK: Review the scoped G5-U7 checkpoint on existing draft PR #6. Keep live persistence, billing and host-enforcement gates open; do not advance to G6 or G7.
+NEXT_TASK: OWNER-REVIEW-G4-ATLAS-UNKNOWN-REGISTRY-ON-PR-6
+BLOCKER: Added a local deterministic registry for pinned Python/C++ semantic UNKNOWNs. Focused suite: 7 passed, 0 failed, 0 skipped. The collector binds evidence to exact parser input bytes and explicit project/path/revision scope, excludes valid READY records, retains verified in-range locations only, deduplicates replay and labels prior revisions stale. Evidence: `.raven/evidence/atlas-unknown-registry.md`; CLI contract: `Architecture/Unknown-Registry.md`. No service/provider call; usage UNKNOWN. G4 remains PARTIAL overall; cross-language fidelity, broader language/framework coverage and signed/durable registry guarantees remain open.
+PROPOSED_NEXT_TASK: Review the scoped G4 registry checkpoint on existing draft PR #6. Keep G4 fidelity and live integration gates open; do not advance to G5/G6/G7.
 
 PR #4 publication audit and G4 review follow-up: `.raven/evidence/pr-publication-audit.md` records the earlier failure and the current passing rerun (113 run, 105 passed, 0 failed, 8 skipped). The `zebraColor` assertion remains unchanged. This task's exact PR #4 push was owner-authorized; no merge occurred or is authorized by this note. Provider usage is UNKNOWN.
 QUEUE:

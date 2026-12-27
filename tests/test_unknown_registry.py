@@ -1,0 +1,157 @@
+"""Focused deterministic UNKNOWN registry tests over the pinned parsers."""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import patch
+
+from raven_knowledge import unknowns
+
+
+MANIFEST = {
+    "schema_version": 1, "project_id": "unknown-fixture", "raven_module_path": ".raven",
+    "source_roots": ["src"], "ignore": [], "technology": "auto", "adapter_hints": [],
+    "memory_backend": "surrealdb", "capabilities": ["read_source"],
+    "budget": {"llm_tokens": None, "model_calls": None}, "activation": "OWNER_REQUEST_ONLY",
+}
+CPP_PARTIAL = (b"#include <iostream>\nint main() { std::cout << 7 << std::endl; return 0; }\n")
+CPP_READY = (b"#include <iostream>\nint main() { std::cout << \"ready\" << std::endl; return 0; }\n")
+PY_PARTIAL = b"print(\"unsupported\", flush=False)\n"
+PY_READY = b"print(\"ready\", flush=True)\n"
+
+
+class UnknownRegistryTests(unittest.TestCase):
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.root = Path(temporary.name)
+        (self.root / ".raven").mkdir()
+        (self.root / "src").mkdir()
+        (self.root / ".raven" / "project.json").write_text(
+            json.dumps(MANIFEST), encoding="utf-8")
+        self.output = self.root / ".raven" / "atlas" / "unknowns.jsonl"
+
+    def write(self, name: str, raw: bytes):
+        target = self.root / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(raw)
+        return name
+
+    def collect(self, *paths: str, revision="r1", output=None):
+        return unknowns.collect_unknowns(self.root, project="unknown-fixture", workspace="local",
+                                         revision=revision, paths=list(paths),
+                                         output_path=output or self.output)
+
+    def rows(self):
+        if not self.output.exists():
+            return []
+        return [json.loads(line) for line in self.output.read_text(encoding="utf-8").splitlines()]
+
+    def test_ready_python_and_cpp_sources_are_excluded(self):
+        py = self.write("src/ready.py", PY_READY)
+        cpp = self.write("src/ready.cpp", CPP_READY)
+        result = self.collect(py, cpp)
+        self.assertEqual(result["ready_source_count"], 2)
+        self.assertEqual(result["occurrence_count"], 0)
+        self.assertEqual(self.rows(), [])
+
+    def test_real_python_and_cpp_unknowns_keep_distinct_bound_spans(self):
+        py1 = self.write("src/py_one.py", b"# line marker\n" + PY_PARTIAL)
+        py2 = self.write("src/py_two.py", b"\n\n" + PY_PARTIAL)
+        cpp = self.write("src/number.cpp", CPP_PARTIAL)
+        result = self.collect(py1, py2, cpp)
+        self.assertEqual(result["occurrence_count"], 3)
+        rows = self.rows()
+        self.assertEqual({row["language"] for row in rows}, {"python", "cpp"})
+        occurrences = [occurrence for row in rows for occurrence in row["occurrences"]]
+        self.assertTrue(all(item["provenance_status"] == "BOUND" for item in occurrences))
+        self.assertTrue(all(item["record_binding_status"] == "VERIFIED" for item in occurrences))
+        self.assertTrue(all(item["location"]["status"] == "VERIFIED" for item in occurrences))
+        py_locations = [item["location"]["span_utf8_bytes"] for item in occurrences
+                        if item["path"].endswith(".py")]
+        self.assertEqual(len(set(tuple(span) for span in py_locations)), 2)
+        serialized = self.output.read_text(encoding="utf-8")
+        self.assertNotIn("unsupported", serialized)
+        self.assertNotIn("line marker", serialized)
+
+    def test_cpp_partial_actions_are_never_counted_as_ready_and_forged_evidence_is_ignored(self):
+        path = self.write("src/number.cpp", CPP_PARTIAL)
+        exporter = unknowns.export_cpp_semantics
+
+        def forged(record, raw):
+            result = exporter(record, raw)
+            result["source_evidence"]["source_map"] = {"forged-node": [1, 0, 1, 1]}
+            result["source_evidence"]["version_id"] = "forged-version"
+            return result
+
+        with patch.object(unknowns, "export_cpp_semantics", forged):
+            result = self.collect(path)
+        self.assertEqual(result["ready_source_count"], 0)
+        row, = self.rows()
+        self.assertEqual(row["reason_code"], "EXPORT_BINDING_UNVERIFIED")
+        occurrence, = row["occurrences"]
+        self.assertEqual(occurrence["provenance_status"], "BYTES_ONLY")
+        self.assertEqual(occurrence["record_binding_status"], "UNVERIFIED")
+        self.assertIsNone(occurrence["location"])
+        self.assertNotIn("forged-node", self.output.read_text(encoding="utf-8"))
+        self.assertNotIn("forged-version", self.output.read_text(encoding="utf-8"))
+
+    def test_legacy_cpp_parser_claim_and_partial_actions_are_not_trusted(self):
+        path = self.write("src/number.cpp", CPP_PARTIAL)
+        exporter = unknowns.export_cpp_semantics
+
+        def legacy(record, raw):
+            result = exporter(record, raw)
+            result["source_evidence"] = {"source_sha256": unknowns.sha256(raw).hexdigest(),
+                                         "parser": "forged-parser", "version_id": "forged-version"}
+            return result
+
+        with patch.object(unknowns, "export_cpp_semantics", legacy):
+            result = self.collect(path)
+        self.assertEqual(result["ready_source_count"], 0)
+        row, = self.rows()
+        self.assertEqual(row["reason_code"], "EXPORT_BINDING_UNVERIFIED")
+        self.assertIsNone(row["parser_version"])
+        self.assertNotIn("forged-parser", self.output.read_text(encoding="utf-8"))
+        self.assertNotIn("forged-version", self.output.read_text(encoding="utf-8"))
+
+    def test_repeated_collection_is_idempotent_and_output_order_is_stable(self):
+        first = self.write("src/z.py", PY_PARTIAL)
+        second = self.write("src/a.cpp", CPP_PARTIAL)
+        result = self.collect(first, second)
+        original = self.output.read_bytes()
+        replay = self.collect(second, first)
+        self.assertEqual(replay["new_occurrence_count"], 0)
+        self.assertEqual(replay["registry_sha256"], result["registry_sha256"])
+        self.assertEqual(self.output.read_bytes(), original)
+
+    def test_revision_history_retains_old_occurrence_and_marks_stale(self):
+        path = self.write("src/partial.py", PY_PARTIAL)
+        self.collect(path, revision="r1")
+        self.collect(path, revision="r2")
+        row, = self.rows()
+        self.assertEqual(row["revision_history"], ["r1", "r2"])
+        statuses = {item["revision"]: item["stale_status"] for item in row["occurrences"]}
+        self.assertEqual(statuses, {"r1": "STALE", "r2": "CURRENT"})
+
+    def test_out_of_scope_and_malformed_registry_fail_closed(self):
+        source = self.write("src/partial.py", PY_PARTIAL)
+        with self.assertRaises(unknowns.ScopeError):
+            unknowns.collect_unknowns(self.root, project="other", workspace="local", revision="r1",
+                                      paths=[source], output_path=self.output)
+        with self.assertRaises(unknowns.ScopeError):
+            self.collect("../outside.py")
+        with self.assertRaises(unknowns.RegistryError):
+            self.collect(source, output=self.root.parent / "outside.jsonl")
+        self.output.parent.mkdir(parents=True, exist_ok=True)
+        self.output.write_text('{"schema_version":1,"schema_version":1}\n', encoding="utf-8")
+        before = self.output.read_bytes()
+        with self.assertRaises(unknowns.RegistryError):
+            self.collect(source)
+        self.assertEqual(self.output.read_bytes(), before)
+
+
+if __name__ == "__main__":
+    unittest.main()

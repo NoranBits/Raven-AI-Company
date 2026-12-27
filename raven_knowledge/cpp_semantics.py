@@ -10,6 +10,8 @@ import json
 
 from raven_knowledge.adapters import load_tree_sitter
 
+RULESET_VERSION = "cpp-console-literal-stream-v1"
+
 
 def _children(node):
     return [edge for edge in node.get("children", ()) if isinstance(edge.get("node"), dict)]
