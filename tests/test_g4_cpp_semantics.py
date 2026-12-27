@@ -1,5 +1,6 @@
 """Focused C++ semantic-export fixtures over the pinned Atlas structure."""
 import unittest
+from unittest.mock import patch
 
 from raven_knowledge.adapters import load_tree_sitter
 from raven_knowledge.cpp_semantics import export_cpp_semantics
@@ -18,6 +19,14 @@ def parse(source):
 def convert(source):
     record = parse(source)
     return export_cpp_semantics(record, source)
+
+
+def nodes(node):
+    yield node
+    for edge in node.get("children", ()):
+        child = edge.get("node")
+        if isinstance(child, dict):
+            yield from nodes(child)
 
 
 class CppSemanticExportTests(unittest.TestCase):
@@ -98,6 +107,64 @@ class CppSemanticExportTests(unittest.TestCase):
         unverified_map = export_cpp_semantics(missing_map, source)["blind_input"]
         self.assertEqual(unverified_map["unknowns"][0]["reason"], "SOURCE_MAP_UNAVAILABLE")
         self.assertEqual(unverified_map["stdout_sequence"], [])
+
+
+    def test_two_distinct_literals_retain_tree_sitter_order_and_crlf_spans(self):
+        source = ('#include <iostream>\r\nint main() { std::cout << "Alpha" << "Omega" '
+                  '<< std::endl; return 0; }\r\n')
+        packet = convert(source)["blind_input"]
+        self.assertEqual(packet["status"], "READY")
+        self.assertEqual([action.get("operand", {}).get("value")
+                          for action in packet["stdout_sequence"]
+                          if action["operation"] == "ostream_insert"], ["Alpha", "Omega"])
+
+    def test_in_range_swapped_literal_and_content_spans_fail_closed(self):
+        source = ('#include <iostream>\nint main() { std::cout << "Alpha" << "Omega" '
+                  '<< std::endl; return 0; }\n')
+        for syntax in ("string_literal", "string_content"):
+            record = parse(source)
+            targets = [node for node in nodes(record["structure"])
+                       if node.get("syntax") == syntax]
+            self.assertEqual(len(targets), 2)
+            first, second = targets
+            first_span = record["source_map"][first["node_id"]]
+            second_span = record["source_map"][second["node_id"]]
+            record["source_map"][first["node_id"]] = second_span
+            record["source_map"][second["node_id"]] = first_span
+            result = export_cpp_semantics(record, source)["blind_input"]
+            self.assertEqual(result["status"], "PARTIAL")
+            self.assertEqual(result["stdout_sequence"], [])
+            self.assertEqual(result["unknowns"][0]["reason"], "SOURCE_STRUCTURE_MISMATCH")
+
+    def test_malformed_child_changed_order_and_bool_type_fail_closed(self):
+        source = ('#include <iostream>\nint main() { std::cout << "Alpha" << "Omega" '
+                  '<< std::endl; return 0; }\n')
+        malformed = parse(source)
+        malformed["structure"]["children"][0]["node"] = {"syntax": "changed"}
+
+        reordered = parse(source)
+        reordered["structure"]["children"][0], reordered["structure"]["children"][1] = (
+            reordered["structure"]["children"][1], reordered["structure"]["children"][0])
+
+        wrong_type = parse(source)
+        named_node = next(node for node in nodes(wrong_type["structure"])
+                          if "named" in node)
+        named_node["named"] = int(named_node["named"])
+
+        for record in (malformed, reordered, wrong_type):
+            result = export_cpp_semantics(record, source)["blind_input"]
+            self.assertEqual(result["status"], "PARTIAL")
+            self.assertEqual(result["stdout_sequence"], [])
+            self.assertEqual(result["unknowns"][0]["reason"], "SOURCE_STRUCTURE_MISMATCH")
+
+    def test_unavailable_parser_fails_closed(self):
+        source = '#include <iostream>\nint main() { std::cout << "Alpha" << std::endl; return 0; }\n'
+        record = parse(source)
+        with patch("raven_knowledge.cpp_semantics.load_tree_sitter", return_value=None):
+            result = export_cpp_semantics(record, source)["blind_input"]
+        self.assertEqual(result["status"], "PARTIAL")
+        self.assertEqual(result["stdout_sequence"], [])
+        self.assertEqual(result["unknowns"][0]["reason"], "PARSER_UNAVAILABLE")
 
 
 if __name__ == "__main__":

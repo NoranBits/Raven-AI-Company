@@ -6,6 +6,9 @@ execute source or treat native excerpts as pseudocode.
 from __future__ import annotations
 
 from hashlib import sha256
+import json
+
+from raven_knowledge.adapters import load_tree_sitter
 
 
 def _children(node):
@@ -36,8 +39,8 @@ def _source_bytes(source, span):
         raise ValueError("source span is outside the supplied bytes")
     if min(start_column, end_column) < 0:
         raise ValueError("source span contains a negative byte column")
-    start_limit = len(lines[start_line - 1].rstrip(b"\n"))
-    end_limit = len(lines[end_line - 1].rstrip(b"\n"))
+    start_limit = len(lines[start_line - 1].rstrip(b"\r\n"))
+    end_limit = len(lines[end_line - 1].rstrip(b"\r\n"))
     if start_column > start_limit or end_column > end_limit:
         raise ValueError("source span byte column is outside the supplied bytes")
     if start_line == end_line:
@@ -74,19 +77,27 @@ def _source_binding_error(record, raw):
         return "SOURCE_HASH_MISSING"
     if source_hash != actual_hash:
         return "SOURCE_HASH_MISMATCH"
-    source_map = record.get("source_map")
-    if not isinstance(source_map, dict):
+    if not isinstance(record.get("source_map"), dict):
         return "SOURCE_MAP_UNAVAILABLE"
-    for node in _walk(record.get("structure", {})):
-        node_id = node.get("node_id")
-        span = source_map.get(node_id)
-        if (not isinstance(node_id, str) or not isinstance(span, (list, tuple))
-                or len(span) != 4 or any(not isinstance(value, int) for value in span)):
-            return "SOURCE_MAP_UNVERIFIABLE"
-        try:
-            _source_bytes(raw, span)
-        except ValueError:
-            return "SOURCE_MAP_UNVERIFIABLE"
+    if any(not isinstance(record.get(field), str) or not record[field]
+           for field in ("path", "project", "revision")):
+        return "SOURCE_IDENTITY_UNAVAILABLE"
+    try:
+        parser = load_tree_sitter()
+        if parser is None:
+            return "PARSER_UNAVAILABLE"
+        convert, _ = parser
+        parsed = convert(raw.decode("utf-8"), record["path"], record["project"],
+                         record["revision"], raw=raw, language="cpp")
+        # JSON encoding is deterministic here and preserves bool/int distinctions.
+        supplied = json.dumps(record, sort_keys=True, separators=(",", ":"),
+                              ensure_ascii=True, allow_nan=False)
+        canonical = json.dumps(parsed, sort_keys=True, separators=(",", ":"),
+                               ensure_ascii=True, allow_nan=False)
+    except Exception:
+        return "PARSER_UNAVAILABLE"
+    if parsed.get("status") != "PARSED" or supplied != canonical:
+        return "SOURCE_STRUCTURE_MISMATCH"
     return None
 
 
