@@ -403,13 +403,28 @@
       "status": "READY"
     }
   ],
-  "cpp_original_runtime": "NOT RUN: cl is not on the current PATH; no new compiler environment was activated",
+  "cpp_original_runtime": {
+    "branch_selection_instrumented": false,
+    "each_compiled_once_and_executed_once": true,
+    "evidence": "cpp-runtime.json",
+    "physical_flush_instrumented": false,
+    "raw_stdout_matches_frozen_crlf_interpreter_and_python_original": true,
+    "status": "PASS_BOTH_BRANCH_FIXTURES",
+    "stderr_empty_and_exit_zero_for_both": true,
+    "toolchain": "MSVC C++20 x64, compiler 19.52.37032, linker 14.52.37032.0"
+  },
   "focused_tests": "57 passed; exact command recorded in README.md",
   "limitations": [
     "Python source scope is module; C++ source scope is entry-block.",
     "The v5 condition contract does not encode binding mutability as a field; accepted C++ source requires const.",
     "No arithmetic operation or overflow case is present.",
     "Interpreter flush event is modeled, not physically instrumented."
+  ],
+  "limits": [
+    "Python scope is module; C++ scope is entry-block.",
+    "The v5 IR has no separate mutability field; bind_immutable_i32_literal is a validated effect. Python source is not language-level const and has no reassignment in this subset; the accepted C++ source requires const std::int32_t.",
+    "No arithmetic operation or overflow case is present.",
+    "Flush is modeled; physical flush timing and branch selection are not instrumented."
   ],
   "newline_contract": "Interpreter supports caller-selected LF and CRLF. Windows Python originals emitted CRLF; exact comparison uses CRLF.",
   "schema_version": 1,

@@ -1,0 +1,170 @@
+{
+  "cases": [
+    {
+      "compile": {
+        "command": "cl /std:c++20 /EHsc /W4 /diagnostics:column <source> /Fe:<run-temp-exe> /Fo:<run-temp-obj>",
+        "count": 1,
+        "exit_artifact": "cpp-runtime-raw.zip!cpp-runtime-compile-true.exit",
+        "exit_status": 0,
+        "stderr_artifact": "cpp-runtime-raw.zip!cpp-runtime-compile-true.stderr",
+        "stderr_bytes": 131,
+        "stderr_sha256": "12113946f435cc53b30b767b3fb034efc64be3eae0bb7264bca202cd7a600006",
+        "stdout_artifact": "cpp-runtime-raw.zip!cpp-runtime-compile-true.stdout",
+        "stdout_bytes": 333,
+        "stdout_sha256": "e1b7485a34d49c721f029e52cb3f6b5045c031aaf20e3c4bc69c7711a6c0e043",
+        "warning_or_error_matches": 0
+      },
+      "execution": {
+        "count": 1,
+        "exit_artifact": "cpp-runtime-raw.zip!cpp-runtime-run-true.exit",
+        "exit_status": 0,
+        "matches_interpreter_crlf_stderr": true,
+        "matches_interpreter_crlf_stdout": true,
+        "matches_interpreter_exit": true,
+        "matches_python_original_exit": true,
+        "matches_python_original_stderr": true,
+        "matches_python_original_stdout": true,
+        "stderr_artifact": "cpp-runtime-raw.zip!cpp-runtime-cpp-true.stderr",
+        "stderr_bytes": 0,
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_artifact": "cpp-runtime-raw.zip!cpp-runtime-cpp-true.stdout",
+        "stdout_bytes": 4,
+        "stdout_hex": "34310d0a",
+        "stdout_sha256": "ddb5c6d217ea442d92dcdead04dade6263ea482787904ab5c50a86d142b3c07d"
+      },
+      "outcome": "true",
+      "packet": {
+        "bytes": 1017,
+        "expected_branch": "then",
+        "path": "packets/cpp-true.json",
+        "sha256": "393b957f90e828a8da0dc0c6657b948265c8b4926ad5bc3f05ea8bcddea13a96",
+        "source_scope": "entry-block"
+      },
+      "source": {
+        "bytes": 263,
+        "path": "sources/cpp-true.cpp",
+        "sha256": "adad731b64f4b0f42e8523da1b9fd32b87ba1c9ed50aa87a9bfd7e8ab0cbdab8"
+      }
+    },
+    {
+      "compile": {
+        "command": "cl /std:c++20 /EHsc /W4 /diagnostics:column <source> /Fe:<run-temp-exe> /Fo:<run-temp-obj>",
+        "count": 1,
+        "exit_artifact": "cpp-runtime-raw.zip!cpp-runtime-compile-false.exit",
+        "exit_status": 0,
+        "stderr_artifact": "cpp-runtime-raw.zip!cpp-runtime-compile-false.stderr",
+        "stderr_bytes": 131,
+        "stderr_sha256": "12113946f435cc53b30b767b3fb034efc64be3eae0bb7264bca202cd7a600006",
+        "stdout_artifact": "cpp-runtime-raw.zip!cpp-runtime-compile-false.stdout",
+        "stdout_bytes": 336,
+        "stdout_sha256": "a69ce0da73c05108a28c2442baa79706f7e6838ab0dc05ce240104cb75d3e7b3",
+        "warning_or_error_matches": 0
+      },
+      "execution": {
+        "count": 1,
+        "exit_artifact": "cpp-runtime-raw.zip!cpp-runtime-run-false.exit",
+        "exit_status": 0,
+        "matches_interpreter_crlf_stderr": true,
+        "matches_interpreter_crlf_stdout": true,
+        "matches_interpreter_exit": true,
+        "matches_python_original_exit": true,
+        "matches_python_original_stderr": true,
+        "matches_python_original_stdout": true,
+        "stderr_artifact": "cpp-runtime-raw.zip!cpp-runtime-cpp-false.stderr",
+        "stderr_bytes": 0,
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_artifact": "cpp-runtime-raw.zip!cpp-runtime-cpp-false.stdout",
+        "stdout_bytes": 4,
+        "stdout_hex": "31370d0a",
+        "stdout_sha256": "5b677464f4941a4c274964d723bf47e3cd7cdcb5d53379a3b7176f0c456cf9a0"
+      },
+      "outcome": "false",
+      "packet": {
+        "bytes": 1017,
+        "expected_branch": "else",
+        "path": "packets/cpp-false.json",
+        "sha256": "8c3519d1a73fb18240cf7d05d5299e040430b64fd9f98cc12d46b790d8865e84",
+        "source_scope": "entry-block"
+      },
+      "source": {
+        "bytes": 263,
+        "path": "sources/cpp-false.cpp",
+        "sha256": "0bcd66c2b8e5b522c5f9512334145bd011a55acf3d8aa008263c4f9f42d35163"
+      }
+    }
+  ],
+  "limits": [
+    "Observed stdout values distinguish the then and else outcomes; branch selection itself was not instrumented.",
+    "std::endl requests newline and flush, but physical flush timing was not instrumented.",
+    "C++ runtime match is for these two frozen fixtures, not general language equivalence."
+  ],
+  "raw_artifacts_archive": {
+    "encoding": "ZIP_STORED; member bytes preserved exactly",
+    "members": {
+      "cpp-runtime-compile-false.exit": {
+        "bytes": 3,
+        "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+      },
+      "cpp-runtime-compile-false.stderr": {
+        "bytes": 131,
+        "sha256": "12113946f435cc53b30b767b3fb034efc64be3eae0bb7264bca202cd7a600006"
+      },
+      "cpp-runtime-compile-false.stdout": {
+        "bytes": 336,
+        "sha256": "a69ce0da73c05108a28c2442baa79706f7e6838ab0dc05ce240104cb75d3e7b3"
+      },
+      "cpp-runtime-compile-true.exit": {
+        "bytes": 3,
+        "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+      },
+      "cpp-runtime-compile-true.stderr": {
+        "bytes": 131,
+        "sha256": "12113946f435cc53b30b767b3fb034efc64be3eae0bb7264bca202cd7a600006"
+      },
+      "cpp-runtime-compile-true.stdout": {
+        "bytes": 333,
+        "sha256": "e1b7485a34d49c721f029e52cb3f6b5045c031aaf20e3c4bc69c7711a6c0e043"
+      },
+      "cpp-runtime-cpp-false.stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "cpp-runtime-cpp-false.stdout": {
+        "bytes": 4,
+        "sha256": "5b677464f4941a4c274964d723bf47e3cd7cdcb5d53379a3b7176f0c456cf9a0"
+      },
+      "cpp-runtime-cpp-true.stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "cpp-runtime-cpp-true.stdout": {
+        "bytes": 4,
+        "sha256": "ddb5c6d217ea442d92dcdead04dade6263ea482787904ab5c50a86d142b3c07d"
+      },
+      "cpp-runtime-run-false.exit": {
+        "bytes": 3,
+        "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+      },
+      "cpp-runtime-run-true.exit": {
+        "bytes": 3,
+        "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+      }
+    },
+    "path": "cpp-runtime-raw.zip",
+    "sha256": "93cfdab13a9468e5e82e565cb459072cd5d7fe9eccf2eb629a9b0044f6a7c13e"
+  },
+  "run_count_per_case": 1,
+  "schema_version": 1,
+  "tested_revision": "a7387a3e3b7106b7116dde13863d43a4459a2e02",
+  "toolchain": {
+    "compiler": "MSVC C/C++ Optimizing Compiler 19.52.37032 for x64",
+    "flags": [
+      "/std:c++20",
+      "/EHsc",
+      "/W4",
+      "/diagnostics:column"
+    ],
+    "linker": "MSVC Incremental Linker 14.52.37032.0",
+    "setup": "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\Common7\\Tools\\VsDevCmd.bat -arch=x64 -host_arch=x64"
+  }
+}
