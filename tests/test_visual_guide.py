@@ -35,10 +35,10 @@ class VisualGuideTests(unittest.TestCase):
 
     def test_root_readme_points_to_live_guide_with_offline_fallback(self):
         readme=(ROOT/'README.md').read_text(encoding='utf-8')
-        self.assertIn('[Visual Guide · English and Hungarian](https://noranbits.github.io/Raven-AI-Company/)',readme)
+        self.assertIn('[Visual Guide](https://noranbits.github.io/Raven-AI-Company/)',readme)
         self.assertIn('For offline use',readme)
         self.assertIn('download `Documentation/Visual/guide/index.html` from GitHub with **Raw**',readme)
-        self.assertNotIn('[Visual Guide · English and Hungarian](Documentation/Visual/guide/index.html)',readme)
+        self.assertNotIn('[Visual Guide](Documentation/Visual/guide/index.html)',readme)
 
     def test_current_and_historical_revisions_stay_distinct(self):
         revision='a'*40

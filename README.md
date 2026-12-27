@@ -6,7 +6,7 @@ Project-agnostic development alpha. No installed or running architecture yet.
 
 [![Raven AI Company – top-down architecture map](Architecture/Raven-Map.svg)](Architecture/README.md)
 
-**[Visual Guide · English and Hungarian](https://noranbits.github.io/Raven-AI-Company/)** — choose the language inside the guide.
+**[Visual Guide](https://noranbits.github.io/Raven-AI-Company/)** — Choose the language inside the guide.
 For offline use, download `Documentation/Visual/guide/index.html` from GitHub with **Raw**, then open it in a browser. The guide runs offline; its versioned source links need network access. GitHub’s Markdown preview does not execute the interactive HTML.
 
 ### 🧭 Visual and AI views
