@@ -1,0 +1,231 @@
+"""Bounded semantic export for a small, explicit C++ console subset.
+
+This consumes Pseudo Atlas' versioned Tree-sitter structure. It does not
+execute source or treat native excerpts as pseudocode.
+"""
+from __future__ import annotations
+
+from hashlib import sha256
+
+
+def _children(node):
+    return [edge for edge in node.get("children", ()) if isinstance(edge.get("node"), dict)]
+
+
+def _named_children(node):
+    return [edge["node"] for edge in _children(node) if edge["node"].get("named")]
+
+
+def _field(node, name):
+    return next((edge["node"] for edge in _children(node) if edge.get("field") == name), None)
+
+
+def _walk(node):
+    yield node
+    for edge in _children(node):
+        yield from _walk(edge["node"])
+
+
+def _source_bytes(source, span):
+    raw = source.encode("utf-8") if isinstance(source, str) else bytes(source)
+    start_line, start_column, end_line, end_column = span
+    lines = raw.splitlines(keepends=True)
+    if start_line < 1 or end_line < start_line or end_line > len(lines):
+        raise ValueError("source span is outside the supplied bytes")
+    if start_line == end_line:
+        return lines[start_line - 1][start_column:end_column]
+    return b"".join([lines[start_line - 1][start_column:],
+                     *lines[start_line:end_line - 1],
+                     lines[end_line - 1][:end_column]])
+
+
+def _span_text(record, source, node):
+    span = record.get("source_map", {}).get(node.get("node_id"))
+    if span is None:
+        raise ValueError("Atlas node has no source span")
+    return _source_bytes(source, span).decode("utf-8")
+
+
+def _token_text(node):
+    if not node.get("children"):
+        return node.get("text", "")
+    return "".join(_token_text(edge["node"]) for edge in _children(node))
+
+
+def _unknown(node, reason):
+    return {"status": "UNKNOWN", "node_id": node.get("node_id"),
+            "syntax_kind": node.get("syntax", "UNKNOWN"), "reason": reason}
+
+
+def _literal_value(record, source, node):
+    if node.get("syntax") != "string_literal":
+        return None, "OUTPUT_OPERAND_NOT_STRING_LITERAL"
+    children = _named_children(node)
+    if any(child.get("syntax") == "escape_sequence" for child in children):
+        return None, "STRING_LITERAL_ESCAPE_OR_NON_ASCII_UNSUPPORTED"
+    if any(child.get("syntax") != "string_content" for child in children):
+        return None, "STRING_LITERAL_FORM_UNSUPPORTED"
+    spelling = _span_text(record, source, node)
+    if not (spelling.startswith('"') and spelling.endswith('"')):
+        return None, "STRING_LITERAL_PREFIX_OR_DELIMITER_UNSUPPORTED"
+    content = "".join(_span_text(record, source, child) for child in children)
+    if "\\" in content or any(ord(char) > 0x7F for char in content):
+        return None, "STRING_LITERAL_ESCAPE_OR_NON_ASCII_UNSUPPORTED"
+    if '"' in content or "\n" in content or "\r" in content:
+        return None, "STRING_LITERAL_CONTENT_UNSUPPORTED"
+    return {"kind": "string_literal", "type": f"const char[{len(content.encode('ascii')) + 1}]",
+            "value": content}, None
+
+
+def _flatten_left_shift(node):
+    if node.get("syntax") != "binary_expression":
+        return [node], None
+    operator = _field(node, "operator")
+    if operator is None or _token_text(operator) != "<<":
+        return [node], None
+    left, right = _field(node, "left"), _field(node, "right")
+    if left is None or right is None:
+        return [], "STREAM_INSERTION_FIELDS_MISSING"
+    prefix, error = _flatten_left_shift(left)
+    return prefix + [right], error
+
+
+def _is_qualified_name(node, expected):
+    return (node.get("syntax") == "qualified_identifier" and _token_text(node) == expected)
+
+
+def _parse_output(record, source, expression):
+    operands, error = _flatten_left_shift(expression)
+    if error or len(operands) < 3 or not _is_qualified_name(operands[0], "std::cout"):
+        return [], [_unknown(expression, error or "STDOUT_STREAM_CHAIN_UNSUPPORTED")]
+    actions, unknowns = [], []
+    endl_positions = [index for index, node in enumerate(operands[1:], 1)
+                      if _is_qualified_name(node, "std::endl")]
+    if endl_positions != [len(operands) - 1]:
+        unknowns.append(_unknown(operands[-1], "STD_ENDL_MUST_TERMINATE_SUPPORTED_STREAM_CHAIN"))
+    for node in operands[1:]:
+        if _is_qualified_name(node, "std::endl"):
+            actions.append({"operation": "ostream_endl",
+                            "effects": ["write_newline", "flush_stream"]})
+            continue
+        value, reason = _literal_value(record, source, node)
+        if reason:
+            unknowns.append(_unknown(node, reason))
+        else:
+            actions.append({"operation": "ostream_insert", "operand": value,
+                            "effect": "write_literal_value_to_stdout"})
+    return actions, unknowns
+
+
+def export_cpp_semantics(record: dict, source: str | bytes) -> dict:
+    """Export only a verified subset; retain provenance outside blind input.
+
+    Supported programs have one ``int main()`` with one ``std::cout`` literal
+    insertion chain terminated by ``std::endl``, followed by ``return 0``.
+    Every other executable form is surfaced as UNKNOWN rather than inferred.
+    """
+    raw = source.encode("utf-8") if isinstance(source, str) else bytes(source)
+    structure = record.get("structure", {})
+    unknowns = []
+    if record.get("language") != "cpp" or record.get("status") != "PARSED":
+        unknowns.append(_unknown(structure, "CPP_PARSE_RECORD_UNAVAILABLE"))
+        top = []
+    elif structure.get("syntax") != "translation_unit":
+        unknowns.append(_unknown(structure, "CPP_TRANSLATION_UNIT_REQUIRED"))
+        top = []
+    else:
+        top = [node for node in _named_children(structure) if node.get("syntax") != "comment"]
+
+    includes = [node for node in top if node.get("syntax") == "preproc_include"]
+    include_nodes = [node for node in includes
+                     if any(child.get("syntax") == "system_lib_string"
+                            and _token_text(child) == "<iostream>" for child in _named_children(node))]
+    if len(includes) != 1 or len(include_nodes) != 1:
+        culprit = includes[0] if includes else structure
+        unknowns.append(_unknown(culprit, "REQUIRED_IOSTREAM_HEADER_NOT_UNAMBIGUOUS"))
+
+    functions = [node for node in top if node.get("syntax") == "function_definition"]
+    main_functions = []
+    for function in functions:
+        declarations = [node for node in _named_children(function)
+                        if node.get("syntax") == "function_declarator"]
+        if len(declarations) == 1:
+            names = [node for node in _named_children(declarations[0])
+                     if node.get("syntax") == "identifier"]
+            if len(names) == 1 and _token_text(names[0]) == "main":
+                main_functions.append((function, declarations[0]))
+    if len(functions) != 1 or len(main_functions) != 1:
+        unknowns.append(_unknown(functions[0] if functions else structure,
+                                 "ENTRY_POINT_MUST_BE_ONE_UNAMBIGUOUS_MAIN"))
+        function = declarator = None
+    else:
+        function, declarator = main_functions[0]
+
+    actions = []
+    entry_point = None
+    if function is not None:
+        function_nodes = _named_children(function)
+        return_types = [node for node in function_nodes if node.get("syntax") == "primitive_type"]
+        bodies = [node for node in function_nodes if node.get("syntax") == "compound_statement"]
+        parameters = [node for node in _named_children(declarator)
+                      if node.get("syntax") == "parameter_list"]
+        parameter_nodes = _named_children(parameters[0]) if len(parameters) == 1 else [None]
+        if (len(return_types) != 1 or _token_text(return_types[0]) != "int"
+                or len(parameters) != 1 or parameter_nodes or len(bodies) != 1):
+            unknowns.append(_unknown(function, "ENTRY_SIGNATURE_OR_BODY_UNSUPPORTED"))
+        else:
+            entry_point = {"name": "main", "return_type": "int", "parameters": [],
+                           "process_exit_status": 0}
+            statements = [node for node in _named_children(bodies[0])
+                          if node.get("syntax") != "comment"]
+            if len(statements) != 2 or [node.get("syntax") for node in statements] != [
+                    "expression_statement", "return_statement"]:
+                unknowns.append(_unknown(bodies[0], "MAIN_BODY_STATEMENT_SHAPE_UNSUPPORTED"))
+            else:
+                expressions = _named_children(statements[0])
+                return_values = _named_children(statements[1])
+                if len(expressions) != 1:
+                    unknowns.append(_unknown(statements[0], "OUTPUT_EXPRESSION_SHAPE_UNSUPPORTED"))
+                else:
+                    actions, output_unknowns = _parse_output(record, source, expressions[0])
+                    unknowns.extend(output_unknowns)
+                if (len(return_values) != 1 or return_values[0].get("syntax") != "number_literal"
+                        or _token_text(return_values[0]) != "0"):
+                    unknowns.append(_unknown(statements[1], "MAIN_RETURN_VALUE_NOT_SUPPORTED_ZERO"))
+
+    unexpected_top = [node for node in top if node.get("syntax") not in {
+        "preproc_include", "function_definition", "comment"}]
+    unknowns.extend(_unknown(node, "TOP_LEVEL_DECLARATION_UNSUPPORTED") for node in unexpected_top)
+
+    packet = {
+        "schema_version": 1,
+        "target": {"language": "C++", "standard": "C++20",
+                   "program_kind": "standalone command-line program"},
+        "status": "READY" if not unknowns else "PARTIAL",
+        "entry_point": entry_point,
+        "required_standard_library": [{
+            "header": "<iostream>",
+            "interfaces": [
+                {"name": "std::cout", "role": "narrow standard-output stream"},
+                {"name": "std::endl", "role": "output-stream manipulator",
+                 "effects": ["write_newline", "flush_stream"]},
+            ],
+        }],
+        "stdout_sequence": actions,
+        "unknowns": unknowns,
+    }
+    comments = []
+    for node in _walk(structure):
+        if node.get("syntax") == "comment":
+            span = record.get("source_map", {}).get(node.get("node_id"))
+            if span is not None:
+                comments.append({"node_id": node["node_id"], "span": span,
+                                 "raw": _source_bytes(raw, span).decode("utf-8")})
+    return {
+        "blind_input": packet,
+        "source_evidence": {"source_sha256": sha256(raw).hexdigest(),
+                            "parser": record.get("parser"),
+                            "version_id": record.get("version_id"),
+                            "source_map": record.get("source_map", {}),
+                            "comments": comments},
+    }

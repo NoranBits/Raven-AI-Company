@@ -1,0 +1,79 @@
+"""Focused C++ semantic-export fixtures over the pinned Atlas structure."""
+import unittest
+
+from raven_knowledge.adapters import load_tree_sitter
+from raven_knowledge.cpp_semantics import export_cpp_semantics
+
+
+PARSER = load_tree_sitter()
+if PARSER is None:
+    raise RuntimeError("The pinned Pseudo Atlas parser is required for this focused test")
+CONVERT, SUFFIXES = PARSER
+
+
+def convert(source):
+    record = CONVERT(source, "fixture.cpp", "g4-cpp-semantics", "fixture-r1", language="cpp")
+    return export_cpp_semantics(record, source)
+
+
+class CppSemanticExportTests(unittest.TestCase):
+    def test_distinct_string_values_are_exported_in_stream_order(self):
+        fixtures = (
+            ('#include <iostream>\nint main() { std::cout << "Alpha" << std::endl; return 0; }\n', "Alpha", 6),
+            ('#include <iostream>\nint main() { std::cout << "Beta 27" << std::endl; return 0; }\n', "Beta 27", 8),
+        )
+        for source, expected, array_size in fixtures:
+            with self.subTest(expected=expected):
+                result = convert(source)
+                packet = result["blind_input"]
+                self.assertEqual(packet["status"], "READY")
+                self.assertEqual(packet["entry_point"], {
+                    "name": "main", "return_type": "int", "parameters": [],
+                    "process_exit_status": 0,
+                })
+                self.assertEqual(packet["required_standard_library"], [{
+                    "header": "<iostream>", "interfaces": [
+                        {"name": "std::cout", "role": "narrow standard-output stream"},
+                        {"name": "std::endl", "role": "output-stream manipulator",
+                         "effects": ["write_newline", "flush_stream"]},
+                    ],
+                }])
+                self.assertEqual(packet["stdout_sequence"], [
+                    {"operation": "ostream_insert", "operand": {
+                        "kind": "string_literal", "type": f"const char[{array_size}]",
+                        "value": expected,
+                    }, "effect": "write_literal_value_to_stdout"},
+                    {"operation": "ostream_endl",
+                     "effects": ["write_newline", "flush_stream"]},
+                ])
+                self.assertEqual(packet["unknowns"], [])
+
+    def test_comment_and_source_map_stay_outside_blind_input(self):
+        source = ('#include <iostream>\n// WHY: test-only note\n'
+                  'int main() { std::cout << "Map" << std::endl; return 0; }\n')
+        result = convert(source)
+        self.assertNotIn("WHY", str(result["blind_input"]))
+        self.assertNotIn("source_map", result["blind_input"])
+        self.assertIn("source_map", result["source_evidence"])
+        self.assertEqual(result["source_evidence"]["comments"][0]["raw"], "// WHY: test-only note")
+        self.assertEqual(result["source_evidence"]["comments"][0]["span"], [2, 0, 2, 22])
+
+    def test_escaped_literal_is_explicit_unknown(self):
+        result = convert('#include <iostream>\nint main() { std::cout << "line\\nnext" << std::endl; return 0; }\n')
+        packet = result["blind_input"]
+        self.assertEqual(packet["status"], "PARTIAL")
+        self.assertIn("STRING_LITERAL_ESCAPE_OR_NON_ASCII_UNSUPPORTED",
+                      [issue["reason"] for issue in packet["unknowns"]])
+        self.assertFalse(any(action.get("operation") == "ostream_insert"
+                             for action in packet["stdout_sequence"]))
+
+    def test_non_stream_expression_is_explicit_unknown(self):
+        result = convert('#include <iostream>\nint main() { std::cout << 1 << std::endl; return 0; }\n')
+        packet = result["blind_input"]
+        self.assertEqual(packet["status"], "PARTIAL")
+        self.assertIn("OUTPUT_OPERAND_NOT_STRING_LITERAL",
+                      [issue["reason"] for issue in packet["unknowns"]])
+
+
+if __name__ == "__main__":
+    unittest.main()
