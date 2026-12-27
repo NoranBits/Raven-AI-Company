@@ -10,7 +10,9 @@ from raven_knowledge.adapters import load_atlas, load_tree_sitter
 from raven_knowledge.cpp_semantics import export_cpp_i32_local_binding_semantics
 from raven_knowledge.python_semantics import export_python_semantics
 from raven_knowledge.reference_interpreter import ReferenceExecutionError, interpret_semantic_ir
-from raven_knowledge.semantic_ir import I32_LOCAL_BINDING_SCHEMA_VERSION, verify_semantic_ir
+from raven_knowledge.semantic_ir import (I32_BINDING_ADD_SCHEMA_VERSION,
+                                         I32_LOCAL_BINDING_SCHEMA_VERSION,
+                                         make_i32_binding_add_packet, verify_semantic_ir)
 
 
 ATLAS = load_atlas()
@@ -40,6 +42,55 @@ def cpp_source(value: str = "-11", *, name: str = "value", type_name: str = "std
 
 
 class I32LocalBindingTests(unittest.TestCase):
+    def test_python_and_cpp_compose_binding_read_add_and_output(self):
+        py_source = b"meter = -13\nprint(meter + 5, flush=True)\n"
+        py_record = PY_CONVERT(py_source.decode(), "src/binding.py", "i32-binding-test", "fixture-r1",
+                               raw=py_source)
+        python = export_python_semantics(py_record, py_source)
+        cpp_source_bytes = (b"#include <iostream>\n#include <cstdint>\n"
+                            b"int main() { const std::int32_t meter = -13; "
+                            b"std::cout << (meter + static_cast<std::int32_t>(5)) << std::endl; return 0; }\n")
+        cpp = export_cpp(cpp_source_bytes)
+        for result, scope in ((python, "module"), (cpp, "entry-block")):
+            packet = result["blind_input"]
+            self.assertEqual(packet["status"], "READY")
+            self.assertEqual(packet["schema_version"], I32_BINDING_ADD_SCHEMA_VERSION)
+            self.assertEqual([op["operation"] for op in packet["operations"]], [
+                "local.bind_i32_literal", "local.read_i32", "integer.add_i32",
+                "stdout.append_decimal", "stdout.newline_flush"])
+            self.assertEqual(packet["operations"][0]["operand"]["scope"], scope)
+            self.assertEqual(packet["operations"][2]["operand"], {
+                "type": "signed-i32-read-plus-literal", "read_result_of": 1, "literal": 5})
+            self.assertEqual(packet["operations"][3]["operand"]["result_of"], 2)
+            interpreted = interpret_semantic_ir(packet)
+            self.assertEqual(interpreted.stdout, b"-8\n")
+            self.assertEqual([event.kind for event in interpreted.events], [
+                "local_bind", "local_read", "integer_add", "stdout_append_decimal",
+                "stdout_newline", "stdout_flush", "process_exit"])
+
+    def test_composed_binding_add_rejects_bad_dependencies_and_overflow(self):
+        packet = make_i32_binding_add_packet(-13, 5, name="meter", scope="module")
+        for path, replacement in (((2, "operand", "read_result_of"), False),
+                                  ((2, "operand", "read_result_of"), 1.0),
+                                  ((3, "operand", "result_of"), 1),
+                                  ((1, "operand", "binding_id"), 2)):
+            candidate = deepcopy(packet)
+            target = candidate["operations"][path[0]][path[1]]
+            target[path[2]] = replacement
+            with self.subTest(path=path, replacement=replacement):
+                with self.assertRaises(ValueError):
+                    verify_semantic_ir(candidate)
+                with self.assertRaises(ReferenceExecutionError):
+                    interpret_semantic_ir(candidate)
+        overflow_source = b"meter = 2147483647\nprint(meter + 1, flush=True)\n"
+        overflow = export_python(overflow_source)
+        self.assertEqual(overflow["blind_input"]["schema_version"], I32_BINDING_ADD_SCHEMA_VERSION)
+        self.assertEqual(overflow["blind_input"]["status"], "PARTIAL")
+        self.assertEqual(overflow["blind_input"]["unknowns"][0]["reason"],
+                         "I32_BINDING_ADD_RESULT_OVERFLOW")
+        self.assertEqual(overflow["source_evidence"]["unsupported"]["source_location"]["status"],
+                         "VERIFIED")
+
     def test_python_and_cpp_keep_one_typed_binding_and_exact_read_dependency(self):
         python = export_python(b"value = -11\nprint(value, flush=True)\n")
         cpp = export_cpp(cpp_source())
@@ -62,6 +113,46 @@ class I32LocalBindingTests(unittest.TestCase):
             else:
                 self.assertEqual(result["source_evidence"]["source_sha256"], sha256(cpp_source()).hexdigest())
                 self.assertTrue(result["source_evidence"]["source_map"])
+
+    def test_composed_checked_add_boundaries_and_unsupported_expression_stay_unknown(self):
+        for value, literal, expected in ((-2147483648, 0, b"-2147483648\n"),
+                                         (-13, 5, b"-8\n"),
+                                         (2147483647, 0, b"2147483647\n")):
+            source = f"meter = {value}\nprint(meter + {literal}, flush=True)\n".encode()
+            result = export_python(source)
+            self.assertEqual(result["blind_input"]["schema_version"], I32_BINDING_ADD_SCHEMA_VERSION)
+            self.assertEqual(interpret_semantic_ir(result["blind_input"]).stdout, expected)
+        for source in (b"meter = 2147483647\nprint(meter + 1, flush=True)\n",
+                       b"meter = 1\nprint(2 + meter, flush=True)\n",
+                       b"meter = 1\nprint(meter + True, flush=True)\n"):
+            result = export_python(source)
+            self.assertEqual(result["blind_input"]["schema_version"], I32_BINDING_ADD_SCHEMA_VERSION)
+            self.assertEqual(result["blind_input"]["status"], "PARTIAL")
+            self.assertEqual(result["source_evidence"]["unsupported"]["source_location"]["status"],
+                             "VERIFIED")
+
+    def test_cpp_composed_add_is_typed_and_overflow_is_located(self):
+        source = (b"#include <iostream>\n#include <cstdint>\n"
+                  b"int main() { const std::int32_t meter = -13; "
+                  b"std::cout << (meter + static_cast<std::int32_t>(5)) << std::endl; return 0; }\n")
+        result = export_cpp(source)
+        packet = result["blind_input"]
+        self.assertEqual(packet["status"], "READY")
+        self.assertEqual(packet["schema_version"], I32_BINDING_ADD_SCHEMA_VERSION)
+        self.assertEqual(packet["operations"][0]["operand"]["scope"], "entry-block")
+        self.assertEqual(packet["operations"][2]["operand"], {
+            "type": "signed-i32-read-plus-literal", "read_result_of": 1, "literal": 5})
+        self.assertEqual(interpret_semantic_ir(packet).stdout, b"-8\n")
+        overflow = (b"#include <iostream>\n#include <cstdint>\n"
+                    b"int main() { const std::int32_t meter = 2147483647; "
+                    b"std::cout << (meter + static_cast<std::int32_t>(1)) << std::endl; return 0; }\n")
+        partial = export_cpp(overflow)
+        self.assertEqual(partial["blind_input"]["schema_version"], I32_BINDING_ADD_SCHEMA_VERSION)
+        self.assertEqual(partial["blind_input"]["status"], "PARTIAL")
+        self.assertEqual(partial["blind_input"]["unknowns"][0]["reason"],
+                         "I32_BINDING_ADD_RESULT_OVERFLOW")
+        self.assertEqual(partial["source_evidence"]["unsupported"]["source_location"]["status"],
+                         "VERIFIED")
 
     def test_python_binding_boundaries_and_fail_closed_sources(self):
         for value in ("0", "-2147483648", "2147483647"):

@@ -10,14 +10,17 @@ import tokenize
 from typing import Any
 
 from raven_knowledge.adapters import load_atlas
-from raven_knowledge.semantic_ir import (I32_ADD_SCHEMA_VERSION, I32_LOCAL_BINDING_SCHEMA_VERSION,
+from raven_knowledge.semantic_ir import (I32_ADD_SCHEMA_VERSION, I32_BINDING_ADD_SCHEMA_VERSION,
+                                         I32_LOCAL_BINDING_SCHEMA_VERSION,
                                          SCHEMA, SCHEMA_VERSION, TARGET, make_i32_add_packet,
-                                         make_i32_local_binding_packet, partial_semantic_ir,
+                                         make_i32_binding_add_packet, make_i32_local_binding_packet,
+                                         partial_semantic_ir,
                                          verify_semantic_ir)
 
 RULESET_VERSION = "python-console-print-ascii-v1"
 I32_ADD_RULESET_VERSION = "python-console-print-ascii-i32-add-v2"
 LOCAL_BINDING_RULESET_VERSION = "python-console-single-i32-binding-v1"
+I32_BINDING_ADD_RULESET_VERSION = "python-console-i32-binding-plus-literal-v1"
 
 
 def _partial(reason: str) -> dict[str, Any]:
@@ -127,7 +130,7 @@ def _is_local_binding_candidate(module: ast.Module) -> bool:
                       for statement in module.body for node in ast.walk(statement))
     has_name_output = any(isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
                           and node.func.id == "print"
-                          and any(isinstance(arg, ast.Name) for arg in node.args)
+                          and any(isinstance(child, ast.Name) for arg in node.args for child in ast.walk(arg))
                           for statement in module.body for node in ast.walk(statement))
     return has_binding and has_name_output
 
@@ -141,6 +144,11 @@ def _local_binding_unknown(reason: str, evidence: dict[str, Any], record: dict[s
 
 def _export_python_local_i32_binding(module: ast.Module, evidence: dict[str, Any],
                                      record: dict[str, Any], *, utf8_bom: bool) -> dict[str, Any]:
+    def binding_add_unknown(reason: str, node: ast.AST) -> dict[str, Any]:
+        versioned = {**evidence, "ruleset_version": I32_BINDING_ADD_RULESET_VERSION}
+        return _unsupported(reason, versioned, record, node, utf8_bom=utf8_bom,
+                            schema_version=I32_BINDING_ADD_SCHEMA_VERSION)
+
     body = module.body
     nested_scope = next((node for statement in body for node in ast.walk(statement)
                          if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef,
@@ -154,7 +162,8 @@ def _export_python_local_i32_binding(module: ast.Module, evidence: dict[str, Any
     output_indexes = [index for index, stmt in enumerate(body)
                       if isinstance(stmt, ast.Expr) and isinstance(stmt.value, ast.Call)
                       and isinstance(stmt.value.func, ast.Name) and stmt.value.func.id == "print"
-                      and any(isinstance(arg, ast.Name) for arg in stmt.value.args)]
+                      and any(isinstance(child, ast.Name) for arg in stmt.value.args
+                              for child in ast.walk(arg))]
     if not assignment_indexes or not output_indexes:
         return _local_binding_unknown("I32_LOCAL_BINDING_STATEMENT_SHAPE_UNSUPPORTED", evidence,
                                       record, body[0] if body else module, utf8_bom=utf8_bom)
@@ -202,18 +211,32 @@ def _export_python_local_i32_binding(module: ast.Module, evidence: dict[str, Any
     output = body[output_index].value
     if (not isinstance(output, ast.Call) or not isinstance(output.func, ast.Name)
             or output.func.id != "print" or len(output.args) != 1
-            or not isinstance(output.args[0], ast.Name)
             or len(output.keywords) != 1 or output.keywords[0].arg != "flush"
             or not isinstance(output.keywords[0].value, ast.Constant)
             or output.keywords[0].value.value is not True):
         return _local_binding_unknown("I32_LOCAL_BINDING_READ_UNRESOLVED", evidence,
                                       record, output, utf8_bom=utf8_bom)
-    read_name = output.args[0].id
-    if read_name != name:
-        return _local_binding_unknown("I32_LOCAL_BINDING_READ_UNRESOLVED", evidence,
-                                      record, output.args[0], utf8_bom=utf8_bom)
-    evidence = {**evidence, "ruleset_version": LOCAL_BINDING_RULESET_VERSION}
-    return {"blind_input": make_i32_local_binding_packet(value, name=name, scope="module"),
+    expression = output.args[0]
+    if isinstance(expression, ast.Name):
+        read_name = expression.id
+        if read_name != name:
+            return _local_binding_unknown("I32_LOCAL_BINDING_READ_UNRESOLVED", evidence,
+                                          record, expression, utf8_bom=utf8_bom)
+        evidence = {**evidence, "ruleset_version": LOCAL_BINDING_RULESET_VERSION}
+        return {"blind_input": make_i32_local_binding_packet(value, name=name, scope="module"),
+                "source_evidence": evidence}
+    if (not isinstance(expression, ast.BinOp) or not isinstance(expression.op, ast.Add)
+            or not isinstance(expression.left, ast.Name) or expression.left.id != name):
+        return binding_add_unknown("I32_BINDING_ADD_READ_UNRESOLVED", expression)
+    literal, add_error = _signed_i32_literal(expression.right)
+    if add_error == "INTEGER_ADD_OPERAND_OUT_OF_I32_RANGE":
+        return binding_add_unknown("I32_BINDING_ADD_LITERAL_INVALID", expression.right)
+    if add_error:
+        return binding_add_unknown("I32_BINDING_ADD_LITERAL_INVALID", expression.right)
+    if not -(2 ** 31) <= value + literal <= 2 ** 31 - 1:
+        return binding_add_unknown("I32_BINDING_ADD_RESULT_OVERFLOW", expression)
+    evidence = {**evidence, "ruleset_version": I32_BINDING_ADD_RULESET_VERSION}
+    return {"blind_input": make_i32_binding_add_packet(value, literal, name=name, scope="module"),
             "source_evidence": evidence}
 
 
@@ -351,4 +374,4 @@ def export_python_semantics(record: dict[str, Any], source: bytes) -> dict[str, 
 
 
 __all__ = ["I32_ADD_RULESET_VERSION", "LOCAL_BINDING_RULESET_VERSION", "RULESET_VERSION",
-           "export_python_semantics"]
+           "I32_BINDING_ADD_RULESET_VERSION", "export_python_semantics"]

@@ -135,6 +135,35 @@ class UnknownRegistryTests(unittest.TestCase):
                             and item["location"]["status"] == "VERIFIED"
                             for item in row["occurrences"]))
 
+    def test_composed_binding_add_ready_and_overflow_are_collected_once(self):
+        py_ready = self.write("src/composed.py", b"meter = -13\nprint(meter + 5, flush=True)\n")
+        cpp_ready = self.write("src/composed.cpp", (
+            b"#include <iostream>\n#include <cstdint>\n"
+            b"int main() { const std::int32_t meter = -13; "
+            b"std::cout << (meter + static_cast<std::int32_t>(5)) << std::endl; return 0; }\n"))
+        ready = self.collect(py_ready, cpp_ready)
+        self.assertEqual(ready["ready_source_count"], 2)
+        self.assertEqual(ready["occurrence_count"], 0)
+        py_overflow = self.write("src/composed_overflow.py",
+                                 b"meter = 2147483647\nprint(meter + 1, flush=True)\n")
+        cpp_overflow = self.write("src/composed_overflow.cpp", (
+            b"#include <iostream>\n#include <cstdint>\n"
+            b"int main() { const std::int32_t meter = 2147483647; "
+            b"std::cout << (meter + static_cast<std::int32_t>(1)) << std::endl; return 0; }\n"))
+        overflow = self.collect(py_overflow, cpp_overflow)
+        self.assertEqual(overflow["occurrence_count"], 2)
+        rows = self.rows()
+        self.assertEqual(len(rows), 2)
+        by_language = {row["language"]: row for row in rows}
+        self.assertEqual(set(by_language), {"python", "cpp"})
+        expected_rulesets = {"python": "python-console-i32-binding-plus-literal-v1",
+                             "cpp": "cpp-cstdint-binding-plus-literal-v1"}
+        for language, row in by_language.items():
+            self.assertEqual(row["reason_code"], "I32_BINDING_ADD_RESULT_OVERFLOW")
+            self.assertEqual(row["ruleset_version"], expected_rulesets[language])
+            self.assertEqual(len(row["occurrences"]), 1)
+            self.assertEqual(row["occurrences"][0]["location"]["status"], "VERIFIED")
+
     def test_real_python_and_cpp_unknowns_keep_distinct_bound_spans(self):
         py1 = self.write("src/py_one.py", b"# line marker\n" + PY_PARTIAL)
         py2 = self.write("src/py_two.py", b"\n\n" + PY_PARTIAL)

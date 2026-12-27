@@ -9,13 +9,15 @@ from hashlib import sha256
 import json
 
 from raven_knowledge.adapters import load_tree_sitter
-from raven_knowledge.semantic_ir import (I32_ADD_SCHEMA_VERSION, I32_LOCAL_BINDING_SCHEMA_VERSION,
-                                         make_i32_add_packet, make_i32_local_binding_packet,
+from raven_knowledge.semantic_ir import (I32_ADD_SCHEMA_VERSION, I32_BINDING_ADD_SCHEMA_VERSION,
+                                         I32_LOCAL_BINDING_SCHEMA_VERSION, make_i32_add_packet,
+                                         make_i32_binding_add_packet, make_i32_local_binding_packet,
                                          partial_semantic_ir)
 
 RULESET_VERSION = "cpp-console-literal-stream-v1"
 I32_ADD_RULESET_VERSION = "cpp-cstdint-i32-add-v1"
 LOCAL_BINDING_RULESET_VERSION = "cpp-cstdint-single-local-binding-v1"
+I32_BINDING_ADD_RULESET_VERSION = "cpp-cstdint-binding-plus-literal-v1"
 SEMANTIC_DISPATCH_VERSION = "cpp-semantic-selection-v1"
 
 
@@ -549,7 +551,7 @@ def is_cpp_i32_add_candidate(record: dict) -> bool:
 
 
 def export_cpp_i32_local_binding_semantics(record: dict, source: str | bytes) -> dict:
-    """Export one const std::int32_t binding, one read and decimal output as v3 IR."""
+    """Export one const i32 binding/read as v3, or its checked literal-add composition as v4."""
     raw = source.encode("utf-8") if isinstance(source, str) else bytes(source)
     source_hash = sha256(raw).hexdigest()
     legacy = export_cpp_semantics(record, raw)
@@ -576,6 +578,12 @@ def export_cpp_i32_local_binding_semantics(record: dict, source: str | bytes) ->
         return {"blind_input": partial_semantic_ir(reason,
                                                    schema_version=I32_LOCAL_BINDING_SCHEMA_VERSION),
                 "source_evidence": {**source_evidence,
+                                    "unsupported": {"reason": reason,
+                                                    "source_location": _cpp_binding_location(record, node)}}}
+
+    def add_unknown(reason: str, node: dict | None) -> dict:
+        return {"blind_input": partial_semantic_ir(reason, schema_version=I32_BINDING_ADD_SCHEMA_VERSION),
+                "source_evidence": {**source_evidence, "ruleset_version": I32_BINDING_ADD_RULESET_VERSION,
                                     "unsupported": {"reason": reason,
                                                     "source_location": _cpp_binding_location(record, node)}}}
 
@@ -671,6 +679,32 @@ def export_cpp_i32_local_binding_semantics(record: dict, source: str | bytes) ->
     if (flatten_error or len(operands) != 3 or not _is_qualified_name(operands[0], "std::cout")
             or not _is_qualified_name(operands[2], "std::endl")):
         return unknown("I32_LOCAL_BINDING_STATEMENT_SHAPE_UNSUPPORTED", expressions[0])
+    output_value = operands[1]
+    if output_value.get("syntax") == "parenthesized_expression":
+        nested = _named_children(output_value)
+        if len(nested) != 1 or nested[0].get("syntax") != "binary_expression":
+            return unknown("I32_LOCAL_BINDING_STATEMENT_SHAPE_UNSUPPORTED", output_value)
+        output_value = nested[0]
+    if output_value.get("syntax") == "binary_expression":
+        addition = output_value
+        addition_edges = _children(addition)
+        if (len(addition_edges) != 3 or [edge.get("field") for edge in addition_edges]
+                != ["left", "operator", "right"]
+                or addition_edges[1]["node"].get("syntax") != "+"
+                or _token_text(addition_edges[1]["node"]) != "+"):
+            return add_unknown("I32_BINDING_ADD_SHAPE_UNSUPPORTED", addition)
+        read_node, literal_node = _field(addition, "left"), _field(addition, "right")
+        if not isinstance(read_node, dict) or read_node.get("syntax") != "identifier" \
+                or _token_text(read_node) != name:
+            return add_unknown("I32_BINDING_ADD_READ_UNRESOLVED", read_node or addition)
+        literal, literal_error = _i32_cast_literal(record, raw, literal_node or {})
+        if literal_error:
+            return add_unknown("I32_BINDING_ADD_LITERAL_INVALID", literal_node or addition)
+        if not -(2 ** 31) <= value + literal <= 2 ** 31 - 1:
+            return add_unknown("I32_BINDING_ADD_RESULT_OVERFLOW", addition)
+        return {"blind_input": make_i32_binding_add_packet(value, literal, name=name,
+                                                           scope="entry-block"),
+                "source_evidence": {**source_evidence, "ruleset_version": I32_BINDING_ADD_RULESET_VERSION}}
     if operands[1].get("syntax") != "identifier" or _token_text(operands[1]) != name:
         reason = ("I32_LOCAL_BINDING_READ_UNRESOLVED"
                   if operands[1].get("syntax") == "identifier"
@@ -692,7 +726,11 @@ def export_cpp_semantics_dispatch(record: dict, source: str | bytes) -> dict:
     if binding_error is not None:
         selection, result = "SOURCE_BINDING_FAILED", export_cpp_semantics(record, raw)
     elif is_cpp_local_binding_candidate(record):
-        selection, result = "V3_SINGLE_BINDING", export_cpp_i32_local_binding_semantics(record, raw)
+        result = export_cpp_i32_local_binding_semantics(record, raw)
+        packet = result.get("blind_input") if isinstance(result, dict) else None
+        selection = ("V4_BINDING_ADD" if isinstance(packet, dict)
+                     and packet.get("schema_version") == I32_BINDING_ADD_SCHEMA_VERSION
+                     else "V3_SINGLE_BINDING")
     elif is_cpp_i32_add_candidate(record):
         selection, result = "V2_I32_ADD", export_cpp_i32_add_semantics(record, raw)
     else:
@@ -710,6 +748,7 @@ def export_cpp_semantics_dispatch(record: dict, source: str | bytes) -> dict:
 
 __all__ = ["I32_ADD_RULESET_VERSION", "LOCAL_BINDING_RULESET_VERSION", "RULESET_VERSION",
            "SEMANTIC_DISPATCH_VERSION",
-           "export_cpp_i32_add_semantics", "export_cpp_i32_local_binding_semantics",
+           "I32_BINDING_ADD_RULESET_VERSION", "export_cpp_i32_add_semantics",
+           "export_cpp_i32_local_binding_semantics",
            "export_cpp_semantics_dispatch", "is_cpp_i32_add_candidate",
            "is_cpp_local_binding_candidate", "export_cpp_semantics"]

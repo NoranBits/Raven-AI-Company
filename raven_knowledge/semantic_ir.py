@@ -7,6 +7,7 @@ SCHEMA = "raven.semantic-ir"
 SCHEMA_VERSION = 1
 I32_ADD_SCHEMA_VERSION = 2
 I32_LOCAL_BINDING_SCHEMA_VERSION = 3
+I32_BINDING_ADD_SCHEMA_VERSION = 4
 TARGET = {"language": "C++", "standard": "C++20", "program_kind": "standalone-console"}
 TEXT_EFFECTS = ["append_text"]
 NEWLINE_EFFECTS = ["append_line_terminator", "flush_stdout"]
@@ -23,13 +24,16 @@ TRUSTED_UNKNOWN_REASONS = frozenset({
     "I32_LOCAL_BINDING_REASSIGNMENT_UNSUPPORTED", "I32_LOCAL_BINDING_USE_BEFORE_DEFINITION",
     "I32_LOCAL_BINDING_SHADOWING_UNSUPPORTED", "I32_LOCAL_BINDING_TYPE_UNSUPPORTED",
     "I32_LOCAL_BINDING_SCOPE_UNSUPPORTED",
+    "I32_BINDING_ADD_SHAPE_UNSUPPORTED", "I32_BINDING_ADD_READ_UNRESOLVED",
+    "I32_BINDING_ADD_LITERAL_INVALID", "I32_BINDING_ADD_RESULT_OVERFLOW",
 })
 
 
 def _partial(reason: str, *, schema_version: int = SCHEMA_VERSION) -> dict[str, Any]:
     if not isinstance(reason, str) or reason not in TRUSTED_UNKNOWN_REASONS:
         raise ValueError("unregistered semantic IR unknown reason")
-    if schema_version not in {SCHEMA_VERSION, I32_ADD_SCHEMA_VERSION, I32_LOCAL_BINDING_SCHEMA_VERSION}:
+    if schema_version not in {SCHEMA_VERSION, I32_ADD_SCHEMA_VERSION, I32_LOCAL_BINDING_SCHEMA_VERSION,
+                              I32_BINDING_ADD_SCHEMA_VERSION}:
         raise ValueError("unsupported semantic IR schema version")
     return {"schema": SCHEMA, "schema_version": schema_version, "status": "PARTIAL",
             "target": dict(TARGET), "entry": None, "operations": [],
@@ -43,7 +47,8 @@ def verify_semantic_ir(packet: Any) -> dict[str, Any]:
         raise ValueError("semantic IR fields are not canonical")
     if (packet["schema"] != SCHEMA or type(packet["schema_version"]) is not int
             or packet["schema_version"] not in {
-                SCHEMA_VERSION, I32_ADD_SCHEMA_VERSION, I32_LOCAL_BINDING_SCHEMA_VERSION}):
+                SCHEMA_VERSION, I32_ADD_SCHEMA_VERSION, I32_LOCAL_BINDING_SCHEMA_VERSION,
+                I32_BINDING_ADD_SCHEMA_VERSION}):
         raise ValueError("unsupported semantic IR schema")
     if not isinstance(packet["target"], dict) or packet["target"] != TARGET:
         raise ValueError("unsupported semantic IR target")
@@ -67,6 +72,8 @@ def verify_semantic_ir(packet: Any) -> dict[str, Any]:
         return _verify_i32_add_ir(packet)
     if packet["schema_version"] == I32_LOCAL_BINDING_SCHEMA_VERSION:
         return _verify_i32_local_binding_ir(packet)
+    if packet["schema_version"] == I32_BINDING_ADD_SCHEMA_VERSION:
+        return _verify_i32_binding_add_ir(packet)
     operations = packet["operations"]
     if not isinstance(operations, list) or len(operations) != 2:
         raise ValueError("complete output requires text append followed by newline and flush")
@@ -245,6 +252,104 @@ def make_i32_local_binding_packet(value: int, *, name: str, scope: str) -> dict[
     return verify_semantic_ir(packet)
 
 
+def _verify_i32_binding_add_ir(packet: dict[str, Any]) -> dict[str, Any]:
+    """Validate one immutable binding, one read, one checked read-plus-literal and output."""
+    if packet["status"] != "READY" or packet["unknowns"] != []:
+        raise ValueError("ready binding-add IR cannot contain unknowns")
+    if (not isinstance(packet["entry"], dict) or set(packet["entry"]) != {"process_exit_status"}
+            or type(packet["entry"]["process_exit_status"]) is not int
+            or packet["entry"]["process_exit_status"] != 0):
+        raise ValueError("unsupported binding-add exit contract")
+    operations = packet["operations"]
+    if not isinstance(operations, list) or len(operations) != 5:
+        raise ValueError("binding-add requires bind, read, add, decimal output and newline/flush")
+    bind, read, add, append, finish = operations
+    if (not isinstance(bind, dict) or set(bind) != {"operation", "operand", "effects"}
+            or bind["operation"] != "local.bind_i32_literal"
+            or bind["effects"] != ["bind_single_i32_literal"]):
+        raise ValueError("first operation must bind one i32 literal")
+    binding = bind["operand"]
+    minimum, maximum = -(2 ** 31), 2 ** 31 - 1
+    if (not isinstance(binding, dict)
+            or set(binding) != {"binding_id", "name", "scope", "type", "value"}
+            or type(binding["binding_id"]) is not int or binding["binding_id"] != 0
+            or not _valid_binding_name(binding["name"])
+            or type(binding["scope"]) is not str or binding["scope"] not in {"module", "entry-block"}
+            or type(binding["type"]) is not str or binding["type"] != "signed-i32"
+            or type(binding["value"]) is not int
+            or not minimum <= binding["value"] <= maximum):
+        raise ValueError("binding must be one named, scoped signed-i32 literal")
+    if (not isinstance(read, dict) or set(read) != {"operation", "operand", "effects"}
+            or read["operation"] != "local.read_i32" or read["effects"] != ["read_bound_i32"]):
+        raise ValueError("second operation must read the exact binding")
+    reference = read["operand"]
+    if (not isinstance(reference, dict)
+            or set(reference) != {"binding_id", "name", "scope", "type"}
+            or type(reference["binding_id"]) is not int or reference["binding_id"] != binding["binding_id"]
+            or not _valid_binding_name(reference["name"]) or reference["name"] != binding["name"]
+            or type(reference["scope"]) is not str or reference["scope"] != binding["scope"]
+            or type(reference["type"]) is not str or reference["type"] != "signed-i32"):
+        raise ValueError("read must preserve exact binding identity")
+    if (not isinstance(add, dict) or set(add) != {"operation", "operand", "effects"}
+            or add["operation"] != "integer.add_i32"
+            or add["effects"] != ["checked_signed_i32_add"]):
+        raise ValueError("third operation must be checked signed-i32 addition")
+    add_operand = add["operand"]
+    if (not isinstance(add_operand, dict)
+            or set(add_operand) != {"type", "read_result_of", "literal"}
+            or add_operand["type"] != "signed-i32-read-plus-literal"
+            or type(add_operand["read_result_of"]) is not int or add_operand["read_result_of"] != 1
+            or type(add_operand["literal"]) is not int
+            or not minimum <= add_operand["literal"] <= maximum
+            or not minimum <= binding["value"] + add_operand["literal"] <= maximum):
+        raise ValueError("addition must reference the prior read and fit signed i32")
+    if (not isinstance(append, dict) or set(append) != {"operation", "operand", "effects"}
+            or append["operation"] != "stdout.append_decimal"
+            or append["effects"] != ["format_base10", "append_text"]
+            or append["operand"] != {"type": "decimal-i32-result", "result_of": 2}):
+        raise ValueError("decimal output must reference the exact add result")
+    if (not isinstance(finish, dict) or set(finish) != {"operation", "operand", "effects"}
+            or finish["operation"] != "stdout.newline_flush"
+            or finish["operand"] != {"type": "line-terminator", "value": "\n"}
+            or finish["effects"] != NEWLINE_EFFECTS):
+        raise ValueError("final operation must append newline and flush")
+    return packet
+
+
+def make_i32_binding_add_packet(value: int, literal: int, *, name: str, scope: str) -> dict[str, Any]:
+    """Build the composable bind/read/add/output operation sequence."""
+    minimum, maximum = -(2 ** 31), 2 ** 31 - 1
+    if type(value) is not int or type(literal) is not int:
+        return _partial("I32_BINDING_ADD_LITERAL_INVALID", schema_version=I32_BINDING_ADD_SCHEMA_VERSION)
+    if not minimum <= value <= maximum or not minimum <= literal <= maximum:
+        return _partial("I32_BINDING_ADD_LITERAL_INVALID", schema_version=I32_BINDING_ADD_SCHEMA_VERSION)
+    if not minimum <= value + literal <= maximum:
+        return _partial("I32_BINDING_ADD_RESULT_OVERFLOW", schema_version=I32_BINDING_ADD_SCHEMA_VERSION)
+    if not _valid_binding_name(name) or type(scope) is not str or scope not in {"module", "entry-block"}:
+        return _partial("I32_BINDING_ADD_SHAPE_UNSUPPORTED", schema_version=I32_BINDING_ADD_SCHEMA_VERSION)
+    packet = {"schema": SCHEMA, "schema_version": I32_BINDING_ADD_SCHEMA_VERSION, "status": "READY",
+              "target": dict(TARGET), "entry": {"process_exit_status": 0},
+              "operations": [
+                  {"operation": "local.bind_i32_literal",
+                   "operand": {"binding_id": 0, "name": name, "scope": scope,
+                               "type": "signed-i32", "value": value},
+                   "effects": ["bind_single_i32_literal"]},
+                  {"operation": "local.read_i32",
+                   "operand": {"binding_id": 0, "name": name, "scope": scope, "type": "signed-i32"},
+                   "effects": ["read_bound_i32"]},
+                  {"operation": "integer.add_i32",
+                   "operand": {"type": "signed-i32-read-plus-literal", "read_result_of": 1,
+                               "literal": literal},
+                   "effects": ["checked_signed_i32_add"]},
+                  {"operation": "stdout.append_decimal",
+                   "operand": {"type": "decimal-i32-result", "result_of": 2},
+                   "effects": ["format_base10", "append_text"]},
+                  {"operation": "stdout.newline_flush",
+                   "operand": {"type": "line-terminator", "value": "\n"},
+                   "effects": list(NEWLINE_EFFECTS)}], "unknowns": []}
+    return verify_semantic_ir(packet)
+
+
 def partial_semantic_ir(reason: str, *, schema_version: int = SCHEMA_VERSION) -> dict[str, Any]:
     """Create a registered UNKNOWN packet for a source adapter without changing v1 defaults."""
     return verify_semantic_ir(_partial(reason, schema_version=schema_version))
@@ -310,5 +415,6 @@ def cpp_packet_to_semantic_ir(packet: dict[str, Any]) -> dict[str, Any]:
 
 
 __all__ = ["I32_ADD_SCHEMA_VERSION", "I32_LOCAL_BINDING_SCHEMA_VERSION", "SCHEMA", "SCHEMA_VERSION",
-           "TRUSTED_UNKNOWN_REASONS", "cpp_packet_to_semantic_ir", "make_i32_add_packet",
-           "make_i32_local_binding_packet", "partial_semantic_ir", "verify_semantic_ir"]
+           "I32_BINDING_ADD_SCHEMA_VERSION", "TRUSTED_UNKNOWN_REASONS", "cpp_packet_to_semantic_ir",
+           "make_i32_add_packet", "make_i32_binding_add_packet", "make_i32_local_binding_packet",
+           "partial_semantic_ir", "verify_semantic_ir"]
