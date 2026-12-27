@@ -91,6 +91,29 @@ class UnknownRegistryTests(unittest.TestCase):
         self.assertEqual(row["occurrences"][0]["record_binding_status"], "VERIFIED")
         self.assertEqual(row["occurrences"][0]["location"]["status"], "VERIFIED")
 
+    def test_cpp_i32_add_ready_and_unknown_use_shared_dispatch_once(self):
+        ready = self.write("src/add.cpp", (
+            b"#include <iostream>\n#include <cstdint>\n"
+            b"int main() { std::cout << (static_cast<std::int32_t>(-11) + "
+            b"static_cast<std::int32_t>(8)) << std::endl; return 0; }\n"))
+        overflow = self.write("src/overflow.cpp", (
+            b"#include <iostream>\n#include <cstdint>\n"
+            b"int main() { std::cout << (static_cast<std::int32_t>(2147483647) + "
+            b"static_cast<std::int32_t>(1)) << std::endl; return 0; }\n"))
+        result = self.collect(ready, overflow)
+        self.assertEqual(result["ready_source_count"], 1)
+        self.assertEqual(result["occurrence_count"], 1)
+        row, = self.rows()
+        self.assertEqual(row["reason_code"], "INTEGER_ADD_RESULT_OVERFLOW")
+        self.assertEqual(row["ruleset_version"], "cpp-cstdint-i32-add-v1")
+        self.assertEqual(row["origin_tag"], {"kind": "LANGUAGE_CORE", "language": "cpp"})
+        self.assertEqual(row["cause_tag"], {"kind": "UNSUPPORTED_OPERATION"})
+        self.assertEqual(row["lead"]["status"], "POINTER_ONLY")
+        self.assertEqual(row["occurrences"][0]["path"], overflow)
+        self.assertEqual(row["occurrences"][0]["location"]["status"], "VERIFIED")
+        self.assertEqual(row["ruleset_version"], "cpp-cstdint-i32-add-v1")
+        self.assertNotIn("2147483647", self.output.read_text(encoding="utf-8"))
+
     def test_real_python_and_cpp_unknowns_keep_distinct_bound_spans(self):
         py1 = self.write("src/py_one.py", b"# line marker\n" + PY_PARTIAL)
         py2 = self.write("src/py_two.py", b"\n\n" + PY_PARTIAL)
@@ -117,7 +140,7 @@ class UnknownRegistryTests(unittest.TestCase):
 
     def test_cpp_partial_actions_are_never_counted_as_ready_and_forged_evidence_is_ignored(self):
         path = self.write("src/number.cpp", CPP_PARTIAL)
-        exporter = unknowns.export_cpp_semantics
+        exporter = unknowns.export_cpp_semantics_dispatch
 
         def forged(record, raw):
             result = exporter(record, raw)
@@ -125,7 +148,7 @@ class UnknownRegistryTests(unittest.TestCase):
             result["source_evidence"]["version_id"] = "forged-version"
             return result
 
-        with patch.object(unknowns, "export_cpp_semantics", forged):
+        with patch.object(unknowns, "export_cpp_semantics_dispatch", forged):
             result = self.collect(path)
         self.assertEqual(result["ready_source_count"], 0)
         row, = self.rows()
@@ -139,7 +162,7 @@ class UnknownRegistryTests(unittest.TestCase):
 
     def test_legacy_cpp_parser_claim_and_partial_actions_are_not_trusted(self):
         path = self.write("src/number.cpp", CPP_PARTIAL)
-        exporter = unknowns.export_cpp_semantics
+        exporter = unknowns.export_cpp_semantics_dispatch
 
         def legacy(record, raw):
             result = exporter(record, raw)
@@ -147,7 +170,7 @@ class UnknownRegistryTests(unittest.TestCase):
                                          "parser": "forged-parser", "version_id": "forged-version"}
             return result
 
-        with patch.object(unknowns, "export_cpp_semantics", legacy):
+        with patch.object(unknowns, "export_cpp_semantics_dispatch", legacy):
             result = self.collect(path)
         self.assertEqual(result["ready_source_count"], 0)
         row, = self.rows()
