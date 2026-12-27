@@ -1,0 +1,92 @@
+{
+  "schema": "raven.semantic-operation-catalog",
+  "version": 1,
+  "canonical_contract": "Architecture/Language-Semantic-IR.md",
+  "language_versions": {
+    "python": {"language": "Python", "version": "3.11.18", "adapter_parser": "Python ast via pinned Pseudo Atlas", "pseudo_atlas_commit": "7f4dd29730a9a06b094765748c401f114e9e806a"},
+    "cpp": {"language": "C++", "standard": "C++20", "runtime_compiler": "MSVC 19.52.37032 x64", "adapter_parser": "tree-sitter-cpp via pinned Pseudo Atlas", "pseudo_atlas_commit": "7f4dd29730a9a06b094765748c401f114e9e806a"}
+  },
+  "status_vocabulary": ["EQUIVALENT_FOR_TESTED_CONTRACT", "DIFFERS", "UNKNOWN", "UNSUPPORTED"],
+  "comparison_rule": "Output-byte parity and language-level semantic fidelity are separate dimensions.",
+  "operations": [
+    {
+      "family": "stdout.ordered_text_and_line_end",
+      "ir_versions": [1],
+      "contract": "Append ordered printable ASCII segments, append one logical newline, model stdout flush, and return exact process status.",
+      "runtime_output_status": "EQUIVALENT_FOR_TESTED_CONTRACT",
+      "semantic_fidelity_status": "UNKNOWN",
+      "adapters": {
+        "python": {"ruleset": "python-console-print-ascii-v1", "syntax_api": "builtin print(value, flush=True)", "status": "EQUIVALENT_FOR_TESTED_CONTRACT", "evidence": ["tests/test_reference_interpreter.py", "tests/test_python_semantics.py", ".raven/evidence/g4-i32-runtime-matrix"]},
+        "cpp": {"ruleset": "cpp-console-literal-stream-v1", "syntax_api": "std::cout ordered stream insertion and std::endl", "status": "EQUIVALENT_FOR_TESTED_CONTRACT", "evidence": ["tests/test_reference_interpreter.py", "tests/test_g4_cpp_semantics.py", ".raven/evidence/g4-i32-blind-roundtrip"]}
+      },
+      "known_differences": [{"dimension": "newline", "status": "DIFFERS", "detail": "Logical IR newline is environment-translated; Windows Python and MSVC fixture observations use CRLF."}, {"dimension": "flush", "status": "UNKNOWN", "detail": "Interpreter flush is modeled. Physical flush timing is uninstrumented."}]
+    },
+    {
+      "family": "integer.checked_add.signed_i32",
+      "ir_versions": [2, 4],
+      "contract": "Add only exact signed-i32 operands when result is representable; unsupported or overflow cases remain UNKNOWN.",
+      "runtime_output_status": "EQUIVALENT_FOR_TESTED_CONTRACT",
+      "semantic_fidelity_status": "UNKNOWN",
+      "adapters": {
+        "python": {"rulesets": ["python-console-print-ascii-i32-add-v2", "python-console-i32-binding-plus-literal-v1"], "syntax_api": "Python integer addition bounded by the signed-i32 contract", "status": "EQUIVALENT_FOR_TESTED_CONTRACT", "evidence": ["tests/test_i32_add_ir.py", "tests/test_i32_local_binding.py"]},
+        "cpp": {"ruleset": "cpp-cstdint-i32-add-v1", "syntax_api": "std::int32_t literal addition", "status": "EQUIVALENT_FOR_TESTED_CONTRACT", "evidence": ["tests/test_i32_add_ir.py", "tests/test_cpp_semantic_dispatch.py", ".raven/evidence/g4-i32-runtime-matrix"]}
+      },
+      "known_differences": [{"dimension": "integer_domain", "status": "DIFFERS", "detail": "Python integers are unbounded; this adapter deliberately bounds values/results to signed i32. C++ signed overflow is not accepted as a defined result."}]
+    },
+    {
+      "family": "local.binding_and_read.signed_i32",
+      "ir_versions": [3, 4, 5, 6],
+      "contract": "Preserve one binding identity, name, scope, type, value and exact ordered reads; v6 explicitly permits one bounded mutable counter update.",
+      "runtime_output_status": "UNKNOWN",
+      "semantic_fidelity_status": "DIFFERS",
+      "adapters": {
+        "python": {"rulesets": ["python-console-single-i32-binding-v1", "python-console-i32-binding-plus-literal-v1", "python-console-i32-gt-if-else-v1", "python-console-i32-counted-while-v1"], "syntax_api": "module assignment/read; v6 augmented assignment", "status": "EQUIVALENT_FOR_TESTED_CONTRACT", "evidence": ["tests/test_i32_local_binding.py", "tests/test_i32_condition.py", "tests/test_i32_loop.py"]},
+        "cpp": {"rulesets": ["cpp-cstdint-single-local-binding-v1", "cpp-cstdint-binding-plus-literal-v1", "cpp-cstdint-gt-if-else-v1", "cpp-cstdint-counted-while-v1"], "syntax_api": "main entry-block std::int32_t binding; v3-v5 accepted binding is const, v6 counter is mutable", "status": "EQUIVALENT_FOR_TESTED_CONTRACT", "evidence": ["tests/test_i32_local_binding.py", "tests/test_i32_condition.py", "tests/test_i32_loop.py"]}
+      },
+      "known_differences": [{"dimension": "scope", "status": "DIFFERS", "detail": "Python packet scope is module; C++ packet scope is entry-block."}, {"dimension": "mutability", "status": "DIFFERS", "detail": "v3 has no mutability field and Python source is not const; v5 carries an immutable bind effect and its C++ adapter requires const; v6 explicitly carries mutable bind/assign effects."}]
+    },
+    {
+      "family": "control.compare_gt_and_if_else_output",
+      "ir_versions": [5],
+      "contract": "Compare one exact signed-i32 read with one literal using >, then emit only the selected arm's literal and newline effect.",
+      "runtime_output_status": "EQUIVALENT_FOR_TESTED_CONTRACT",
+      "semantic_fidelity_status": "DIFFERS",
+      "adapters": {
+        "python": {"ruleset": "python-console-i32-gt-if-else-v1", "syntax_api": "one module-level if/else", "status": "EQUIVALENT_FOR_TESTED_CONTRACT", "evidence": ["tests/test_i32_condition.py", ".raven/evidence/g4-i32-gt-if-else/acceptance.json"]},
+        "cpp": {"ruleset": "cpp-cstdint-gt-if-else-v1", "syntax_api": "one entry-block if/else", "status": "EQUIVALENT_FOR_TESTED_CONTRACT", "evidence": ["tests/test_i32_condition.py", ".raven/evidence/g4-i32-gt-if-else/acceptance.json", ".raven/evidence/g4-i32-gt-if-else/cpp-runtime.json"]}
+      },
+      "known_differences": [{"dimension": "mutability_and_scope", "status": "DIFFERS", "detail": "Python module binding is not language-level const; accepted C++ source requires const std::int32_t in main."}, {"dimension": "flush", "status": "UNKNOWN", "detail": "Flush request is represented and modeled; physical timing is not instrumented."}]
+    },
+    {
+      "family": "control.counted_while_lt_mutable_i32",
+      "ir_versions": [6],
+      "contract": "One nonnegative signed-i32 counter, fixed positive literal step, counter < literal bound, at most 32 iterations, checked update, decimal line output, explicit back-edge and false exit.",
+      "runtime_output_status": "EQUIVALENT_FOR_TESTED_CONTRACT",
+      "semantic_fidelity_status": "DIFFERS",
+      "adapters": {
+        "python": {"ruleset": "python-console-i32-counted-while-v1", "syntax_api": "module assignment; while; print(counter, flush=True); counter += literal", "status": "EQUIVALENT_FOR_TESTED_CONTRACT", "evidence": ["tests/test_i32_loop.py", ".raven/evidence/g4-semantic-building-blocks/v6-python.py", ".raven/evidence/g4-semantic-building-blocks/v6-python.stdout"]},
+        "cpp": {"ruleset": "cpp-cstdint-counted-while-v1", "syntax_api": "entry-block mutable std::int32_t; while; std::cout << counter << std::endl; counter += std::int32_t literal", "status": "EQUIVALENT_FOR_TESTED_CONTRACT", "evidence": ["tests/test_i32_loop.py", ".raven/evidence/g4-semantic-building-blocks/v6-cpp.cpp", ".raven/evidence/g4-semantic-building-blocks/v6-cpp.stdout"]}
+      },
+      "known_differences": [{"dimension": "scope", "status": "DIFFERS", "detail": "Python binding is module-scoped; C++ binding is local to main's entry block."}, {"dimension": "domain", "status": "DIFFERS", "detail": "Python native integers are unbounded; this contract bounds to signed i32 and refuses negative initial/bound literals, nonpositive steps, overflow and more than 32 iterations."}, {"dimension": "flush", "status": "UNKNOWN", "detail": "Both source APIs request flush/newline; runtime bytes match, but physical flush timing is not instrumented."}]
+    }
+  ],
+  "language_onboarding_checklist": [
+    "Select one operation family and explicit source-language version.",
+    "Find the language rule and pinned parser/source API that exposes the relevant structure.",
+    "Write the bounded contract and record known language differences separately from unknowns.",
+    "Implement a deterministic source-bound adapter; reject ambiguous syntax and unsupported effects.",
+    "Run the shared positive and near-miss fixtures, including malformed and tampered packet cases.",
+    "Compare against the independent oracle and, when available, raw original runtime output and exit.",
+    "Retain exact rule/parser versions, source/packet hashes, test result and evidence links; leave untested behavior UNKNOWN."
+  ],
+  "not_implemented": [
+    {"family": "integer.division_or_modulo", "status": "UNSUPPORTED", "reason": "Rounding, remainder sign and overflow semantics have no shared rule or adapter."},
+    {"family": "control.nested_or_unbounded_loop", "status": "UNSUPPORTED", "reason": "Only one fixed-step loop with a static 32-iteration cap is implemented."},
+    {"family": "control.break_continue_or_mutable_alias", "status": "UNSUPPORTED", "reason": "No operation contract or source adapter exists for these effects."}
+  ],
+  "limits": [
+    "The catalog covers only listed tested subsets, not general Python or C++ equivalence.",
+    "Output parity does not establish type, scope, mutability, memory, or general control-flow equivalence.",
+    "No new language is implemented by this catalog; it is a shared onboarding record, not runtime authority."
+  ]
+}
