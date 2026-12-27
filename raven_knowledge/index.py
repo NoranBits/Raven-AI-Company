@@ -523,9 +523,9 @@ class KnowledgeIndex:
                 and packet_by_version == self.packets:
             return self
 
-        same_model = (not cross_revision or
-                      (self.model_fingerprint is not None
-                       and self.model_fingerprint == self._model_fingerprint(target_embedder)))
+        same_model = ((not cross_revision and target_embedder is self.embedder)
+                      or (cross_revision and self.model_fingerprint is not None
+                          and self.model_fingerprint == self._model_fingerprint(target_embedder)))
         reusable = {}
         if same_model and getattr(self.embedder, "incremental", False):
             if not cross_revision:

@@ -231,6 +231,24 @@ class CrossRevisionVectorReuseTests(unittest.TestCase):
                                      embedder=CountingContentEmbedder("n6-content-v1", {
                                          "fit_texts": [], "query_texts": []}))
 
+            same_scope_stats = {"fit_texts": [], "query_texts": []}
+            same_scope_model = CountingContentEmbedder(
+                "n6-content-v1", same_scope_stats, config="scale-two", algorithm="sha256-token-slots-v2")
+            same_scope = original.refresh(before, target_scope=before_scope, embedder=same_scope_model)
+            clean_same_scope = KnowledgeIndex(
+                before, before_scope,
+                embedder=CountingContentEmbedder(
+                    "n6-content-v1", {"fit_texts": [], "query_texts": []},
+                    config="scale-two", algorithm="sha256-token-slots-v2"),
+            )
+            self.assertEqual(len(same_scope_stats["fit_texts"]), len(before))
+            self.assertEqual(same_scope.vectors, clean_same_scope.vectors)
+            same_scope_query = "steadySpanMarker"
+            self.assertEqual(same_scope.search(same_scope_query, routes={"vector"}),
+                             clean_same_scope.search(same_scope_query, routes={"vector"}))
+            for key, old_response in old_results.items():
+                self.assertEqual(original.search(key[0], routes={key[1]}), old_response)
+
             changed_stats = {"fit_texts": [], "query_texts": []}
             changed_model = CountingContentEmbedder("n6-content-v2", changed_stats)
             changed = original.refresh(after, target_scope=target_scope, embedder=changed_model)
