@@ -93,4 +93,18 @@ class VisualGuideTests(unittest.TestCase):
             self.assertIn('files([r.path],r.commit)',html)
             self.assertIn('link(p,r.commit)',html)
 
+    def test_public_work_snapshot_is_dated_and_not_live_telemetry(self):
+        model=_model('en',self.en,self.core,self.plan,self.fixtures,self.en)
+        self.assertEqual(model['workSnapshot']['pr'],8)
+        self.assertEqual(model['workSnapshot']['target'],'experimental')
+        self.assertEqual(model['workSnapshot']['next'],'main')
+        for lang in ('en','hu'):
+            with self.subTest(lang=lang), tempfile.TemporaryDirectory() as tmp:
+                page=generate(self.projected,Path(tmp)/'guide')[Path(tmp)/'guide'/('index.html' if lang=='en' else 'hu.html')].decode('utf-8')
+                self.assertIn('Currently working on' if lang=='en' else 'Jelenlegi nyilvános munka',page)
+                self.assertIn("Raven-AI-Company/pull/'+w.pr",page)
+                self.assertIn('Promotion not evidenced' if lang=='en' else 'Továbblépés nem igazolt',page)
+                self.assertIn('PR open status does not mean work is actively running.' if lang=='en' else 'A nyitott PR nem jelenti azt, hogy a munka éppen fut.',page)
+                self.assertIn('@media(prefers-reduced-motion:reduce)',page)
+
 if __name__=='__main__': unittest.main()
