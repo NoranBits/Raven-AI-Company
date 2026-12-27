@@ -47,9 +47,11 @@ The Python source-encoding rule follows the [Python 3.11 lexical-analysis refere
 
 Each later building block is a separately reviewed bounded adapter slice. Add positive values and boundaries, negative/ambiguous syntax, tampered byte/record cases, semantic-conflict cases, and cross-language packet parity before claiming it. Where Python and C++ differ, normalize only with a written, testable target contract; otherwise return `PARTIAL/UNKNOWN`. Do not infer native semantics from names or comments.
 
-### Next building block: independent reference interpreter
+### Independent reference interpreter (v1)
 
-Following the Astra plan, add a tiny deterministic interpreter for the already-supported v1 IR before implementing arithmetic. It should consume verified IR only, emit the specified stdout bytes and exit status, and be checked against hand-authored expected results and exporter packets. It must not parse, execute, or inspect source, and it must not upgrade an UNKNOWN packet. Arithmetic is a later slice after the interpreter contract and its boundary tests are independently reviewed.
+Following the Astra plan, the first next building block is a tiny deterministic interpreter for the already-supported v1 IR, before arithmetic. It consumes verified IR only, emits the specified stdout bytes and exit status, and is checked against hand-authored expected results and exporter packets. It does not parse, execute, or inspect source, and it does not upgrade an UNKNOWN packet. Arithmetic is a later slice after the interpreter contract and its boundary tests are independently reviewed.
+
+`raven_knowledge.reference_interpreter.interpret_semantic_ir(packet, *, output_encoding="ascii", newline_mode="LF")` is the pure v1 oracle. It snapshots JSON data, calls the shared strict packet validator, then independently checks the exact execution subset before producing a `ReferenceResult`. The result contains raw `stdout` and `stderr` bytes, exact process exit status, encoding/newline selection and an ordered event trace. `newline_mode` is explicitly `LF` or `CRLF`; the neutral packet's logical newline is translated by this environment choice. `stdout_flush` is a modeled event only: this API does not write or flush a real stream, run a source program, or access the filesystem/network. PARTIAL/UNKNOWN, malformed and unsupported packets fail before any result is returned.
 
 ## Evidence boundary
 
