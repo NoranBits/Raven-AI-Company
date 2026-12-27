@@ -73,6 +73,8 @@ class I32LocalBindingTests(unittest.TestCase):
         for path, replacement in (((2, "operand", "read_result_of"), False),
                                   ((2, "operand", "read_result_of"), 1.0),
                                   ((3, "operand", "result_of"), 1),
+                                  ((3, "operand", "result_of"), 2.0),
+                                  ((3, "operand", "result_of"), False),
                                   ((1, "operand", "binding_id"), 2)):
             candidate = deepcopy(packet)
             target = candidate["operations"][path[0]][path[1]]

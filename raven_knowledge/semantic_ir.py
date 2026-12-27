@@ -305,8 +305,15 @@ def _verify_i32_binding_add_ir(packet: dict[str, Any]) -> dict[str, Any]:
         raise ValueError("addition must reference the prior read and fit signed i32")
     if (not isinstance(append, dict) or set(append) != {"operation", "operand", "effects"}
             or append["operation"] != "stdout.append_decimal"
-            or append["effects"] != ["format_base10", "append_text"]
-            or append["operand"] != {"type": "decimal-i32-result", "result_of": 2}):
+            or append["effects"] != ["format_base10", "append_text"]):
+        raise ValueError("decimal output must reference the exact add result")
+    append_operand = append["operand"]
+    if (not isinstance(append_operand, dict)
+            or set(append_operand) != {"type", "result_of"}
+            or type(append_operand["type"]) is not str
+            or append_operand["type"] != "decimal-i32-result"
+            or type(append_operand["result_of"]) is not int
+            or append_operand["result_of"] != 2):
         raise ValueError("decimal output must reference the exact add result")
     if (not isinstance(finish, dict) or set(finish) != {"operation", "operand", "effects"}
             or finish["operation"] != "stdout.newline_flush"

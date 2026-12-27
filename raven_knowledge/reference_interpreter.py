@@ -210,8 +210,15 @@ def _validate_execution_contract(packet: Any) -> dict[str, Any]:
             raise ReferenceExecutionError("invalid checked read-plus-literal operation")
         if (not isinstance(append, dict) or set(append) != {"operation", "operand", "effects"}
                 or append["operation"] != "stdout.append_decimal"
-                or append["effects"] != ["format_base10", "append_text"]
-                or append["operand"] != {"type": "decimal-i32-result", "result_of": 2}):
+                or append["effects"] != ["format_base10", "append_text"]):
+            raise ReferenceExecutionError("output must reference exact add result")
+        append_operand = append["operand"]
+        if (not isinstance(append_operand, dict)
+                or set(append_operand) != {"type", "result_of"}
+                or type(append_operand["type"]) is not str
+                or append_operand["type"] != "decimal-i32-result"
+                or type(append_operand["result_of"]) is not int
+                or append_operand["result_of"] != 2):
             raise ReferenceExecutionError("output must reference exact add result")
         if (not isinstance(finish, dict) or set(finish) != {"operation", "operand", "effects"}
                 or finish["operation"] != "stdout.newline_flush"
