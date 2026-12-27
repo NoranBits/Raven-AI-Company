@@ -14,6 +14,7 @@ on:
       - 'Documentation/scripts/guide/**'
       - 'Documentation/Visual/README.md'
       - 'Documentation/Visual/guide/**'
+      - '.github/workflows/visual-guide-pages.yml'
       - 'tests/test_visual_guide.py'
   workflow_dispatch:
 
