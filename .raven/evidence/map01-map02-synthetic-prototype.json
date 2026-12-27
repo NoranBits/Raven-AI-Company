@@ -1,0 +1,165 @@
+{
+  "schema_version": 1,
+  "scope": "portable synthetic MAP-01/MAP-02 test prototype only; no runtime flow integration",
+  "base": {
+    "raven_experimental": "6852cf0f0d983d10ebf0c758515f630ed2843295",
+    "pseudo_atlas_gitlink": "7f4dd29730a9a06b094765748c401f114e9e806a",
+    "python": "3.11.18",
+    "parser_packages": {
+      "tree-sitter": "0.25.2",
+      "tree-sitter-cpp": "0.23.4",
+      "tree-sitter-typescript": "0.23.2"
+    }
+  },
+  "provenance": {
+    "frozen_source_hashes_sha256": {
+      "MAP-01 mapper.py": "b2c6c5411d28cf94c17529836ceb8ef2f0c25803d78881e50a91107eb8dfafd9",
+      "MAP-01 test_mapper.py": "347ac98e8e2f89278f50fd69673b6f08d98e17690fa8cfdc7c907683e409c741",
+      "MAP-01 test_acceptance.py": "f846207db6f2c9f5c63bd88923782445989a41671c84c8fc837d3bdcac8651cd",
+      "MAP-01 audit.py": "06f4a86b1b1518baae75dba28aa66ee41a74a14bf854593438b363359528e474",
+      "MAP-01 evidence.json": "1a7ffb62d3bc50f5ad006ded2f5d9db9a7086370815a8a508ac97b0e11e2f7fa",
+      "MAP-02 incremental.py": "f80d27763ae73dd0a58624a0022952de0e0a2ab78f95fb3d40765ff9dfcb0b68",
+      "MAP-02 test_delta.py": "56dd7115aeaa8e7a66687f0c02783976da33ca5b98283ed70073eac146f7a173",
+      "MAP-02 audit_delta.py": "a07705fbdafc79d1f733a00ebdfedf8ad1957dfa83661213ab4c4348809eea54",
+      "MAP-02 evidence.json": "10f29f597fa3b71f6f8eb3f0f581038965fea5809c0d64b3b6d05c261b9c004b"
+    },
+    "adapted_repository_file_hashes_sha256": {
+      "tests/map_snapshot_prototype/__init__.py": "f71a091afd0341246979c622d7905201c5dddb9dba658664cb0fa7e3497b8c62",
+      "tests/map_snapshot_prototype/audit.py": "29bb43325fc6b6528ecb812fd2a52101c8380ab288e9bfbe691b0f62f96c9a20",
+      "tests/map_snapshot_prototype/audit_delta.py": "460c8b13d6981323129987ce7c1d0867795fb7df418a035c80accb294e8d0339",
+      "tests/map_snapshot_prototype/incremental.py": "4dd473065d21bf35077e61dea0e14843cbb543db29ab5cdbe9a02d4283a838cd",
+      "tests/map_snapshot_prototype/mapper.py": "12c42ff4e737f2c42c651eba9a484a2742281b58fda57df871e4043caabe055e",
+      "tests/map_snapshot_prototype/test_acceptance.py": "b70b364d79b5a6200b7d3884cb596ce22c6a12612d6cf50fbc4fa29ed5471241",
+      "tests/map_snapshot_prototype/test_delta.py": "ddb2a75e234c9c4a16c5a8c623db6c49fda08c7f83be0b1178d064d96429af3d",
+      "tests/map_snapshot_prototype/test_mapper.py": "46bffc69ad9aa036941dd0cf498e4fe6c3a4839f97d3795dbbbd9abb629463be"
+    },
+    "frozen_mapper_expected_sha256": "b2c6c5411d28cf94c17529836ceb8ef2f0c25803d78881e50a91107eb8dfafd9",
+    "adapted_mapper_expected_sha256": "12c42ff4e737f2c42c651eba9a484a2742281b58fda57df871e4043caabe055e",
+    "source_path_policy": "Logical source labels only. Original absolute paths and local interpreter paths are omitted. Atlas imports resolve through Raven's repository-relative References/Pseudo-Atlas adapter loader."
+  },
+  "results": {
+    "focused_tests": {
+      "command": "python -m unittest tests.map_snapshot_prototype.test_mapper tests.map_snapshot_prototype.test_acceptance tests.map_snapshot_prototype.test_delta -v",
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0
+    },
+    "map01_audit": {
+      "command": "python -I -B -c \"import runpy,sys; from pathlib import Path; sys.path.insert(0,str(Path.cwd())); runpy.run_module('tests.map_snapshot_prototype.audit',run_name='__main__')\"",
+      "fixture_digest_sha256": "645cc18903a14490c5ab82de44abafc4b223af096acf0ff355bccf18d4ee403c",
+      "definitions": 10,
+      "exact_and_repeatable": 10,
+      "negative_checks": 6,
+      "escape_paths_refused": 6,
+      "nested_scope_changes_refused": 2,
+      "audit_controls": 4,
+      "violations": 0
+    },
+    "map02_audit": {
+      "command": "python -I -B -c \"import runpy,sys; from pathlib import Path; sys.path.insert(0,str(Path.cwd())); runpy.run_module('tests.map_snapshot_prototype.audit_delta',run_name='__main__')\"",
+      "clean_equality_stages": 7,
+      "audit_controls": 4,
+      "violations": 0,
+      "parse_calls_by_stage": [
+        {
+          "stage": "cold",
+          "incremental": {
+            "python": 5,
+            "cpp": 5
+          },
+          "clean": {
+            "python": 5,
+            "cpp": 5
+          }
+        },
+        {
+          "stage": "mixed",
+          "incremental": {
+            "python": 2,
+            "cpp": 2
+          },
+          "clean": {
+            "python": 5,
+            "cpp": 5
+          }
+        },
+        {
+          "stage": "repeat",
+          "incremental": {
+            "python": 0,
+            "cpp": 0
+          },
+          "clean": {
+            "python": 5,
+            "cpp": 5
+          }
+        },
+        {
+          "stage": "revision",
+          "incremental": {
+            "python": 0,
+            "cpp": 0
+          },
+          "clean": {
+            "python": 5,
+            "cpp": 5
+          }
+        },
+        {
+          "stage": "restore",
+          "incremental": {
+            "python": 2,
+            "cpp": 2
+          },
+          "clean": {
+            "python": 5,
+            "cpp": 5
+          }
+        },
+        {
+          "stage": "workspace",
+          "incremental": {
+            "python": 5,
+            "cpp": 5
+          },
+          "clean": {
+            "python": 5,
+            "cpp": 5
+          }
+        },
+        {
+          "stage": "project",
+          "incremental": {
+            "python": 5,
+            "cpp": 5
+          },
+          "clean": {
+            "python": 5,
+            "cpp": 5
+          }
+        }
+      ]
+    }
+  },
+  "prior_failed_attempts_and_corrections": [
+    "MAP-01 source evidence records an early C++ name lookup that missed the declarator child; the port retains the explicit function_declarator -> identifier path and exact span tests.",
+    "A prior scratch runner lacked a usable relative Atlas submodule path; the port now resolves only the initialized pinned gitlink through Raven's repository-relative adapter loader.",
+    "MAP-01 source evidence records a separate harness importing the wrong module and expecting source_text; the port imports its repository package and asserts the actual projection contract.",
+    "MAP-01 source evidence records a Python comment-line span expectation error, a missing sys import, and the requirement to preload trusted dependencies before the Python audit hook.",
+    "MAP-02 source evidence records the original reuse attempt reparsing all 10 files. The adapted audit counts ast.parse and Tree-sitter Parser.parse calls independently; it observed 10, 4, 0, 0, 4, 10, 10 total incremental parse calls against 10 on every clean rebuild.",
+    "MAP-02 source evidence records a Session import correction. Scratch absolute import paths were replaced by package imports and the existing Raven adapter's relative pinned-submodule path."
+  ],
+  "limits": [
+    "Projection status is preserved: only RENDERED_STRUCTURAL_PSEUDOCODE maps to STRUCTURAL_MAPPED; PARTIAL and other statuses do not pass verify_fact.",
+    "Results are synthetic structural mapping and parse-tree reuse only; no source execution, durable memory, host integration, native syscall attestation, or runtime/performance claim.",
+    "Python audit hooks and sys.setprofile are in-process instrumentation, not OS-level enforcement.",
+    "No external provider was used; actual usage and cost are UNKNOWN."
+  ],
+  "environment_preflight_note": "The candidate Python cache under the separate G4 worktree was absent; no test ran there. The existing Raven CPython 3.11.18 environment was then used without installation.",
+  "checkout_identity": {
+    "expected_file_eol": "LF for the eight prototype Python files, enforced by the local .gitattributes",
+    "previous_init_worktree_crlf_sha256": "e8e7c36a5f7ba9bb8984b14b631c41ae43f245475d88e80cdc3709b2a3be1db3",
+    "committed_blob_and_worktree_lf_sha256": "f71a091afd0341246979c622d7905201c5dddb9dba658664cb0fa7e3497b8c62",
+    "lesson": "A raw CRLF working-tree hash must not be attributed to an LF Git blob. Keep all original frozen hashes; normalize only the newly adapted package."
+  }
+}
