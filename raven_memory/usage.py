@@ -6,6 +6,7 @@ deterministic and never treats UNKNOWN values as zero; cumulative snapshots are 
 """
 from __future__ import annotations
 
+import math
 from typing import Any
 
 from raven_core.records import build_record, digest
@@ -59,6 +60,27 @@ def _sum_known(values: list[Any]) -> dict[str, Any]:
     return {"known_sum": sum(known) if known else None, "unknown_count": len(values) - len(known)}
 
 
+def _known_cost(value: Any) -> bool:
+    if type(value) is int:
+        return value >= 0
+    return type(value) is float and math.isfinite(value) and value >= 0
+
+
+def _sum_costs(values: list[Any]) -> dict[str, Any]:
+    known = [value for value in values if _known_cost(value)]
+    try:
+        total = sum(known) if known else None
+        if type(total) is float and not math.isfinite(total):
+            return {"known_sum": None, "unknown_count": len(values)}
+    except OverflowError:
+        return {"known_sum": None, "unknown_count": len(values)}
+    return {"known_sum": total, "unknown_count": len(values) - len(known)}
+
+
+def _known_dimension(value: Any) -> bool:
+    return isinstance(value, str) and bool(value.strip()) and value != "UNKNOWN"
+
+
 def _window_id(record: dict[str, Any]) -> str:
     scope = record.get("scope")
     fields = ("project", "run_id", "session_id", "stream_id", "provider_account_ref")
@@ -72,21 +94,31 @@ def _usage_metrics(items: list[dict[str, Any]]) -> dict[str, Any]:
               for k in ("input", "output", "cache_read", "cache_write", "reasoning")}
     costs: dict[tuple[str, str], list[Any]] = {}
     for record in items:
-        cost = record.get("cost") or {}
-        unit = cost.get("unit") or "UNKNOWN"
-        scope = record.get("scope") or {}
-        account = scope.get("provider_account_ref") or "UNKNOWN"
+        cost = record.get("cost")
+        if not isinstance(cost, dict):
+            cost = {}
+        unit = cost.get("unit")
+        if not _known_dimension(unit):
+            unit = "UNKNOWN"
+        scope = record.get("scope")
+        if not isinstance(scope, dict):
+            scope = {}
+        account = scope.get("provider_account_ref")
+        if not _known_dimension(account):
+            account = "UNKNOWN"
         key = (account, unit)
         costs.setdefault(key, []).append(cost.get("value"))
     cost_totals = {
-        account: {unit: _sum_known(costs[(account, unit)])
+        account: {unit: _sum_costs(costs[(account, unit)])
                   for unit in sorted(unit for acc, unit in costs if acc == account)}
         for account in sorted({account for account, _ in costs})
     }
-    legacy_nano = (_sum_known(costs[next(iter(costs))])
-                   if len(costs) == 1 and next(iter(costs))[0] != "UNKNOWN"
-                   and next(iter(costs))[1] == "nano_aiu" else
-                   {"known_sum": None, "unknown_count": len(items)})
+    providers_known = bool(items) and all(_known_dimension(record.get("provider")) for record in items)
+    one_native_dimension = (providers_known and len(costs) == 1
+                            and next(iter(costs))[0] != "UNKNOWN"
+                            and next(iter(costs))[1] == "nano_aiu")
+    legacy_nano = (_sum_costs(costs[next(iter(costs))]) if one_native_dimension
+                   else {"known_sum": None, "unknown_count": len(items)})
     return {"events": len(items), "tokens": tokens, "cost_nano_aiu": legacy_nano,
             "cost_by_account_unit": cost_totals}
 
@@ -225,7 +257,10 @@ def aggregate(records: list[dict[str, Any]]) -> dict[str, Any]:
         if rec["record_id"] in overlap_excluded:
             continue
         window = _window_id(rec)
-        group = groups.setdefault((rec.get("provider"), rec.get("model_id") or "UNKNOWN"), [])
+        provider = rec.get("provider")
+        if not _known_dimension(provider):
+            provider = "UNKNOWN"
+        group = groups.setdefault((provider, rec.get("model_id") or "UNKNOWN"), [])
         group.append((rec["event_kind"], window, rec))
     out = {}
     for (provider, model), entries in sorted(groups.items(), key=lambda kv: str(kv[0])):
@@ -235,6 +270,7 @@ def aggregate(records: list[dict[str, Any]]) -> dict[str, Any]:
             by_kind.setdefault(kind, []).append(record)
             by_window.setdefault(window, {}).setdefault(kind, []).append(record)
         out[f"{provider}/{model}"] = {
+            "provider": provider,
             **_usage_metrics(all_records),
             "event_series": {kind: _usage_metrics(items) for kind, items in sorted(by_kind.items())},
             "accounting_windows": {
@@ -248,22 +284,23 @@ def aggregate(records: list[dict[str, Any]]) -> dict[str, Any]:
 
 
 def cost_per_accepted(records: list[dict[str, Any]], accepted: int) -> dict[str, Any]:
-    """Pool nano-AIU only when every contributing group has one known account and unit."""
+    """Pool measured nano-AIU only within one known provider/account/native unit."""
     total = aggregate(records)
     overlap = total.get("_overlap")
     if overlap and overlap.get("status") == "UNKNOWN":
         return {"nano_aiu_per_accepted": "UNKNOWN", "accepted": accepted}
-    groups = [group for group in total.values()
+    groups = [(key, group) for key, group in total.items()
               if isinstance(group, dict) and "cost_by_account_unit" in group]
     account_units = {
-        (account, unit)
-        for group in groups
+        (group.get("provider"), account, unit)
+        for key, group in groups
         for account, units in group["cost_by_account_unit"].items()
         for unit in units
     }
-    costs = [group["cost_nano_aiu"] for group in groups]
-    if (len(account_units) != 1 or next(iter(account_units))[0] == "UNKNOWN"
-            or next(iter(account_units))[1] != "nano_aiu" or not costs
+    costs = [group["cost_nano_aiu"] for _, group in groups]
+    provenance = next(iter(account_units)) if len(account_units) == 1 else None
+    if (len(account_units) != 1 or provenance is None or not _known_dimension(provenance[0])
+            or provenance[1] == "UNKNOWN" or provenance[2] != "nano_aiu" or not costs
             or any(c["unknown_count"] for c in costs) or accepted <= 0):
         return {"nano_aiu_per_accepted": "UNKNOWN", "accepted": accepted}
     return {"nano_aiu_per_accepted": sum(c["known_sum"] for c in costs) / accepted, "accepted": accepted}

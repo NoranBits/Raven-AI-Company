@@ -26,6 +26,20 @@ The focused checks cover exact duplicate replay, conflicting duplicate rejection
 
 Focused command: `python -m unittest tests.test_usage_memory -v` using the same existing environment. Result: **18 run, 16 passed, 2 skipped**. The two skips are the same live persistence/reopen cases above; no database was started.
 
+## Provider and numeric integrity follow-up
+
+The aggregate now carries provider identity with each provider/model result. `cost_per_accepted` requires exactly one known provider, known account reference, and `nano_aiu` unit across all contributing groups, so equal account-ref strings from different providers cannot pool. Same-provider/account rows across models still pool. Missing or invalid provider/account dimensions and mixed accounts/units return `UNKNOWN`.
+
+Cost aggregation accepts only nonnegative finite integers or floats, excluding booleans. Invalid, missing, negative, nonfinite, and nonnumeric values contribute to `unknown_count`; they are not coerced or discarded. Valid known sums remain visible alongside unknown counts, and aggregation does not mutate the source records. Token arithmetic is unchanged. Zero remains a known cost. Budget and rate projections continue to keep measured actuals separate from estimates.
+
+One bounded command using the existing Python 3.11.18 environment:
+
+```text
+python -m unittest tests.test_usage_memory tests.test_budget_estimate_projection tests.test_rate_estimator -v
+```
+
+Result: **39 run, 37 passed, 2 skipped**. The two skips are the existing live persistence/reopen tests requiring a loopback SurrealDB environment. The run covered provider-ref collisions, same-provider/account cross-model pooling, missing/invalid provider and account scope, mixed account/unit refusal, valid zero, invalid numeric cost values (`bool`, negative, NaN, infinity and string), preservation of raw records, plus the existing accepted-only overlap and rate-boundary projections. No live database, provider, billing or host enforcement was exercised; usage and actual billing remain `UNKNOWN` where no provider-reported native value is present.
+
 ## Parked-file fingerprints
 
 The original checkout's five uncommitted G5 file blobs were recorded before copying and are unchanged by this work:

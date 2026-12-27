@@ -5,6 +5,7 @@ Unit tests need no server. Live tests are skipped (BLOCKED) without RAVEN_SURREA
 import os
 import unittest
 import uuid
+from copy import deepcopy
 from pathlib import Path
 
 from raven_memory.usage import aggregate, cost_per_accepted, evaluation_packet, usage_packets
@@ -80,6 +81,53 @@ class AggregationTests(unittest.TestCase):
                     cost_per_accepted(records, accepted=3)["nano_aiu_per_accepted"],
                     "UNKNOWN",
                 )
+
+    def test_cost_per_accepted_keeps_provider_dimension_when_account_refs_collide(self):
+        records = [call("a", model="m1", value=10, provider="copilot"),
+                   call("b", model="m2", value=20, provider="claude")]
+
+        got = aggregate(records)
+
+        self.assertEqual(got["copilot/m1"]["cost_nano_aiu"]["known_sum"], 10)
+        self.assertEqual(got["claude/m2"]["cost_nano_aiu"]["known_sum"], 20)
+        self.assertEqual(cost_per_accepted(records, accepted=1)["nano_aiu_per_accepted"], "UNKNOWN")
+
+    def test_cost_per_accepted_requires_known_provider_and_account(self):
+        records = [call("a", value=10)]
+        missing_provider = deepcopy(records)
+        missing_provider[0].pop("provider")
+        invalid_provider = deepcopy(records)
+        invalid_provider[0]["provider"] = "UNKNOWN"
+        missing_account = deepcopy(records)
+        missing_account[0]["scope"].pop("provider_account_ref")
+        invalid_account = deepcopy(records)
+        invalid_account[0]["scope"]["provider_account_ref"] = True
+
+        for candidate in (missing_provider, invalid_provider, missing_account, invalid_account):
+            with self.subTest(candidate=candidate):
+                self.assertEqual(cost_per_accepted(candidate, accepted=1)["nano_aiu_per_accepted"],
+                                 "UNKNOWN")
+
+    def test_invalid_cost_values_remain_unknown_without_changing_raw_records(self):
+        for value in (True, -10, float("nan"), float("inf"), "10"):
+            with self.subTest(value=value):
+                records = [call("valid", value=5), call("invalid", value=value)]
+                before = deepcopy(records)
+
+                got = aggregate(records)["copilot/m1"]
+
+                self.assertEqual(got["cost_nano_aiu"], {"known_sum": 5, "unknown_count": 1})
+                self.assertEqual(got["cost_by_account_unit"]["account1"]["nano_aiu"],
+                                 {"known_sum": 5, "unknown_count": 1})
+                self.assertEqual(cost_per_accepted(records, accepted=1)["nano_aiu_per_accepted"],
+                                 "UNKNOWN")
+                self.assertEqual(records, before)
+
+    def test_zero_cost_is_known(self):
+        records = [call("free", value=0)]
+        got = aggregate(records)["copilot/m1"]
+        self.assertEqual(got["cost_nano_aiu"], {"known_sum": 0, "unknown_count": 0})
+        self.assertEqual(cost_per_accepted(records, accepted=1)["nano_aiu_per_accepted"], 0)
 
     def test_snapshots_never_count_as_incremental(self):
         snap = call("s", kind="session_cost", value=10**12)
