@@ -4,7 +4,7 @@
 
 Raven adapters deterministically parse authorized source and normalize only semantics they can prove. Runtime translation may consume this IR, but the parser does not infer intent, call an agent, compile or execute input, or choose an implementation for an unknown construct. Source language, parser version, immutable source hash, source map and comments remain provenance on the source-side evidence object; none enter a blind packet unless the target contract explicitly needs them.
 
-Version 1 is deliberately narrow: one standalone console program, ordered ASCII text output, one line terminator and a final stdout flush, with process exit status zero. Python is parsed by the pinned Pseudo Atlas Python AST converter and then reparsed from the exact supplied bytes; the canonical parser record must match byte-for-byte source hash and canonical JSON structure. The first Python projection accepts only one builtin `print` call with one ASCII string literal or `+` tree of ASCII string literals and explicit `flush=True`. The existing C++ exporter contract stays intact; a separate deterministic normalizer maps its supported `std::cout` literal chain ending in `std::endl` into the same IR.
+Version 1 is deliberately narrow: one standalone console program, ordered printable-ASCII text output, one line terminator and a final stdout flush, with process exit status zero. Python source encoding is detected using Python's tokenizer rules. The adapter accepts UTF-8 and UTF-8 with BOM; other encoding declarations, invalid encoding names and NUL source bytes fail closed. It then uses the pinned Pseudo Atlas Python AST converter and reparses the exact supplied bytes; the canonical parser record must match byte-for-byte source hash and canonical JSON structure. The first Python projection accepts only one builtin `print` call with one printable-ASCII string literal or `+` tree of such literals and explicit `flush=True`. Control characters and NUL string values are `PARTIAL/UNKNOWN`. The existing C++ exporter contract stays intact; a separate deterministic normalizer maps its supported `std::cout` literal chain ending in `std::endl` into the same IR.
 
 ## Canonical packet shape
 
@@ -25,13 +25,15 @@ The validator accepts only this top-level field set and the operation order belo
 }
 ```
 
-The independent validator rejects extra fields, unknown operations, wrong operand types, non-ASCII text, missing/reordered operations, altered effects and incomplete `READY` coverage. Language-specific properties such as C++ literal array extent and Python parser record IDs stay outside the neutral packet. `stdout.append_text` segments preserve source order while allowing language-specific expressions with the same proven ordered text to normalize to one value sequence.
+The independent validator rejects extra fields, unknown operations/reason codes, wrong operand types (including boolean/float values where an exact integer is required), non-printable-ASCII text, missing/reordered operations, altered effects and incomplete `READY` coverage. Language-specific properties such as C++ literal array extent and Python parser record IDs stay outside the neutral packet. Source-side path/project/revision/parser/hash/map and exact supported or unsupported node spans are exposed only after canonical source binding succeeds. Binding failures return a fixed unknown packet and do not echo untrusted map, ID or location data. `stdout.append_text` segments preserve source order while allowing language-specific expressions with the same proven ordered text to normalize to one value sequence.
+
+The Python source-encoding rule follows the [Python 3.11 lexical-analysis reference](https://docs.python.org/3.11/reference/lexical_analysis.html): UTF-8 is the default, an encoding declaration may select another encoding, and an initial UTF-8 BOM is ignored for UTF-8 source. Raven deliberately rejects other encodings in v1. The accepted builtin output shape follows the [Python 3.11 `print` reference](https://docs.python.org/3.11/library/functions.html): one object is written to `sys.stdout` by default, followed by the default newline, and `flush=True` forces a flush. This subset does not model redirected streams, custom builtins, non-default `sep`/`end`/`file`, or encoding/error policy.
 
 ## First-building-block coverage matrix
 
 | Area | v1 status | Required semantic contract before support |
 | --- | --- | --- |
-| String literals and types | ASCII strings only | Preserve exact value, encoding and concatenation order; escapes and non-ASCII remain UNKNOWN until byte behavior is specified. |
+| String literals and types | Printable ASCII strings only | Preserve exact value and concatenation order. Controls/NUL and non-ASCII remain UNKNOWN; UTF-8 source encoding is required. |
 | Variables and assignment | UNKNOWN | Binding identity, initialization, mutation and evaluation order. |
 | Arithmetic | UNKNOWN | Signedness/width, overflow, integer division rounding, modulo sign, evaluation order and floating-point rules. |
 | Comparison and boolean operations | UNKNOWN | Operand coercions, short-circuit order and language-specific truth rules. |

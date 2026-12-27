@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import ast
+import codecs
 from hashlib import sha256
 import io
 import json
@@ -11,103 +12,190 @@ from typing import Any
 from raven_knowledge.adapters import load_atlas
 from raven_knowledge.semantic_ir import SCHEMA, SCHEMA_VERSION, TARGET, verify_semantic_ir
 
+RULESET_VERSION = "python-console-print-ascii-v1"
+
 
 def _partial(reason: str) -> dict[str, Any]:
-    return {"schema": SCHEMA, "schema_version": SCHEMA_VERSION, "status": "PARTIAL",
-            "target": dict(TARGET), "entry": None, "operations": [], "unknowns": [{"reason": reason}]}
+    packet = {"schema": SCHEMA, "schema_version": SCHEMA_VERSION, "status": "PARTIAL",
+              "target": dict(TARGET), "entry": None, "operations": [], "unknowns": [{"reason": reason}]}
+    return verify_semantic_ir(packet)
 
 
 def _literal_segments(node: ast.AST) -> list[str] | None:
-    if isinstance(node, ast.Constant) and type(node.value) is str and node.value.isascii():
-        return [node.value]
+    if isinstance(node, ast.Constant) and type(node.value) is str:
+        value = node.value
+        if all(" " <= char <= "~" for char in value):
+            return [value]
+        return None
     if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Add):
         left, right = _literal_segments(node.left), _literal_segments(node.right)
         return left + right if left is not None and right is not None else None
     return None
 
 
-def _comments(text: str) -> list[dict[str, Any]]:
+def _comments(text: str, *, utf8_bom: bool) -> list[dict[str, Any]]:
+    lines = text.splitlines(keepends=True)
+
+    def byte_column(row: int, column: int) -> int:
+        prefix = lines[row - 1][:column].encode("utf-8")
+        return len(prefix) + (3 if utf8_bom and row == 1 else 0)
+
     comments = []
     for token in tokenize.generate_tokens(io.StringIO(text).readline):
         if token.type == tokenize.COMMENT:
             comments.append({"raw": token.string,
-                             "codepoint_span": [token.start[0], token.start[1],
-                                                token.end[0], token.end[1]]})
+                             "span_utf8_bytes": [token.start[0], byte_column(*token.start),
+                                                  token.end[0], byte_column(*token.end)]})
     return comments
 
 
-def export_python_semantics(record: dict[str, Any], source: bytes) -> dict[str, Any]:
-    """Export only one exact ``print(str + ..., flush=True)`` module.
+def _atlas_nodes(value: Any):
+    if isinstance(value, dict):
+        if isinstance(value.get("node_id"), str) and isinstance(value.get("syntax"), str):
+            yield value
+        for item in value.values():
+            yield from _atlas_nodes(item)
+    elif isinstance(value, list):
+        for item in value:
+            yield from _atlas_nodes(item)
 
-    The pinned Pseudo Atlas Python AST record is reparsed from the supplied
-    bytes and compared canonically before any semantic projection is trusted.
+
+def _verified_location(record: dict[str, Any], node: ast.AST | None, *, utf8_bom: bool) -> dict[str, Any]:
+    if (node is None or any(type(getattr(node, name, None)) is not int
+                            for name in ("lineno", "col_offset", "end_lineno", "end_col_offset"))):
+        return {"status": "UNAVAILABLE", "reason": "NODE_SPAN_UNAVAILABLE"}
+    span = [node.lineno, node.col_offset, node.end_lineno, node.end_col_offset]
+    source_map = record["source_map"]
+    syntax = type(node).__name__
+    mapped_ids = {node_id for node_id, candidate_span in source_map.items()
+                  if candidate_span == span and any(n.get("node_id") == node_id and n.get("syntax") == syntax
+                                                     for n in _atlas_nodes(record["structure"]))}
+    if len(mapped_ids) != 1:
+        return {"status": "UNAVAILABLE", "reason": "NO_UNIQUE_VERIFIED_NODE_SPAN"}
+    if utf8_bom:
+        if span[0] == 1:
+            span[1] += 3
+        if span[2] == 1:
+            span[3] += 3
+    return {"status": "VERIFIED", "node_id": next(iter(mapped_ids)), "syntax": syntax,
+            "span_utf8_bytes": span}
+
+
+def _unsupported(reason: str, evidence: dict[str, Any], record: dict[str, Any],
+                 node: ast.AST | None, *, utf8_bom: bool) -> dict[str, Any]:
+    evidence["unsupported"] = {"reason": reason,
+                                "source_location": _verified_location(record, node, utf8_bom=utf8_bom)}
+    return {"blind_input": _partial(reason), "source_evidence": evidence}
+
+
+def _unverified(raw_hash: str, reason: str) -> dict[str, Any]:
+    return {"blind_input": _partial(reason),
+            "source_evidence": {"language": "python", "source_sha256": raw_hash,
+                                "source_binding_status": "UNVERIFIED", "binding_reason": reason}}
+
+
+def _decode_utf8_source(source: bytes) -> tuple[str | None, str | None, str | None]:
+    try:
+        encoding, _ = tokenize.detect_encoding(io.BytesIO(source).readline)
+        canonical = codecs.lookup(encoding).name
+    except (SyntaxError, UnicodeDecodeError, LookupError):
+        return None, None, "SOURCE_ENCODING_INVALID"
+    if canonical not in {"utf-8", "utf-8-sig"}:
+        return None, canonical, "SOURCE_ENCODING_UNSUPPORTED"
+    try:
+        return source.decode(canonical), canonical, None
+    except UnicodeDecodeError:
+        return None, canonical, "SOURCE_ENCODING_INVALID"
+
+
+def export_python_semantics(record: dict[str, Any], source: bytes) -> dict[str, Any]:
+    """Export one exact ``print(str + ..., flush=True)`` module from canonical bytes.
+
+    Python 3 source encoding is detected first. This adapter deliberately accepts
+    only UTF-8/UTF-8-BOM source and reparses it with the pinned Atlas AST converter.
     """
     if not isinstance(source, bytes):
         raise TypeError("source must be the exact original bytes")
     raw_hash = sha256(source).hexdigest()
-    evidence: dict[str, Any] = {"source_sha256": raw_hash, "language": "python"}
     if not isinstance(record, dict):
-        return {"blind_input": _partial("SOURCE_RECORD_UNVERIFIABLE"), "source_evidence": evidence}
-    evidence["record_version_id"] = record.get("version_id")
-    evidence["source_map"] = record.get("source_map")
+        return _unverified(raw_hash, "SOURCE_RECORD_UNVERIFIABLE")
     if record.get("source_sha256") != raw_hash:
-        return {"blind_input": _partial("SOURCE_HASH_MISMATCH"), "source_evidence": evidence}
+        return _unverified(raw_hash, "SOURCE_HASH_MISMATCH")
+    text, source_encoding, encoding_error = _decode_utf8_source(source)
+    if encoding_error:
+        return _unverified(raw_hash, encoding_error)
     if (record.get("language") != "python" or record.get("status") != "PARSED"
             or any(not isinstance(record.get(field), str) or not record[field]
                    for field in ("path", "project", "revision"))):
-        return {"blind_input": _partial("SOURCE_RECORD_UNVERIFIABLE"), "source_evidence": evidence}
-    try:
-        text = source.decode("utf-8")
-    except UnicodeDecodeError:
-        return {"blind_input": _partial("SOURCE_UTF8_INVALID"), "source_evidence": evidence}
+        return _unverified(raw_hash, "SOURCE_RECORD_UNVERIFIABLE")
     try:
         atlas = load_atlas()
     except (ImportError, ModuleNotFoundError):
         atlas = None
     if atlas is None:
-        return {"blind_input": _partial("PINNED_ATLAS_PARSER_UNAVAILABLE"), "source_evidence": evidence}
+        return _unverified(raw_hash, "PINNED_ATLAS_PARSER_UNAVAILABLE")
     convert_python, _ = atlas
     try:
         reparsed = convert_python(text, record["path"], record["project"], record["revision"], raw=source)
-    except (SyntaxError, ValueError, UnicodeError, RecursionError):
-        return {"blind_input": _partial("SOURCE_PARSE_FAILED"), "source_evidence": evidence}
+    except (SyntaxError, ValueError, UnicodeError, RecursionError, TypeError):
+        return _unverified(raw_hash, "SOURCE_PARSE_FAILED")
     try:
         supplied_json = json.dumps(record, sort_keys=True, separators=(",", ":"), ensure_ascii=True,
                                    allow_nan=False)
         reparsed_json = json.dumps(reparsed, sort_keys=True, separators=(",", ":"), ensure_ascii=True,
                                    allow_nan=False)
     except (TypeError, ValueError, RecursionError):
-        return {"blind_input": _partial("SOURCE_RECORD_UNVERIFIABLE"), "source_evidence": evidence}
+        return _unverified(raw_hash, "SOURCE_RECORD_UNVERIFIABLE")
     if supplied_json != reparsed_json:
-        return {"blind_input": _partial("SOURCE_STRUCTURE_MISMATCH"), "source_evidence": evidence}
+        return _unverified(raw_hash, "SOURCE_STRUCTURE_MISMATCH")
+
+    utf8_bom = source_encoding == "utf-8-sig"
+    parser_map = record["source_map"]
+    source_map = {node_id: list(span) for node_id, span in parser_map.items()}
+    if utf8_bom:
+        for span in source_map.values():
+            if span[0] == 1:
+                span[1] += 3
+            if span[2] == 1:
+                span[3] += 3
+    evidence: dict[str, Any] = {
+        "language": "python", "source_binding_status": "VERIFIED", "source_sha256": raw_hash,
+        "project": record["project"], "path": record["path"], "revision": record["revision"],
+        "record_version_id": record["version_id"], "parser": record["parser"],
+        "schema_version": record["schema_version"], "mapping_version": record["mapping_version"],
+        "ruleset_version": RULESET_VERSION, "source_encoding": source_encoding,
+        "source_map_coordinate_basis": "UTF-8 byte columns in original bytes",
+        "source_map": source_map,
+    }
     try:
-        evidence["comments"] = _comments(text)
+        evidence["comments"] = _comments(text, utf8_bom=utf8_bom)
     except (tokenize.TokenError, IndentationError):
-        return {"blind_input": _partial("TOKENIZATION_INCOMPLETE"), "source_evidence": evidence}
-    evidence["parser"] = record.get("parser")
+        return _unsupported("TOKENIZATION_INCOMPLETE", evidence, record, None, utf8_bom=utf8_bom)
 
     try:
         module = ast.parse(text, filename=record["path"], type_comments=True)
     except (SyntaxError, ValueError, RecursionError):
-        return {"blind_input": _partial("SOURCE_PARSE_FAILED"), "source_evidence": evidence}
+        return _unverified(raw_hash, "SOURCE_PARSE_FAILED")
     if len(module.body) != 1 or not isinstance(module.body[0], ast.Expr):
-        return {"blind_input": _partial("MODULE_MUST_CONTAIN_ONE_OUTPUT_EXPRESSION"),
-                "source_evidence": evidence}
+        node = module.body[1] if len(module.body) > 1 else module.body[0] if module.body else module
+        return _unsupported("MODULE_MUST_CONTAIN_ONE_OUTPUT_EXPRESSION", evidence, record, node,
+                            utf8_bom=utf8_bom)
     call = module.body[0].value
     if (not isinstance(call, ast.Call) or not isinstance(call.func, ast.Name)
             or call.func.id != "print" or len(call.args) != 1 or len(call.keywords) != 1
             or call.keywords[0].arg != "flush"
             or not isinstance(call.keywords[0].value, ast.Constant)
             or call.keywords[0].value.value is not True):
-        return {"blind_input": _partial("OUTPUT_MUST_BE_ONE_BUILTIN_PRINT_WITH_FLUSH_TRUE"),
-                "source_evidence": evidence}
+        node = call if isinstance(call, ast.AST) else module.body[0]
+        return _unsupported("OUTPUT_MUST_BE_ONE_BUILTIN_PRINT_WITH_FLUSH_TRUE", evidence, record, node,
+                            utf8_bom=utf8_bom)
     try:
         segments = _literal_segments(call.args[0])
     except RecursionError:
         segments = None
     if segments is None:
-        return {"blind_input": _partial("OUTPUT_REQUIRES_ASCII_STRING_LITERAL_CONCATENATION"),
-                "source_evidence": evidence}
+        return _unsupported("OUTPUT_REQUIRES_PRINTABLE_ASCII_STRING_LITERAL_CONCATENATION",
+                            evidence, record, call.args[0], utf8_bom=utf8_bom)
 
     packet = {"schema": SCHEMA, "schema_version": SCHEMA_VERSION, "status": "READY",
               "target": dict(TARGET), "entry": {"process_exit_status": 0},
