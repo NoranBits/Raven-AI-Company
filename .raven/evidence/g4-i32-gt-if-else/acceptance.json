@@ -1,0 +1,424 @@
+{
+  "comparisons": [
+    {
+      "interpreted": {
+        "CRLF": {
+          "events": [
+            {
+              "kind": "local_bind",
+              "value": 7
+            },
+            {
+              "kind": "local_read",
+              "value": "meter"
+            },
+            {
+              "kind": "integer_compare_gt",
+              "value": true
+            },
+            {
+              "kind": "branch_select",
+              "value": "then"
+            },
+            {
+              "kind": "stdout_append_decimal",
+              "value": "41"
+            },
+            {
+              "kind": "stdout_newline",
+              "value": "CRLF"
+            },
+            {
+              "kind": "stdout_flush",
+              "value": true
+            },
+            {
+              "kind": "process_exit",
+              "value": 0
+            }
+          ],
+          "exit_status": 0,
+          "selected_branch": "then",
+          "stderr_bytes": 0,
+          "stderr_hex": "",
+          "stdout_bytes": 4,
+          "stdout_hex": "34310d0a"
+        },
+        "LF": {
+          "events": [
+            {
+              "kind": "local_bind",
+              "value": 7
+            },
+            {
+              "kind": "local_read",
+              "value": "meter"
+            },
+            {
+              "kind": "integer_compare_gt",
+              "value": true
+            },
+            {
+              "kind": "branch_select",
+              "value": "then"
+            },
+            {
+              "kind": "stdout_append_decimal",
+              "value": "41"
+            },
+            {
+              "kind": "stdout_newline",
+              "value": "LF"
+            },
+            {
+              "kind": "stdout_flush",
+              "value": true
+            },
+            {
+              "kind": "process_exit",
+              "value": 0
+            }
+          ],
+          "exit_status": 0,
+          "selected_branch": "then",
+          "stderr_bytes": 0,
+          "stderr_hex": "",
+          "stdout_bytes": 3,
+          "stdout_hex": "34310a"
+        }
+      },
+      "packet": "packets/python-true.json",
+      "packet_bytes": 1007,
+      "packet_sha256": "ce0d78d1136afe74b83654d0394108ef0add055665883ff92e011270e13cb61a",
+      "python_original": {
+        "exit_status": 0,
+        "matches_crlf_stdout": true,
+        "matches_exit": true,
+        "matches_stderr": true,
+        "stderr_bytes": 0,
+        "stderr_hex": "",
+        "stdout_bytes": 4,
+        "stdout_hex": "34310d0a",
+        "stdout_sha256": "ddb5c6d217ea442d92dcdead04dade6263ea482787904ab5c50a86d142b3c07d"
+      },
+      "scope": "module",
+      "source": "sources/python-true.py",
+      "source_sha256": "6538c4e7d3dcc5e5ba39159ea4e5f14df8e9ef04a12bf52223447882de2571c5",
+      "status": "READY"
+    },
+    {
+      "interpreted": {
+        "CRLF": {
+          "events": [
+            {
+              "kind": "local_bind",
+              "value": 2
+            },
+            {
+              "kind": "local_read",
+              "value": "meter"
+            },
+            {
+              "kind": "integer_compare_gt",
+              "value": false
+            },
+            {
+              "kind": "branch_select",
+              "value": "else"
+            },
+            {
+              "kind": "stdout_append_decimal",
+              "value": "17"
+            },
+            {
+              "kind": "stdout_newline",
+              "value": "CRLF"
+            },
+            {
+              "kind": "stdout_flush",
+              "value": true
+            },
+            {
+              "kind": "process_exit",
+              "value": 0
+            }
+          ],
+          "exit_status": 0,
+          "selected_branch": "else",
+          "stderr_bytes": 0,
+          "stderr_hex": "",
+          "stdout_bytes": 4,
+          "stdout_hex": "31370d0a"
+        },
+        "LF": {
+          "events": [
+            {
+              "kind": "local_bind",
+              "value": 2
+            },
+            {
+              "kind": "local_read",
+              "value": "meter"
+            },
+            {
+              "kind": "integer_compare_gt",
+              "value": false
+            },
+            {
+              "kind": "branch_select",
+              "value": "else"
+            },
+            {
+              "kind": "stdout_append_decimal",
+              "value": "17"
+            },
+            {
+              "kind": "stdout_newline",
+              "value": "LF"
+            },
+            {
+              "kind": "stdout_flush",
+              "value": true
+            },
+            {
+              "kind": "process_exit",
+              "value": 0
+            }
+          ],
+          "exit_status": 0,
+          "selected_branch": "else",
+          "stderr_bytes": 0,
+          "stderr_hex": "",
+          "stdout_bytes": 3,
+          "stdout_hex": "31370a"
+        }
+      },
+      "packet": "packets/python-false.json",
+      "packet_bytes": 1007,
+      "packet_sha256": "06143c126effee5eecfa5fa3dcaff7e3a3ce7345cea29ea757fd227ea393f5d4",
+      "python_original": {
+        "exit_status": 0,
+        "matches_crlf_stdout": true,
+        "matches_exit": true,
+        "matches_stderr": true,
+        "stderr_bytes": 0,
+        "stderr_hex": "",
+        "stdout_bytes": 4,
+        "stdout_hex": "31370d0a",
+        "stdout_sha256": "5b677464f4941a4c274964d723bf47e3cd7cdcb5d53379a3b7176f0c456cf9a0"
+      },
+      "scope": "module",
+      "source": "sources/python-false.py",
+      "source_sha256": "1ee70268a9e674c44294b1330eee89d1f8abd2cf2a0da9fa7d55160fb3e185ae",
+      "status": "READY"
+    },
+    {
+      "interpreted": {
+        "CRLF": {
+          "events": [
+            {
+              "kind": "local_bind",
+              "value": 7
+            },
+            {
+              "kind": "local_read",
+              "value": "meter"
+            },
+            {
+              "kind": "integer_compare_gt",
+              "value": true
+            },
+            {
+              "kind": "branch_select",
+              "value": "then"
+            },
+            {
+              "kind": "stdout_append_decimal",
+              "value": "41"
+            },
+            {
+              "kind": "stdout_newline",
+              "value": "CRLF"
+            },
+            {
+              "kind": "stdout_flush",
+              "value": true
+            },
+            {
+              "kind": "process_exit",
+              "value": 0
+            }
+          ],
+          "exit_status": 0,
+          "selected_branch": "then",
+          "stderr_bytes": 0,
+          "stderr_hex": "",
+          "stdout_bytes": 4,
+          "stdout_hex": "34310d0a"
+        },
+        "LF": {
+          "events": [
+            {
+              "kind": "local_bind",
+              "value": 7
+            },
+            {
+              "kind": "local_read",
+              "value": "meter"
+            },
+            {
+              "kind": "integer_compare_gt",
+              "value": true
+            },
+            {
+              "kind": "branch_select",
+              "value": "then"
+            },
+            {
+              "kind": "stdout_append_decimal",
+              "value": "41"
+            },
+            {
+              "kind": "stdout_newline",
+              "value": "LF"
+            },
+            {
+              "kind": "stdout_flush",
+              "value": true
+            },
+            {
+              "kind": "process_exit",
+              "value": 0
+            }
+          ],
+          "exit_status": 0,
+          "selected_branch": "then",
+          "stderr_bytes": 0,
+          "stderr_hex": "",
+          "stdout_bytes": 3,
+          "stdout_hex": "34310a"
+        }
+      },
+      "packet": "packets/cpp-true.json",
+      "packet_bytes": 1017,
+      "packet_sha256": "393b957f90e828a8da0dc0c6657b948265c8b4926ad5bc3f05ea8bcddea13a96",
+      "scope": "entry-block",
+      "source": "sources/cpp-true.cpp",
+      "source_sha256": "adad731b64f4b0f42e8523da1b9fd32b87ba1c9ed50aa87a9bfd7e8ab0cbdab8",
+      "status": "READY"
+    },
+    {
+      "interpreted": {
+        "CRLF": {
+          "events": [
+            {
+              "kind": "local_bind",
+              "value": 2
+            },
+            {
+              "kind": "local_read",
+              "value": "meter"
+            },
+            {
+              "kind": "integer_compare_gt",
+              "value": false
+            },
+            {
+              "kind": "branch_select",
+              "value": "else"
+            },
+            {
+              "kind": "stdout_append_decimal",
+              "value": "17"
+            },
+            {
+              "kind": "stdout_newline",
+              "value": "CRLF"
+            },
+            {
+              "kind": "stdout_flush",
+              "value": true
+            },
+            {
+              "kind": "process_exit",
+              "value": 0
+            }
+          ],
+          "exit_status": 0,
+          "selected_branch": "else",
+          "stderr_bytes": 0,
+          "stderr_hex": "",
+          "stdout_bytes": 4,
+          "stdout_hex": "31370d0a"
+        },
+        "LF": {
+          "events": [
+            {
+              "kind": "local_bind",
+              "value": 2
+            },
+            {
+              "kind": "local_read",
+              "value": "meter"
+            },
+            {
+              "kind": "integer_compare_gt",
+              "value": false
+            },
+            {
+              "kind": "branch_select",
+              "value": "else"
+            },
+            {
+              "kind": "stdout_append_decimal",
+              "value": "17"
+            },
+            {
+              "kind": "stdout_newline",
+              "value": "LF"
+            },
+            {
+              "kind": "stdout_flush",
+              "value": true
+            },
+            {
+              "kind": "process_exit",
+              "value": 0
+            }
+          ],
+          "exit_status": 0,
+          "selected_branch": "else",
+          "stderr_bytes": 0,
+          "stderr_hex": "",
+          "stdout_bytes": 3,
+          "stdout_hex": "31370a"
+        }
+      },
+      "packet": "packets/cpp-false.json",
+      "packet_bytes": 1017,
+      "packet_sha256": "8c3519d1a73fb18240cf7d05d5299e040430b64fd9f98cc12d46b790d8865e84",
+      "scope": "entry-block",
+      "source": "sources/cpp-false.cpp",
+      "source_sha256": "0bcd66c2b8e5b522c5f9512334145bd011a55acf3d8aa008263c4f9f42d35163",
+      "status": "READY"
+    }
+  ],
+  "cpp_original_runtime": "NOT RUN: cl is not on the current PATH; no new compiler environment was activated",
+  "focused_tests": "57 passed; exact command recorded in README.md",
+  "limitations": [
+    "Python source scope is module; C++ source scope is entry-block.",
+    "The v5 condition contract does not encode binding mutability as a field; accepted C++ source requires const.",
+    "No arithmetic operation or overflow case is present.",
+    "Interpreter flush event is modeled, not physically instrumented."
+  ],
+  "newline_contract": "Interpreter supports caller-selected LF and CRLF. Windows Python originals emitted CRLF; exact comparison uses CRLF.",
+  "schema_version": 1,
+  "scope": "one immutable signed-i32 binding, exact > comparison, one if/else, decimal output, newline/flush model, exit 0",
+  "source_revision": "working tree based on 6881471e2dfff730ec3105daee621ce568d02c0c",
+  "unsupported_near_miss": {
+    "operator": "<",
+    "reason": "I32_CONDITION_OPERATOR_UNSUPPORTED",
+    "source_location": "VERIFIED in focused test for both pinned Python and C++ parsers",
+    "status": "PARTIAL"
+  }
+}

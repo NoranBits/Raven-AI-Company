@@ -11,9 +11,11 @@ from typing import Any
 
 from raven_knowledge.adapters import load_atlas
 from raven_knowledge.semantic_ir import (I32_ADD_SCHEMA_VERSION, I32_BINDING_ADD_SCHEMA_VERSION,
+                                         I32_CONDITION_SCHEMA_VERSION,
                                          I32_LOCAL_BINDING_SCHEMA_VERSION,
                                          SCHEMA, SCHEMA_VERSION, TARGET, make_i32_add_packet,
                                          make_i32_binding_add_packet, make_i32_local_binding_packet,
+                                         make_i32_condition_packet,
                                          partial_semantic_ir,
                                          verify_semantic_ir)
 
@@ -21,6 +23,7 @@ RULESET_VERSION = "python-console-print-ascii-v1"
 I32_ADD_RULESET_VERSION = "python-console-print-ascii-i32-add-v2"
 LOCAL_BINDING_RULESET_VERSION = "python-console-single-i32-binding-v1"
 I32_BINDING_ADD_RULESET_VERSION = "python-console-i32-binding-plus-literal-v1"
+I32_CONDITION_RULESET_VERSION = "python-console-i32-gt-if-else-v1"
 
 
 def _partial(reason: str) -> dict[str, Any]:
@@ -240,6 +243,80 @@ def _export_python_local_i32_binding(module: ast.Module, evidence: dict[str, Any
             "source_evidence": evidence}
 
 
+def _is_i32_condition_candidate(module: ast.Module) -> bool:
+    return any(isinstance(statement, ast.If) for statement in module.body)
+
+
+def _export_python_i32_condition(module: ast.Module, evidence: dict[str, Any],
+                                 record: dict[str, Any], *, utf8_bom: bool) -> dict[str, Any]:
+    versioned = {**evidence, "ruleset_version": I32_CONDITION_RULESET_VERSION}
+
+    def unknown(reason: str, node: ast.AST) -> dict[str, Any]:
+        return _unsupported(reason, versioned, record, node, utf8_bom=utf8_bom,
+                            schema_version=I32_CONDITION_SCHEMA_VERSION)
+
+    body = module.body
+    if (len(body) != 2 or not isinstance(body[0], ast.Assign) or not isinstance(body[1], ast.If)):
+        node = next((statement for statement in body if isinstance(statement, ast.If)), module)
+        return unknown("I32_CONDITION_STATEMENT_SHAPE_UNSUPPORTED", node)
+    assignment, conditional = body
+    if (len(assignment.targets) != 1 or not isinstance(assignment.targets[0], ast.Name)
+            or not isinstance(assignment.value, (ast.Constant, ast.UnaryOp))):
+        return unknown("I32_CONDITION_STATEMENT_SHAPE_UNSUPPORTED", assignment)
+    name = assignment.targets[0].id
+    if not name.isascii() or not name.isidentifier() or name == "print":
+        return unknown("I32_CONDITION_TYPE_UNSUPPORTED", assignment.targets[0])
+    value, value_error = _signed_i32_literal(assignment.value)
+    if value_error:
+        reason = ("I32_CONDITION_TYPE_UNSUPPORTED"
+                  if value_error == "INTEGER_ADD_OPERANDS_NOT_I32_LITERALS"
+                  else "I32_CONDITION_LITERAL_INVALID")
+        return unknown(reason, assignment.value)
+    test = conditional.test
+    if (not isinstance(test, ast.Compare) or len(test.ops) != 1 or len(test.comparators) != 1
+            or not isinstance(test.left, ast.Name) or test.left.id != name):
+        return unknown("I32_CONDITION_TYPE_UNSUPPORTED", test)
+    if not isinstance(test.ops[0], ast.Gt):
+        return unknown("I32_CONDITION_OPERATOR_UNSUPPORTED", test)
+    threshold, threshold_error = _signed_i32_literal(test.comparators[0])
+    if threshold_error:
+        reason = ("I32_CONDITION_TYPE_UNSUPPORTED"
+                  if threshold_error == "INTEGER_ADD_OPERANDS_NOT_I32_LITERALS"
+                  else "I32_CONDITION_LITERAL_INVALID")
+        return unknown(reason, test.comparators[0])
+    if len(conditional.orelse) != 1:
+        return unknown("I32_CONDITION_STATEMENT_SHAPE_UNSUPPORTED", conditional)
+
+    def branch_value(statements: list[ast.stmt]) -> tuple[int | None, str | None, ast.AST]:
+        if len(statements) != 1 or not isinstance(statements[0], ast.Expr):
+            node = statements[0] if statements else conditional
+            return None, "I32_CONDITION_STATEMENT_SHAPE_UNSUPPORTED", node
+        call = statements[0].value
+        if (not isinstance(call, ast.Call) or not isinstance(call.func, ast.Name)
+                or call.func.id != "print" or len(call.args) != 1 or len(call.keywords) != 1
+                or call.keywords[0].arg != "flush"
+                or not isinstance(call.keywords[0].value, ast.Constant)
+                or call.keywords[0].value.value is not True):
+            return None, "I32_CONDITION_STATEMENT_SHAPE_UNSUPPORTED", call
+        result, error = _signed_i32_literal(call.args[0])
+        if error:
+            reason = ("I32_CONDITION_TYPE_UNSUPPORTED"
+                      if error == "INTEGER_ADD_OPERANDS_NOT_I32_LITERALS"
+                      else "I32_CONDITION_LITERAL_INVALID")
+            return None, reason, call.args[0]
+        return result, None, call.args[0]
+
+    then_value, then_error, then_node = branch_value(conditional.body)
+    if then_error:
+        return unknown(then_error, then_node)
+    else_value, else_error, else_node = branch_value(conditional.orelse)
+    if else_error:
+        return unknown(else_error, else_node)
+    return {"blind_input": make_i32_condition_packet(value, threshold, then_value, else_value,
+                                                      name=name, scope="module"),
+            "source_evidence": versioned}
+
+
 def _unverified(raw_hash: str, reason: str) -> dict[str, Any]:
     return {"blind_input": _partial(reason),
             "source_evidence": {"language": "python", "source_sha256": raw_hash,
@@ -328,6 +405,8 @@ def export_python_semantics(record: dict[str, Any], source: bytes) -> dict[str, 
         module = ast.parse(text, filename=record["path"], type_comments=True)
     except (SyntaxError, ValueError, RecursionError):
         return _unverified(raw_hash, "SOURCE_PARSE_FAILED")
+    if _is_i32_condition_candidate(module):
+        return _export_python_i32_condition(module, evidence, record, utf8_bom=utf8_bom)
     if _is_local_binding_candidate(module):
         return _export_python_local_i32_binding(module, evidence, record, utf8_bom=utf8_bom)
     if len(module.body) != 1 or not isinstance(module.body[0], ast.Expr):
@@ -374,4 +453,5 @@ def export_python_semantics(record: dict[str, Any], source: bytes) -> dict[str, 
 
 
 __all__ = ["I32_ADD_RULESET_VERSION", "LOCAL_BINDING_RULESET_VERSION", "RULESET_VERSION",
-           "I32_BINDING_ADD_RULESET_VERSION", "export_python_semantics"]
+           "I32_BINDING_ADD_RULESET_VERSION", "I32_CONDITION_RULESET_VERSION",
+           "export_python_semantics"]

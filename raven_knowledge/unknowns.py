@@ -16,6 +16,7 @@ from raven_core.records import path_validate
 from raven_knowledge.adapters import load_atlas, load_tree_sitter
 from raven_knowledge.cpp_semantics import (I32_ADD_RULESET_VERSION as CPP_I32_ADD_RULESET_VERSION,
                                           I32_BINDING_ADD_RULESET_VERSION as CPP_I32_BINDING_ADD_RULESET_VERSION,
+                                          I32_CONDITION_RULESET_VERSION as CPP_I32_CONDITION_RULESET_VERSION,
                                           LOCAL_BINDING_RULESET_VERSION as CPP_LOCAL_BINDING_RULESET_VERSION,
                                           SEMANTIC_DISPATCH_VERSION as CPP_SEMANTIC_DISPATCH_VERSION,
                                           RULESET_VERSION as CPP_RULESET_VERSION,
@@ -24,10 +25,12 @@ from raven_knowledge.inventory import (MAX_TEXT_BYTES, ProjectReader, ReadRefuse
                                        _ignored_by_manifest, _secret_name, load_manifest, read_grant)
 from raven_knowledge.python_semantics import (I32_ADD_RULESET_VERSION as PYTHON_I32_ADD_RULESET_VERSION,
                                               I32_BINDING_ADD_RULESET_VERSION as PYTHON_I32_BINDING_ADD_RULESET_VERSION,
+                                              I32_CONDITION_RULESET_VERSION as PYTHON_I32_CONDITION_RULESET_VERSION,
                                               LOCAL_BINDING_RULESET_VERSION as PYTHON_LOCAL_BINDING_RULESET_VERSION,
                                               RULESET_VERSION as PYTHON_RULESET_VERSION,
                                               export_python_semantics)
 from raven_knowledge.semantic_ir import (I32_ADD_SCHEMA_VERSION, I32_BINDING_ADD_SCHEMA_VERSION,
+                                         I32_CONDITION_SCHEMA_VERSION,
                                          I32_LOCAL_BINDING_SCHEMA_VERSION,
                                          TRUSTED_UNKNOWN_REASONS, cpp_packet_to_semantic_ir,
                                          verify_semantic_ir)
@@ -63,13 +66,17 @@ LANGUAGE_RULE_POINTERS = {
                PYTHON_LOCAL_BINDING_RULESET_VERSION:
                    "raven_knowledge/python_semantics.py#LOCAL_BINDING_RULESET_VERSION",
                PYTHON_I32_BINDING_ADD_RULESET_VERSION:
-                   "raven_knowledge/python_semantics.py#I32_BINDING_ADD_RULESET_VERSION"},
+                   "raven_knowledge/python_semantics.py#I32_BINDING_ADD_RULESET_VERSION",
+               PYTHON_I32_CONDITION_RULESET_VERSION:
+                   "raven_knowledge/python_semantics.py#I32_CONDITION_RULESET_VERSION"},
     "cpp": {CPP_RULESET_VERSION: "raven_knowledge/cpp_semantics.py#RULESET_VERSION",
             CPP_I32_ADD_RULESET_VERSION: "raven_knowledge/cpp_semantics.py#I32_ADD_RULESET_VERSION",
             CPP_LOCAL_BINDING_RULESET_VERSION:
                 "raven_knowledge/cpp_semantics.py#LOCAL_BINDING_RULESET_VERSION",
             CPP_I32_BINDING_ADD_RULESET_VERSION:
-                "raven_knowledge/cpp_semantics.py#I32_BINDING_ADD_RULESET_VERSION"},
+                "raven_knowledge/cpp_semantics.py#I32_BINDING_ADD_RULESET_VERSION",
+            CPP_I32_CONDITION_RULESET_VERSION:
+                "raven_knowledge/cpp_semantics.py#I32_CONDITION_RULESET_VERSION"},
 }
 PROVENANCE_STATES = frozenset({"BOUND", "BYTES_ONLY", "SCOPE_ONLY"})
 BINDING_STATES = frozenset({"VERIFIED", "UNVERIFIED", "NOT_AVAILABLE"})
@@ -514,6 +521,12 @@ def _cpp_findings(raw: bytes, *, project: str, workspace: str, path: str, revisi
             revision=revision, source_hash=source_hash, parser_version=record["parser"],
             schema_version=I32_BINDING_ADD_SCHEMA_VERSION,
             ruleset_version=CPP_I32_BINDING_ADD_RULESET_VERSION)
+    if selection == "V5_I32_GT_IF_ELSE":
+        return _cpp_semantic_ir_findings(
+            packet, evidence, record, raw, project=project, workspace=workspace, path=path,
+            revision=revision, source_hash=source_hash, parser_version=record["parser"],
+            schema_version=I32_CONDITION_SCHEMA_VERSION,
+            ruleset_version=CPP_I32_CONDITION_RULESET_VERSION)
     if selection != "V1_LITERAL_STREAM":
         return [_diagnostic("cpp", "EXPORT_PACKET_INVALID", project=project, workspace=workspace,
                             path=path, revision=revision, source_hash=source_hash,

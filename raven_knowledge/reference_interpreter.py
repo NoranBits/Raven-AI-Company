@@ -76,7 +76,7 @@ def _validate_execution_contract(packet: Any) -> dict[str, Any]:
         raise ReferenceExecutionError("packet fields are not canonical")
     if (type(packet["schema"]) is not str or packet["schema"] != "raven.semantic-ir"
             or type(packet["schema_version"]) is not int
-            or packet["schema_version"] not in {1, 2, 3, 4}):
+            or packet["schema_version"] not in {1, 2, 3, 4, 5}):
         raise ReferenceExecutionError("unsupported semantic IR version")
     if packet["status"] != "READY" or packet["unknowns"] != []:
         raise ReferenceExecutionError("reference interpreter accepts READY packets only")
@@ -226,6 +226,66 @@ def _validate_execution_contract(packet: Any) -> dict[str, Any]:
                 or finish["effects"] != ["append_line_terminator", "flush_stdout"]):
             raise ReferenceExecutionError("invalid final newline/flush operation")
         return packet
+    if packet["schema_version"] == 5:
+        if not isinstance(operations, list) or len(operations) != 4:
+            raise ReferenceExecutionError("condition IR requires bind, read, compare and if/else output")
+        bind, read, compare, branch = operations
+        binding = bind.get("operand") if isinstance(bind, dict) else None
+        reference = read.get("operand") if isinstance(read, dict) else None
+        condition = compare.get("operand") if isinstance(compare, dict) else None
+        branch_operand = branch.get("operand") if isinstance(branch, dict) else None
+        minimum, maximum = -(2 ** 31), 2 ** 31 - 1
+        if (not isinstance(bind, dict) or set(bind) != {"operation", "operand", "effects"}
+                or bind["operation"] != "local.bind_i32_literal"
+                or bind["effects"] != ["bind_immutable_i32_literal"]
+                or not isinstance(binding, dict)
+                or set(binding) != {"binding_id", "name", "scope", "type", "value"}
+                or type(binding["binding_id"]) is not int or binding["binding_id"] != 0
+                or type(binding["name"]) is not str or not binding["name"].isascii()
+                or not binding["name"].isidentifier()
+                or type(binding["scope"]) is not str or binding["scope"] not in {"module", "entry-block"}
+                or type(binding["type"]) is not str or binding["type"] != "signed-i32"
+                or type(binding["value"]) is not int or not minimum <= binding["value"] <= maximum):
+            raise ReferenceExecutionError("invalid immutable signed-i32 binding")
+        if (not isinstance(read, dict) or set(read) != {"operation", "operand", "effects"}
+                or read["operation"] != "local.read_i32" or read["effects"] != ["read_bound_i32"]
+                or not isinstance(reference, dict)
+                or set(reference) != {"binding_id", "name", "scope", "type"}
+                or type(reference["binding_id"]) is not int or reference["binding_id"] != 0
+                or type(reference["name"]) is not str or reference["name"] != binding["name"]
+                or type(reference["scope"]) is not str or reference["scope"] != binding["scope"]
+                or type(reference["type"]) is not str or reference["type"] != "signed-i32"):
+            raise ReferenceExecutionError("read must preserve the exact immutable binding identity")
+        if (not isinstance(compare, dict) or set(compare) != {"operation", "operand", "effects"}
+                or compare["operation"] != "integer.compare_gt_i32"
+                or compare["effects"] != ["compare_signed_i32_gt"]
+                or not isinstance(condition, dict)
+                or set(condition) != {"type", "operator", "read_result_of", "literal"}
+                or type(condition["type"]) is not str or condition["type"] != "signed-i32-comparison"
+                or type(condition["operator"]) is not str or condition["operator"] != ">"
+                or type(condition["read_result_of"]) is not int or condition["read_result_of"] != 1
+                or type(condition["literal"]) is not int
+                or not minimum <= condition["literal"] <= maximum):
+            raise ReferenceExecutionError("comparison must be exact signed-i32 greater-than")
+        branch_effects = ["select_then_or_else_branch", "format_base10", "append_text",
+                          "append_line_terminator", "flush_stdout"]
+        if (not isinstance(branch, dict) or set(branch) != {"operation", "operand", "effects"}
+                or branch["operation"] != "control.if_else_stdout_i32"
+                or branch["effects"] != branch_effects
+                or not isinstance(branch_operand, dict)
+                or set(branch_operand) != {"type", "condition_result_of", "then", "else"}
+                or type(branch_operand["type"]) is not str
+                or branch_operand["type"] != "if-else-decimal-i32-output"
+                or type(branch_operand["condition_result_of"]) is not int
+                or branch_operand["condition_result_of"] != 2):
+            raise ReferenceExecutionError("branch must reference the exact comparison result")
+        for arm_name in ("then", "else"):
+            arm = branch_operand[arm_name]
+            if (not isinstance(arm, dict) or set(arm) != {"type", "value"}
+                    or type(arm["type"]) is not str or arm["type"] != "signed-i32-literal"
+                    or type(arm["value"]) is not int or not minimum <= arm["value"] <= maximum):
+                raise ReferenceExecutionError("both branches require exact signed-i32 output literals")
+        return packet
     if not isinstance(operations, list) or len(operations) != 2:
         raise ReferenceExecutionError("operation sequence must contain text then newline/flush")
     append, finish = operations
@@ -293,6 +353,22 @@ def interpret_semantic_ir(packet: Any, *, output_encoding: str = "ascii",
                        ReferenceEvent("local_read", read["name"]),
                        ReferenceEvent("integer_add", value)))
         text = str(value)
+        output.extend(text.encode("ascii"))
+        events.append(ReferenceEvent("stdout_append_decimal", text))
+    elif contract["schema_version"] == 5:
+        operations = contract["operations"]
+        binding = operations[0]["operand"]
+        read = operations[1]["operand"]
+        condition = operations[2]["operand"]
+        branch = operations[3]["operand"]
+        condition_value = binding["value"] > condition["literal"]
+        selected = "then" if condition_value else "else"
+        output_value = branch[selected]["value"]
+        events.extend((ReferenceEvent("local_bind", binding["value"]),
+                       ReferenceEvent("local_read", read["name"]),
+                       ReferenceEvent("integer_compare_gt", condition_value),
+                       ReferenceEvent("branch_select", selected)))
+        text = str(output_value)
         output.extend(text.encode("ascii"))
         events.append(ReferenceEvent("stdout_append_decimal", text))
     else:

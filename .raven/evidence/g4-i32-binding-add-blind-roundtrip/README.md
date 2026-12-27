@@ -13,10 +13,14 @@ The failure is observed, not inferred: with `read_result = -29`, this MSVC run t
 | Dimension | Result |
 |---|---|
 | Runtime behavior | FAIL: exit 1 and empty stdout versus both original exit 0 and 5-byte stdout |
-| Fixed-width type | PARTIAL: all declared values use `std::int32_t`; `meter` is mutable, and `12` is not explicitly cast |
+| Fixed-width type | PARTIAL: the candidate spells all three variables as `std::int32_t`, and `12` is not explicitly cast. The v4 packet has no mutability field; the existing C++ source adapter's accepted subset separately requires a `const` binding |
 | Entry-block scope | MATCH: locals are in `main`'s entry block, matching the packet |
-| Binding count | MISMATCH: candidate has `meter` and `read_result`; packet specifies one binding |
+| Binding count | MISMATCH: candidate declares three variables (`meter`, `read_result`, and `result`); packet specifies one binding |
 | Operations, dependencies and effects | PARTIAL: add and output code are present, but branch/early return are extra; observed run never reached output |
 | Flush | NOT OBSERVED: execution returned before `std::flush`; flush timing is uninstrumented |
 
 The non-passing candidate is retained as reusable failure evidence. It was not repaired or rerun, and it was not promoted to G2 memory. Usage and cost remain UNKNOWN.
+
+## Reusable reconstruction rule
+
+See [reconstruction-rules.md](reconstruction-rules.md). It links this packet and evaluation to a narrow avoid rule: preserve only the operations and dependencies actually specified; do not add branches, return paths, or temporary bindings. Check any defensive guard arithmetic itself. The frozen v4 packet has no explicit mutability field, so its score must not invent one.

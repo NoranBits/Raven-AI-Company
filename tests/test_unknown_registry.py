@@ -164,6 +164,26 @@ class UnknownRegistryTests(unittest.TestCase):
             self.assertEqual(len(row["occurrences"]), 1)
             self.assertEqual(row["occurrences"][0]["location"]["status"], "VERIFIED")
 
+    def test_condition_unknowns_keep_bound_locations_and_versioned_rulesets(self):
+        python = self.write("src/condition.py", (
+            b"meter = 7\nif meter < 3:\n    print(41, flush=True)\n"
+            b"else:\n    print(17, flush=True)\n"))
+        cpp = self.write("src/condition.cpp", (
+            b"#include <iostream>\n#include <cstdint>\n"
+            b"int main() { const std::int32_t meter = 7; "
+            b"if (meter < static_cast<std::int32_t>(3)) { "
+            b"std::cout << static_cast<std::int32_t>(41) << std::endl; } "
+            b"else { std::cout << static_cast<std::int32_t>(17) << std::endl; } return 0; }\n"))
+        result = self.collect(python, cpp)
+        self.assertEqual(result["occurrence_count"], 2)
+        rows = {row["language"]: row for row in self.rows()}
+        self.assertEqual(set(rows), {"python", "cpp"})
+        for language, ruleset in (("python", "python-console-i32-gt-if-else-v1"),
+                                  ("cpp", "cpp-cstdint-gt-if-else-v1")):
+            self.assertEqual(rows[language]["reason_code"], "I32_CONDITION_OPERATOR_UNSUPPORTED")
+            self.assertEqual(rows[language]["ruleset_version"], ruleset)
+            self.assertEqual(rows[language]["occurrences"][0]["location"]["status"], "VERIFIED")
+
     def test_real_python_and_cpp_unknowns_keep_distinct_bound_spans(self):
         py1 = self.write("src/py_one.py", b"# line marker\n" + PY_PARTIAL)
         py2 = self.write("src/py_two.py", b"\n\n" + PY_PARTIAL)

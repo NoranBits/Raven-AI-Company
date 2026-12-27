@@ -69,9 +69,9 @@
   },
   "fidelity": {
     "behavior": "FAIL: candidate exited 1 with empty stdout; both originals exited 0 with identical 5-byte stdout",
-    "fixed_width_type": "PARTIAL: candidate declares meter, read_result and result as std::int32_t; meter is mutable although the supported source contract requires one const binding; literal 12 is not explicitly cast",
+    "fixed_width_type": "PARTIAL: candidate declares meter, read_result and result as std::int32_t; literal 12 is not explicitly cast. The v4 packet has no mutability field; the existing C++ source adapter separately requires const for its accepted source subset",
     "entry_block_scope": "MATCH: candidate locals are in main entry block, matching packet scope",
-    "binding_count": "MISMATCH: candidate has two bindings (meter and read_result), packet specifies one",
+    "binding_count": "MISMATCH: candidate declares three variables (meter, read_result and result), packet specifies one binding",
     "operation_dependency_and_effects": "PARTIAL: arithmetic and output are present, but extra branch and early return are outside the packet; observed execution exits before append/newline/flush",
     "flush": "NOT OBSERVED: candidate did not reach std::flush; physical flush timing is uninstrumented"
   },

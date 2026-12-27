@@ -96,7 +96,8 @@ class I32LocalBindingTests(unittest.TestCase):
     def test_python_and_cpp_keep_one_typed_binding_and_exact_read_dependency(self):
         python = export_python(b"value = -11\nprint(value, flush=True)\n")
         cpp = export_cpp(cpp_source())
-        for result, scope in ((python, "module"), (cpp, "entry-block")):
+        # v3's frozen C++ packet predates the explicit entry-block v4/v5 scope.
+        for result, scope in ((python, "module"), (cpp, "module")):
             packet = result["blind_input"]
             self.assertEqual(packet["status"], "READY")
             self.assertEqual(packet["schema_version"], I32_LOCAL_BINDING_SCHEMA_VERSION)
