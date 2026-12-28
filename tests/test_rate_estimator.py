@@ -28,6 +28,19 @@ def usage(provider="copilot", *, record_id="record-1", input_tokens=15,
 
 
 class RateEstimatorTests(unittest.TestCase):
+    def test_codex_astra_standard_snapshot_and_distinct_units(self):
+        astra = usage("codex", model="gpt-6.3-astra", input_tokens=10000, cache_read=5000, output=1000)
+        luna = usage("codex", model="gpt-6-luna", input_tokens=10000, cache_read=5000, output=1000)
+        expensive = estimate_usage(astra)
+        economical = estimate_usage(luna)
+        self.assertEqual(expensive["credit_estimate"], {"unit": "openai_chatgpt_credits", "value": "2.05"})
+        self.assertEqual(economical["credit_estimate"], {"unit": "openai_chatgpt_credits", "value": "0.02625"})
+        self.assertEqual(expensive["rate_snapshot"]["retrieved_on"], "2026-12-28")
+        self.assertEqual(economical["rate_snapshot"]["retrieved_on"], "2026-12-26")
+        self.assertEqual(reconcile_estimate(expensive, astra)["status"], "UNKNOWN")
+        self.assertEqual(estimate_usage(astra, speed="fast")["status"], "UNKNOWN")
+        self.assertEqual(estimate_usage(usage("copilot", model="gpt-6.3-astra"))["status"], "UNKNOWN")
+
     def test_copilot_per_call_tier_boundary_and_exact_reconciliation(self):
         standard = usage(input_tokens=272000, cache_read=0, cache_write=0)
         long = usage(record_id="long", input_tokens=272001, cache_read=0, cache_write=0)

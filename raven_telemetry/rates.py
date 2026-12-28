@@ -65,6 +65,11 @@ RATE_SNAPSHOTS = (
         (("uncached_input", "2.5"), ("cache_read", "0.25"),
          ("cache_write", "0"), ("output", "12.5")),
         "openai_chatgpt_credits", OPENAI_SOURCE, "2026-12-26"),
+    RateSnapshot("2026-12-28-r1", "codex", "gpt-6.3-astra", "chatgpt_plus_pro_business",
+        "standard", "standard", None, None, "openai_chatgpt_credits_per_1m_tokens",
+        (("uncached_input", "200"), ("cache_read", "10"),
+         ("cache_write", "0"), ("output", "1000")),
+        "openai_chatgpt_credits", OPENAI_SOURCE, "2026-12-28"),
 )
 
 SCOPE_FIELDS = ("project", "revision", "run_id", "task_id", "session_id", "stream_id",
@@ -168,7 +173,9 @@ def estimate_usage(record: dict, *, speed: str | None = None, tier: str | None =
     scope = _validated_scope(record)
     if scope is None:
         return _unknown(record, "missing_exact_accounting_scope")
-    if not isinstance(model, str) or model.casefold() != "gpt-6-luna":
+    if not isinstance(model, str) or not any(
+            snapshot.provider == provider and snapshot.model_id == model.casefold()
+            for snapshot in rate_snapshots):
         return _unknown(record, "unsupported_or_missing_exact_model")
     parts, error = _token_parts(record)
     if error:
