@@ -376,6 +376,7 @@ class KnowledgeIndex:
 
     def _build_links(self):
         self.neighbors, self.names = defaultdict(set), defaultdict(set)
+        self.anchors = defaultdict(set)
         self.file_of = {}
         for version in self.order:
             p = self.packets[version]
@@ -385,6 +386,7 @@ class KnowledgeIndex:
                     self.neighbors[version].add(other)
                     self.neighbors[other].add(version)
             path, symbol = p["path"] or p["anchor"], (p["source"] or {}).get("symbol")
+            self.anchors[p["anchor"]].add(version)
             search_names = p["payload"].get("search_names") or ()
             if not isinstance(search_names, (list, tuple)):
                 search_names = ()
@@ -405,7 +407,9 @@ class KnowledgeIndex:
         return [v for v, s in sorted(scores.items(), key=lambda x: (-x[1], x[0])) if s > 0][:depth]
 
     def exact(self, question):
-        found = {}
+        # Canonical anchors are case-sensitive opaque identifiers, not tokenized names.
+        identifier = question.strip()
+        found = {version: len(identifier) + 1 for version in self.anchors.get(identifier, ())}
         words = [w.strip("./\\-").replace("\\", "/") for w in IDENTIFIER.findall(question)]
         for word in words:
             # Ordinary words are not identifiers unless they are the whole question.
