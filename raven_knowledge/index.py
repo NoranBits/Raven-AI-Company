@@ -408,7 +408,7 @@ class KnowledgeIndex:
 
     def exact(self, question):
         # Canonical anchors are case-sensitive opaque identifiers, not tokenized names.
-        identifier = question.strip()
+        identifier = question  # Preserve opaque identifier whitespace.
         found = {version: len(identifier) + 1 for version in self.anchors.get(identifier, ())}
         words = [w.strip("./\\-").replace("\\", "/") for w in IDENTIFIER.findall(question)]
         for word in words:
