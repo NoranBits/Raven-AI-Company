@@ -1,0 +1,110 @@
+{
+  "cases": [
+    {
+      "case_id": "v7-python-0-iterations",
+      "language": "python",
+      "packet_file": "packets/v7-python-0-iterations.json",
+      "packet_sha256": "dbd0b9c245d0e91c8c2a07f8da15d1cd785dac4b55305ba690c8c47d9b6f5195",
+      "parser": "python-ast-3.11:map-2:5e88d9687759333a5ea17e385318f40a2a5af0956c840f00c6e522009ea502d8",
+      "ruleset_version": "python-console-i32-gt-branch-counted-while-v1",
+      "scope": "module",
+      "semantic_selection": "PYTHON_V7_I32_GT_BRANCH_COUNTED_WHILE",
+      "source_binding_status": "VERIFIED",
+      "source_file": "sources/v7-python-0-iterations.py",
+      "source_sha256": "66ce51c851be96f114ba7427bbc9944eaabca0a6d96b5ccb0d3b7e9c8e94fb0e"
+    },
+    {
+      "case_id": "v7-cpp-0-iterations",
+      "language": "cpp",
+      "packet_file": "packets/v7-cpp-0-iterations.json",
+      "packet_sha256": "85fd9ed8beb08638468e522fef8dd64158c3b5bca2f500ca7648869e686087a6",
+      "parser": "tree-sitter-0.25.2:tree-sitter-cpp-0.23.4:cpp:map-2:7d336b076621b5da8a6978ceeb90d1f9b5c7b589f29f16131233d6d4804a4dbb",
+      "ruleset_version": "cpp-cstdint-gt-branch-counted-while-v1",
+      "scope": "entry-block",
+      "semantic_selection": "V7_I32_GT_BRANCH_COUNTED_WHILE",
+      "source_binding_status": "VERIFIED_BY_PINNED_ATLAS_REPARSE",
+      "source_file": "sources/v7-cpp-0-iterations.cpp",
+      "source_sha256": "afd5f5b234cdf1a989fbdf8bcf5a8a910e28c8ecfbaa26a18157bb2bf32ae821"
+    },
+    {
+      "case_id": "v7-python-1-iterations",
+      "language": "python",
+      "packet_file": "packets/v7-python-1-iterations.json",
+      "packet_sha256": "8a467a2e437d4a9b9209b256de982c797780eb995ba78f6f9e231081f7efff95",
+      "parser": "python-ast-3.11:map-2:5e88d9687759333a5ea17e385318f40a2a5af0956c840f00c6e522009ea502d8",
+      "ruleset_version": "python-console-i32-gt-branch-counted-while-v1",
+      "scope": "module",
+      "semantic_selection": "PYTHON_V7_I32_GT_BRANCH_COUNTED_WHILE",
+      "source_binding_status": "VERIFIED",
+      "source_file": "sources/v7-python-1-iterations.py",
+      "source_sha256": "199b388cc1a7f08a56c09d92cbfda212979746af35d51de4c2579191bc60ee07"
+    },
+    {
+      "case_id": "v7-cpp-1-iterations",
+      "language": "cpp",
+      "packet_file": "packets/v7-cpp-1-iterations.json",
+      "packet_sha256": "89c3625bd225d88d7afb75ec68a3c003cdf2f20a3d4828b3e406ca4b1221a4c0",
+      "parser": "tree-sitter-0.25.2:tree-sitter-cpp-0.23.4:cpp:map-2:7d336b076621b5da8a6978ceeb90d1f9b5c7b589f29f16131233d6d4804a4dbb",
+      "ruleset_version": "cpp-cstdint-gt-branch-counted-while-v1",
+      "scope": "entry-block",
+      "semantic_selection": "V7_I32_GT_BRANCH_COUNTED_WHILE",
+      "source_binding_status": "VERIFIED_BY_PINNED_ATLAS_REPARSE",
+      "source_file": "sources/v7-cpp-1-iterations.cpp",
+      "source_sha256": "2dcf9f3d624929c5e49b4937929a33a83ca839db311512465918274199ed8625"
+    },
+    {
+      "case_id": "v7-python-2-iterations",
+      "language": "python",
+      "packet_file": "packets/v7-python-2-iterations.json",
+      "packet_sha256": "6bd20a36ad449abb98dabca31dd840a8d02f0045becfd5653bab1a7e78b4556e",
+      "parser": "python-ast-3.11:map-2:5e88d9687759333a5ea17e385318f40a2a5af0956c840f00c6e522009ea502d8",
+      "ruleset_version": "python-console-i32-gt-branch-counted-while-v1",
+      "scope": "module",
+      "semantic_selection": "PYTHON_V7_I32_GT_BRANCH_COUNTED_WHILE",
+      "source_binding_status": "VERIFIED",
+      "source_file": "sources/v7-python-2-iterations.py",
+      "source_sha256": "5ef13db8982477b8693dffc7e7b818de34a5fc088d4aa171ccf4439f9cf8177d"
+    },
+    {
+      "case_id": "v7-cpp-2-iterations",
+      "language": "cpp",
+      "packet_file": "packets/v7-cpp-2-iterations.json",
+      "packet_sha256": "6a2476e2e358994b326d606afd5538386e14f67549ceb647dc6335bc23301f2c",
+      "parser": "tree-sitter-0.25.2:tree-sitter-cpp-0.23.4:cpp:map-2:7d336b076621b5da8a6978ceeb90d1f9b5c7b589f29f16131233d6d4804a4dbb",
+      "ruleset_version": "cpp-cstdint-gt-branch-counted-while-v1",
+      "scope": "entry-block",
+      "semantic_selection": "V7_I32_GT_BRANCH_COUNTED_WHILE",
+      "source_binding_status": "VERIFIED_BY_PINNED_ATLAS_REPARSE",
+      "source_file": "sources/v7-cpp-2-iterations.cpp",
+      "source_sha256": "8cce3041fc22f86a97cae8f827617e97251010d2475493bff34414f5e716ab5f"
+    },
+    {
+      "case_id": "v7-python-32-iterations",
+      "language": "python",
+      "packet_file": "packets/v7-python-32-iterations.json",
+      "packet_sha256": "7bdc03826e60241e1efb6de9145a09d6fd05a78f245bca9d88e4990232950907",
+      "parser": "python-ast-3.11:map-2:5e88d9687759333a5ea17e385318f40a2a5af0956c840f00c6e522009ea502d8",
+      "ruleset_version": "python-console-i32-gt-branch-counted-while-v1",
+      "scope": "module",
+      "semantic_selection": "PYTHON_V7_I32_GT_BRANCH_COUNTED_WHILE",
+      "source_binding_status": "VERIFIED",
+      "source_file": "sources/v7-python-32-iterations.py",
+      "source_sha256": "361d93df8ad2ea551428a3c1d5473675a027554cdf28a1449fa46ed9b5e8f97a"
+    },
+    {
+      "case_id": "v7-cpp-32-iterations",
+      "language": "cpp",
+      "packet_file": "packets/v7-cpp-32-iterations.json",
+      "packet_sha256": "24a536d616c6b389bef8302805b3aa9ff5794d009e5b54a811224e6b52189cb6",
+      "parser": "tree-sitter-0.25.2:tree-sitter-cpp-0.23.4:cpp:map-2:7d336b076621b5da8a6978ceeb90d1f9b5c7b589f29f16131233d6d4804a4dbb",
+      "ruleset_version": "cpp-cstdint-gt-branch-counted-while-v1",
+      "scope": "entry-block",
+      "semantic_selection": "V7_I32_GT_BRANCH_COUNTED_WHILE",
+      "source_binding_status": "VERIFIED_BY_PINNED_ATLAS_REPARSE",
+      "source_file": "sources/v7-cpp-32-iterations.cpp",
+      "source_sha256": "1e1449bdb0e93a6d597a3a6a01f6b2fb51603414c378535b1162b4bbbd53fbe8"
+    }
+  ],
+  "holdout_sha256": "fc88fe8a2ff67426d64672d0acf6c30c685d6ae696d9b04c7d5411d559f81956",
+  "pinned_atlas_revision": "7f4dd29730a9a06b094765748c401f114e9e806a"
+}

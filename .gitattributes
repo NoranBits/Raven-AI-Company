@@ -1,0 +1,22 @@
+.raven/evidence/semantic-batch-v1.json -text
+.raven/evidence/semantic-batch-v2.json -text
+.raven/evidence/semantic-batch-v3.json -text
+.raven/evidence/g4-semantic-building-blocks/composition-holdout-v3.json -text
+.raven/evidence/g4-semantic-building-blocks/composition-v3/packets/*.json -text
+.raven/evidence/g4-semantic-building-blocks/composition-v3/runtime/runtime-batch-v3.json -text
+.raven/evidence/g4-i32-add-blind/packet.json -text
+.raven/evidence/g4-i32-local-binding-blind/packet.json -text
+.raven/evidence/g4-i32-binding-add-blind/packet.json -text
+.raven/evidence/g4-i32-gt-if-else/packets/*.json -text
+.raven/evidence/g4-semantic-building-blocks/*-packet.json -text
+
+# Preserve the exact historic raw-byte identities of the frozen G3/G4 evidence across checkouts.
+raven_knowledge/adapters.py text eol=crlf
+raven_knowledge/semantic_batch.py text eol=lf
+raven_knowledge/reference_interpreter.py text eol=lf
+raven_knowledge/semantic_ir.py text eol=lf
+raven_knowledge/python_semantics.py text eol=lf
+raven_knowledge/cpp_semantics.py text eol=lf
+tests/fixtures/g3-retrieval/src/pricing.py text eol=crlf
+tests/fixtures/g3-retrieval/docs/billing.md text eol=crlf
+tests/fixtures/g3-retrieval/settings.json text eol=crlf

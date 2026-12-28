@@ -7,6 +7,7 @@
 /.raven/runs/
 /.raven/cache/
 /.raven/project.local.json
+/.raven/atlas/unknowns.jsonl
 
 # Local Python bytecode
 __pycache__/

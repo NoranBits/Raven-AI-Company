@@ -1,0 +1,138 @@
+{
+  "comments": [],
+  "language": "python",
+  "mapping_version": 2,
+  "parser": "python-ast-3.11:map-2:5e88d9687759333a5ea17e385318f40a2a5af0956c840f00c6e522009ea502d8",
+  "path": "src/python-false.py",
+  "project": "g4-condition-evidence",
+  "record_version_id": "74bb4e2931ea4eb9b8b2fbd7a7409141f3016234574f472ee1ce409865f41a2b",
+  "revision": "condition-r1",
+  "ruleset_version": "python-console-i32-gt-if-else-v1",
+  "schema_version": 2,
+  "source_binding_status": "VERIFIED",
+  "source_encoding": "utf-8",
+  "source_map": {
+    "050dbcbfba0d6e12b3e1ee53811bba9f253067791904e794242cedd13bdcc830": [
+      2,
+      0,
+      5,
+      25
+    ],
+    "0db81d723307f460f01e13d19d4d473808a715f64a221fc856cf87d60b91821b": [
+      2,
+      11,
+      2,
+      12
+    ],
+    "1b81f03eb96f30428ab22f74296146d2b8a61d9c23b16d350767f42f765befa8": [
+      3,
+      14,
+      3,
+      24
+    ],
+    "25b39f928acf23bfab2579f136e4dd21d333009dc5a0f55dc72e2bbc0ef7a3a3": [
+      3,
+      4,
+      3,
+      25
+    ],
+    "39859a6543b2ea3a48ac52c3af00b9cbdf3bff7188ed9f42079347e49f725c06": [
+      5,
+      14,
+      5,
+      24
+    ],
+    "3c8ca1b571d49842a6d85c515d95cf6088973706745d47dd3ee71da57db66c5f": [
+      5,
+      10,
+      5,
+      12
+    ],
+    "40de1b1b44a35b5c879c604962bab82b224c39975d8403a500d1c13ade4d2eba": [
+      1,
+      0,
+      1,
+      5
+    ],
+    "445406f108a795e94143f54053ad93eb1e46471108a17e0a2bf8365c3bc27720": [
+      5,
+      4,
+      5,
+      9
+    ],
+    "45c246d1e091d262e88293818575af5d248f4f526767c0c3fca05357c8d8aafb": [
+      1,
+      8,
+      1,
+      9
+    ],
+    "6450dc125358a8c0d7761ce026fb394ba15482962e2c7a4ad5c0bf7f1ef44772": [
+      3,
+      20,
+      3,
+      24
+    ],
+    "771db36a3a48d56cfc9f19dec895130d6eae9146822133340388ae5fd0fd9cec": [
+      2,
+      3,
+      2,
+      8
+    ],
+    "99fa7918bddc5eb1841871b5b41ae1fcf47e98cd5d2821028ae3e5ee64104405": [
+      5,
+      4,
+      5,
+      25
+    ],
+    "aac1e8b2b694db7f2656c1c1b383a7f4e0cf7767b5c1feabd9643b2df21762a4": [
+      5,
+      4,
+      5,
+      25
+    ],
+    "b01948b6c47a848ab7d8b265940c2c273908d9d6a08f709a2c7d23eb00190955": [
+      5,
+      20,
+      5,
+      24
+    ],
+    "b28ae8cfcb0808dfca86ee3d4d299f490fcc532294daee0252612355ac1eb9b7": [
+      3,
+      10,
+      3,
+      12
+    ],
+    "c1f3d77da4b460951ecf663b232d5bc412fbad40a06851ed2bf649c7bc3ec9bd": [
+      1,
+      0,
+      6,
+      0
+    ],
+    "c90bfaf8c26fd3c2f1bd52e1ce515d036569a536f47ff18a841cdaf181fb305e": [
+      3,
+      4,
+      3,
+      9
+    ],
+    "ca20e668303e9c049672ca91d3cac38090d1253eacd41b3dd58c2906f83178c8": [
+      3,
+      4,
+      3,
+      25
+    ],
+    "d434da29a72814cbf438570f4d73b8da857ecf81aededf40f7654cb34eee54d9": [
+      1,
+      0,
+      1,
+      9
+    ],
+    "e09db0eefae1bf33ed77b05d87c163cbf7b3975abd25141e5a26e63a9c99eda3": [
+      2,
+      3,
+      2,
+      12
+    ]
+  },
+  "source_map_coordinate_basis": "UTF-8 byte columns in original bytes",
+  "source_sha256": "1ee70268a9e674c44294b1330eee89d1f8abd2cf2a0da9fa7d55160fb3e185ae"
+}

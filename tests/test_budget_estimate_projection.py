@@ -149,6 +149,23 @@ class BudgetEstimateProjectionTests(unittest.TestCase):
         self.assertEqual(result["ineligible_count"], 1)
         self.assertEqual([row["source_record_id"] for row in result["records"]], ["accepted"])
 
+    def test_unaccepted_overlap_record_cannot_suppress_accepted_estimate(self):
+        accepted = usage("codex", record_id="accepted-desktop", turn_id="turn-1")
+        unaccepted = usage("codex", record_id="unaccepted-exec", turn_id="turn-1",
+                           event_kind="turn_usage", source="codex_exec_json")
+
+        result = project_budget_estimates(
+            [accepted, unaccepted], accepted_record_ids={"accepted-desktop"})
+
+        self.assertEqual(result["eligible_count"], 1)
+        self.assertEqual(result["unknown_count"], 0)
+        self.assertEqual(result["ineligible_count"], 1)
+        self.assertEqual(
+            [(row["source_record_id"], row["status"]) for row in result["records"]],
+            [("accepted-desktop", "ESTIMATED")],
+        )
+        self.assertEqual(result["groups"][0]["record_ids"], ["accepted-desktop"])
+
 
 if __name__ == "__main__":
     unittest.main()

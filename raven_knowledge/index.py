@@ -7,13 +7,14 @@ same `fit`/`embed`/`model_id` interface.
 from __future__ import annotations
 
 from collections import Counter, defaultdict
+from copy import deepcopy
 from hashlib import blake2b, sha256
 from math import isfinite, log, sqrt
 from pathlib import Path
 import re
 from time import perf_counter_ns
 
-from raven_core.records import digest, fuse_ranked
+from raven_core.records import ReadScope, digest, fuse_ranked, verify_packet
 
 WORD = re.compile(r"[^\W_]+", re.UNICODE)
 CAMEL = re.compile(r"[A-Z]+(?=[A-Z][a-z])|[A-Z]?[a-z]+|[A-Z]+|\d+|[^\W\d_a-zA-Z]+", re.UNICODE)
@@ -294,6 +295,7 @@ class KnowledgeIndex:
         self.by_logical = {self.packets[v]["logical_id"]: v for v in self.order}
         self.texts = [record_text(self.packets[v]) for v in self.order]
         self.embedder = embedder or HashedTfidf()
+        self.model_fingerprint = self._model_fingerprint(self.embedder)
         self.vectors = None
         self.vector_build_ns = None
         self.slots = defaultdict(list)
@@ -303,6 +305,38 @@ class KnowledgeIndex:
             self._set_vectors(vectors)
         elif build_vectors:
             self._fit_vectors()
+
+    @staticmethod
+    def _model_fingerprint(embedder):
+        # Cross-revision reuse is a contract, never inferred from model_id or class metadata.
+        if getattr(embedder, "corpus_invariant_incremental", None) is not True:
+            return None
+        fingerprint = getattr(embedder, "derivation_fingerprint", None)
+        if not isinstance(fingerprint, str) or not fingerprint.strip():
+            return None
+        return digest([type(embedder).__module__, type(embedder).__qualname__, fingerprint])
+
+    @staticmethod
+    def _verified_refresh_packets(packets, scope):
+        """Validate complete target input and reject duplicate identities before embedding."""
+        verified = []
+        versions, logical_ids = set(), set()
+        for packet in packets:
+            try:
+                record = verify_packet(packet)
+            except (KeyError, TypeError, ValueError) as exc:
+                raise ValueError("Refresh contains an invalid canonical packet") from exc
+            canonical = record.to_json()
+            if not scope.permits(canonical):
+                continue
+            if record.version_id in versions:
+                raise ValueError("Refresh contains a duplicate target version")
+            if record.logical_id in logical_ids:
+                raise ValueError("Refresh contains conflicting target logical identities")
+            versions.add(record.version_id)
+            logical_ids.add(record.logical_id)
+            verified.append(canonical)
+        return verified
 
     def _build_lexical(self, texts):
         self.postings, self.lengths = defaultdict(dict), {}
@@ -415,31 +449,116 @@ class KnowledgeIndex:
     def vector(self, question):
         return self._ranked(self.vector_scores(question))
 
-    def refresh(self, packets):
-        """Refresh a derived index, reusing semantic vectors for unchanged version IDs."""
-        permitted = [packet for packet in packets if self.scope.permits(packet)]
-        if not getattr(self.embedder, "incremental", False):
-            embedder = (HashedTfidf(dimensions=self.embedder.dimensions, keep=self.embedder.keep)
-                        if isinstance(self.embedder, HashedTfidf) else self.embedder)
+    def refresh(self, packets, *, target_scope=None, embedder=None):
+        """Build a target index, reusing only vectors whose derivation inputs match."""
+        packets = list(packets)
+        if target_scope is None:
+            if (not any(self.scope.permits(packet) for packet in packets)
+                    and any(packet.get("project") == self.scope.project
+                            and packet.get("workspace") == self.scope.workspace
+                            and packet.get("revision") != self.scope.revision for packet in packets)):
+                raise ValueError("Cross-revision refresh requires an explicit target ReadScope")
+            target_scope = self.scope
+        if not isinstance(target_scope, ReadScope):
+            raise ValueError("Refresh requires an explicit ReadScope")
+        if (target_scope.project != self.scope.project
+                or target_scope.workspace != self.scope.workspace):
+            raise ValueError("Refresh target must remain in the same project and workspace")
+        if target_scope == self.scope and embedder is None:
+            permitted = [packet for packet in packets if self.scope.permits(packet)]
+            if not getattr(self.embedder, "incremental", False):
+                fresh = (HashedTfidf(dimensions=self.embedder.dimensions, keep=self.embedder.keep)
+                         if isinstance(self.embedder, HashedTfidf) else self.embedder)
+                return KnowledgeIndex(
+                    permitted, self.scope, embedder=fresh, build_vectors=self.vectors is not None,
+                )
+            if self.vectors is None:
+                return KnowledgeIndex(permitted, self.scope, embedder=self.embedder, build_vectors=False)
+            packet_by_version = {packet["version_id"]: packet for packet in permitted}
+            if packet_by_version == self.packets:
+                return self
+            started = perf_counter_ns()
+            reusable = {version: self.vectors[version]
+                        for version in packet_by_version if version in self.vectors}
+            missing = [version for version in sorted(packet_by_version) if version not in reusable]
+            encoded = (self.embedder.fit([record_text(packet_by_version[version]) for version in missing])
+                       if missing else [])
+            if len(encoded) != len(missing):
+                raise ValueError("Incremental embedding count does not match new records")
+            reusable.update(zip(missing, encoded))
+            refreshed = KnowledgeIndex(permitted, self.scope, embedder=self.embedder, vectors=reusable)
+            refreshed.vector_build_ns = perf_counter_ns() - started
+            return refreshed
+        cross_revision = target_scope.revision != self.scope.revision
+        target_embedder = embedder
+        if target_embedder is None:
+            if cross_revision and getattr(self.embedder, "incremental", False):
+                try:
+                    target_embedder = deepcopy(self.embedder)
+                except Exception as exc:
+                    raise ValueError("Cross-revision refresh needs an independent embedder") from exc
+            elif isinstance(self.embedder, HashedTfidf):
+                target_embedder = HashedTfidf(dimensions=self.embedder.dimensions, keep=self.embedder.keep)
+            else:
+                target_embedder = self.embedder
+        if cross_revision and target_embedder is self.embedder:
+            raise ValueError("Cross-revision refresh cannot share mutable embedder state")
+
+        old_packets = None
+        if cross_revision:
+            packets = self._verified_refresh_packets(packets, target_scope)
+            old_packets = self._verified_refresh_packets(self.packets.values(), self.scope)
+            if len(old_packets) != len(self.packets):
+                raise ValueError("Existing index contains conflicting canonical identities")
+            if any(version != packet["version_id"] for version, packet in self.packets.items()):
+                raise ValueError("Existing index packet keys do not match canonical versions")
+        permitted = [packet for packet in packets if target_scope.permits(packet)]
+        incremental = bool(getattr(target_embedder, "incremental", False))
+        if not incremental or self.vectors is None:
             return KnowledgeIndex(
-                permitted, self.scope, embedder=embedder, build_vectors=self.vectors is not None,
+                permitted, target_scope, embedder=target_embedder,
+                build_vectors=self.vectors is not None,
             )
-        if self.vectors is None:
-            return KnowledgeIndex(permitted, self.scope, embedder=self.embedder, build_vectors=False)
 
         started = perf_counter_ns()
         packet_by_version = {packet["version_id"]: packet for packet in permitted}
-        if packet_by_version == self.packets:
+        if target_scope == self.scope and target_embedder is self.embedder \
+                and packet_by_version == self.packets:
             return self
 
-        reusable = {version: self.vectors[version] for version in packet_by_version if version in self.vectors}
+        same_model = ((not cross_revision and target_embedder is self.embedder)
+                      or (cross_revision and self.model_fingerprint is not None
+                          and self.model_fingerprint == self._model_fingerprint(target_embedder)))
+        reusable = {}
+        if same_model and getattr(self.embedder, "incremental", False):
+            if not cross_revision:
+                reusable = {version: self.vectors[version]
+                            for version in packet_by_version if version in self.vectors}
+            else:
+                old_by_logical = {packet["logical_id"]: packet for packet in old_packets}
+                for version, packet in packet_by_version.items():
+                    previous = old_by_logical.get(packet["logical_id"])
+                    if previous is None:
+                        continue
+                    if record_text(previous) != record_text(packet):
+                        continue
+                    old_source, new_source = previous.get("source"), packet.get("source")
+                    if (old_source is None) != (new_source is None):
+                        continue
+                    if old_source is not None:
+                        old_hash = old_source.get("content_sha256") if isinstance(old_source, dict) else None
+                        new_hash = new_source.get("content_sha256") if isinstance(new_source, dict) else None
+                        if not old_hash or old_hash != new_hash:
+                            continue
+                    reusable[version] = deepcopy(self.vectors[previous["version_id"]])
+
         missing = [version for version in sorted(packet_by_version) if version not in reusable]
-        encoded = (self.embedder.fit([record_text(packet_by_version[version]) for version in missing])
+        encoded = (target_embedder.fit([record_text(packet_by_version[version]) for version in missing])
                    if missing else [])
         if len(encoded) != len(missing):
-            raise ValueError("Incremental embedding count does not match new records")
+            raise ValueError("Incremental embedding count does not match target records")
         reusable.update(zip(missing, encoded))
-        refreshed = KnowledgeIndex(permitted, self.scope, embedder=self.embedder, vectors=reusable)
+        refreshed = KnowledgeIndex(permitted, target_scope, embedder=target_embedder, vectors=reusable)
         refreshed.vector_build_ns = perf_counter_ns() - started
         return refreshed
 

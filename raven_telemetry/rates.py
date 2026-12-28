@@ -175,8 +175,16 @@ def estimate_usage(record: dict, *, speed: str | None = None, tier: str | None =
         return _unknown(record, error)
 
     if provider == "copilot":
-        selected_tier = ("standard" if parts["input_total"] <= COPILOT_LUNA_STANDARD_MAX_INPUT_TOKENS
-                         else "long")
+        tiers = {snapshot.tier for snapshot in rate_snapshots
+                 if snapshot.provider == provider and snapshot.model_id == model.casefold()
+                 and snapshot.speed == "not_applicable"
+                 and (snapshot.min_input_tokens is None
+                      or parts["input_total"] >= snapshot.min_input_tokens)
+                 and (snapshot.max_input_tokens is None
+                      or parts["input_total"] <= snapshot.max_input_tokens)}
+        if len(tiers) != 1:
+            return _unknown(record, "missing_or_ambiguous_rate_snapshot")
+        selected_tier = next(iter(tiers))
         if tier is not None and tier != selected_tier:
             return _unknown(record, "per_call_tier_mismatch")
         if speed not in (None, "not_applicable"):

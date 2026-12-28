@@ -5,6 +5,7 @@ Unit tests need no server. Live tests are skipped (BLOCKED) without RAVEN_SURREA
 import os
 import unittest
 import uuid
+from copy import deepcopy
 from pathlib import Path
 
 from raven_memory.usage import aggregate, cost_per_accepted, evaluation_packet, usage_packets
@@ -13,11 +14,11 @@ RUN_JOURNAL = Path(__file__).resolve().parent.parent / ".raven" / "runs" / "g2-m
 
 
 def call(rid, model="m1", value=100, inp=10, out=5, provider="copilot",
-         kind="persisted_call_usage", session_id="s1", run_id="r1"):
+         kind="persisted_call_usage", session_id="s1", run_id="r", revision="rev"):
     return {"record_id": rid, "event_kind": kind, "provider": provider, "model_id": model,
             "cost": {"value": value, "unit": "nano_aiu"}, "tokens": {"input": inp, "output": out,
             "cache_read": None, "cache_write": None, "reasoning": None},
-            "scope": {"project": "p", "run_id": run_id, "session_id": session_id,
+            "scope": {"project": "p", "revision": revision, "run_id": run_id, "session_id": session_id,
                       "stream_id": "stream1", "provider_account_ref": "account1"}}
 
 
@@ -36,6 +37,97 @@ class AggregationTests(unittest.TestCase):
 
     def test_duplicates_are_counted_once(self):
         self.assertEqual(series(aggregate([call("a"), call("a")]))["events"], 1)
+
+    def test_costs_keep_provider_accounts_and_units_separate(self):
+        records = [
+            call("a", value=100),
+            call("b", value=25, session_id="s2"),
+            call("c", value=7, session_id="s3"),
+        ]
+        records[1]["scope"]["provider_account_ref"] = "account2"
+        records[2]["cost"] = {"unit": "usd_micros", "value": 7}
+
+        totals = aggregate(records)["copilot/m1"]
+
+        self.assertEqual(totals["cost_by_account_unit"], {
+            "account1": {
+                "nano_aiu": {"known_sum": 100, "unknown_count": 0},
+                "usd_micros": {"known_sum": 7, "unknown_count": 0},
+            },
+            "account2": {"nano_aiu": {"known_sum": 25, "unknown_count": 0}},
+        })
+        self.assertEqual(totals["cost_nano_aiu"], {"known_sum": None, "unknown_count": 3})
+
+    def test_cost_per_accepted_pools_one_account_and_unit_across_models(self):
+        records = [call("a", model="m1", value=100), call("b", model="m2", value=50)]
+
+        result = cost_per_accepted(records, accepted=3)
+
+        self.assertEqual(result["nano_aiu_per_accepted"], 50)
+
+    def test_cost_per_accepted_rejects_ambiguous_account_or_unit(self):
+        account_mismatch = [call("a", model="m1", value=100), call("b", model="m2", value=50)]
+        account_mismatch[1]["scope"]["provider_account_ref"] = "account2"
+
+        missing_account = [call("a", model="m1", value=100), call("b", model="m2", value=50)]
+        missing_account[1]["scope"].pop("provider_account_ref")
+
+        unit_mismatch = [call("a", model="m1", value=100), call("b", model="m2", value=50)]
+        unit_mismatch[1]["cost"]["unit"] = "usd_micros"
+
+        for records in (account_mismatch, missing_account, unit_mismatch):
+            with self.subTest(records=records):
+                self.assertEqual(
+                    cost_per_accepted(records, accepted=3)["nano_aiu_per_accepted"],
+                    "UNKNOWN",
+                )
+
+    def test_cost_per_accepted_keeps_provider_dimension_when_account_refs_collide(self):
+        records = [call("a", model="m1", value=10, provider="copilot"),
+                   call("b", model="m2", value=20, provider="claude")]
+
+        got = aggregate(records)
+
+        self.assertEqual(got["copilot/m1"]["cost_nano_aiu"]["known_sum"], 10)
+        self.assertEqual(got["claude/m2"]["cost_nano_aiu"]["known_sum"], 20)
+        self.assertEqual(cost_per_accepted(records, accepted=1)["nano_aiu_per_accepted"], "UNKNOWN")
+
+    def test_cost_per_accepted_requires_known_provider_and_account(self):
+        records = [call("a", value=10)]
+        missing_provider = deepcopy(records)
+        missing_provider[0].pop("provider")
+        invalid_provider = deepcopy(records)
+        invalid_provider[0]["provider"] = "UNKNOWN"
+        missing_account = deepcopy(records)
+        missing_account[0]["scope"].pop("provider_account_ref")
+        invalid_account = deepcopy(records)
+        invalid_account[0]["scope"]["provider_account_ref"] = True
+
+        for candidate in (missing_provider, invalid_provider, missing_account, invalid_account):
+            with self.subTest(candidate=candidate):
+                self.assertEqual(cost_per_accepted(candidate, accepted=1)["nano_aiu_per_accepted"],
+                                 "UNKNOWN")
+
+    def test_invalid_cost_values_remain_unknown_without_changing_raw_records(self):
+        for value in (True, -10, float("nan"), float("inf"), "10"):
+            with self.subTest(value=value):
+                records = [call("valid", value=5), call("invalid", value=value)]
+                before = deepcopy(records)
+
+                got = aggregate(records)["copilot/m1"]
+
+                self.assertEqual(got["cost_nano_aiu"], {"known_sum": 5, "unknown_count": 1})
+                self.assertEqual(got["cost_by_account_unit"]["account1"]["nano_aiu"],
+                                 {"known_sum": 5, "unknown_count": 1})
+                self.assertEqual(cost_per_accepted(records, accepted=1)["nano_aiu_per_accepted"],
+                                 "UNKNOWN")
+                self.assertEqual(records, before)
+
+    def test_zero_cost_is_known(self):
+        records = [call("free", value=0)]
+        got = aggregate(records)["copilot/m1"]
+        self.assertEqual(got["cost_nano_aiu"], {"known_sum": 0, "unknown_count": 0})
+        self.assertEqual(cost_per_accepted(records, accepted=1)["nano_aiu_per_accepted"], 0)
 
     def test_snapshots_never_count_as_incremental(self):
         snap = call("s", kind="session_cost", value=10**12)
@@ -88,6 +180,21 @@ class AggregationTests(unittest.TestCase):
         second = usage_packets(records, project="p", run_id="r", revision="rev")
         self.assertEqual(len(first), 2)
         self.assertEqual([p["version_id"] for p in first], [p["version_id"] for p in second])
+
+    def test_packets_reject_conflicting_duplicate_ids(self):
+        first = call("same", value=100)
+        conflict = call("same", value=101)
+
+        with self.assertRaisesRegex(ValueError, "Conflicting duplicate usage record"):
+            usage_packets([first, conflict], project="p", run_id="r", revision="rev")
+
+    def test_packets_reject_scope_mismatch(self):
+        for field, value in (("project", "other"), ("run_id", "other"), ("revision", "other")):
+            with self.subTest(field=field):
+                record = call("scoped")
+                record["scope"][field] = value
+                with self.assertRaisesRegex(ValueError, "does not match supplied"):
+                    usage_packets([record], project="p", run_id="r1", revision="rev")
 
     def test_observation_clock_does_not_break_replay_identity(self):
         first = call("stable")

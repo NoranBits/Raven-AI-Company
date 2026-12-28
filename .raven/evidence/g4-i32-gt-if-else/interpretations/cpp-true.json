@@ -1,0 +1,42 @@
+{
+  "events": [
+    {
+      "kind": "local_bind",
+      "value": 7
+    },
+    {
+      "kind": "local_read",
+      "value": "meter"
+    },
+    {
+      "kind": "integer_compare_gt",
+      "value": true
+    },
+    {
+      "kind": "branch_select",
+      "value": "then"
+    },
+    {
+      "kind": "stdout_append_decimal",
+      "value": "41"
+    },
+    {
+      "kind": "stdout_newline",
+      "value": "LF"
+    },
+    {
+      "kind": "stdout_flush",
+      "value": true
+    },
+    {
+      "kind": "process_exit",
+      "value": 0
+    }
+  ],
+  "exit_status": 0,
+  "status": "INTERPRETED",
+  "stderr_bytes": 0,
+  "stderr_hex": "",
+  "stdout_bytes": 3,
+  "stdout_hex": "34310a"
+}
