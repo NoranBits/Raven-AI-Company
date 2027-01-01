@@ -1,0 +1,31 @@
+{
+  "observations": [
+    {
+      "authorized": true,
+      "declared": true,
+      "evidence_ref": {
+        "digest": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "id": "fixture:tool-observation:read",
+        "kind": "knowledge",
+        "scope": "company-candidate",
+        "version": "1"
+      },
+      "expires_at": "2027-01-02T00:00:00Z",
+      "grant_ref": {
+        "digest": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+        "id": "fixture:grant:read",
+        "kind": "knowledge",
+        "scope": "company-candidate",
+        "version": "1"
+      },
+      "mapped": true,
+      "observed": true,
+      "observed_at": "2026-12-31T23:00:00Z",
+      "tool_id": "read"
+    }
+  ],
+  "project_id": "raven-fixture-project",
+  "revision": "fixture-revision-1",
+  "schema": "urn:raven:tool-map-observation:2",
+  "scope": "company-candidate"
+}

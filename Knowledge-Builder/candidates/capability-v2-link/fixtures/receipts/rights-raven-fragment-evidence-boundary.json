@@ -1,0 +1,15 @@
+{
+  "artifact_ref": {
+    "digest": "a5f63011439aec906569ea8b6ff984d4015e8a475704d67d3ddc472d73901e41",
+    "id": "raven:fragment:evidence-boundary",
+    "kind": "fragment",
+    "scope": "company-candidate",
+    "version": "1.0.0"
+  },
+  "basis": "Self-authored synthetic fixture only; no third-party content.",
+  "fixture_only": true,
+  "kind": "fragment",
+  "schema": "urn:raven:capability-assurance:2",
+  "scope": "company-candidate",
+  "status": "cleared"
+}

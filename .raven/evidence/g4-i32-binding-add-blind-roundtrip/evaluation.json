@@ -1,0 +1,87 @@
+{
+  "schema_version": 1,
+  "tested_revision": "5d640abe30ec42d666e7cb05804791f6427f5345",
+  "pr": 6,
+  "branch": "codex/g4-cpp-helloworld-blind",
+  "blind_receiver": {
+    "model": "GPT-6 Luna Medium Standard",
+    "projectless": true,
+    "thread_id": "01a2b836-4f6f-7001-a8e3-e054d8a4e736",
+    "input": "frozen semantic packet only"
+  },
+  "packet": {
+    "path": ".raven/evidence/g4-i32-binding-add-blind/packet.json",
+    "bytes": 953,
+    "sha256": "71238ea2171ac8f47666ccae5a7342670b8b5c2234dad4011179c536e10e707e",
+    "expected_sha256": "71238ea2171ac8f47666ccae5a7342670b8b5c2234dad4011179c536e10e707e"
+  },
+  "candidate": {
+    "path": "candidate.cpp",
+    "bytes": 467,
+    "sha256": "06c6aaad27db4e5fc14f28c861c200b8c992c4145ba44fd9b9a630e5de0c5371",
+    "frozen_unchanged": true
+  },
+  "compiler": {
+    "toolchain": "MSVC x64, Visual Studio 2026 Developer Command Prompt v18.13.2",
+    "compiler_version": "19.52.37032",
+    "linker_version": "14.52.37032.0",
+    "flags": [
+      "/std:c++20",
+      "/EHsc",
+      "/W4",
+      "/diagnostics:column"
+    ],
+    "compile_count": 1,
+    "exit_status": 0,
+    "diagnostics_stdout_bytes": 170,
+    "diagnostics_stderr_bytes": 131,
+    "warning_or_error_matches": 0
+  },
+  "execution": {
+    "run_count": 1,
+    "exit_status": 1,
+    "stdout_bytes": 0,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_bytes": 0,
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout_matches_python_original": false,
+    "stdout_matches_cpp_original": false,
+    "stderr_matches_python_original": true,
+    "stderr_matches_cpp_original": true,
+    "exit_matches_python_original": false,
+    "exit_matches_cpp_original": false
+  },
+  "originals": {
+    "python": {
+      "exit_status": 0,
+      "stdout_bytes": 5,
+      "stdout_sha256": "d0f72a71772d4172a1e89584554c27c4c4e1a0f448384b71ade71a0c3bd5d3e8",
+      "stderr_bytes": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "cpp": {
+      "exit_status": 0,
+      "stdout_bytes": 5,
+      "stdout_sha256": "d0f72a71772d4172a1e89584554c27c4c4e1a0f448384b71ade71a0c3bd5d3e8",
+      "stderr_bytes": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "fidelity": {
+    "behavior": "FAIL: candidate exited 1 with empty stdout; both originals exited 0 with identical 5-byte stdout",
+    "fixed_width_type": "PARTIAL: candidate declares meter, read_result and result as std::int32_t; literal 12 is not explicitly cast. The v4 packet has no mutability field; the existing C++ source adapter separately requires const for its accepted source subset",
+    "entry_block_scope": "MATCH: candidate locals are in main entry block, matching packet scope",
+    "binding_count": "MISMATCH: candidate declares three variables (meter, read_result and result), packet specifies one binding",
+    "operation_dependency_and_effects": "PARTIAL: arithmetic and output are present, but extra branch and early return are outside the packet; observed execution exits before append/newline/flush",
+    "flush": "NOT OBSERVED: candidate did not reach std::flush; physical flush timing is uninstrumented"
+  },
+  "overflow_review": {
+    "expression": "std::numeric_limits<std::int32_t>::min() - 12",
+    "mathematical_value": "-2147483660",
+    "signed_i32_minimum": "-2147483648",
+    "result_representable": false,
+    "finding": "The subtraction is outside signed-i32 range and has undefined behavior under C++ signed arithmetic. Compilation emitted no warning/error match; the actual x64 MSVC execution with read_result=-29 took the guard and returned 1 before output."
+  },
+  "usage_and_cost": "UNKNOWN",
+  "g2_memory_promotion": false
+}

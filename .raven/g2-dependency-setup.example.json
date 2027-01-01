@@ -1,0 +1,94 @@
+{
+  "schema_version": 1,
+  "kind": "NON_EXECUTING_REVIEW_DRAFT",
+  "status": "UNVERIFIED_CANDIDATES_ONLY",
+  "active": false,
+  "authority": "NONE",
+  "source_revision": "fb5f2712d71097e6a49a3cf9ff86c6a833636445",
+  "required_engine": {
+    "name": "SurrealDB",
+    "local_source": "References/SurrealDB",
+    "source_url": "https://github.com/NoranBits/surrealdb.git",
+    "commit": "1b73f91bc12f462ba6eb9cd792d3e8f3336fb619",
+    "declared_version": "4.1.0-nightly",
+    "substitution_allowed": false,
+    "published_windows_artifact": "UNKNOWN",
+    "published_windows_sha256": "UNKNOWN",
+    "license": "BSL-1.1_WITH_ADDITIONAL_USE_GRANT",
+    "license_review": "REQUIRED"
+  },
+  "sdk_candidate": {
+    "package": "surrealdb",
+    "version": "3.0.0",
+    "source_commit": "85cbd64abbd419d017426f6e46773805afa8f969",
+    "python_requirement": ">=3.10",
+    "embedded_extra": "surrealdb-embedded==3.0.0",
+    "license": "Apache-2.0",
+    "required_engine_compatibility": "UNKNOWN",
+    "installed": false
+  },
+  "pinned_source_build": {
+    "rust_channel": "1.95",
+    "target": "x86_64-pc-windows-msvc",
+    "cargo_locked": true,
+    "upstream_windows_action": "References/SurrealDB/.github/actions/build-windows/action.yml",
+    "additional_prerequisites": [
+      "Rust 1.95",
+      "rustfmt",
+      "clippy",
+      "MSVC C++ build tools",
+      "vcpkg integration",
+      "Cargo dependencies"
+    ],
+    "built": false
+  },
+  "local_tool_observations": {
+    "python_via_py": "3.12.7",
+    "uv": "0.12.5",
+    "git": "2.56.1.windows.1",
+    "bare_python": "MISSING",
+    "pip": "MISSING",
+    "poetry": "MISSING",
+    "cargo": "MISSING_ON_PATH",
+    "rustc": "MISSING_ON_PATH",
+    "rustup": "MISSING_ON_PATH",
+    "cmake": "MISSING_ON_PATH",
+    "clang": "MISSING_ON_PATH",
+    "msvc_cl": "MISSING_ON_PATH",
+    "msbuild": "MISSING_ON_PATH",
+    "visual_studio": "UNKNOWN",
+    "vcpkg": "UNKNOWN"
+  },
+  "isolated_paths": {
+    "cache": ".raven/cache/g2-dependency",
+    "venv": ".raven/cache/g2-dependency/venv",
+    "build": ".raven/cache/g2-dependency/surrealdb-build",
+    "probe_database": ".raven/state/g2-dependency-probe",
+    "run_evidence": ".raven/runs/<approved-g2-run-id>",
+    "canonical_memory_after_acceptance": ".raven/state/memory"
+  },
+  "allowed_operations_now": [
+    "review",
+    "source inspection",
+    "dependency fingerprint planning"
+  ],
+  "prohibited_without_new_approval": [
+    "package download",
+    "package installation",
+    "toolchain installation",
+    "source build",
+    "database creation",
+    "service startup",
+    "compatibility execution",
+    "binary commit"
+  ],
+  "compatibility_claim": "NONE",
+  "unknowns": [
+    "SDK 3.0.0 and pinned 4.1 nightly interoperability",
+    "exact SDK package and transitive dependency hashes",
+    "exact CAS/conditional SurrealQL syntax",
+    "transaction rollback and concurrent-write behavior",
+    "pinned-fork Windows artifact and SHA256",
+    "pinned-fork license applicability to final use"
+  ]
+}

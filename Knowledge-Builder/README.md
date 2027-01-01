@@ -67,7 +67,7 @@ Detect the actual language, toolchain, dependency/engine versions from manifests
 [Builder-Experiment.md](Builder-Experiment.md) records selected pinned Crawl4AI source observations and the future builder's structured record export/validation/import contract. The two illustrative PDF guides are [Hybrid memory and RAG](Hybrid-Memory-and-RAG.pdf) and [Crawler and builder integration](Crawler-and-Builder-Integration.pdf). No complete upstream pseudocode or real database import has been produced.
 
 ## 12. Canonical memory categories and interchange formats
-[Memory-Formats-and-Categories.md](Memory-Formats-and-Categories.md) assigns Markdown, validated structured JSON/JSONL, transactional records and HTML views to distinct information types. SurrealDB is the selected storage design with PMB-inspired memory policy and hybrid retrieval; no redundant independent truth.
+[Memory-Formats-and-Categories.md](Memory-Formats-and-Categories.md) assigns Markdown, validated structured JSON/JSONL, transactional records and HTML views to distinct information types. SurrealDB is the selected storage design with PMB-inspired memory policy and hybrid retrieval; no redundant independent truth. The [Expert-memory ingestion protocol v1](Record-Contract.md#expert-memory-ingestion-protocol-v1) is the canonical policy for scoped expert candidates and review.
 
 ## 13. Deterministic JSON intermediate representation
 [Linguistic converter](Deterministic-Linguistic-Converter.md) — language-specific parser and unified structured JSON IR; Raven owns hierarchical summaries, optional vector indexing and documentation coordination; local Python/C++/TypeScript/TSX converter and separate dictionary/controller implemented and tested in isolation; full memory integration remains open.

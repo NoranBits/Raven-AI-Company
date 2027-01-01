@@ -1,0 +1,3 @@
+# Direct Python runtime dependency used by Raven Memory Engine.
+# Direct pins only; a complete transitive resolver lock is not yet established.
+surrealdb==3.0.0

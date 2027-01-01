@@ -1,0 +1,1 @@
+{"schema_version": 1, "project_id": "pmb", "raven_module_path": ".raven", "source_roots": ["."], "ignore": [], "technology": "auto", "adapter_hints": [], "memory_backend": "surrealdb", "capabilities": ["read_source"], "budget": {"llm_tokens": null, "model_calls": null}, "activation": "OWNER_REQUEST_ONLY"}

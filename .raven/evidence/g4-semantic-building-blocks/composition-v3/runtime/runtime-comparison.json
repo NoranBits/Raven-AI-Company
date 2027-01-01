@@ -1,0 +1,95 @@
+{
+  "cases": [
+    {
+      "case": "v7-python-0-iterations",
+      "compile_exit": null,
+      "exit_status": 0,
+      "frozen_bytes_exit_match": "PASS",
+      "physical_flush_observed": false,
+      "stderr_length": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_length": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "case": "v7-cpp-0-iterations",
+      "compile_exit": 0,
+      "exit_status": 0,
+      "frozen_bytes_exit_match": "PASS",
+      "physical_flush_observed": false,
+      "stderr_length": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_length": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "case": "v7-python-1-iterations",
+      "compile_exit": null,
+      "exit_status": 0,
+      "frozen_bytes_exit_match": "PASS",
+      "physical_flush_observed": false,
+      "stderr_length": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_length": 4,
+      "stdout_sha256": "24802d14cbd923f3fad2cd3d190720224ecfd7bb14df4041843b987761e8a977"
+    },
+    {
+      "case": "v7-cpp-1-iterations",
+      "compile_exit": 0,
+      "exit_status": 0,
+      "frozen_bytes_exit_match": "PASS",
+      "physical_flush_observed": false,
+      "stderr_length": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_length": 4,
+      "stdout_sha256": "24802d14cbd923f3fad2cd3d190720224ecfd7bb14df4041843b987761e8a977"
+    },
+    {
+      "case": "v7-python-2-iterations",
+      "compile_exit": null,
+      "exit_status": 0,
+      "frozen_bytes_exit_match": "PASS",
+      "physical_flush_observed": false,
+      "stderr_length": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_length": 7,
+      "stdout_sha256": "9967b37858f7d7dde95e070ee30e44444593772154d465551906b334493e90c0"
+    },
+    {
+      "case": "v7-cpp-2-iterations",
+      "compile_exit": 0,
+      "exit_status": 0,
+      "frozen_bytes_exit_match": "PASS",
+      "physical_flush_observed": false,
+      "stderr_length": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_length": 7,
+      "stdout_sha256": "9967b37858f7d7dde95e070ee30e44444593772154d465551906b334493e90c0"
+    },
+    {
+      "case": "v7-python-32-iterations",
+      "compile_exit": null,
+      "exit_status": 0,
+      "frozen_bytes_exit_match": "PASS",
+      "physical_flush_observed": false,
+      "stderr_length": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_length": 97,
+      "stdout_sha256": "1a6577791279b678b31a81d7d94b4ff365b9ee88b81222489730128c70e7ff05"
+    },
+    {
+      "case": "v7-cpp-32-iterations",
+      "compile_exit": 0,
+      "exit_status": 0,
+      "frozen_bytes_exit_match": "PASS",
+      "physical_flush_observed": false,
+      "stderr_length": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_length": 97,
+      "stdout_sha256": "1a6577791279b678b31a81d7d94b4ff365b9ee88b81222489730128c70e7ff05"
+    }
+  ],
+  "compiler": "MSVC C++20 x64",
+  "compiler_version_evidence": "cl-version.txt",
+  "status": "PASS"
+}

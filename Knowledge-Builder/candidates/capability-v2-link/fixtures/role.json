@@ -1,0 +1,73 @@
+{
+  "body": "Check only explicitly referenced evidence. Report unknown rights and scope without promotion.",
+  "ceiling": [
+    "read",
+    "search"
+  ],
+  "compatibility": {
+    "hosts": [],
+    "status": "unknown"
+  },
+  "depends_on": [
+    {
+      "digest": "bc428fb9caacba80d84d805bd987eeafd277c4b61c371231c36a61fc064800de",
+      "id": "raven:skill:evidence-hash-check",
+      "scope": "company-candidate",
+      "version": "1.0.0"
+    },
+    {
+      "digest": "a5f63011439aec906569ea8b6ff984d4015e8a475704d67d3ddc472d73901e41",
+      "id": "raven:fragment:evidence-boundary",
+      "scope": "company-candidate",
+      "version": "1.0.0"
+    }
+  ],
+  "digest": "5426003b8e7d4fcdbcc99b081730f6550ba119e419aded7b41a29ff6ede66fcd",
+  "evals": [
+    "FIX-EVAL-1"
+  ],
+  "evidence": [
+    "FIX-EVIDENCE-1"
+  ],
+  "evidence_status": "verified",
+  "fragments": [
+    "raven:fragment:evidence-boundary"
+  ],
+  "id": "raven:role:verify-integrity",
+  "inputs": [
+    "manifest",
+    "evidence paths"
+  ],
+  "kind": "role",
+  "logical_id": "8b72bb8c63cd412ae76022d46ad90044b1940a5aced15792d63a577c4edcb72d",
+  "memory": "task",
+  "non_goals": [
+    "grant access",
+    "promote candidates"
+  ],
+  "outputs": [
+    "bounded verification result"
+  ],
+  "owner": "fixture-builder",
+  "provenance": {
+    "revision": "fixture-1",
+    "rights": "self-authored synthetic fixture",
+    "sha256": "6423b20525fbcbb720753a0e14d525169779ef107f7c3e71b05dba6227655b0c",
+    "source": "evidence/knowledge.txt"
+  },
+  "responsibility": "Verify exact source and evidence bindings.",
+  "rights": "cleared",
+  "schema": "urn:raven:capability-artifact:1",
+  "scope": "company-candidate",
+  "skills": [
+    "raven:skill:evidence-hash-check"
+  ],
+  "status": "candidate",
+  "stop": [
+    "missing proof",
+    "scope mismatch"
+  ],
+  "summary": "Review evidence bindings and report exact, bounded findings.",
+  "title": "Evidence integrity reviewer",
+  "version": "1.0.0"
+}

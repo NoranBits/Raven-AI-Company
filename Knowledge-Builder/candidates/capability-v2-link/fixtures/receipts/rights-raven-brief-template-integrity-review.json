@@ -1,0 +1,15 @@
+{
+  "artifact_ref": {
+    "digest": "4fc7c9c8a298adc78958c01dbe465e0892497cd3478bb18fc276064dd1046c04",
+    "id": "raven:brief-template:integrity-review",
+    "kind": "brief-template",
+    "scope": "company-candidate",
+    "version": "1.0.0"
+  },
+  "basis": "Self-authored synthetic fixture only; no third-party content.",
+  "fixture_only": true,
+  "kind": "brief-template",
+  "schema": "urn:raven:capability-assurance:2",
+  "scope": "company-candidate",
+  "status": "cleared"
+}

@@ -1,0 +1,5346 @@
+{
+  "adapter_baseline_revision": "eafbcbcfb74d8dd7e88789737f46f075d0963b6a",
+  "cases": [
+    {
+      "expected": {
+        "event_kinds": [
+          "stdout_append",
+          "stdout_newline",
+          "stdout_flush",
+          "process_exit"
+        ],
+        "events": [
+          {
+            "kind": "stdout_append",
+            "value": "Raven semantic baseline"
+          },
+          {
+            "kind": "stdout_newline",
+            "value": "CRLF"
+          },
+          {
+            "kind": "stdout_flush",
+            "value": true
+          },
+          {
+            "kind": "process_exit",
+            "value": 0
+          }
+        ],
+        "exit_status": 0,
+        "status": "READY",
+        "stderr_hex": "",
+        "stdout_hex": "526176656e2073656d616e74696320626173656c696e650d0a"
+      },
+      "id": "v1-text",
+      "packet": "g4-semantic-building-blocks/v1-text-packet.json",
+      "packet_sha256": "60c4cf5b0bde81a78e3fdf08a1ad3f3db71eebb614301248591413608cd3f564"
+    },
+    {
+      "expected": {
+        "event_kinds": [
+          "integer_add",
+          "stdout_append_decimal",
+          "stdout_newline",
+          "stdout_flush",
+          "process_exit"
+        ],
+        "events": [
+          {
+            "kind": "integer_add",
+            "value": -3
+          },
+          {
+            "kind": "stdout_append_decimal",
+            "value": "-3"
+          },
+          {
+            "kind": "stdout_newline",
+            "value": "CRLF"
+          },
+          {
+            "kind": "stdout_flush",
+            "value": true
+          },
+          {
+            "kind": "process_exit",
+            "value": 0
+          }
+        ],
+        "exit_status": 0,
+        "status": "READY",
+        "stderr_hex": "",
+        "stdout_hex": "2d330d0a"
+      },
+      "id": "v2-literal-add",
+      "packet": "g4-i32-add-blind/packet.json",
+      "packet_sha256": "6a71e5af19e7f8121814af6e59b946d78208f229bde42217ac4dac3a0a8f8144"
+    },
+    {
+      "expected": {
+        "event_kinds": [
+          "local_bind",
+          "local_read",
+          "stdout_append_decimal",
+          "stdout_newline",
+          "stdout_flush",
+          "process_exit"
+        ],
+        "events": [
+          {
+            "kind": "local_bind",
+            "value": -23
+          },
+          {
+            "kind": "local_read",
+            "value": "meter"
+          },
+          {
+            "kind": "stdout_append_decimal",
+            "value": "-23"
+          },
+          {
+            "kind": "stdout_newline",
+            "value": "CRLF"
+          },
+          {
+            "kind": "stdout_flush",
+            "value": true
+          },
+          {
+            "kind": "process_exit",
+            "value": 0
+          }
+        ],
+        "exit_status": 0,
+        "status": "READY",
+        "stderr_hex": "",
+        "stdout_hex": "2d32330d0a"
+      },
+      "id": "v3-binding-read",
+      "packet": "g4-i32-local-binding-blind/packet.json",
+      "packet_sha256": "a031a7725c87d3d04ec67ccd48f8c635e6fca1ae51c310378a639537267e55cc"
+    },
+    {
+      "expected": {
+        "event_kinds": [
+          "local_bind",
+          "local_read",
+          "integer_add",
+          "stdout_append_decimal",
+          "stdout_newline",
+          "stdout_flush",
+          "process_exit"
+        ],
+        "events": [
+          {
+            "kind": "local_bind",
+            "value": -29
+          },
+          {
+            "kind": "local_read",
+            "value": "meter"
+          },
+          {
+            "kind": "integer_add",
+            "value": -17
+          },
+          {
+            "kind": "stdout_append_decimal",
+            "value": "-17"
+          },
+          {
+            "kind": "stdout_newline",
+            "value": "CRLF"
+          },
+          {
+            "kind": "stdout_flush",
+            "value": true
+          },
+          {
+            "kind": "process_exit",
+            "value": 0
+          }
+        ],
+        "exit_status": 0,
+        "status": "READY",
+        "stderr_hex": "",
+        "stdout_hex": "2d31370d0a"
+      },
+      "id": "v4-binding-add",
+      "packet": "g4-i32-binding-add-blind/packet.json",
+      "packet_sha256": "71238ea2171ac8f47666ccae5a7342670b8b5c2234dad4011179c536e10e707e"
+    },
+    {
+      "expected": {
+        "event_kinds": [
+          "local_bind",
+          "local_read",
+          "integer_compare_gt",
+          "branch_select",
+          "stdout_append_decimal",
+          "stdout_newline",
+          "stdout_flush",
+          "process_exit"
+        ],
+        "events": [
+          {
+            "kind": "local_bind",
+            "value": 7
+          },
+          {
+            "kind": "local_read",
+            "value": "meter"
+          },
+          {
+            "kind": "integer_compare_gt",
+            "value": true
+          },
+          {
+            "kind": "branch_select",
+            "value": "then"
+          },
+          {
+            "kind": "stdout_append_decimal",
+            "value": "41"
+          },
+          {
+            "kind": "stdout_newline",
+            "value": "CRLF"
+          },
+          {
+            "kind": "stdout_flush",
+            "value": true
+          },
+          {
+            "kind": "process_exit",
+            "value": 0
+          }
+        ],
+        "exit_status": 0,
+        "status": "READY",
+        "stderr_hex": "",
+        "stdout_hex": "34310d0a"
+      },
+      "id": "v5-cpp-true",
+      "packet": "g4-i32-gt-if-else/packets/cpp-true.json",
+      "packet_sha256": "393b957f90e828a8da0dc0c6657b948265c8b4926ad5bc3f05ea8bcddea13a96"
+    },
+    {
+      "expected": {
+        "event_kinds": [
+          "local_bind",
+          "local_read",
+          "integer_compare_gt",
+          "branch_select",
+          "stdout_append_decimal",
+          "stdout_newline",
+          "stdout_flush",
+          "process_exit"
+        ],
+        "events": [
+          {
+            "kind": "local_bind",
+            "value": 7
+          },
+          {
+            "kind": "local_read",
+            "value": "meter"
+          },
+          {
+            "kind": "integer_compare_gt",
+            "value": true
+          },
+          {
+            "kind": "branch_select",
+            "value": "then"
+          },
+          {
+            "kind": "stdout_append_decimal",
+            "value": "41"
+          },
+          {
+            "kind": "stdout_newline",
+            "value": "CRLF"
+          },
+          {
+            "kind": "stdout_flush",
+            "value": true
+          },
+          {
+            "kind": "process_exit",
+            "value": 0
+          }
+        ],
+        "exit_status": 0,
+        "status": "READY",
+        "stderr_hex": "",
+        "stdout_hex": "34310d0a"
+      },
+      "id": "v5-python-true",
+      "packet": "g4-i32-gt-if-else/packets/python-true.json",
+      "packet_sha256": "ce0d78d1136afe74b83654d0394108ef0add055665883ff92e011270e13cb61a"
+    },
+    {
+      "expected": {
+        "event_kinds": [
+          "local_bind",
+          "local_read",
+          "integer_compare_gt",
+          "branch_select",
+          "stdout_append_decimal",
+          "stdout_newline",
+          "stdout_flush",
+          "process_exit"
+        ],
+        "events": [
+          {
+            "kind": "local_bind",
+            "value": 2
+          },
+          {
+            "kind": "local_read",
+            "value": "meter"
+          },
+          {
+            "kind": "integer_compare_gt",
+            "value": false
+          },
+          {
+            "kind": "branch_select",
+            "value": "else"
+          },
+          {
+            "kind": "stdout_append_decimal",
+            "value": "17"
+          },
+          {
+            "kind": "stdout_newline",
+            "value": "CRLF"
+          },
+          {
+            "kind": "stdout_flush",
+            "value": true
+          },
+          {
+            "kind": "process_exit",
+            "value": 0
+          }
+        ],
+        "exit_status": 0,
+        "status": "READY",
+        "stderr_hex": "",
+        "stdout_hex": "31370d0a"
+      },
+      "id": "v5-python-false",
+      "packet": "g4-i32-gt-if-else/packets/python-false.json",
+      "packet_sha256": "06143c126effee5eecfa5fa3dcaff7e3a3ce7345cea29ea757fd227ea393f5d4"
+    },
+    {
+      "expected": {
+        "event_kinds": [
+          "local_bind",
+          "local_read",
+          "integer_compare_gt",
+          "branch_select",
+          "stdout_append_decimal",
+          "stdout_newline",
+          "stdout_flush",
+          "process_exit"
+        ],
+        "events": [
+          {
+            "kind": "local_bind",
+            "value": 2
+          },
+          {
+            "kind": "local_read",
+            "value": "meter"
+          },
+          {
+            "kind": "integer_compare_gt",
+            "value": false
+          },
+          {
+            "kind": "branch_select",
+            "value": "else"
+          },
+          {
+            "kind": "stdout_append_decimal",
+            "value": "17"
+          },
+          {
+            "kind": "stdout_newline",
+            "value": "CRLF"
+          },
+          {
+            "kind": "stdout_flush",
+            "value": true
+          },
+          {
+            "kind": "process_exit",
+            "value": 0
+          }
+        ],
+        "exit_status": 0,
+        "status": "READY",
+        "stderr_hex": "",
+        "stdout_hex": "31370d0a"
+      },
+      "id": "v5-cpp-false",
+      "packet": "g4-i32-gt-if-else/packets/cpp-false.json",
+      "packet_sha256": "8c3519d1a73fb18240cf7d05d5299e040430b64fd9f98cc12d46b790d8865e84"
+    },
+    {
+      "expected": {
+        "event_kinds": [
+          "local_bind",
+          "loop_condition_read",
+          "integer_compare_lt",
+          "while_test",
+          "loop_exit",
+          "process_exit"
+        ],
+        "events": [
+          {
+            "kind": "local_bind",
+            "value": 0
+          },
+          {
+            "kind": "loop_condition_read",
+            "value": 0
+          },
+          {
+            "kind": "integer_compare_lt",
+            "value": false
+          },
+          {
+            "kind": "while_test",
+            "value": false
+          },
+          {
+            "kind": "loop_exit",
+            "value": 0
+          },
+          {
+            "kind": "process_exit",
+            "value": 0
+          }
+        ],
+        "exit_status": 0,
+        "status": "READY",
+        "stderr_hex": "",
+        "stdout_hex": ""
+      },
+      "id": "v6-python-zero-iterations",
+      "packet": "g4-semantic-building-blocks/v6-zero-python-packet.json",
+      "packet_sha256": "a86a75a7fc5a8b25df51031386e25d211b07d3654bcd7bc3fb07d09854cf04c6"
+    },
+    {
+      "expected": {
+        "event_kinds": [
+          "local_bind",
+          "loop_condition_read",
+          "integer_compare_lt",
+          "while_test",
+          "loop_exit",
+          "process_exit"
+        ],
+        "events": [
+          {
+            "kind": "local_bind",
+            "value": 0
+          },
+          {
+            "kind": "loop_condition_read",
+            "value": 0
+          },
+          {
+            "kind": "integer_compare_lt",
+            "value": false
+          },
+          {
+            "kind": "while_test",
+            "value": false
+          },
+          {
+            "kind": "loop_exit",
+            "value": 0
+          },
+          {
+            "kind": "process_exit",
+            "value": 0
+          }
+        ],
+        "exit_status": 0,
+        "status": "READY",
+        "stderr_hex": "",
+        "stdout_hex": ""
+      },
+      "id": "v6-cpp-zero-iterations",
+      "packet": "g4-semantic-building-blocks/v6-zero-cpp-packet.json",
+      "packet_sha256": "1c86a7d4f5d69701ed49006428b959bf87969c59412bad1492a82aa977edcbba"
+    },
+    {
+      "expected": {
+        "event_kinds": [
+          "local_bind",
+          "loop_condition_read",
+          "integer_compare_lt",
+          "while_test",
+          "local_read",
+          "stdout_append_decimal",
+          "stdout_newline",
+          "stdout_flush",
+          "integer_add",
+          "local_assign",
+          "loop_back_edge",
+          "loop_condition_read",
+          "integer_compare_lt",
+          "while_test",
+          "local_read",
+          "stdout_append_decimal",
+          "stdout_newline",
+          "stdout_flush",
+          "integer_add",
+          "local_assign",
+          "loop_back_edge",
+          "loop_condition_read",
+          "integer_compare_lt",
+          "while_test",
+          "loop_exit",
+          "process_exit"
+        ],
+        "events": [
+          {
+            "kind": "local_bind",
+            "value": 0
+          },
+          {
+            "kind": "loop_condition_read",
+            "value": 0
+          },
+          {
+            "kind": "integer_compare_lt",
+            "value": true
+          },
+          {
+            "kind": "while_test",
+            "value": true
+          },
+          {
+            "kind": "local_read",
+            "value": "counter"
+          },
+          {
+            "kind": "stdout_append_decimal",
+            "value": "0"
+          },
+          {
+            "kind": "stdout_newline",
+            "value": "CRLF"
+          },
+          {
+            "kind": "stdout_flush",
+            "value": true
+          },
+          {
+            "kind": "integer_add",
+            "value": 2
+          },
+          {
+            "kind": "local_assign",
+            "value": 2
+          },
+          {
+            "kind": "loop_back_edge",
+            "value": 0
+          },
+          {
+            "kind": "loop_condition_read",
+            "value": 2
+          },
+          {
+            "kind": "integer_compare_lt",
+            "value": true
+          },
+          {
+            "kind": "while_test",
+            "value": true
+          },
+          {
+            "kind": "local_read",
+            "value": "counter"
+          },
+          {
+            "kind": "stdout_append_decimal",
+            "value": "2"
+          },
+          {
+            "kind": "stdout_newline",
+            "value": "CRLF"
+          },
+          {
+            "kind": "stdout_flush",
+            "value": true
+          },
+          {
+            "kind": "integer_add",
+            "value": 4
+          },
+          {
+            "kind": "local_assign",
+            "value": 4
+          },
+          {
+            "kind": "loop_back_edge",
+            "value": 0
+          },
+          {
+            "kind": "loop_condition_read",
+            "value": 4
+          },
+          {
+            "kind": "integer_compare_lt",
+            "value": false
+          },
+          {
+            "kind": "while_test",
+            "value": false
+          },
+          {
+            "kind": "loop_exit",
+            "value": 0
+          },
+          {
+            "kind": "process_exit",
+            "value": 0
+          }
+        ],
+        "exit_status": 0,
+        "status": "READY",
+        "stderr_hex": "",
+        "stdout_hex": "300d0a320d0a"
+      },
+      "id": "v6-python-two-iterations",
+      "packet": "g4-semantic-building-blocks/v6-python-packet.json",
+      "packet_sha256": "13546511f8cc3bfd7e5faa4158e6ab2ef17f90b79a1118603f81d6f60641cd45"
+    },
+    {
+      "expected": {
+        "event_kinds": [
+          "local_bind",
+          "loop_condition_read",
+          "integer_compare_lt",
+          "while_test",
+          "local_read",
+          "stdout_append_decimal",
+          "stdout_newline",
+          "stdout_flush",
+          "integer_add",
+          "local_assign",
+          "loop_back_edge",
+          "loop_condition_read",
+          "integer_compare_lt",
+          "while_test",
+          "local_read",
+          "stdout_append_decimal",
+          "stdout_newline",
+          "stdout_flush",
+          "integer_add",
+          "local_assign",
+          "loop_back_edge",
+          "loop_condition_read",
+          "integer_compare_lt",
+          "while_test",
+          "loop_exit",
+          "process_exit"
+        ],
+        "events": [
+          {
+            "kind": "local_bind",
+            "value": 0
+          },
+          {
+            "kind": "loop_condition_read",
+            "value": 0
+          },
+          {
+            "kind": "integer_compare_lt",
+            "value": true
+          },
+          {
+            "kind": "while_test",
+            "value": true
+          },
+          {
+            "kind": "local_read",
+            "value": "counter"
+          },
+          {
+            "kind": "stdout_append_decimal",
+            "value": "0"
+          },
+          {
+            "kind": "stdout_newline",
+            "value": "CRLF"
+          },
+          {
+            "kind": "stdout_flush",
+            "value": true
+          },
+          {
+            "kind": "integer_add",
+            "value": 2
+          },
+          {
+            "kind": "local_assign",
+            "value": 2
+          },
+          {
+            "kind": "loop_back_edge",
+            "value": 0
+          },
+          {
+            "kind": "loop_condition_read",
+            "value": 2
+          },
+          {
+            "kind": "integer_compare_lt",
+            "value": true
+          },
+          {
+            "kind": "while_test",
+            "value": true
+          },
+          {
+            "kind": "local_read",
+            "value": "counter"
+          },
+          {
+            "kind": "stdout_append_decimal",
+            "value": "2"
+          },
+          {
+            "kind": "stdout_newline",
+            "value": "CRLF"
+          },
+          {
+            "kind": "stdout_flush",
+            "value": true
+          },
+          {
+            "kind": "integer_add",
+            "value": 4
+          },
+          {
+            "kind": "local_assign",
+            "value": 4
+          },
+          {
+            "kind": "loop_back_edge",
+            "value": 0
+          },
+          {
+            "kind": "loop_condition_read",
+            "value": 4
+          },
+          {
+            "kind": "integer_compare_lt",
+            "value": false
+          },
+          {
+            "kind": "while_test",
+            "value": false
+          },
+          {
+            "kind": "loop_exit",
+            "value": 0
+          },
+          {
+            "kind": "process_exit",
+            "value": 0
+          }
+        ],
+        "exit_status": 0,
+        "status": "READY",
+        "stderr_hex": "",
+        "stdout_hex": "300d0a320d0a"
+      },
+      "id": "v6-cpp-two-iterations",
+      "packet": "g4-semantic-building-blocks/v6-cpp-packet.json",
+      "packet_sha256": "2dbc013ec9008e1ef6ccfd1ef809f709306aa044080b9b1e34c3326717ae83e8"
+    },
+    {
+      "expected": {
+        "event_kinds": [
+          "local_bind",
+          "loop_condition_read",
+          "integer_compare_lt",
+          "while_test",
+          "loop_exit",
+          "process_exit"
+        ],
+        "events": [
+          {
+            "kind": "local_bind",
+            "value": 0
+          },
+          {
+            "kind": "loop_condition_read",
+            "value": 0
+          },
+          {
+            "kind": "integer_compare_lt",
+            "value": false
+          },
+          {
+            "kind": "while_test",
+            "value": false
+          },
+          {
+            "kind": "loop_exit",
+            "value": 0
+          },
+          {
+            "kind": "process_exit",
+            "value": 0
+          }
+        ],
+        "exit_status": 0,
+        "status": "READY",
+        "stderr_hex": "",
+        "stdout_hex": ""
+      },
+      "id": "v7-python-0-iterations",
+      "packet": "g4-semantic-building-blocks/composition-v3/packets/v7-python-0-iterations.json",
+      "packet_sha256": "dbd0b9c245d0e91c8c2a07f8da15d1cd785dac4b55305ba690c8c47d9b6f5195"
+    },
+    {
+      "expected": {
+        "event_kinds": [
+          "local_bind",
+          "loop_condition_read",
+          "integer_compare_lt",
+          "while_test",
+          "loop_exit",
+          "process_exit"
+        ],
+        "events": [
+          {
+            "kind": "local_bind",
+            "value": 0
+          },
+          {
+            "kind": "loop_condition_read",
+            "value": 0
+          },
+          {
+            "kind": "integer_compare_lt",
+            "value": false
+          },
+          {
+            "kind": "while_test",
+            "value": false
+          },
+          {
+            "kind": "loop_exit",
+            "value": 0
+          },
+          {
+            "kind": "process_exit",
+            "value": 0
+          }
+        ],
+        "exit_status": 0,
+        "status": "READY",
+        "stderr_hex": "",
+        "stdout_hex": ""
+      },
+      "id": "v7-cpp-0-iterations",
+      "packet": "g4-semantic-building-blocks/composition-v3/packets/v7-cpp-0-iterations.json",
+      "packet_sha256": "85fd9ed8beb08638468e522fef8dd64158c3b5bca2f500ca7648869e686087a6"
+    },
+    {
+      "expected": {
+        "event_kinds": [
+          "local_bind",
+          "loop_condition_read",
+          "integer_compare_lt",
+          "while_test",
+          "local_read",
+          "integer_compare_gt",
+          "branch_select",
+          "stdout_append_decimal",
+          "stdout_newline",
+          "stdout_flush",
+          "integer_add",
+          "local_assign",
+          "loop_back_edge",
+          "loop_condition_read",
+          "integer_compare_lt",
+          "while_test",
+          "loop_exit",
+          "process_exit"
+        ],
+        "events": [
+          {
+            "kind": "local_bind",
+            "value": 0
+          },
+          {
+            "kind": "loop_condition_read",
+            "value": 0
+          },
+          {
+            "kind": "integer_compare_lt",
+            "value": true
+          },
+          {
+            "kind": "while_test",
+            "value": true
+          },
+          {
+            "kind": "local_read",
+            "value": "counter"
+          },
+          {
+            "kind": "integer_compare_gt",
+            "value": false
+          },
+          {
+            "kind": "branch_select",
+            "value": "else"
+          },
+          {
+            "kind": "stdout_append_decimal",
+            "value": "-3"
+          },
+          {
+            "kind": "stdout_newline",
+            "value": "CRLF"
+          },
+          {
+            "kind": "stdout_flush",
+            "value": true
+          },
+          {
+            "kind": "integer_add",
+            "value": 1
+          },
+          {
+            "kind": "local_assign",
+            "value": 1
+          },
+          {
+            "kind": "loop_back_edge",
+            "value": 0
+          },
+          {
+            "kind": "loop_condition_read",
+            "value": 1
+          },
+          {
+            "kind": "integer_compare_lt",
+            "value": false
+          },
+          {
+            "kind": "while_test",
+            "value": false
+          },
+          {
+            "kind": "loop_exit",
+            "value": 0
+          },
+          {
+            "kind": "process_exit",
+            "value": 0
+          }
+        ],
+        "exit_status": 0,
+        "status": "READY",
+        "stderr_hex": "",
+        "stdout_hex": "2d330d0a"
+      },
+      "id": "v7-python-1-iterations",
+      "packet": "g4-semantic-building-blocks/composition-v3/packets/v7-python-1-iterations.json",
+      "packet_sha256": "8a467a2e437d4a9b9209b256de982c797780eb995ba78f6f9e231081f7efff95"
+    },
+    {
+      "expected": {
+        "event_kinds": [
+          "local_bind",
+          "loop_condition_read",
+          "integer_compare_lt",
+          "while_test",
+          "local_read",
+          "integer_compare_gt",
+          "branch_select",
+          "stdout_append_decimal",
+          "stdout_newline",
+          "stdout_flush",
+          "integer_add",
+          "local_assign",
+          "loop_back_edge",
+          "loop_condition_read",
+          "integer_compare_lt",
+          "while_test",
+          "loop_exit",
+          "process_exit"
+        ],
+        "events": [
+          {
+            "kind": "local_bind",
+            "value": 0
+          },
+          {
+            "kind": "loop_condition_read",
+            "value": 0
+          },
+          {
+            "kind": "integer_compare_lt",
+            "value": true
+          },
+          {
+            "kind": "while_test",
+            "value": true
+          },
+          {
+            "kind": "local_read",
+            "value": "counter"
+          },
+          {
+            "kind": "integer_compare_gt",
+            "value": false
+          },
+          {
+            "kind": "branch_select",
+            "value": "else"
+          },
+          {
+            "kind": "stdout_append_decimal",
+            "value": "-3"
+          },
+          {
+            "kind": "stdout_newline",
+            "value": "CRLF"
+          },
+          {
+            "kind": "stdout_flush",
+            "value": true
+          },
+          {
+            "kind": "integer_add",
+            "value": 1
+          },
+          {
+            "kind": "local_assign",
+            "value": 1
+          },
+          {
+            "kind": "loop_back_edge",
+            "value": 0
+          },
+          {
+            "kind": "loop_condition_read",
+            "value": 1
+          },
+          {
+            "kind": "integer_compare_lt",
+            "value": false
+          },
+          {
+            "kind": "while_test",
+            "value": false
+          },
+          {
+            "kind": "loop_exit",
+            "value": 0
+          },
+          {
+            "kind": "process_exit",
+            "value": 0
+          }
+        ],
+        "exit_status": 0,
+        "status": "READY",
+        "stderr_hex": "",
+        "stdout_hex": "2d330d0a"
+      },
+      "id": "v7-cpp-1-iterations",
+      "packet": "g4-semantic-building-blocks/composition-v3/packets/v7-cpp-1-iterations.json",
+      "packet_sha256": "89c3625bd225d88d7afb75ec68a3c003cdf2f20a3d4828b3e406ca4b1221a4c0"
+    },
+    {
+      "expected": {
+        "event_kinds": [
+          "local_bind",
+          "loop_condition_read",
+          "integer_compare_lt",
+          "while_test",
+          "local_read",
+          "integer_compare_gt",
+          "branch_select",
+          "stdout_append_decimal",
+          "stdout_newline",
+          "stdout_flush",
+          "integer_add",
+          "local_assign",
+          "loop_back_edge",
+          "loop_condition_read",
+          "integer_compare_lt",
+          "while_test",
+          "local_read",
+          "integer_compare_gt",
+          "branch_select",
+          "stdout_append_decimal",
+          "stdout_newline",
+          "stdout_flush",
+          "integer_add",
+          "local_assign",
+          "loop_back_edge",
+          "loop_condition_read",
+          "integer_compare_lt",
+          "while_test",
+          "loop_exit",
+          "process_exit"
+        ],
+        "events": [
+          {
+            "kind": "local_bind",
+            "value": 0
+          },
+          {
+            "kind": "loop_condition_read",
+            "value": 0
+          },
+          {
+            "kind": "integer_compare_lt",
+            "value": true
+          },
+          {
+            "kind": "while_test",
+            "value": true
+          },
+          {
+            "kind": "local_read",
+            "value": "counter"
+          },
+          {
+            "kind": "integer_compare_gt",
+            "value": false
+          },
+          {
+            "kind": "branch_select",
+            "value": "else"
+          },
+          {
+            "kind": "stdout_append_decimal",
+            "value": "-3"
+          },
+          {
+            "kind": "stdout_newline",
+            "value": "CRLF"
+          },
+          {
+            "kind": "stdout_flush",
+            "value": true
+          },
+          {
+            "kind": "integer_add",
+            "value": 1
+          },
+          {
+            "kind": "local_assign",
+            "value": 1
+          },
+          {
+            "kind": "loop_back_edge",
+            "value": 0
+          },
+          {
+            "kind": "loop_condition_read",
+            "value": 1
+          },
+          {
+            "kind": "integer_compare_lt",
+            "value": true
+          },
+          {
+            "kind": "while_test",
+            "value": true
+          },
+          {
+            "kind": "local_read",
+            "value": "counter"
+          },
+          {
+            "kind": "integer_compare_gt",
+            "value": true
+          },
+          {
+            "kind": "branch_select",
+            "value": "then"
+          },
+          {
+            "kind": "stdout_append_decimal",
+            "value": "7"
+          },
+          {
+            "kind": "stdout_newline",
+            "value": "CRLF"
+          },
+          {
+            "kind": "stdout_flush",
+            "value": true
+          },
+          {
+            "kind": "integer_add",
+            "value": 2
+          },
+          {
+            "kind": "local_assign",
+            "value": 2
+          },
+          {
+            "kind": "loop_back_edge",
+            "value": 0
+          },
+          {
+            "kind": "loop_condition_read",
+            "value": 2
+          },
+          {
+            "kind": "integer_compare_lt",
+            "value": false
+          },
+          {
+            "kind": "while_test",
+            "value": false
+          },
+          {
+            "kind": "loop_exit",
+            "value": 0
+          },
+          {
+            "kind": "process_exit",
+            "value": 0
+          }
+        ],
+        "exit_status": 0,
+        "status": "READY",
+        "stderr_hex": "",
+        "stdout_hex": "2d330d0a370d0a"
+      },
+      "id": "v7-python-2-iterations",
+      "packet": "g4-semantic-building-blocks/composition-v3/packets/v7-python-2-iterations.json",
+      "packet_sha256": "6bd20a36ad449abb98dabca31dd840a8d02f0045becfd5653bab1a7e78b4556e"
+    },
+    {
+      "expected": {
+        "event_kinds": [
+          "local_bind",
+          "loop_condition_read",
+          "integer_compare_lt",
+          "while_test",
+          "local_read",
+          "integer_compare_gt",
+          "branch_select",
+          "stdout_append_decimal",
+          "stdout_newline",
+          "stdout_flush",
+          "integer_add",
+          "local_assign",
+          "loop_back_edge",
+          "loop_condition_read",
+          "integer_compare_lt",
+          "while_test",
+          "local_read",
+          "integer_compare_gt",
+          "branch_select",
+          "stdout_append_decimal",
+          "stdout_newline",
+          "stdout_flush",
+          "integer_add",
+          "local_assign",
+          "loop_back_edge",
+          "loop_condition_read",
+          "integer_compare_lt",
+          "while_test",
+          "loop_exit",
+          "process_exit"
+        ],
+        "events": [
+          {
+            "kind": "local_bind",
+            "value": 0
+          },
+          {
+            "kind": "loop_condition_read",
+            "value": 0
+          },
+          {
+            "kind": "integer_compare_lt",
+            "value": true
+          },
+          {
+            "kind": "while_test",
+            "value": true
+          },
+          {
+            "kind": "local_read",
+            "value": "counter"
+          },
+          {
+            "kind": "integer_compare_gt",
+            "value": false
+          },
+          {
+            "kind": "branch_select",
+            "value": "else"
+          },
+          {
+            "kind": "stdout_append_decimal",
+            "value": "-3"
+          },
+          {
+            "kind": "stdout_newline",
+            "value": "CRLF"
+          },
+          {
+            "kind": "stdout_flush",
+            "value": true
+          },
+          {
+            "kind": "integer_add",
+            "value": 1
+          },
+          {
+            "kind": "local_assign",
+            "value": 1
+          },
+          {
+            "kind": "loop_back_edge",
+            "value": 0
+          },
+          {
+            "kind": "loop_condition_read",
+            "value": 1
+          },
+          {
+            "kind": "integer_compare_lt",
+            "value": true
+          },
+          {
+            "kind": "while_test",
+            "value": true
+          },
+          {
+            "kind": "local_read",
+            "value": "counter"
+          },
+          {
+            "kind": "integer_compare_gt",
+            "value": true
+          },
+          {
+            "kind": "branch_select",
+            "value": "then"
+          },
+          {
+            "kind": "stdout_append_decimal",
+            "value": "7"
+          },
+          {
+            "kind": "stdout_newline",
+            "value": "CRLF"
+          },
+          {
+            "kind": "stdout_flush",
+            "value": true
+          },
+          {
+            "kind": "integer_add",
+            "value": 2
+          },
+          {
+            "kind": "local_assign",
+            "value": 2
+          },
+          {
+            "kind": "loop_back_edge",
+            "value": 0
+          },
+          {
+            "kind": "loop_condition_read",
+            "value": 2
+          },
+          {
+            "kind": "integer_compare_lt",
+            "value": false
+          },
+          {
+            "kind": "while_test",
+            "value": false
+          },
+          {
+            "kind": "loop_exit",
+            "value": 0
+          },
+          {
+            "kind": "process_exit",
+            "value": 0
+          }
+        ],
+        "exit_status": 0,
+        "status": "READY",
+        "stderr_hex": "",
+        "stdout_hex": "2d330d0a370d0a"
+      },
+      "id": "v7-cpp-2-iterations",
+      "packet": "g4-semantic-building-blocks/composition-v3/packets/v7-cpp-2-iterations.json",
+      "packet_sha256": "6a2476e2e358994b326d606afd5538386e14f67549ceb647dc6335bc23301f2c"
+    },
+    {
+      "expected": {
+        "event_kinds": [
+          "local_bind",
+          "loop_condition_read",
+          "integer_compare_lt",
+          "while_test",
+          "local_read",
+          "integer_compare_gt",
+          "branch_select",
+          "stdout_append_decimal",
+          "stdout_newline",
+          "stdout_flush",
+          "integer_add",
+          "local_assign",
+          "loop_back_edge",
+          "loop_condition_read",
+          "integer_compare_lt",
+          "while_test",
+          "local_read",
+          "integer_compare_gt",
+          "branch_select",
+          "stdout_append_decimal",
+          "stdout_newline",
+          "stdout_flush",
+          "integer_add",
+          "local_assign",
+          "loop_back_edge",
+          "loop_condition_read",
+          "integer_compare_lt",
+          "while_test",
+          "local_read",
+          "integer_compare_gt",
+          "branch_select",
+          "stdout_append_decimal",
+          "stdout_newline",
+          "stdout_flush",
+          "integer_add",
+          "local_assign",
+          "loop_back_edge",
+          "loop_condition_read",
+          "integer_compare_lt",
+          "while_test",
+          "local_read",
+          "integer_compare_gt",
+          "branch_select",
+          "stdout_append_decimal",
+          "stdout_newline",
+          "stdout_flush",
+          "integer_add",
+          "local_assign",
+          "loop_back_edge",
+          "loop_condition_read",
+          "integer_compare_lt",
+          "while_test",
+          "local_read",
+          "integer_compare_gt",
+          "branch_select",
+          "stdout_append_decimal",
+          "stdout_newline",
+          "stdout_flush",
+          "integer_add",
+          "local_assign",
+          "loop_back_edge",
+          "loop_condition_read",
+          "integer_compare_lt",
+          "while_test",
+          "local_read",
+          "integer_compare_gt",
+          "branch_select",
+          "stdout_append_decimal",
+          "stdout_newline",
+          "stdout_flush",
+          "integer_add",
+          "local_assign",
+          "loop_back_edge",
+          "loop_condition_read",
+          "integer_compare_lt",
+          "while_test",
+          "local_read",
+          "integer_compare_gt",
+          "branch_select",
+          "stdout_append_decimal",
+          "stdout_newline",
+          "stdout_flush",
+          "integer_add",
+          "local_assign",
+          "loop_back_edge",
+          "loop_condition_read",
+          "integer_compare_lt",
+          "while_test",
+          "local_read",
+          "integer_compare_gt",
+          "branch_select",
+          "stdout_append_decimal",
+          "stdout_newline",
+          "stdout_flush",
+          "integer_add",
+          "local_assign",
+          "loop_back_edge",
+          "loop_condition_read",
+          "integer_compare_lt",
+          "while_test",
+          "local_read",
+          "integer_compare_gt",
+          "branch_select",
+          "stdout_append_decimal",
+          "stdout_newline",
+          "stdout_flush",
+          "integer_add",
+          "local_assign",
+          "loop_back_edge",
+          "loop_condition_read",
+          "integer_compare_lt",
+          "while_test",
+          "local_read",
+          "integer_compare_gt",
+          "branch_select",
+          "stdout_append_decimal",
+          "stdout_newline",
+          "stdout_flush",
+          "integer_add",
+          "local_assign",
+          "loop_back_edge",
+          "loop_condition_read",
+          "integer_compare_lt",
+          "while_test",
+          "local_read",
+          "integer_compare_gt",
+          "branch_select",
+          "stdout_append_decimal",
+          "stdout_newline",
+          "stdout_flush",
+          "integer_add",
+          "local_assign",
+          "loop_back_edge",
+          "loop_condition_read",
+          "integer_compare_lt",
+          "while_test",
+          "local_read",
+          "integer_compare_gt",
+          "branch_select",
+          "stdout_append_decimal",
+          "stdout_newline",
+          "stdout_flush",
+          "integer_add",
+          "local_assign",
+          "loop_back_edge",
+          "loop_condition_read",
+          "integer_compare_lt",
+          "while_test",
+          "local_read",
+          "integer_compare_gt",
+          "branch_select",
+          "stdout_append_decimal",
+          "stdout_newline",
+          "stdout_flush",
+          "integer_add",
+          "local_assign",
+          "loop_back_edge",
+          "loop_condition_read",
+          "integer_compare_lt",
+          "while_test",
+          "local_read",
+          "integer_compare_gt",
+          "branch_select",
+          "stdout_append_decimal",
+          "stdout_newline",
+          "stdout_flush",
+          "integer_add",
+          "local_assign",
+          "loop_back_edge",
+          "loop_condition_read",
+          "integer_compare_lt",
+          "while_test",
+          "local_read",
+          "integer_compare_gt",
+          "branch_select",
+          "stdout_append_decimal",
+          "stdout_newline",
+          "stdout_flush",
+          "integer_add",
+          "local_assign",
+          "loop_back_edge",
+          "loop_condition_read",
+          "integer_compare_lt",
+          "while_test",
+          "local_read",
+          "integer_compare_gt",
+          "branch_select",
+          "stdout_append_decimal",
+          "stdout_newline",
+          "stdout_flush",
+          "integer_add",
+          "local_assign",
+          "loop_back_edge",
+          "loop_condition_read",
+          "integer_compare_lt",
+          "while_test",
+          "local_read",
+          "integer_compare_gt",
+          "branch_select",
+          "stdout_append_decimal",
+          "stdout_newline",
+          "stdout_flush",
+          "integer_add",
+          "local_assign",
+          "loop_back_edge",
+          "loop_condition_read",
+          "integer_compare_lt",
+          "while_test",
+          "local_read",
+          "integer_compare_gt",
+          "branch_select",
+          "stdout_append_decimal",
+          "stdout_newline",
+          "stdout_flush",
+          "integer_add",
+          "local_assign",
+          "loop_back_edge",
+          "loop_condition_read",
+          "integer_compare_lt",
+          "while_test",
+          "local_read",
+          "integer_compare_gt",
+          "branch_select",
+          "stdout_append_decimal",
+          "stdout_newline",
+          "stdout_flush",
+          "integer_add",
+          "local_assign",
+          "loop_back_edge",
+          "loop_condition_read",
+          "integer_compare_lt",
+          "while_test",
+          "local_read",
+          "integer_compare_gt",
+          "branch_select",
+          "stdout_append_decimal",
+          "stdout_newline",
+          "stdout_flush",
+          "integer_add",
+          "local_assign",
+          "loop_back_edge",
+          "loop_condition_read",
+          "integer_compare_lt",
+          "while_test",
+          "local_read",
+          "integer_compare_gt",
+          "branch_select",
+          "stdout_append_decimal",
+          "stdout_newline",
+          "stdout_flush",
+          "integer_add",
+          "local_assign",
+          "loop_back_edge",
+          "loop_condition_read",
+          "integer_compare_lt",
+          "while_test",
+          "local_read",
+          "integer_compare_gt",
+          "branch_select",
+          "stdout_append_decimal",
+          "stdout_newline",
+          "stdout_flush",
+          "integer_add",
+          "local_assign",
+          "loop_back_edge",
+          "loop_condition_read",
+          "integer_compare_lt",
+          "while_test",
+          "local_read",
+          "integer_compare_gt",
+          "branch_select",
+          "stdout_append_decimal",
+          "stdout_newline",
+          "stdout_flush",
+          "integer_add",
+          "local_assign",
+          "loop_back_edge",
+          "loop_condition_read",
+          "integer_compare_lt",
+          "while_test",
+          "local_read",
+          "integer_compare_gt",
+          "branch_select",
+          "stdout_append_decimal",
+          "stdout_newline",
+          "stdout_flush",
+          "integer_add",
+          "local_assign",
+          "loop_back_edge",
+          "loop_condition_read",
+          "integer_compare_lt",
+          "while_test",
+          "local_read",
+          "integer_compare_gt",
+          "branch_select",
+          "stdout_append_decimal",
+          "stdout_newline",
+          "stdout_flush",
+          "integer_add",
+          "local_assign",
+          "loop_back_edge",
+          "loop_condition_read",
+          "integer_compare_lt",
+          "while_test",
+          "local_read",
+          "integer_compare_gt",
+          "branch_select",
+          "stdout_append_decimal",
+          "stdout_newline",
+          "stdout_flush",
+          "integer_add",
+          "local_assign",
+          "loop_back_edge",
+          "loop_condition_read",
+          "integer_compare_lt",
+          "while_test",
+          "local_read",
+          "integer_compare_gt",
+          "branch_select",
+          "stdout_append_decimal",
+          "stdout_newline",
+          "stdout_flush",
+          "integer_add",
+          "local_assign",
+          "loop_back_edge",
+          "loop_condition_read",
+          "integer_compare_lt",
+          "while_test",
+          "local_read",
+          "integer_compare_gt",
+          "branch_select",
+          "stdout_append_decimal",
+          "stdout_newline",
+          "stdout_flush",
+          "integer_add",
+          "local_assign",
+          "loop_back_edge",
+          "loop_condition_read",
+          "integer_compare_lt",
+          "while_test",
+          "local_read",
+          "integer_compare_gt",
+          "branch_select",
+          "stdout_append_decimal",
+          "stdout_newline",
+          "stdout_flush",
+          "integer_add",
+          "local_assign",
+          "loop_back_edge",
+          "loop_condition_read",
+          "integer_compare_lt",
+          "while_test",
+          "local_read",
+          "integer_compare_gt",
+          "branch_select",
+          "stdout_append_decimal",
+          "stdout_newline",
+          "stdout_flush",
+          "integer_add",
+          "local_assign",
+          "loop_back_edge",
+          "loop_condition_read",
+          "integer_compare_lt",
+          "while_test",
+          "local_read",
+          "integer_compare_gt",
+          "branch_select",
+          "stdout_append_decimal",
+          "stdout_newline",
+          "stdout_flush",
+          "integer_add",
+          "local_assign",
+          "loop_back_edge",
+          "loop_condition_read",
+          "integer_compare_lt",
+          "while_test",
+          "local_read",
+          "integer_compare_gt",
+          "branch_select",
+          "stdout_append_decimal",
+          "stdout_newline",
+          "stdout_flush",
+          "integer_add",
+          "local_assign",
+          "loop_back_edge",
+          "loop_condition_read",
+          "integer_compare_lt",
+          "while_test",
+          "loop_exit",
+          "process_exit"
+        ],
+        "events": [
+          {
+            "kind": "local_bind",
+            "value": 0
+          },
+          {
+            "kind": "loop_condition_read",
+            "value": 0
+          },
+          {
+            "kind": "integer_compare_lt",
+            "value": true
+          },
+          {
+            "kind": "while_test",
+            "value": true
+          },
+          {
+            "kind": "local_read",
+            "value": "counter"
+          },
+          {
+            "kind": "integer_compare_gt",
+            "value": false
+          },
+          {
+            "kind": "branch_select",
+            "value": "else"
+          },
+          {
+            "kind": "stdout_append_decimal",
+            "value": "-3"
+          },
+          {
+            "kind": "stdout_newline",
+            "value": "CRLF"
+          },
+          {
+            "kind": "stdout_flush",
+            "value": true
+          },
+          {
+            "kind": "integer_add",
+            "value": 1
+          },
+          {
+            "kind": "local_assign",
+            "value": 1
+          },
+          {
+            "kind": "loop_back_edge",
+            "value": 0
+          },
+          {
+            "kind": "loop_condition_read",
+            "value": 1
+          },
+          {
+            "kind": "integer_compare_lt",
+            "value": true
+          },
+          {
+            "kind": "while_test",
+            "value": true
+          },
+          {
+            "kind": "local_read",
+            "value": "counter"
+          },
+          {
+            "kind": "integer_compare_gt",
+            "value": true
+          },
+          {
+            "kind": "branch_select",
+            "value": "then"
+          },
+          {
+            "kind": "stdout_append_decimal",
+            "value": "7"
+          },
+          {
+            "kind": "stdout_newline",
+            "value": "CRLF"
+          },
+          {
+            "kind": "stdout_flush",
+            "value": true
+          },
+          {
+            "kind": "integer_add",
+            "value": 2
+          },
+          {
+            "kind": "local_assign",
+            "value": 2
+          },
+          {
+            "kind": "loop_back_edge",
+            "value": 0
+          },
+          {
+            "kind": "loop_condition_read",
+            "value": 2
+          },
+          {
+            "kind": "integer_compare_lt",
+            "value": true
+          },
+          {
+            "kind": "while_test",
+            "value": true
+          },
+          {
+            "kind": "local_read",
+            "value": "counter"
+          },
+          {
+            "kind": "integer_compare_gt",
+            "value": true
+          },
+          {
+            "kind": "branch_select",
+            "value": "then"
+          },
+          {
+            "kind": "stdout_append_decimal",
+            "value": "7"
+          },
+          {
+            "kind": "stdout_newline",
+            "value": "CRLF"
+          },
+          {
+            "kind": "stdout_flush",
+            "value": true
+          },
+          {
+            "kind": "integer_add",
+            "value": 3
+          },
+          {
+            "kind": "local_assign",
+            "value": 3
+          },
+          {
+            "kind": "loop_back_edge",
+            "value": 0
+          },
+          {
+            "kind": "loop_condition_read",
+            "value": 3
+          },
+          {
+            "kind": "integer_compare_lt",
+            "value": true
+          },
+          {
+            "kind": "while_test",
+            "value": true
+          },
+          {
+            "kind": "local_read",
+            "value": "counter"
+          },
+          {
+            "kind": "integer_compare_gt",
+            "value": true
+          },
+          {
+            "kind": "branch_select",
+            "value": "then"
+          },
+          {
+            "kind": "stdout_append_decimal",
+            "value": "7"
+          },
+          {
+            "kind": "stdout_newline",
+            "value": "CRLF"
+          },
+          {
+            "kind": "stdout_flush",
+            "value": true
+          },
+          {
+            "kind": "integer_add",
+            "value": 4
+          },
+          {
+            "kind": "local_assign",
+            "value": 4
+          },
+          {
+            "kind": "loop_back_edge",
+            "value": 0
+          },
+          {
+            "kind": "loop_condition_read",
+            "value": 4
+          },
+          {
+            "kind": "integer_compare_lt",
+            "value": true
+          },
+          {
+            "kind": "while_test",
+            "value": true
+          },
+          {
+            "kind": "local_read",
+            "value": "counter"
+          },
+          {
+            "kind": "integer_compare_gt",
+            "value": true
+          },
+          {
+            "kind": "branch_select",
+            "value": "then"
+          },
+          {
+            "kind": "stdout_append_decimal",
+            "value": "7"
+          },
+          {
+            "kind": "stdout_newline",
+            "value": "CRLF"
+          },
+          {
+            "kind": "stdout_flush",
+            "value": true
+          },
+          {
+            "kind": "integer_add",
+            "value": 5
+          },
+          {
+            "kind": "local_assign",
+            "value": 5
+          },
+          {
+            "kind": "loop_back_edge",
+            "value": 0
+          },
+          {
+            "kind": "loop_condition_read",
+            "value": 5
+          },
+          {
+            "kind": "integer_compare_lt",
+            "value": true
+          },
+          {
+            "kind": "while_test",
+            "value": true
+          },
+          {
+            "kind": "local_read",
+            "value": "counter"
+          },
+          {
+            "kind": "integer_compare_gt",
+            "value": true
+          },
+          {
+            "kind": "branch_select",
+            "value": "then"
+          },
+          {
+            "kind": "stdout_append_decimal",
+            "value": "7"
+          },
+          {
+            "kind": "stdout_newline",
+            "value": "CRLF"
+          },
+          {
+            "kind": "stdout_flush",
+            "value": true
+          },
+          {
+            "kind": "integer_add",
+            "value": 6
+          },
+          {
+            "kind": "local_assign",
+            "value": 6
+          },
+          {
+            "kind": "loop_back_edge",
+            "value": 0
+          },
+          {
+            "kind": "loop_condition_read",
+            "value": 6
+          },
+          {
+            "kind": "integer_compare_lt",
+            "value": true
+          },
+          {
+            "kind": "while_test",
+            "value": true
+          },
+          {
+            "kind": "local_read",
+            "value": "counter"
+          },
+          {
+            "kind": "integer_compare_gt",
+            "value": true
+          },
+          {
+            "kind": "branch_select",
+            "value": "then"
+          },
+          {
+            "kind": "stdout_append_decimal",
+            "value": "7"
+          },
+          {
+            "kind": "stdout_newline",
+            "value": "CRLF"
+          },
+          {
+            "kind": "stdout_flush",
+            "value": true
+          },
+          {
+            "kind": "integer_add",
+            "value": 7
+          },
+          {
+            "kind": "local_assign",
+            "value": 7
+          },
+          {
+            "kind": "loop_back_edge",
+            "value": 0
+          },
+          {
+            "kind": "loop_condition_read",
+            "value": 7
+          },
+          {
+            "kind": "integer_compare_lt",
+            "value": true
+          },
+          {
+            "kind": "while_test",
+            "value": true
+          },
+          {
+            "kind": "local_read",
+            "value": "counter"
+          },
+          {
+            "kind": "integer_compare_gt",
+            "value": true
+          },
+          {
+            "kind": "branch_select",
+            "value": "then"
+          },
+          {
+            "kind": "stdout_append_decimal",
+            "value": "7"
+          },
+          {
+            "kind": "stdout_newline",
+            "value": "CRLF"
+          },
+          {
+            "kind": "stdout_flush",
+            "value": true
+          },
+          {
+            "kind": "integer_add",
+            "value": 8
+          },
+          {
+            "kind": "local_assign",
+            "value": 8
+          },
+          {
+            "kind": "loop_back_edge",
+            "value": 0
+          },
+          {
+            "kind": "loop_condition_read",
+            "value": 8
+          },
+          {
+            "kind": "integer_compare_lt",
+            "value": true
+          },
+          {
+            "kind": "while_test",
+            "value": true
+          },
+          {
+            "kind": "local_read",
+            "value": "counter"
+          },
+          {
+            "kind": "integer_compare_gt",
+            "value": true
+          },
+          {
+            "kind": "branch_select",
+            "value": "then"
+          },
+          {
+            "kind": "stdout_append_decimal",
+            "value": "7"
+          },
+          {
+            "kind": "stdout_newline",
+            "value": "CRLF"
+          },
+          {
+            "kind": "stdout_flush",
+            "value": true
+          },
+          {
+            "kind": "integer_add",
+            "value": 9
+          },
+          {
+            "kind": "local_assign",
+            "value": 9
+          },
+          {
+            "kind": "loop_back_edge",
+            "value": 0
+          },
+          {
+            "kind": "loop_condition_read",
+            "value": 9
+          },
+          {
+            "kind": "integer_compare_lt",
+            "value": true
+          },
+          {
+            "kind": "while_test",
+            "value": true
+          },
+          {
+            "kind": "local_read",
+            "value": "counter"
+          },
+          {
+            "kind": "integer_compare_gt",
+            "value": true
+          },
+          {
+            "kind": "branch_select",
+            "value": "then"
+          },
+          {
+            "kind": "stdout_append_decimal",
+            "value": "7"
+          },
+          {
+            "kind": "stdout_newline",
+            "value": "CRLF"
+          },
+          {
+            "kind": "stdout_flush",
+            "value": true
+          },
+          {
+            "kind": "integer_add",
+            "value": 10
+          },
+          {
+            "kind": "local_assign",
+            "value": 10
+          },
+          {
+            "kind": "loop_back_edge",
+            "value": 0
+          },
+          {
+            "kind": "loop_condition_read",
+            "value": 10
+          },
+          {
+            "kind": "integer_compare_lt",
+            "value": true
+          },
+          {
+            "kind": "while_test",
+            "value": true
+          },
+          {
+            "kind": "local_read",
+            "value": "counter"
+          },
+          {
+            "kind": "integer_compare_gt",
+            "value": true
+          },
+          {
+            "kind": "branch_select",
+            "value": "then"
+          },
+          {
+            "kind": "stdout_append_decimal",
+            "value": "7"
+          },
+          {
+            "kind": "stdout_newline",
+            "value": "CRLF"
+          },
+          {
+            "kind": "stdout_flush",
+            "value": true
+          },
+          {
+            "kind": "integer_add",
+            "value": 11
+          },
+          {
+            "kind": "local_assign",
+            "value": 11
+          },
+          {
+            "kind": "loop_back_edge",
+            "value": 0
+          },
+          {
+            "kind": "loop_condition_read",
+            "value": 11
+          },
+          {
+            "kind": "integer_compare_lt",
+            "value": true
+          },
+          {
+            "kind": "while_test",
+            "value": true
+          },
+          {
+            "kind": "local_read",
+            "value": "counter"
+          },
+          {
+            "kind": "integer_compare_gt",
+            "value": true
+          },
+          {
+            "kind": "branch_select",
+            "value": "then"
+          },
+          {
+            "kind": "stdout_append_decimal",
+            "value": "7"
+          },
+          {
+            "kind": "stdout_newline",
+            "value": "CRLF"
+          },
+          {
+            "kind": "stdout_flush",
+            "value": true
+          },
+          {
+            "kind": "integer_add",
+            "value": 12
+          },
+          {
+            "kind": "local_assign",
+            "value": 12
+          },
+          {
+            "kind": "loop_back_edge",
+            "value": 0
+          },
+          {
+            "kind": "loop_condition_read",
+            "value": 12
+          },
+          {
+            "kind": "integer_compare_lt",
+            "value": true
+          },
+          {
+            "kind": "while_test",
+            "value": true
+          },
+          {
+            "kind": "local_read",
+            "value": "counter"
+          },
+          {
+            "kind": "integer_compare_gt",
+            "value": true
+          },
+          {
+            "kind": "branch_select",
+            "value": "then"
+          },
+          {
+            "kind": "stdout_append_decimal",
+            "value": "7"
+          },
+          {
+            "kind": "stdout_newline",
+            "value": "CRLF"
+          },
+          {
+            "kind": "stdout_flush",
+            "value": true
+          },
+          {
+            "kind": "integer_add",
+            "value": 13
+          },
+          {
+            "kind": "local_assign",
+            "value": 13
+          },
+          {
+            "kind": "loop_back_edge",
+            "value": 0
+          },
+          {
+            "kind": "loop_condition_read",
+            "value": 13
+          },
+          {
+            "kind": "integer_compare_lt",
+            "value": true
+          },
+          {
+            "kind": "while_test",
+            "value": true
+          },
+          {
+            "kind": "local_read",
+            "value": "counter"
+          },
+          {
+            "kind": "integer_compare_gt",
+            "value": true
+          },
+          {
+            "kind": "branch_select",
+            "value": "then"
+          },
+          {
+            "kind": "stdout_append_decimal",
+            "value": "7"
+          },
+          {
+            "kind": "stdout_newline",
+            "value": "CRLF"
+          },
+          {
+            "kind": "stdout_flush",
+            "value": true
+          },
+          {
+            "kind": "integer_add",
+            "value": 14
+          },
+          {
+            "kind": "local_assign",
+            "value": 14
+          },
+          {
+            "kind": "loop_back_edge",
+            "value": 0
+          },
+          {
+            "kind": "loop_condition_read",
+            "value": 14
+          },
+          {
+            "kind": "integer_compare_lt",
+            "value": true
+          },
+          {
+            "kind": "while_test",
+            "value": true
+          },
+          {
+            "kind": "local_read",
+            "value": "counter"
+          },
+          {
+            "kind": "integer_compare_gt",
+            "value": true
+          },
+          {
+            "kind": "branch_select",
+            "value": "then"
+          },
+          {
+            "kind": "stdout_append_decimal",
+            "value": "7"
+          },
+          {
+            "kind": "stdout_newline",
+            "value": "CRLF"
+          },
+          {
+            "kind": "stdout_flush",
+            "value": true
+          },
+          {
+            "kind": "integer_add",
+            "value": 15
+          },
+          {
+            "kind": "local_assign",
+            "value": 15
+          },
+          {
+            "kind": "loop_back_edge",
+            "value": 0
+          },
+          {
+            "kind": "loop_condition_read",
+            "value": 15
+          },
+          {
+            "kind": "integer_compare_lt",
+            "value": true
+          },
+          {
+            "kind": "while_test",
+            "value": true
+          },
+          {
+            "kind": "local_read",
+            "value": "counter"
+          },
+          {
+            "kind": "integer_compare_gt",
+            "value": true
+          },
+          {
+            "kind": "branch_select",
+            "value": "then"
+          },
+          {
+            "kind": "stdout_append_decimal",
+            "value": "7"
+          },
+          {
+            "kind": "stdout_newline",
+            "value": "CRLF"
+          },
+          {
+            "kind": "stdout_flush",
+            "value": true
+          },
+          {
+            "kind": "integer_add",
+            "value": 16
+          },
+          {
+            "kind": "local_assign",
+            "value": 16
+          },
+          {
+            "kind": "loop_back_edge",
+            "value": 0
+          },
+          {
+            "kind": "loop_condition_read",
+            "value": 16
+          },
+          {
+            "kind": "integer_compare_lt",
+            "value": true
+          },
+          {
+            "kind": "while_test",
+            "value": true
+          },
+          {
+            "kind": "local_read",
+            "value": "counter"
+          },
+          {
+            "kind": "integer_compare_gt",
+            "value": true
+          },
+          {
+            "kind": "branch_select",
+            "value": "then"
+          },
+          {
+            "kind": "stdout_append_decimal",
+            "value": "7"
+          },
+          {
+            "kind": "stdout_newline",
+            "value": "CRLF"
+          },
+          {
+            "kind": "stdout_flush",
+            "value": true
+          },
+          {
+            "kind": "integer_add",
+            "value": 17
+          },
+          {
+            "kind": "local_assign",
+            "value": 17
+          },
+          {
+            "kind": "loop_back_edge",
+            "value": 0
+          },
+          {
+            "kind": "loop_condition_read",
+            "value": 17
+          },
+          {
+            "kind": "integer_compare_lt",
+            "value": true
+          },
+          {
+            "kind": "while_test",
+            "value": true
+          },
+          {
+            "kind": "local_read",
+            "value": "counter"
+          },
+          {
+            "kind": "integer_compare_gt",
+            "value": true
+          },
+          {
+            "kind": "branch_select",
+            "value": "then"
+          },
+          {
+            "kind": "stdout_append_decimal",
+            "value": "7"
+          },
+          {
+            "kind": "stdout_newline",
+            "value": "CRLF"
+          },
+          {
+            "kind": "stdout_flush",
+            "value": true
+          },
+          {
+            "kind": "integer_add",
+            "value": 18
+          },
+          {
+            "kind": "local_assign",
+            "value": 18
+          },
+          {
+            "kind": "loop_back_edge",
+            "value": 0
+          },
+          {
+            "kind": "loop_condition_read",
+            "value": 18
+          },
+          {
+            "kind": "integer_compare_lt",
+            "value": true
+          },
+          {
+            "kind": "while_test",
+            "value": true
+          },
+          {
+            "kind": "local_read",
+            "value": "counter"
+          },
+          {
+            "kind": "integer_compare_gt",
+            "value": true
+          },
+          {
+            "kind": "branch_select",
+            "value": "then"
+          },
+          {
+            "kind": "stdout_append_decimal",
+            "value": "7"
+          },
+          {
+            "kind": "stdout_newline",
+            "value": "CRLF"
+          },
+          {
+            "kind": "stdout_flush",
+            "value": true
+          },
+          {
+            "kind": "integer_add",
+            "value": 19
+          },
+          {
+            "kind": "local_assign",
+            "value": 19
+          },
+          {
+            "kind": "loop_back_edge",
+            "value": 0
+          },
+          {
+            "kind": "loop_condition_read",
+            "value": 19
+          },
+          {
+            "kind": "integer_compare_lt",
+            "value": true
+          },
+          {
+            "kind": "while_test",
+            "value": true
+          },
+          {
+            "kind": "local_read",
+            "value": "counter"
+          },
+          {
+            "kind": "integer_compare_gt",
+            "value": true
+          },
+          {
+            "kind": "branch_select",
+            "value": "then"
+          },
+          {
+            "kind": "stdout_append_decimal",
+            "value": "7"
+          },
+          {
+            "kind": "stdout_newline",
+            "value": "CRLF"
+          },
+          {
+            "kind": "stdout_flush",
+            "value": true
+          },
+          {
+            "kind": "integer_add",
+            "value": 20
+          },
+          {
+            "kind": "local_assign",
+            "value": 20
+          },
+          {
+            "kind": "loop_back_edge",
+            "value": 0
+          },
+          {
+            "kind": "loop_condition_read",
+            "value": 20
+          },
+          {
+            "kind": "integer_compare_lt",
+            "value": true
+          },
+          {
+            "kind": "while_test",
+            "value": true
+          },
+          {
+            "kind": "local_read",
+            "value": "counter"
+          },
+          {
+            "kind": "integer_compare_gt",
+            "value": true
+          },
+          {
+            "kind": "branch_select",
+            "value": "then"
+          },
+          {
+            "kind": "stdout_append_decimal",
+            "value": "7"
+          },
+          {
+            "kind": "stdout_newline",
+            "value": "CRLF"
+          },
+          {
+            "kind": "stdout_flush",
+            "value": true
+          },
+          {
+            "kind": "integer_add",
+            "value": 21
+          },
+          {
+            "kind": "local_assign",
+            "value": 21
+          },
+          {
+            "kind": "loop_back_edge",
+            "value": 0
+          },
+          {
+            "kind": "loop_condition_read",
+            "value": 21
+          },
+          {
+            "kind": "integer_compare_lt",
+            "value": true
+          },
+          {
+            "kind": "while_test",
+            "value": true
+          },
+          {
+            "kind": "local_read",
+            "value": "counter"
+          },
+          {
+            "kind": "integer_compare_gt",
+            "value": true
+          },
+          {
+            "kind": "branch_select",
+            "value": "then"
+          },
+          {
+            "kind": "stdout_append_decimal",
+            "value": "7"
+          },
+          {
+            "kind": "stdout_newline",
+            "value": "CRLF"
+          },
+          {
+            "kind": "stdout_flush",
+            "value": true
+          },
+          {
+            "kind": "integer_add",
+            "value": 22
+          },
+          {
+            "kind": "local_assign",
+            "value": 22
+          },
+          {
+            "kind": "loop_back_edge",
+            "value": 0
+          },
+          {
+            "kind": "loop_condition_read",
+            "value": 22
+          },
+          {
+            "kind": "integer_compare_lt",
+            "value": true
+          },
+          {
+            "kind": "while_test",
+            "value": true
+          },
+          {
+            "kind": "local_read",
+            "value": "counter"
+          },
+          {
+            "kind": "integer_compare_gt",
+            "value": true
+          },
+          {
+            "kind": "branch_select",
+            "value": "then"
+          },
+          {
+            "kind": "stdout_append_decimal",
+            "value": "7"
+          },
+          {
+            "kind": "stdout_newline",
+            "value": "CRLF"
+          },
+          {
+            "kind": "stdout_flush",
+            "value": true
+          },
+          {
+            "kind": "integer_add",
+            "value": 23
+          },
+          {
+            "kind": "local_assign",
+            "value": 23
+          },
+          {
+            "kind": "loop_back_edge",
+            "value": 0
+          },
+          {
+            "kind": "loop_condition_read",
+            "value": 23
+          },
+          {
+            "kind": "integer_compare_lt",
+            "value": true
+          },
+          {
+            "kind": "while_test",
+            "value": true
+          },
+          {
+            "kind": "local_read",
+            "value": "counter"
+          },
+          {
+            "kind": "integer_compare_gt",
+            "value": true
+          },
+          {
+            "kind": "branch_select",
+            "value": "then"
+          },
+          {
+            "kind": "stdout_append_decimal",
+            "value": "7"
+          },
+          {
+            "kind": "stdout_newline",
+            "value": "CRLF"
+          },
+          {
+            "kind": "stdout_flush",
+            "value": true
+          },
+          {
+            "kind": "integer_add",
+            "value": 24
+          },
+          {
+            "kind": "local_assign",
+            "value": 24
+          },
+          {
+            "kind": "loop_back_edge",
+            "value": 0
+          },
+          {
+            "kind": "loop_condition_read",
+            "value": 24
+          },
+          {
+            "kind": "integer_compare_lt",
+            "value": true
+          },
+          {
+            "kind": "while_test",
+            "value": true
+          },
+          {
+            "kind": "local_read",
+            "value": "counter"
+          },
+          {
+            "kind": "integer_compare_gt",
+            "value": true
+          },
+          {
+            "kind": "branch_select",
+            "value": "then"
+          },
+          {
+            "kind": "stdout_append_decimal",
+            "value": "7"
+          },
+          {
+            "kind": "stdout_newline",
+            "value": "CRLF"
+          },
+          {
+            "kind": "stdout_flush",
+            "value": true
+          },
+          {
+            "kind": "integer_add",
+            "value": 25
+          },
+          {
+            "kind": "local_assign",
+            "value": 25
+          },
+          {
+            "kind": "loop_back_edge",
+            "value": 0
+          },
+          {
+            "kind": "loop_condition_read",
+            "value": 25
+          },
+          {
+            "kind": "integer_compare_lt",
+            "value": true
+          },
+          {
+            "kind": "while_test",
+            "value": true
+          },
+          {
+            "kind": "local_read",
+            "value": "counter"
+          },
+          {
+            "kind": "integer_compare_gt",
+            "value": true
+          },
+          {
+            "kind": "branch_select",
+            "value": "then"
+          },
+          {
+            "kind": "stdout_append_decimal",
+            "value": "7"
+          },
+          {
+            "kind": "stdout_newline",
+            "value": "CRLF"
+          },
+          {
+            "kind": "stdout_flush",
+            "value": true
+          },
+          {
+            "kind": "integer_add",
+            "value": 26
+          },
+          {
+            "kind": "local_assign",
+            "value": 26
+          },
+          {
+            "kind": "loop_back_edge",
+            "value": 0
+          },
+          {
+            "kind": "loop_condition_read",
+            "value": 26
+          },
+          {
+            "kind": "integer_compare_lt",
+            "value": true
+          },
+          {
+            "kind": "while_test",
+            "value": true
+          },
+          {
+            "kind": "local_read",
+            "value": "counter"
+          },
+          {
+            "kind": "integer_compare_gt",
+            "value": true
+          },
+          {
+            "kind": "branch_select",
+            "value": "then"
+          },
+          {
+            "kind": "stdout_append_decimal",
+            "value": "7"
+          },
+          {
+            "kind": "stdout_newline",
+            "value": "CRLF"
+          },
+          {
+            "kind": "stdout_flush",
+            "value": true
+          },
+          {
+            "kind": "integer_add",
+            "value": 27
+          },
+          {
+            "kind": "local_assign",
+            "value": 27
+          },
+          {
+            "kind": "loop_back_edge",
+            "value": 0
+          },
+          {
+            "kind": "loop_condition_read",
+            "value": 27
+          },
+          {
+            "kind": "integer_compare_lt",
+            "value": true
+          },
+          {
+            "kind": "while_test",
+            "value": true
+          },
+          {
+            "kind": "local_read",
+            "value": "counter"
+          },
+          {
+            "kind": "integer_compare_gt",
+            "value": true
+          },
+          {
+            "kind": "branch_select",
+            "value": "then"
+          },
+          {
+            "kind": "stdout_append_decimal",
+            "value": "7"
+          },
+          {
+            "kind": "stdout_newline",
+            "value": "CRLF"
+          },
+          {
+            "kind": "stdout_flush",
+            "value": true
+          },
+          {
+            "kind": "integer_add",
+            "value": 28
+          },
+          {
+            "kind": "local_assign",
+            "value": 28
+          },
+          {
+            "kind": "loop_back_edge",
+            "value": 0
+          },
+          {
+            "kind": "loop_condition_read",
+            "value": 28
+          },
+          {
+            "kind": "integer_compare_lt",
+            "value": true
+          },
+          {
+            "kind": "while_test",
+            "value": true
+          },
+          {
+            "kind": "local_read",
+            "value": "counter"
+          },
+          {
+            "kind": "integer_compare_gt",
+            "value": true
+          },
+          {
+            "kind": "branch_select",
+            "value": "then"
+          },
+          {
+            "kind": "stdout_append_decimal",
+            "value": "7"
+          },
+          {
+            "kind": "stdout_newline",
+            "value": "CRLF"
+          },
+          {
+            "kind": "stdout_flush",
+            "value": true
+          },
+          {
+            "kind": "integer_add",
+            "value": 29
+          },
+          {
+            "kind": "local_assign",
+            "value": 29
+          },
+          {
+            "kind": "loop_back_edge",
+            "value": 0
+          },
+          {
+            "kind": "loop_condition_read",
+            "value": 29
+          },
+          {
+            "kind": "integer_compare_lt",
+            "value": true
+          },
+          {
+            "kind": "while_test",
+            "value": true
+          },
+          {
+            "kind": "local_read",
+            "value": "counter"
+          },
+          {
+            "kind": "integer_compare_gt",
+            "value": true
+          },
+          {
+            "kind": "branch_select",
+            "value": "then"
+          },
+          {
+            "kind": "stdout_append_decimal",
+            "value": "7"
+          },
+          {
+            "kind": "stdout_newline",
+            "value": "CRLF"
+          },
+          {
+            "kind": "stdout_flush",
+            "value": true
+          },
+          {
+            "kind": "integer_add",
+            "value": 30
+          },
+          {
+            "kind": "local_assign",
+            "value": 30
+          },
+          {
+            "kind": "loop_back_edge",
+            "value": 0
+          },
+          {
+            "kind": "loop_condition_read",
+            "value": 30
+          },
+          {
+            "kind": "integer_compare_lt",
+            "value": true
+          },
+          {
+            "kind": "while_test",
+            "value": true
+          },
+          {
+            "kind": "local_read",
+            "value": "counter"
+          },
+          {
+            "kind": "integer_compare_gt",
+            "value": true
+          },
+          {
+            "kind": "branch_select",
+            "value": "then"
+          },
+          {
+            "kind": "stdout_append_decimal",
+            "value": "7"
+          },
+          {
+            "kind": "stdout_newline",
+            "value": "CRLF"
+          },
+          {
+            "kind": "stdout_flush",
+            "value": true
+          },
+          {
+            "kind": "integer_add",
+            "value": 31
+          },
+          {
+            "kind": "local_assign",
+            "value": 31
+          },
+          {
+            "kind": "loop_back_edge",
+            "value": 0
+          },
+          {
+            "kind": "loop_condition_read",
+            "value": 31
+          },
+          {
+            "kind": "integer_compare_lt",
+            "value": true
+          },
+          {
+            "kind": "while_test",
+            "value": true
+          },
+          {
+            "kind": "local_read",
+            "value": "counter"
+          },
+          {
+            "kind": "integer_compare_gt",
+            "value": true
+          },
+          {
+            "kind": "branch_select",
+            "value": "then"
+          },
+          {
+            "kind": "stdout_append_decimal",
+            "value": "7"
+          },
+          {
+            "kind": "stdout_newline",
+            "value": "CRLF"
+          },
+          {
+            "kind": "stdout_flush",
+            "value": true
+          },
+          {
+            "kind": "integer_add",
+            "value": 32
+          },
+          {
+            "kind": "local_assign",
+            "value": 32
+          },
+          {
+            "kind": "loop_back_edge",
+            "value": 0
+          },
+          {
+            "kind": "loop_condition_read",
+            "value": 32
+          },
+          {
+            "kind": "integer_compare_lt",
+            "value": false
+          },
+          {
+            "kind": "while_test",
+            "value": false
+          },
+          {
+            "kind": "loop_exit",
+            "value": 0
+          },
+          {
+            "kind": "process_exit",
+            "value": 0
+          }
+        ],
+        "exit_status": 0,
+        "status": "READY",
+        "stderr_hex": "",
+        "stdout_hex": "2d330d0a370d0a370d0a370d0a370d0a370d0a370d0a370d0a370d0a370d0a370d0a370d0a370d0a370d0a370d0a370d0a370d0a370d0a370d0a370d0a370d0a370d0a370d0a370d0a370d0a370d0a370d0a370d0a370d0a370d0a370d0a370d0a"
+      },
+      "id": "v7-python-32-iterations",
+      "packet": "g4-semantic-building-blocks/composition-v3/packets/v7-python-32-iterations.json",
+      "packet_sha256": "7bdc03826e60241e1efb6de9145a09d6fd05a78f245bca9d88e4990232950907"
+    },
+    {
+      "expected": {
+        "event_kinds": [
+          "local_bind",
+          "loop_condition_read",
+          "integer_compare_lt",
+          "while_test",
+          "local_read",
+          "integer_compare_gt",
+          "branch_select",
+          "stdout_append_decimal",
+          "stdout_newline",
+          "stdout_flush",
+          "integer_add",
+          "local_assign",
+          "loop_back_edge",
+          "loop_condition_read",
+          "integer_compare_lt",
+          "while_test",
+          "local_read",
+          "integer_compare_gt",
+          "branch_select",
+          "stdout_append_decimal",
+          "stdout_newline",
+          "stdout_flush",
+          "integer_add",
+          "local_assign",
+          "loop_back_edge",
+          "loop_condition_read",
+          "integer_compare_lt",
+          "while_test",
+          "local_read",
+          "integer_compare_gt",
+          "branch_select",
+          "stdout_append_decimal",
+          "stdout_newline",
+          "stdout_flush",
+          "integer_add",
+          "local_assign",
+          "loop_back_edge",
+          "loop_condition_read",
+          "integer_compare_lt",
+          "while_test",
+          "local_read",
+          "integer_compare_gt",
+          "branch_select",
+          "stdout_append_decimal",
+          "stdout_newline",
+          "stdout_flush",
+          "integer_add",
+          "local_assign",
+          "loop_back_edge",
+          "loop_condition_read",
+          "integer_compare_lt",
+          "while_test",
+          "local_read",
+          "integer_compare_gt",
+          "branch_select",
+          "stdout_append_decimal",
+          "stdout_newline",
+          "stdout_flush",
+          "integer_add",
+          "local_assign",
+          "loop_back_edge",
+          "loop_condition_read",
+          "integer_compare_lt",
+          "while_test",
+          "local_read",
+          "integer_compare_gt",
+          "branch_select",
+          "stdout_append_decimal",
+          "stdout_newline",
+          "stdout_flush",
+          "integer_add",
+          "local_assign",
+          "loop_back_edge",
+          "loop_condition_read",
+          "integer_compare_lt",
+          "while_test",
+          "local_read",
+          "integer_compare_gt",
+          "branch_select",
+          "stdout_append_decimal",
+          "stdout_newline",
+          "stdout_flush",
+          "integer_add",
+          "local_assign",
+          "loop_back_edge",
+          "loop_condition_read",
+          "integer_compare_lt",
+          "while_test",
+          "local_read",
+          "integer_compare_gt",
+          "branch_select",
+          "stdout_append_decimal",
+          "stdout_newline",
+          "stdout_flush",
+          "integer_add",
+          "local_assign",
+          "loop_back_edge",
+          "loop_condition_read",
+          "integer_compare_lt",
+          "while_test",
+          "local_read",
+          "integer_compare_gt",
+          "branch_select",
+          "stdout_append_decimal",
+          "stdout_newline",
+          "stdout_flush",
+          "integer_add",
+          "local_assign",
+          "loop_back_edge",
+          "loop_condition_read",
+          "integer_compare_lt",
+          "while_test",
+          "local_read",
+          "integer_compare_gt",
+          "branch_select",
+          "stdout_append_decimal",
+          "stdout_newline",
+          "stdout_flush",
+          "integer_add",
+          "local_assign",
+          "loop_back_edge",
+          "loop_condition_read",
+          "integer_compare_lt",
+          "while_test",
+          "local_read",
+          "integer_compare_gt",
+          "branch_select",
+          "stdout_append_decimal",
+          "stdout_newline",
+          "stdout_flush",
+          "integer_add",
+          "local_assign",
+          "loop_back_edge",
+          "loop_condition_read",
+          "integer_compare_lt",
+          "while_test",
+          "local_read",
+          "integer_compare_gt",
+          "branch_select",
+          "stdout_append_decimal",
+          "stdout_newline",
+          "stdout_flush",
+          "integer_add",
+          "local_assign",
+          "loop_back_edge",
+          "loop_condition_read",
+          "integer_compare_lt",
+          "while_test",
+          "local_read",
+          "integer_compare_gt",
+          "branch_select",
+          "stdout_append_decimal",
+          "stdout_newline",
+          "stdout_flush",
+          "integer_add",
+          "local_assign",
+          "loop_back_edge",
+          "loop_condition_read",
+          "integer_compare_lt",
+          "while_test",
+          "local_read",
+          "integer_compare_gt",
+          "branch_select",
+          "stdout_append_decimal",
+          "stdout_newline",
+          "stdout_flush",
+          "integer_add",
+          "local_assign",
+          "loop_back_edge",
+          "loop_condition_read",
+          "integer_compare_lt",
+          "while_test",
+          "local_read",
+          "integer_compare_gt",
+          "branch_select",
+          "stdout_append_decimal",
+          "stdout_newline",
+          "stdout_flush",
+          "integer_add",
+          "local_assign",
+          "loop_back_edge",
+          "loop_condition_read",
+          "integer_compare_lt",
+          "while_test",
+          "local_read",
+          "integer_compare_gt",
+          "branch_select",
+          "stdout_append_decimal",
+          "stdout_newline",
+          "stdout_flush",
+          "integer_add",
+          "local_assign",
+          "loop_back_edge",
+          "loop_condition_read",
+          "integer_compare_lt",
+          "while_test",
+          "local_read",
+          "integer_compare_gt",
+          "branch_select",
+          "stdout_append_decimal",
+          "stdout_newline",
+          "stdout_flush",
+          "integer_add",
+          "local_assign",
+          "loop_back_edge",
+          "loop_condition_read",
+          "integer_compare_lt",
+          "while_test",
+          "local_read",
+          "integer_compare_gt",
+          "branch_select",
+          "stdout_append_decimal",
+          "stdout_newline",
+          "stdout_flush",
+          "integer_add",
+          "local_assign",
+          "loop_back_edge",
+          "loop_condition_read",
+          "integer_compare_lt",
+          "while_test",
+          "local_read",
+          "integer_compare_gt",
+          "branch_select",
+          "stdout_append_decimal",
+          "stdout_newline",
+          "stdout_flush",
+          "integer_add",
+          "local_assign",
+          "loop_back_edge",
+          "loop_condition_read",
+          "integer_compare_lt",
+          "while_test",
+          "local_read",
+          "integer_compare_gt",
+          "branch_select",
+          "stdout_append_decimal",
+          "stdout_newline",
+          "stdout_flush",
+          "integer_add",
+          "local_assign",
+          "loop_back_edge",
+          "loop_condition_read",
+          "integer_compare_lt",
+          "while_test",
+          "local_read",
+          "integer_compare_gt",
+          "branch_select",
+          "stdout_append_decimal",
+          "stdout_newline",
+          "stdout_flush",
+          "integer_add",
+          "local_assign",
+          "loop_back_edge",
+          "loop_condition_read",
+          "integer_compare_lt",
+          "while_test",
+          "local_read",
+          "integer_compare_gt",
+          "branch_select",
+          "stdout_append_decimal",
+          "stdout_newline",
+          "stdout_flush",
+          "integer_add",
+          "local_assign",
+          "loop_back_edge",
+          "loop_condition_read",
+          "integer_compare_lt",
+          "while_test",
+          "local_read",
+          "integer_compare_gt",
+          "branch_select",
+          "stdout_append_decimal",
+          "stdout_newline",
+          "stdout_flush",
+          "integer_add",
+          "local_assign",
+          "loop_back_edge",
+          "loop_condition_read",
+          "integer_compare_lt",
+          "while_test",
+          "local_read",
+          "integer_compare_gt",
+          "branch_select",
+          "stdout_append_decimal",
+          "stdout_newline",
+          "stdout_flush",
+          "integer_add",
+          "local_assign",
+          "loop_back_edge",
+          "loop_condition_read",
+          "integer_compare_lt",
+          "while_test",
+          "local_read",
+          "integer_compare_gt",
+          "branch_select",
+          "stdout_append_decimal",
+          "stdout_newline",
+          "stdout_flush",
+          "integer_add",
+          "local_assign",
+          "loop_back_edge",
+          "loop_condition_read",
+          "integer_compare_lt",
+          "while_test",
+          "local_read",
+          "integer_compare_gt",
+          "branch_select",
+          "stdout_append_decimal",
+          "stdout_newline",
+          "stdout_flush",
+          "integer_add",
+          "local_assign",
+          "loop_back_edge",
+          "loop_condition_read",
+          "integer_compare_lt",
+          "while_test",
+          "local_read",
+          "integer_compare_gt",
+          "branch_select",
+          "stdout_append_decimal",
+          "stdout_newline",
+          "stdout_flush",
+          "integer_add",
+          "local_assign",
+          "loop_back_edge",
+          "loop_condition_read",
+          "integer_compare_lt",
+          "while_test",
+          "local_read",
+          "integer_compare_gt",
+          "branch_select",
+          "stdout_append_decimal",
+          "stdout_newline",
+          "stdout_flush",
+          "integer_add",
+          "local_assign",
+          "loop_back_edge",
+          "loop_condition_read",
+          "integer_compare_lt",
+          "while_test",
+          "local_read",
+          "integer_compare_gt",
+          "branch_select",
+          "stdout_append_decimal",
+          "stdout_newline",
+          "stdout_flush",
+          "integer_add",
+          "local_assign",
+          "loop_back_edge",
+          "loop_condition_read",
+          "integer_compare_lt",
+          "while_test",
+          "local_read",
+          "integer_compare_gt",
+          "branch_select",
+          "stdout_append_decimal",
+          "stdout_newline",
+          "stdout_flush",
+          "integer_add",
+          "local_assign",
+          "loop_back_edge",
+          "loop_condition_read",
+          "integer_compare_lt",
+          "while_test",
+          "local_read",
+          "integer_compare_gt",
+          "branch_select",
+          "stdout_append_decimal",
+          "stdout_newline",
+          "stdout_flush",
+          "integer_add",
+          "local_assign",
+          "loop_back_edge",
+          "loop_condition_read",
+          "integer_compare_lt",
+          "while_test",
+          "local_read",
+          "integer_compare_gt",
+          "branch_select",
+          "stdout_append_decimal",
+          "stdout_newline",
+          "stdout_flush",
+          "integer_add",
+          "local_assign",
+          "loop_back_edge",
+          "loop_condition_read",
+          "integer_compare_lt",
+          "while_test",
+          "loop_exit",
+          "process_exit"
+        ],
+        "events": [
+          {
+            "kind": "local_bind",
+            "value": 0
+          },
+          {
+            "kind": "loop_condition_read",
+            "value": 0
+          },
+          {
+            "kind": "integer_compare_lt",
+            "value": true
+          },
+          {
+            "kind": "while_test",
+            "value": true
+          },
+          {
+            "kind": "local_read",
+            "value": "counter"
+          },
+          {
+            "kind": "integer_compare_gt",
+            "value": false
+          },
+          {
+            "kind": "branch_select",
+            "value": "else"
+          },
+          {
+            "kind": "stdout_append_decimal",
+            "value": "-3"
+          },
+          {
+            "kind": "stdout_newline",
+            "value": "CRLF"
+          },
+          {
+            "kind": "stdout_flush",
+            "value": true
+          },
+          {
+            "kind": "integer_add",
+            "value": 1
+          },
+          {
+            "kind": "local_assign",
+            "value": 1
+          },
+          {
+            "kind": "loop_back_edge",
+            "value": 0
+          },
+          {
+            "kind": "loop_condition_read",
+            "value": 1
+          },
+          {
+            "kind": "integer_compare_lt",
+            "value": true
+          },
+          {
+            "kind": "while_test",
+            "value": true
+          },
+          {
+            "kind": "local_read",
+            "value": "counter"
+          },
+          {
+            "kind": "integer_compare_gt",
+            "value": true
+          },
+          {
+            "kind": "branch_select",
+            "value": "then"
+          },
+          {
+            "kind": "stdout_append_decimal",
+            "value": "7"
+          },
+          {
+            "kind": "stdout_newline",
+            "value": "CRLF"
+          },
+          {
+            "kind": "stdout_flush",
+            "value": true
+          },
+          {
+            "kind": "integer_add",
+            "value": 2
+          },
+          {
+            "kind": "local_assign",
+            "value": 2
+          },
+          {
+            "kind": "loop_back_edge",
+            "value": 0
+          },
+          {
+            "kind": "loop_condition_read",
+            "value": 2
+          },
+          {
+            "kind": "integer_compare_lt",
+            "value": true
+          },
+          {
+            "kind": "while_test",
+            "value": true
+          },
+          {
+            "kind": "local_read",
+            "value": "counter"
+          },
+          {
+            "kind": "integer_compare_gt",
+            "value": true
+          },
+          {
+            "kind": "branch_select",
+            "value": "then"
+          },
+          {
+            "kind": "stdout_append_decimal",
+            "value": "7"
+          },
+          {
+            "kind": "stdout_newline",
+            "value": "CRLF"
+          },
+          {
+            "kind": "stdout_flush",
+            "value": true
+          },
+          {
+            "kind": "integer_add",
+            "value": 3
+          },
+          {
+            "kind": "local_assign",
+            "value": 3
+          },
+          {
+            "kind": "loop_back_edge",
+            "value": 0
+          },
+          {
+            "kind": "loop_condition_read",
+            "value": 3
+          },
+          {
+            "kind": "integer_compare_lt",
+            "value": true
+          },
+          {
+            "kind": "while_test",
+            "value": true
+          },
+          {
+            "kind": "local_read",
+            "value": "counter"
+          },
+          {
+            "kind": "integer_compare_gt",
+            "value": true
+          },
+          {
+            "kind": "branch_select",
+            "value": "then"
+          },
+          {
+            "kind": "stdout_append_decimal",
+            "value": "7"
+          },
+          {
+            "kind": "stdout_newline",
+            "value": "CRLF"
+          },
+          {
+            "kind": "stdout_flush",
+            "value": true
+          },
+          {
+            "kind": "integer_add",
+            "value": 4
+          },
+          {
+            "kind": "local_assign",
+            "value": 4
+          },
+          {
+            "kind": "loop_back_edge",
+            "value": 0
+          },
+          {
+            "kind": "loop_condition_read",
+            "value": 4
+          },
+          {
+            "kind": "integer_compare_lt",
+            "value": true
+          },
+          {
+            "kind": "while_test",
+            "value": true
+          },
+          {
+            "kind": "local_read",
+            "value": "counter"
+          },
+          {
+            "kind": "integer_compare_gt",
+            "value": true
+          },
+          {
+            "kind": "branch_select",
+            "value": "then"
+          },
+          {
+            "kind": "stdout_append_decimal",
+            "value": "7"
+          },
+          {
+            "kind": "stdout_newline",
+            "value": "CRLF"
+          },
+          {
+            "kind": "stdout_flush",
+            "value": true
+          },
+          {
+            "kind": "integer_add",
+            "value": 5
+          },
+          {
+            "kind": "local_assign",
+            "value": 5
+          },
+          {
+            "kind": "loop_back_edge",
+            "value": 0
+          },
+          {
+            "kind": "loop_condition_read",
+            "value": 5
+          },
+          {
+            "kind": "integer_compare_lt",
+            "value": true
+          },
+          {
+            "kind": "while_test",
+            "value": true
+          },
+          {
+            "kind": "local_read",
+            "value": "counter"
+          },
+          {
+            "kind": "integer_compare_gt",
+            "value": true
+          },
+          {
+            "kind": "branch_select",
+            "value": "then"
+          },
+          {
+            "kind": "stdout_append_decimal",
+            "value": "7"
+          },
+          {
+            "kind": "stdout_newline",
+            "value": "CRLF"
+          },
+          {
+            "kind": "stdout_flush",
+            "value": true
+          },
+          {
+            "kind": "integer_add",
+            "value": 6
+          },
+          {
+            "kind": "local_assign",
+            "value": 6
+          },
+          {
+            "kind": "loop_back_edge",
+            "value": 0
+          },
+          {
+            "kind": "loop_condition_read",
+            "value": 6
+          },
+          {
+            "kind": "integer_compare_lt",
+            "value": true
+          },
+          {
+            "kind": "while_test",
+            "value": true
+          },
+          {
+            "kind": "local_read",
+            "value": "counter"
+          },
+          {
+            "kind": "integer_compare_gt",
+            "value": true
+          },
+          {
+            "kind": "branch_select",
+            "value": "then"
+          },
+          {
+            "kind": "stdout_append_decimal",
+            "value": "7"
+          },
+          {
+            "kind": "stdout_newline",
+            "value": "CRLF"
+          },
+          {
+            "kind": "stdout_flush",
+            "value": true
+          },
+          {
+            "kind": "integer_add",
+            "value": 7
+          },
+          {
+            "kind": "local_assign",
+            "value": 7
+          },
+          {
+            "kind": "loop_back_edge",
+            "value": 0
+          },
+          {
+            "kind": "loop_condition_read",
+            "value": 7
+          },
+          {
+            "kind": "integer_compare_lt",
+            "value": true
+          },
+          {
+            "kind": "while_test",
+            "value": true
+          },
+          {
+            "kind": "local_read",
+            "value": "counter"
+          },
+          {
+            "kind": "integer_compare_gt",
+            "value": true
+          },
+          {
+            "kind": "branch_select",
+            "value": "then"
+          },
+          {
+            "kind": "stdout_append_decimal",
+            "value": "7"
+          },
+          {
+            "kind": "stdout_newline",
+            "value": "CRLF"
+          },
+          {
+            "kind": "stdout_flush",
+            "value": true
+          },
+          {
+            "kind": "integer_add",
+            "value": 8
+          },
+          {
+            "kind": "local_assign",
+            "value": 8
+          },
+          {
+            "kind": "loop_back_edge",
+            "value": 0
+          },
+          {
+            "kind": "loop_condition_read",
+            "value": 8
+          },
+          {
+            "kind": "integer_compare_lt",
+            "value": true
+          },
+          {
+            "kind": "while_test",
+            "value": true
+          },
+          {
+            "kind": "local_read",
+            "value": "counter"
+          },
+          {
+            "kind": "integer_compare_gt",
+            "value": true
+          },
+          {
+            "kind": "branch_select",
+            "value": "then"
+          },
+          {
+            "kind": "stdout_append_decimal",
+            "value": "7"
+          },
+          {
+            "kind": "stdout_newline",
+            "value": "CRLF"
+          },
+          {
+            "kind": "stdout_flush",
+            "value": true
+          },
+          {
+            "kind": "integer_add",
+            "value": 9
+          },
+          {
+            "kind": "local_assign",
+            "value": 9
+          },
+          {
+            "kind": "loop_back_edge",
+            "value": 0
+          },
+          {
+            "kind": "loop_condition_read",
+            "value": 9
+          },
+          {
+            "kind": "integer_compare_lt",
+            "value": true
+          },
+          {
+            "kind": "while_test",
+            "value": true
+          },
+          {
+            "kind": "local_read",
+            "value": "counter"
+          },
+          {
+            "kind": "integer_compare_gt",
+            "value": true
+          },
+          {
+            "kind": "branch_select",
+            "value": "then"
+          },
+          {
+            "kind": "stdout_append_decimal",
+            "value": "7"
+          },
+          {
+            "kind": "stdout_newline",
+            "value": "CRLF"
+          },
+          {
+            "kind": "stdout_flush",
+            "value": true
+          },
+          {
+            "kind": "integer_add",
+            "value": 10
+          },
+          {
+            "kind": "local_assign",
+            "value": 10
+          },
+          {
+            "kind": "loop_back_edge",
+            "value": 0
+          },
+          {
+            "kind": "loop_condition_read",
+            "value": 10
+          },
+          {
+            "kind": "integer_compare_lt",
+            "value": true
+          },
+          {
+            "kind": "while_test",
+            "value": true
+          },
+          {
+            "kind": "local_read",
+            "value": "counter"
+          },
+          {
+            "kind": "integer_compare_gt",
+            "value": true
+          },
+          {
+            "kind": "branch_select",
+            "value": "then"
+          },
+          {
+            "kind": "stdout_append_decimal",
+            "value": "7"
+          },
+          {
+            "kind": "stdout_newline",
+            "value": "CRLF"
+          },
+          {
+            "kind": "stdout_flush",
+            "value": true
+          },
+          {
+            "kind": "integer_add",
+            "value": 11
+          },
+          {
+            "kind": "local_assign",
+            "value": 11
+          },
+          {
+            "kind": "loop_back_edge",
+            "value": 0
+          },
+          {
+            "kind": "loop_condition_read",
+            "value": 11
+          },
+          {
+            "kind": "integer_compare_lt",
+            "value": true
+          },
+          {
+            "kind": "while_test",
+            "value": true
+          },
+          {
+            "kind": "local_read",
+            "value": "counter"
+          },
+          {
+            "kind": "integer_compare_gt",
+            "value": true
+          },
+          {
+            "kind": "branch_select",
+            "value": "then"
+          },
+          {
+            "kind": "stdout_append_decimal",
+            "value": "7"
+          },
+          {
+            "kind": "stdout_newline",
+            "value": "CRLF"
+          },
+          {
+            "kind": "stdout_flush",
+            "value": true
+          },
+          {
+            "kind": "integer_add",
+            "value": 12
+          },
+          {
+            "kind": "local_assign",
+            "value": 12
+          },
+          {
+            "kind": "loop_back_edge",
+            "value": 0
+          },
+          {
+            "kind": "loop_condition_read",
+            "value": 12
+          },
+          {
+            "kind": "integer_compare_lt",
+            "value": true
+          },
+          {
+            "kind": "while_test",
+            "value": true
+          },
+          {
+            "kind": "local_read",
+            "value": "counter"
+          },
+          {
+            "kind": "integer_compare_gt",
+            "value": true
+          },
+          {
+            "kind": "branch_select",
+            "value": "then"
+          },
+          {
+            "kind": "stdout_append_decimal",
+            "value": "7"
+          },
+          {
+            "kind": "stdout_newline",
+            "value": "CRLF"
+          },
+          {
+            "kind": "stdout_flush",
+            "value": true
+          },
+          {
+            "kind": "integer_add",
+            "value": 13
+          },
+          {
+            "kind": "local_assign",
+            "value": 13
+          },
+          {
+            "kind": "loop_back_edge",
+            "value": 0
+          },
+          {
+            "kind": "loop_condition_read",
+            "value": 13
+          },
+          {
+            "kind": "integer_compare_lt",
+            "value": true
+          },
+          {
+            "kind": "while_test",
+            "value": true
+          },
+          {
+            "kind": "local_read",
+            "value": "counter"
+          },
+          {
+            "kind": "integer_compare_gt",
+            "value": true
+          },
+          {
+            "kind": "branch_select",
+            "value": "then"
+          },
+          {
+            "kind": "stdout_append_decimal",
+            "value": "7"
+          },
+          {
+            "kind": "stdout_newline",
+            "value": "CRLF"
+          },
+          {
+            "kind": "stdout_flush",
+            "value": true
+          },
+          {
+            "kind": "integer_add",
+            "value": 14
+          },
+          {
+            "kind": "local_assign",
+            "value": 14
+          },
+          {
+            "kind": "loop_back_edge",
+            "value": 0
+          },
+          {
+            "kind": "loop_condition_read",
+            "value": 14
+          },
+          {
+            "kind": "integer_compare_lt",
+            "value": true
+          },
+          {
+            "kind": "while_test",
+            "value": true
+          },
+          {
+            "kind": "local_read",
+            "value": "counter"
+          },
+          {
+            "kind": "integer_compare_gt",
+            "value": true
+          },
+          {
+            "kind": "branch_select",
+            "value": "then"
+          },
+          {
+            "kind": "stdout_append_decimal",
+            "value": "7"
+          },
+          {
+            "kind": "stdout_newline",
+            "value": "CRLF"
+          },
+          {
+            "kind": "stdout_flush",
+            "value": true
+          },
+          {
+            "kind": "integer_add",
+            "value": 15
+          },
+          {
+            "kind": "local_assign",
+            "value": 15
+          },
+          {
+            "kind": "loop_back_edge",
+            "value": 0
+          },
+          {
+            "kind": "loop_condition_read",
+            "value": 15
+          },
+          {
+            "kind": "integer_compare_lt",
+            "value": true
+          },
+          {
+            "kind": "while_test",
+            "value": true
+          },
+          {
+            "kind": "local_read",
+            "value": "counter"
+          },
+          {
+            "kind": "integer_compare_gt",
+            "value": true
+          },
+          {
+            "kind": "branch_select",
+            "value": "then"
+          },
+          {
+            "kind": "stdout_append_decimal",
+            "value": "7"
+          },
+          {
+            "kind": "stdout_newline",
+            "value": "CRLF"
+          },
+          {
+            "kind": "stdout_flush",
+            "value": true
+          },
+          {
+            "kind": "integer_add",
+            "value": 16
+          },
+          {
+            "kind": "local_assign",
+            "value": 16
+          },
+          {
+            "kind": "loop_back_edge",
+            "value": 0
+          },
+          {
+            "kind": "loop_condition_read",
+            "value": 16
+          },
+          {
+            "kind": "integer_compare_lt",
+            "value": true
+          },
+          {
+            "kind": "while_test",
+            "value": true
+          },
+          {
+            "kind": "local_read",
+            "value": "counter"
+          },
+          {
+            "kind": "integer_compare_gt",
+            "value": true
+          },
+          {
+            "kind": "branch_select",
+            "value": "then"
+          },
+          {
+            "kind": "stdout_append_decimal",
+            "value": "7"
+          },
+          {
+            "kind": "stdout_newline",
+            "value": "CRLF"
+          },
+          {
+            "kind": "stdout_flush",
+            "value": true
+          },
+          {
+            "kind": "integer_add",
+            "value": 17
+          },
+          {
+            "kind": "local_assign",
+            "value": 17
+          },
+          {
+            "kind": "loop_back_edge",
+            "value": 0
+          },
+          {
+            "kind": "loop_condition_read",
+            "value": 17
+          },
+          {
+            "kind": "integer_compare_lt",
+            "value": true
+          },
+          {
+            "kind": "while_test",
+            "value": true
+          },
+          {
+            "kind": "local_read",
+            "value": "counter"
+          },
+          {
+            "kind": "integer_compare_gt",
+            "value": true
+          },
+          {
+            "kind": "branch_select",
+            "value": "then"
+          },
+          {
+            "kind": "stdout_append_decimal",
+            "value": "7"
+          },
+          {
+            "kind": "stdout_newline",
+            "value": "CRLF"
+          },
+          {
+            "kind": "stdout_flush",
+            "value": true
+          },
+          {
+            "kind": "integer_add",
+            "value": 18
+          },
+          {
+            "kind": "local_assign",
+            "value": 18
+          },
+          {
+            "kind": "loop_back_edge",
+            "value": 0
+          },
+          {
+            "kind": "loop_condition_read",
+            "value": 18
+          },
+          {
+            "kind": "integer_compare_lt",
+            "value": true
+          },
+          {
+            "kind": "while_test",
+            "value": true
+          },
+          {
+            "kind": "local_read",
+            "value": "counter"
+          },
+          {
+            "kind": "integer_compare_gt",
+            "value": true
+          },
+          {
+            "kind": "branch_select",
+            "value": "then"
+          },
+          {
+            "kind": "stdout_append_decimal",
+            "value": "7"
+          },
+          {
+            "kind": "stdout_newline",
+            "value": "CRLF"
+          },
+          {
+            "kind": "stdout_flush",
+            "value": true
+          },
+          {
+            "kind": "integer_add",
+            "value": 19
+          },
+          {
+            "kind": "local_assign",
+            "value": 19
+          },
+          {
+            "kind": "loop_back_edge",
+            "value": 0
+          },
+          {
+            "kind": "loop_condition_read",
+            "value": 19
+          },
+          {
+            "kind": "integer_compare_lt",
+            "value": true
+          },
+          {
+            "kind": "while_test",
+            "value": true
+          },
+          {
+            "kind": "local_read",
+            "value": "counter"
+          },
+          {
+            "kind": "integer_compare_gt",
+            "value": true
+          },
+          {
+            "kind": "branch_select",
+            "value": "then"
+          },
+          {
+            "kind": "stdout_append_decimal",
+            "value": "7"
+          },
+          {
+            "kind": "stdout_newline",
+            "value": "CRLF"
+          },
+          {
+            "kind": "stdout_flush",
+            "value": true
+          },
+          {
+            "kind": "integer_add",
+            "value": 20
+          },
+          {
+            "kind": "local_assign",
+            "value": 20
+          },
+          {
+            "kind": "loop_back_edge",
+            "value": 0
+          },
+          {
+            "kind": "loop_condition_read",
+            "value": 20
+          },
+          {
+            "kind": "integer_compare_lt",
+            "value": true
+          },
+          {
+            "kind": "while_test",
+            "value": true
+          },
+          {
+            "kind": "local_read",
+            "value": "counter"
+          },
+          {
+            "kind": "integer_compare_gt",
+            "value": true
+          },
+          {
+            "kind": "branch_select",
+            "value": "then"
+          },
+          {
+            "kind": "stdout_append_decimal",
+            "value": "7"
+          },
+          {
+            "kind": "stdout_newline",
+            "value": "CRLF"
+          },
+          {
+            "kind": "stdout_flush",
+            "value": true
+          },
+          {
+            "kind": "integer_add",
+            "value": 21
+          },
+          {
+            "kind": "local_assign",
+            "value": 21
+          },
+          {
+            "kind": "loop_back_edge",
+            "value": 0
+          },
+          {
+            "kind": "loop_condition_read",
+            "value": 21
+          },
+          {
+            "kind": "integer_compare_lt",
+            "value": true
+          },
+          {
+            "kind": "while_test",
+            "value": true
+          },
+          {
+            "kind": "local_read",
+            "value": "counter"
+          },
+          {
+            "kind": "integer_compare_gt",
+            "value": true
+          },
+          {
+            "kind": "branch_select",
+            "value": "then"
+          },
+          {
+            "kind": "stdout_append_decimal",
+            "value": "7"
+          },
+          {
+            "kind": "stdout_newline",
+            "value": "CRLF"
+          },
+          {
+            "kind": "stdout_flush",
+            "value": true
+          },
+          {
+            "kind": "integer_add",
+            "value": 22
+          },
+          {
+            "kind": "local_assign",
+            "value": 22
+          },
+          {
+            "kind": "loop_back_edge",
+            "value": 0
+          },
+          {
+            "kind": "loop_condition_read",
+            "value": 22
+          },
+          {
+            "kind": "integer_compare_lt",
+            "value": true
+          },
+          {
+            "kind": "while_test",
+            "value": true
+          },
+          {
+            "kind": "local_read",
+            "value": "counter"
+          },
+          {
+            "kind": "integer_compare_gt",
+            "value": true
+          },
+          {
+            "kind": "branch_select",
+            "value": "then"
+          },
+          {
+            "kind": "stdout_append_decimal",
+            "value": "7"
+          },
+          {
+            "kind": "stdout_newline",
+            "value": "CRLF"
+          },
+          {
+            "kind": "stdout_flush",
+            "value": true
+          },
+          {
+            "kind": "integer_add",
+            "value": 23
+          },
+          {
+            "kind": "local_assign",
+            "value": 23
+          },
+          {
+            "kind": "loop_back_edge",
+            "value": 0
+          },
+          {
+            "kind": "loop_condition_read",
+            "value": 23
+          },
+          {
+            "kind": "integer_compare_lt",
+            "value": true
+          },
+          {
+            "kind": "while_test",
+            "value": true
+          },
+          {
+            "kind": "local_read",
+            "value": "counter"
+          },
+          {
+            "kind": "integer_compare_gt",
+            "value": true
+          },
+          {
+            "kind": "branch_select",
+            "value": "then"
+          },
+          {
+            "kind": "stdout_append_decimal",
+            "value": "7"
+          },
+          {
+            "kind": "stdout_newline",
+            "value": "CRLF"
+          },
+          {
+            "kind": "stdout_flush",
+            "value": true
+          },
+          {
+            "kind": "integer_add",
+            "value": 24
+          },
+          {
+            "kind": "local_assign",
+            "value": 24
+          },
+          {
+            "kind": "loop_back_edge",
+            "value": 0
+          },
+          {
+            "kind": "loop_condition_read",
+            "value": 24
+          },
+          {
+            "kind": "integer_compare_lt",
+            "value": true
+          },
+          {
+            "kind": "while_test",
+            "value": true
+          },
+          {
+            "kind": "local_read",
+            "value": "counter"
+          },
+          {
+            "kind": "integer_compare_gt",
+            "value": true
+          },
+          {
+            "kind": "branch_select",
+            "value": "then"
+          },
+          {
+            "kind": "stdout_append_decimal",
+            "value": "7"
+          },
+          {
+            "kind": "stdout_newline",
+            "value": "CRLF"
+          },
+          {
+            "kind": "stdout_flush",
+            "value": true
+          },
+          {
+            "kind": "integer_add",
+            "value": 25
+          },
+          {
+            "kind": "local_assign",
+            "value": 25
+          },
+          {
+            "kind": "loop_back_edge",
+            "value": 0
+          },
+          {
+            "kind": "loop_condition_read",
+            "value": 25
+          },
+          {
+            "kind": "integer_compare_lt",
+            "value": true
+          },
+          {
+            "kind": "while_test",
+            "value": true
+          },
+          {
+            "kind": "local_read",
+            "value": "counter"
+          },
+          {
+            "kind": "integer_compare_gt",
+            "value": true
+          },
+          {
+            "kind": "branch_select",
+            "value": "then"
+          },
+          {
+            "kind": "stdout_append_decimal",
+            "value": "7"
+          },
+          {
+            "kind": "stdout_newline",
+            "value": "CRLF"
+          },
+          {
+            "kind": "stdout_flush",
+            "value": true
+          },
+          {
+            "kind": "integer_add",
+            "value": 26
+          },
+          {
+            "kind": "local_assign",
+            "value": 26
+          },
+          {
+            "kind": "loop_back_edge",
+            "value": 0
+          },
+          {
+            "kind": "loop_condition_read",
+            "value": 26
+          },
+          {
+            "kind": "integer_compare_lt",
+            "value": true
+          },
+          {
+            "kind": "while_test",
+            "value": true
+          },
+          {
+            "kind": "local_read",
+            "value": "counter"
+          },
+          {
+            "kind": "integer_compare_gt",
+            "value": true
+          },
+          {
+            "kind": "branch_select",
+            "value": "then"
+          },
+          {
+            "kind": "stdout_append_decimal",
+            "value": "7"
+          },
+          {
+            "kind": "stdout_newline",
+            "value": "CRLF"
+          },
+          {
+            "kind": "stdout_flush",
+            "value": true
+          },
+          {
+            "kind": "integer_add",
+            "value": 27
+          },
+          {
+            "kind": "local_assign",
+            "value": 27
+          },
+          {
+            "kind": "loop_back_edge",
+            "value": 0
+          },
+          {
+            "kind": "loop_condition_read",
+            "value": 27
+          },
+          {
+            "kind": "integer_compare_lt",
+            "value": true
+          },
+          {
+            "kind": "while_test",
+            "value": true
+          },
+          {
+            "kind": "local_read",
+            "value": "counter"
+          },
+          {
+            "kind": "integer_compare_gt",
+            "value": true
+          },
+          {
+            "kind": "branch_select",
+            "value": "then"
+          },
+          {
+            "kind": "stdout_append_decimal",
+            "value": "7"
+          },
+          {
+            "kind": "stdout_newline",
+            "value": "CRLF"
+          },
+          {
+            "kind": "stdout_flush",
+            "value": true
+          },
+          {
+            "kind": "integer_add",
+            "value": 28
+          },
+          {
+            "kind": "local_assign",
+            "value": 28
+          },
+          {
+            "kind": "loop_back_edge",
+            "value": 0
+          },
+          {
+            "kind": "loop_condition_read",
+            "value": 28
+          },
+          {
+            "kind": "integer_compare_lt",
+            "value": true
+          },
+          {
+            "kind": "while_test",
+            "value": true
+          },
+          {
+            "kind": "local_read",
+            "value": "counter"
+          },
+          {
+            "kind": "integer_compare_gt",
+            "value": true
+          },
+          {
+            "kind": "branch_select",
+            "value": "then"
+          },
+          {
+            "kind": "stdout_append_decimal",
+            "value": "7"
+          },
+          {
+            "kind": "stdout_newline",
+            "value": "CRLF"
+          },
+          {
+            "kind": "stdout_flush",
+            "value": true
+          },
+          {
+            "kind": "integer_add",
+            "value": 29
+          },
+          {
+            "kind": "local_assign",
+            "value": 29
+          },
+          {
+            "kind": "loop_back_edge",
+            "value": 0
+          },
+          {
+            "kind": "loop_condition_read",
+            "value": 29
+          },
+          {
+            "kind": "integer_compare_lt",
+            "value": true
+          },
+          {
+            "kind": "while_test",
+            "value": true
+          },
+          {
+            "kind": "local_read",
+            "value": "counter"
+          },
+          {
+            "kind": "integer_compare_gt",
+            "value": true
+          },
+          {
+            "kind": "branch_select",
+            "value": "then"
+          },
+          {
+            "kind": "stdout_append_decimal",
+            "value": "7"
+          },
+          {
+            "kind": "stdout_newline",
+            "value": "CRLF"
+          },
+          {
+            "kind": "stdout_flush",
+            "value": true
+          },
+          {
+            "kind": "integer_add",
+            "value": 30
+          },
+          {
+            "kind": "local_assign",
+            "value": 30
+          },
+          {
+            "kind": "loop_back_edge",
+            "value": 0
+          },
+          {
+            "kind": "loop_condition_read",
+            "value": 30
+          },
+          {
+            "kind": "integer_compare_lt",
+            "value": true
+          },
+          {
+            "kind": "while_test",
+            "value": true
+          },
+          {
+            "kind": "local_read",
+            "value": "counter"
+          },
+          {
+            "kind": "integer_compare_gt",
+            "value": true
+          },
+          {
+            "kind": "branch_select",
+            "value": "then"
+          },
+          {
+            "kind": "stdout_append_decimal",
+            "value": "7"
+          },
+          {
+            "kind": "stdout_newline",
+            "value": "CRLF"
+          },
+          {
+            "kind": "stdout_flush",
+            "value": true
+          },
+          {
+            "kind": "integer_add",
+            "value": 31
+          },
+          {
+            "kind": "local_assign",
+            "value": 31
+          },
+          {
+            "kind": "loop_back_edge",
+            "value": 0
+          },
+          {
+            "kind": "loop_condition_read",
+            "value": 31
+          },
+          {
+            "kind": "integer_compare_lt",
+            "value": true
+          },
+          {
+            "kind": "while_test",
+            "value": true
+          },
+          {
+            "kind": "local_read",
+            "value": "counter"
+          },
+          {
+            "kind": "integer_compare_gt",
+            "value": true
+          },
+          {
+            "kind": "branch_select",
+            "value": "then"
+          },
+          {
+            "kind": "stdout_append_decimal",
+            "value": "7"
+          },
+          {
+            "kind": "stdout_newline",
+            "value": "CRLF"
+          },
+          {
+            "kind": "stdout_flush",
+            "value": true
+          },
+          {
+            "kind": "integer_add",
+            "value": 32
+          },
+          {
+            "kind": "local_assign",
+            "value": 32
+          },
+          {
+            "kind": "loop_back_edge",
+            "value": 0
+          },
+          {
+            "kind": "loop_condition_read",
+            "value": 32
+          },
+          {
+            "kind": "integer_compare_lt",
+            "value": false
+          },
+          {
+            "kind": "while_test",
+            "value": false
+          },
+          {
+            "kind": "loop_exit",
+            "value": 0
+          },
+          {
+            "kind": "process_exit",
+            "value": 0
+          }
+        ],
+        "exit_status": 0,
+        "status": "READY",
+        "stderr_hex": "",
+        "stdout_hex": "2d330d0a370d0a370d0a370d0a370d0a370d0a370d0a370d0a370d0a370d0a370d0a370d0a370d0a370d0a370d0a370d0a370d0a370d0a370d0a370d0a370d0a370d0a370d0a370d0a370d0a370d0a370d0a370d0a370d0a370d0a370d0a370d0a"
+      },
+      "id": "v7-cpp-32-iterations",
+      "packet": "g4-semantic-building-blocks/composition-v3/packets/v7-cpp-32-iterations.json",
+      "packet_sha256": "24a536d616c6b389bef8302805b3aa9ff5794d009e5b54a811224e6b52189cb6"
+    }
+  ],
+  "evaluated_modules": {
+    "raven_knowledge/adapters.py": "3bf1887111c85d32a03d38503e6d4ac1cdbbd79707fabdf28a269b359b515a99",
+    "raven_knowledge/cpp_semantics.py": "f9d2ed845e79777510aa8614cc77c767a55605d71923c5d1ddd11f21ac1f61fc",
+    "raven_knowledge/python_semantics.py": "c4725980bc4792dbc26f0f3bc74b98cb5819f20d611f3d5e71ba4e20b4bb0353",
+    "raven_knowledge/reference_interpreter.py": "6bdeb034d1179357530b8062d51609e917f656f884bac94db08b47a9818179f2",
+    "raven_knowledge/semantic_batch.py": "961c35ee10a7c96c50d6ba38eb16c348cf3f8d2ae6c22e6bfbef34e97d2ccdcf",
+    "raven_knowledge/semantic_ir.py": "4aa5fe205a215c84d8b4bb62bd7ddc5537fa7c595b1ae69d656fcb12d69910cd"
+  },
+  "pinned_atlas_revision": "7f4dd29730a9a06b094765748c401f114e9e806a",
+  "schema": "raven.semantic-batch",
+  "version": 3
+}

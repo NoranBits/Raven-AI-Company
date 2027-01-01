@@ -1,0 +1,21 @@
+{
+  "artifact_ref": {
+    "digest": "a5f63011439aec906569ea8b6ff984d4015e8a475704d67d3ddc472d73901e41",
+    "id": "raven:fragment:evidence-boundary",
+    "kind": "fragment",
+    "scope": "company-candidate",
+    "version": "1.0.0"
+  },
+  "attachments": [
+    {
+      "path": "evidence/knowledge.txt",
+      "sha256": "6423b20525fbcbb720753a0e14d525169779ef107f7c3e71b05dba6227655b0c"
+    }
+  ],
+  "fixture_only": true,
+  "kind": "fragment",
+  "method": "Synthetic offline integrity fixture; not host or quality proof.",
+  "schema": "urn:raven:capability-assurance:2",
+  "scope": "company-candidate",
+  "status": "verified"
+}

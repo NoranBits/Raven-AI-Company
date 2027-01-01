@@ -173,7 +173,21 @@
     "provider_tokens": "actual_or_unknown",
     "no_raw_secrets_or_prompts": true,
     "local_normalizer": "raven_telemetry.usage",
-    "host_binding": "NOT_LIVE_VALIDATED"
+    "host_binding": "ONE_SESSION_EVENT_LOG_COLLECTION_VERIFIED",
+    "live_host_subscription": "NOT_VERIFIED",
+    "adaptive_learning": "NOT_STARTED_UNTIL_G0_USAGE_AND_G2_MEMORY_VERIFIED",
+    "measurement_scope": "CURRENT_EVIDENCE_SESSION_ONLY",
+    "post_gate_measurement": "PER_MODEL_TASK_AND_GOAL_DERIVED_WORK_CLASS",
+    "token_limit_x": "OWNER_VALUE_REQUIRED",
+    "unattributed_usage": "UNKNOWN_BLOCKS_BELOW_LIMIT_CLAIM",
+    "real_validation_run": "g0-real-1",
+    "validation_limits": [
+      "39_session_usage_records",
+      "3_separate_compaction_records",
+      "call_cost_matches_baseline_delta",
+      "checkpoint_reconciliation_unknown_without_new_checkpoint",
+      "ccusage_not_installed_or_compared"
+    ]
   },
   "on_missing_capability": "verify_reference_reuse_or_build_within_scope_then_test_else_block_branch",
   "implementation_handoff": "CONTINUE.md"

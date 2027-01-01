@@ -1,0 +1,20 @@
+[
+ {"question": "How are API keys and passwords removed from text before it is stored?", "expected_paths": ["src/pmb/security/redact.py"]},
+ {"question": "Where is a PDF split into chunks?", "expected_paths": ["src/pmb/ingest/pdf.py"]},
+ {"question": "How does importance decay over time?", "expected_paths": ["src/pmb/signals/decay.py"]},
+ {"question": "How is a workspace exported with a passphrase?", "expected_paths": ["src/pmb/core/encryption.py"]},
+ {"question": "Which code stops calling a failing service through a circuit breaker?", "expected_paths": ["src/pmb/core/circuit_breaker.py"]},
+ {"question": "How are several rankings fused with reciprocal rank?", "expected_paths": ["src/pmb/reasoning/decompose.py", "src/pmb/reasoning/query_split.py"]},
+ {"question": "What limits the budget for LLM calls?", "expected_paths": ["src/pmb/core/llm_budget.py"]},
+ {"question": "How does the daemon exit after being idle?", "expected_paths": ["src/pmb/mcp/daemon.py"]},
+ {"question": "HybridSearch", "expected_paths": ["src/pmb/core/search.py"]},
+ {"question": "How do I restore a backup?", "expected_paths": ["docs/guide/backups.md"]},
+ {"question": "How do I add a new language?", "expected_paths": ["docs/contributing/adding-a-language.md", "mintlify/contributing/adding-a-language.mdx"]},
+ {"question": "How are typos in a query corrected?", "expected_paths": ["src/pmb/reasoning/typo_fix.py"]},
+ {"question": "How does the kubernetes autoscaler choose replicas?", "expected_paths": []},
+ {"question": "What is the refund policy for enterprise invoices?", "expected_paths": []},
+ {"question": "How does the shader compiler unroll loops?", "expected_paths": []},
+ {"question": "Which bluetooth profile does the headset use?", "expected_paths": []},
+ {"question": "How is the database password for the payroll system rotated?", "expected_paths": []},
+ {"question": "When does the search index expire customer orders?", "expected_paths": []}
+]

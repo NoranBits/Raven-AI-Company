@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "fixture": "synthetic-raven-g3-retrieval",
+  "revision": "g3-fixture-r1",
+  "project_id": "raven-g3-fixture",
+  "workspace": "pilot",
+  "files": {
+    "src/pricing.py": "d44affa0cbaa2ce14bcb2cb95c093717907bef734549ed681b8ad474bad19574",
+    "docs/billing.md": "6b84270edffb223b043b8cb0864432c1b4da20f9a1dd17ec0aca3569cc7aad30",
+    "settings.json": "c0eefc6dc47a60b5c013c2ed5408a1bbb3ab4c09522715685c7c625bc802e8a5"
+  },
+  "expected": {
+    "discount_symbol": "calculate_discount",
+    "discount_before_tax_source": "src/pricing.py",
+    "guide_source": "docs/billing.md",
+    "configuration_source": "settings.json"
+  }
+}

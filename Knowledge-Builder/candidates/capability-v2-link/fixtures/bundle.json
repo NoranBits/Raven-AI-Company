@@ -1,0 +1,134 @@
+{
+  "artifacts": [
+    {
+      "evidence": {
+        "path": "receipts/evidence-raven-brief-template-integrity-review.json",
+        "sha256": "8f60ed67b5bf756569dc7d3ea732f6513cc8355ac1804d398c2ce346f11e190b"
+      },
+      "expected_kind": "brief-template",
+      "path": "brief-template.json",
+      "ref": {
+        "digest": "4fc7c9c8a298adc78958c01dbe465e0892497cd3478bb18fc276064dd1046c04",
+        "id": "raven:brief-template:integrity-review",
+        "kind": "brief-template",
+        "scope": "company-candidate",
+        "version": "1.0.0"
+      },
+      "rights": {
+        "path": "receipts/rights-raven-brief-template-integrity-review.json",
+        "sha256": "69d69628281b398832d4d8d3a5f8d263763e137631ac7c078679bc047b0c9d6f"
+      }
+    },
+    {
+      "evidence": {
+        "path": "receipts/evidence-raven-fragment-evidence-boundary.json",
+        "sha256": "b04e24cee02670184b72f1bca2c15e3d423b08e6ad770c1a9a1f673eb7148d02"
+      },
+      "expected_kind": "fragment",
+      "path": "fragment.json",
+      "ref": {
+        "digest": "a5f63011439aec906569ea8b6ff984d4015e8a475704d67d3ddc472d73901e41",
+        "id": "raven:fragment:evidence-boundary",
+        "kind": "fragment",
+        "scope": "company-candidate",
+        "version": "1.0.0"
+      },
+      "rights": {
+        "path": "receipts/rights-raven-fragment-evidence-boundary.json",
+        "sha256": "82b1ea834b5c44358f02856cd48069549126a66168368dae391b040c98b265e7"
+      }
+    },
+    {
+      "evidence": {
+        "path": "receipts/evidence-raven-knowledge-p0-hash-integrity.json",
+        "sha256": "440f29a284de35f4425ec5b7d36ed368ab703b8f0062972b4ea8eedeb4ec343e"
+      },
+      "expected_kind": "knowledge",
+      "path": "knowledge.json",
+      "ref": {
+        "digest": "1560e4502c11f46550b5a3d4b98a29c227af58a41ca7d4ebf88ea812714823e1",
+        "id": "raven:knowledge:p0-hash-integrity",
+        "kind": "knowledge",
+        "scope": "company-candidate",
+        "version": "1.0.0"
+      },
+      "rights": {
+        "path": "receipts/rights-raven-knowledge-p0-hash-integrity.json",
+        "sha256": "4b84149b1ec76f88d8b057decb98d7514a3f5413a26d1e4c48d8619dce77abe0"
+      }
+    },
+    {
+      "evidence": {
+        "path": "receipts/evidence-raven-role-verify-integrity.json",
+        "sha256": "00f384c6c103e04a5a5e5ae9da6559388752cd079c0558b8272c405c504a05a6"
+      },
+      "expected_kind": "role",
+      "path": "role.json",
+      "ref": {
+        "digest": "5426003b8e7d4fcdbcc99b081730f6550ba119e419aded7b41a29ff6ede66fcd",
+        "id": "raven:role:verify-integrity",
+        "kind": "role",
+        "scope": "company-candidate",
+        "version": "1.0.0"
+      },
+      "rights": {
+        "path": "receipts/rights-raven-role-verify-integrity.json",
+        "sha256": "ec79a000e3adc84d85a51c0aa380c598b9ec3c6966008679e1621c49b22a1f25"
+      }
+    },
+    {
+      "evidence": {
+        "path": "receipts/evidence-raven-skill-evidence-hash-check.json",
+        "sha256": "f441a30f04fb745ff824acc0a5a0c376a58281d9eeb19012beb66e5fb68213e6"
+      },
+      "expected_kind": "skill",
+      "path": "skill-envelope.json",
+      "ref": {
+        "digest": "bc428fb9caacba80d84d805bd987eeafd277c4b61c371231c36a61fc064800de",
+        "id": "raven:skill:evidence-hash-check",
+        "kind": "skill",
+        "scope": "company-candidate",
+        "version": "1.0.0"
+      },
+      "rights": {
+        "path": "receipts/rights-raven-skill-evidence-hash-check.json",
+        "sha256": "a293ee4e4cb00ec49cfcb49c9d920e140e91473f9f0bac820ddf8f37455e7f38"
+      }
+    }
+  ],
+  "digest": "8f621335b019494759a1d4e256a7b7711e117fe73bc62829e599442d826476e7",
+  "estimated_context_bytes": 1024,
+  "maker_actor": "builder-fixture",
+  "relations": [
+    {
+      "from": {
+        "digest": "bc428fb9caacba80d84d805bd987eeafd277c4b61c371231c36a61fc064800de",
+        "id": "raven:skill:evidence-hash-check",
+        "kind": "skill",
+        "scope": "company-candidate",
+        "version": "1.0.0"
+      },
+      "to": {
+        "digest": "1560e4502c11f46550b5a3d4b98a29c227af58a41ca7d4ebf88ea812714823e1",
+        "id": "raven:knowledge:p0-hash-integrity",
+        "kind": "knowledge",
+        "scope": "company-candidate",
+        "version": "1.0.0"
+      },
+      "type": "supports"
+    }
+  ],
+  "schema": "urn:raven:capability-link:2",
+  "task_brief": {
+    "path": "task-brief.json",
+    "sha256": "b99ce8e66ef40063a6779d200ff1fc5a004b4faba2a92959b075af4d5712c54c"
+  },
+  "task_scope": "company-candidate",
+  "template_ref": {
+    "digest": "4fc7c9c8a298adc78958c01dbe465e0892497cd3478bb18fc276064dd1046c04",
+    "id": "raven:brief-template:integrity-review",
+    "kind": "brief-template",
+    "scope": "company-candidate",
+    "version": "1.0.0"
+  }
+}

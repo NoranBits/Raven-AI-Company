@@ -1,0 +1,63 @@
+{
+  "compatibility": {
+    "hosts": [],
+    "status": "unknown"
+  },
+  "defaults": {},
+  "depends_on": [
+    {
+      "digest": "284f85acb57dd5d667fa5c69e7833e486567ef174127bff81cd5cced6ab35f99",
+      "id": "raven:role:review",
+      "scope": "company:design",
+      "version": "1.0.0"
+    },
+    {
+      "digest": "6adec768953b62e1e5ac7d6e10e57d554e69b5c5fefbc19069fb8a36d80ddf5d",
+      "id": "raven:fragment:handoff",
+      "scope": "company:design",
+      "version": "1.0.0"
+    }
+  ],
+  "digest": "a2950f3ec2a1a9187a47dddb0eafdfa0564e5968400f8874ec1a0f7ba2552147",
+  "evals": [
+    "AT-01"
+  ],
+  "evidence": [],
+  "evidence_status": "untested",
+  "fragments": [
+    {
+      "digest": "6adec768953b62e1e5ac7d6e10e57d554e69b5c5fefbc19069fb8a36d80ddf5d",
+      "id": "raven:fragment:handoff",
+      "scope": "company:design",
+      "version": "1.0.0"
+    }
+  ],
+  "id": "raven:brief-template:review",
+  "kind": "brief-template",
+  "logical_id": "6ba0eb2ef3bc4a748f2a6793937ed6afa8c75bdb31ac4f1548dd293f5551e05c",
+  "owner": "raven-company",
+  "provenance": {
+    "revision": "4aac4e7d32fe1b5d703298294a6069fad4266009",
+    "rights": "Company BSL-1.1; review required",
+    "sha256": "49f185a902b580c94211c2d9c770bcaf271f923721f0dc5d2e120d771abd2ec9",
+    "source": "Knowledge-Builder/Builder-Prompt.md"
+  },
+  "required_fields": [
+    "goal",
+    "revision",
+    "acceptance"
+  ],
+  "rights": "unknown",
+  "role": {
+    "digest": "284f85acb57dd5d667fa5c69e7833e486567ef174127bff81cd5cced6ab35f99",
+    "id": "raven:role:review",
+    "scope": "company:design",
+    "version": "1.0.0"
+  },
+  "schema": "urn:raven:capability-artifact:1",
+  "scope": "company:design",
+  "status": "candidate",
+  "summary": "A typed evidence review task template.",
+  "title": "Review brief",
+  "version": "1.0.0"
+}

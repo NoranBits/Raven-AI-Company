@@ -1,0 +1,131 @@
+name: Publish Visual Guide
+
+on:
+  pull_request:
+    branches: [experimental]
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - 'README.md'
+      - 'Architecture/Architecture-Graph.json'
+      - 'Architecture/Regression-Fixtures.json'
+      - '.raven/generation-plan.json'
+      - '.raven/evidence/**'
+      - 'Documentation/src/data/architecture-map*.json'
+      - 'Documentation/src/data/architecture-visual-extras.json'
+      - 'Documentation/src/data/architecture-translations.hu.json'
+      - 'Documentation/scripts/generate.py'
+      - 'Documentation/scripts/generate_module_views.py'
+      - 'Documentation/scripts/quality_views.py'
+      - 'Documentation/scripts/guide/**'
+      - 'Documentation/Visual/README.md'
+      - 'Documentation/Visual/guide/**'
+      - '.github/workflows/visual-guide-pages.yml'
+      - 'tests/test_visual_guide.py'
+      - 'tests/test_guide_status.js'
+  push:
+    branches: [experimental]
+    paths:
+      - 'README.md'
+      - 'Architecture/Architecture-Graph.json'
+      - 'Architecture/Regression-Fixtures.json'
+      - '.raven/generation-plan.json'
+      - '.raven/evidence/**'
+      - 'Documentation/src/data/architecture-map*.json'
+      - 'Documentation/src/data/architecture-visual-extras.json'
+      - 'Documentation/src/data/architecture-translations.hu.json'
+      - 'Documentation/scripts/generate.py'
+      - 'Documentation/scripts/generate_module_views.py'
+      - 'Documentation/scripts/quality_views.py'
+      - 'Documentation/scripts/guide/**'
+      - 'Documentation/Visual/README.md'
+      - 'Documentation/Visual/guide/**'
+      - '.github/workflows/visual-guide-pages.yml'
+      - 'tests/test_visual_guide.py'
+      - 'tests/test_guide_status.js'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: visual-guide-pages
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v6
+      - name: Identify the merge-ref checkout under test
+        run: |
+          echo "Test checkout: $GITHUB_REF @ $GITHUB_SHA"
+          echo "PR source head: ${{ github.event.pull_request.head.sha }}"
+      - name: Regenerate and validate the guide without publishing
+        run: |
+          python Documentation/scripts/generate.py
+          python -m unittest tests.test_visual_guide -v
+          node tests/test_guide_status.js
+          python Documentation/scripts/generate.py --check
+          test -s Documentation/Visual/guide/index.html
+          test -s Documentation/Visual/guide/hu.html
+      - name: Check published files for local paths or credentials
+        run: |
+          if grep -R -n -E '([A-Za-z]:\\|/Users/|Bearer[[:space:]]+[A-Za-z0-9])' Documentation/Visual/guide; then
+            echo 'Refusing to publish an absolute local path or credential-like string.' >&2
+            exit 1
+          fi
+          expected=$(printf '%s\n' hu.html icons.svg index.html style.css)
+          actual=$(find Documentation/Visual/guide -type f -printf '%P\n' | sort)
+          if [ "$actual" != "$expected" ]; then
+            echo 'Refusing files outside the reviewed Visual Guide allowlist.' >&2
+            exit 1
+          fi
+  build:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/experimental'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: read
+    steps:
+      - uses: actions/checkout@v6
+      - name: Regenerate and validate the guide
+        run: |
+          python Documentation/scripts/generate.py
+          python -m unittest tests.test_visual_guide -v
+          node tests/test_guide_status.js
+          python Documentation/scripts/generate.py --check
+          test -s Documentation/Visual/guide/index.html
+          test -s Documentation/Visual/guide/hu.html
+      - name: Check published files for local paths or credentials
+        run: |
+          if grep -R -n -E '([A-Za-z]:\\|/Users/|Bearer[[:space:]]+[A-Za-z0-9])' Documentation/Visual/guide; then
+            echo 'Refusing to publish an absolute local path or credential-like string.' >&2
+            exit 1
+          fi
+          expected=$(printf '%s\n' hu.html icons.svg index.html style.css)
+          actual=$(find Documentation/Visual/guide -type f -printf '%P\n' | sort)
+          if [ "$actual" != "$expected" ]; then
+            echo 'Refusing to publish files outside the reviewed Visual Guide allowlist.' >&2
+            exit 1
+          fi
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: Documentation/Visual/guide
+
+  deploy:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/experimental'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

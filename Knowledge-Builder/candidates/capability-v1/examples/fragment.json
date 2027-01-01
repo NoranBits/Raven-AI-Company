@@ -1,0 +1,36 @@
+{
+  "compatibility": {
+    "hosts": [],
+    "status": "unknown"
+  },
+  "depends_on": [],
+  "digest": "6adec768953b62e1e5ac7d6e10e57d554e69b5c5fefbc19069fb8a36d80ddf5d",
+  "evals": [
+    "AT-01"
+  ],
+  "evidence": [],
+  "evidence_status": "untested",
+  "id": "raven:fragment:handoff",
+  "kind": "fragment",
+  "logical_id": "94258cdd4d1ddc9f65196b3eb772c71e3a8ed21b5a2d87ea83ec18ca81aaabc9",
+  "owner": "raven-company",
+  "provenance": {
+    "revision": "4aac4e7d32fe1b5d703298294a6069fad4266009",
+    "rights": "Company BSL-1.1; review required",
+    "sha256": "d2194b7f81a6e967e449240da6bd3a9dd9790295bb30edb1e340d0a1dc4a24ad",
+    "source": "Knowledge-Builder/Record-Contract.md"
+  },
+  "rights": "unknown",
+  "schema": "urn:raven:capability-artifact:1",
+  "scope": "company:design",
+  "slot": "handoff",
+  "status": "candidate",
+  "summary": "State outcome and limits in every handoff.",
+  "text": "Result: {{result}}. Limits: {{limits}}.",
+  "title": "Evidence handoff",
+  "variables": [
+    "result",
+    "limits"
+  ],
+  "version": "1.0.0"
+}

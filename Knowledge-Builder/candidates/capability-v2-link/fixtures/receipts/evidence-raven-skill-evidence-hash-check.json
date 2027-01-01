@@ -1,0 +1,21 @@
+{
+  "artifact_ref": {
+    "digest": "bc428fb9caacba80d84d805bd987eeafd277c4b61c371231c36a61fc064800de",
+    "id": "raven:skill:evidence-hash-check",
+    "kind": "skill",
+    "scope": "company-candidate",
+    "version": "1.0.0"
+  },
+  "attachments": [
+    {
+      "path": "evaluation-rubric.md",
+      "sha256": "80ae8362431ed12999b81884466617bd046469a0a1ae8bcf722fd1e24aae3536"
+    }
+  ],
+  "fixture_only": true,
+  "kind": "skill",
+  "method": "Synthetic offline integrity fixture; not host or quality proof.",
+  "schema": "urn:raven:capability-assurance:2",
+  "scope": "company-candidate",
+  "status": "verified"
+}

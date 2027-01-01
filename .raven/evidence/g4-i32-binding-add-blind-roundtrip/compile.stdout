@@ -1,0 +1,6 @@
+candidate.cpp
+Microsoft (R) Incremental Linker Version 14.52.37032.0
+Copyright (C) Microsoft Corporation.  All rights reserved.
+
+/out:candidate.exe 
+candidate.obj 

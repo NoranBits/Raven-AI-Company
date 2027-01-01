@@ -1,0 +1,46 @@
+{
+  "acceptance": [
+    "deterministic bytes"
+  ],
+  "allowed_paths": [
+    "Knowledge-Builder/candidates/capability-v1"
+  ],
+  "capabilities": [
+    "read",
+    "search"
+  ],
+  "evidence_level": "offline",
+  "exclusions": [
+    "host integration",
+    "network"
+  ],
+  "gates": [
+    "offline-schema"
+  ],
+  "goal": "Validate a scoped artifact reference.",
+  "inputs": [
+    "claim"
+  ],
+  "lead": "offline-validator",
+  "max_context_bytes": 12000,
+  "primary_skill": {
+    "digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+    "id": "raven:skill:record-review",
+    "scope": "company:design",
+    "version": "1.0.0"
+  },
+  "revision": "abcdef0123456",
+  "role": {
+    "digest": "284f85acb57dd5d667fa5c69e7833e486567ef174127bff81cd5cced6ab35f99",
+    "id": "raven:role:review",
+    "scope": "company:design",
+    "version": "1.0.0"
+  },
+  "rollback": "Remove only this isolated candidate folder.",
+  "schema": "urn:raven:task-brief:1",
+  "secondary_skill": null,
+  "stop": [
+    "missing reference"
+  ],
+  "task_id": "P1-fixture-01"
+}

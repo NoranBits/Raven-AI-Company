@@ -1,0 +1,58 @@
+{
+  "approver_actor": "reviewer-fixture",
+  "artifact_refs": [
+    {
+      "digest": "4fc7c9c8a298adc78958c01dbe465e0892497cd3478bb18fc276064dd1046c04",
+      "id": "raven:brief-template:integrity-review",
+      "kind": "brief-template",
+      "scope": "company-candidate",
+      "version": "1.0.0"
+    },
+    {
+      "digest": "a5f63011439aec906569ea8b6ff984d4015e8a475704d67d3ddc472d73901e41",
+      "id": "raven:fragment:evidence-boundary",
+      "kind": "fragment",
+      "scope": "company-candidate",
+      "version": "1.0.0"
+    },
+    {
+      "digest": "1560e4502c11f46550b5a3d4b98a29c227af58a41ca7d4ebf88ea812714823e1",
+      "id": "raven:knowledge:p0-hash-integrity",
+      "kind": "knowledge",
+      "scope": "company-candidate",
+      "version": "1.0.0"
+    },
+    {
+      "digest": "5426003b8e7d4fcdbcc99b081730f6550ba119e419aded7b41a29ff6ede66fcd",
+      "id": "raven:role:verify-integrity",
+      "kind": "role",
+      "scope": "company-candidate",
+      "version": "1.0.0"
+    },
+    {
+      "digest": "bc428fb9caacba80d84d805bd987eeafd277c4b61c371231c36a61fc064800de",
+      "id": "raven:skill:evidence-hash-check",
+      "kind": "skill",
+      "scope": "company-candidate",
+      "version": "1.0.0"
+    }
+  ],
+  "bundle_digest": "8f621335b019494759a1d4e256a7b7711e117fe73bc62829e599442d826476e7",
+  "grant": {
+    "actions": [
+      "admit-candidate"
+    ],
+    "digest": "9d4007c3abb3821a926c4bf3aabc55712ed34a17e9b6e8b6d7059419c1b0c86e",
+    "expires_at": "2027-01-02T00:00:00Z",
+    "grantee_actor": "reviewer-fixture",
+    "id": "grant-fixture-admit-01",
+    "issuer_actor": "owner-delegate-fixture",
+    "not_before": "2026-12-31T00:00:00Z",
+    "scope": "company-candidate"
+  },
+  "grant_digest": "9d4007c3abb3821a926c4bf3aabc55712ed34a17e9b6e8b6d7059419c1b0c86e",
+  "maker_actor": "builder-fixture",
+  "mode": "synthetic-fixture-only",
+  "schema": "urn:raven:admission-lock-fixture:2",
+  "scope": "company-candidate"
+}

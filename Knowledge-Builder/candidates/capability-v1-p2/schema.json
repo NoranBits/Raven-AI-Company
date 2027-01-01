@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:raven:capability-artifact-extension:1",
+  "title": "Raven knowledge and skill artifact extension",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "id", "logical_id", "kind", "version", "digest", "scope", "status", "rights", "evidence_status", "provenance", "payload"],
+  "properties": {
+    "schema": {"const": "urn:raven:capability-artifact-extension:1"},
+    "id": {"type": "string", "pattern": "^[a-z0-9-]+:(knowledge|skill):[a-z0-9]+(-[a-z0-9]+)*$"},
+    "logical_id": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "kind": {"enum": ["knowledge", "skill"]},
+    "version": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"},
+    "digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "scope": {"type": "string", "minLength": 1},
+    "status": {"enum": ["candidate", "approved", "deprecated", "superseded", "retired", "rejected"]},
+    "rights": {"enum": ["cleared", "restricted", "unknown"]},
+    "evidence_status": {"enum": ["untested", "partial", "verified", "unknown"]},
+    "provenance": {"type": "object", "additionalProperties": false, "required": ["source", "revision", "sha256", "rights_basis"], "properties": {"source": {"type": "string", "minLength": 1}, "revision": {"type": "string", "minLength": 1}, "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}, "rights_basis": {"type": "string", "minLength": 1}}},
+    "payload": {"type": "object"}
+  },
+  "allOf": [
+    {"if": {"properties": {"kind": {"const": "knowledge"}}}, "then": {"properties": {"payload": {"type": "object", "additionalProperties": false, "required": ["claim", "conditions", "counterexample", "evidence_ref", "evidence_sha256", "producer"], "properties": {"claim": {"type": "string", "minLength": 1}, "conditions": {"type": "array", "items": {"type": "string"}}, "counterexample": {"type": "string", "minLength": 1}, "evidence_ref": {"type": "string", "minLength": 1}, "evidence_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}, "producer": {"type": "string", "minLength": 1}}}}}},
+    {"if": {"properties": {"kind": {"const": "skill"}}}, "then": {"properties": {"payload": {"type": "object", "additionalProperties": false, "required": ["package_root", "members", "trigger", "non_goals", "proof_required", "evaluation_ref"], "properties": {"package_root": {"const": "evidence-hash-check"}, "members": {"type": "array", "minItems": 4, "items": {"type": "object", "additionalProperties": false, "required": ["path", "sha256", "rights"], "properties": {"path": {"type": "string", "minLength": 1}, "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}, "rights": {"enum": ["cleared", "restricted", "unknown"]}}}}, "trigger": {"type": "string", "minLength": 1}, "non_goals": {"type": "array", "items": {"type": "string"}}, "proof_required": {"type": "array", "minItems": 1, "items": {"type": "string"}}, "evaluation_ref": {"type": "string", "minLength": 1}}}}}}
+  ]
+}
+

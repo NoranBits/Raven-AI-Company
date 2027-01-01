@@ -1,0 +1,29 @@
+{
+  "digest": "1560e4502c11f46550b5a3d4b98a29c227af58a41ca7d4ebf88ea812714823e1",
+  "evidence_status": "verified",
+  "id": "raven:knowledge:p0-hash-integrity",
+  "kind": "knowledge",
+  "logical_id": "235b552b5d92f4dadf26cf61c7995648014897380d68421321d6b66f4434077c",
+  "payload": {
+    "claim": "Verify exact source and preserved-copy bytes against recorded SHA-256 values before relying on evidence; unverified evidence is not promoted.",
+    "conditions": [
+      "A manifest identifies both files and expected digest.",
+      "Scope and rights are reviewed independently of byte equality."
+    ],
+    "counterexample": "Matching hashes alone do not prove authenticity, rights, meaning, or authorization.",
+    "evidence_ref": "evidence/knowledge.txt",
+    "evidence_sha256": "6423b20525fbcbb720753a0e14d525169779ef107f7c3e71b05dba6227655b0c",
+    "producer": "deterministic P2 fixture validation"
+  },
+  "provenance": {
+    "revision": "working-tree-read-only",
+    "rights_basis": "Company-owned contract; paraphrased generic lesson; internal candidate use",
+    "sha256": "d2194b7f81a6e967e449240da6bd3a9dd9790295bb30edb1e340d0a1dc4a24ad",
+    "source": "Knowledge-Builder/Record-Contract.md"
+  },
+  "rights": "cleared",
+  "schema": "urn:raven:capability-artifact-extension:1",
+  "scope": "company-candidate",
+  "status": "candidate",
+  "version": "1.0.0"
+}

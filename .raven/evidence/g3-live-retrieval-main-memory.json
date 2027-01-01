@@ -1,0 +1,517 @@
+{
+  "milestone": "G3-live-retrieval-and-curated-main-memory",
+  "branch": "noranbits-exp/telemetry-bootstrap",
+  "base_revision": "9c3be2201d699a6140a917662470d4e75afd0758",
+  "implementation_commit": "8369478cbf692cfb6bbbafc2aa667bfd8a47781f",
+  "style_commit": "4855ed840f9f2c810793fa5efa85ad94692f6fe6",
+  "engine": {
+    "repository": "NoranBits/surrealdb",
+    "pin": "1b73f91bc12f462ba6eb9cd792d3e8f3336fb619",
+    "version": "4.1.0-nightly",
+    "sdk": "surrealdb==3.0.0",
+    "binary_sha256": "B3B6AD7FBD58EF8D8E94AB0F7F50DD7005C53E111E7FBB57FA38D6C39B8CF7FF",
+    "rebuilt": false
+  },
+  "isolation": {
+    "g3_fixture_namespace_database": "raven_internal_dev/builder_maintainer",
+    "shared_main_memory_namespace_database": "raven_shared/main_memory",
+    "server_binding": "loopback:8011",
+    "server_stopped_after_tests": true,
+    "real_external_package_accessed": false,
+    "external_repository_process_activated": false
+  },
+  "fixture": {
+    "id": "synthetic-raven-g3-retrieval",
+    "revision": "g3-fixture-r1",
+    "manifest": "tests/fixtures/g3-retrieval/manifest.json",
+    "current_canonical_records": 10,
+    "materials": ["Python source", "Markdown", "JSON data"],
+    "fixed_acquisition_hashes": {
+      "src/pricing.py": "d44affa0cbaa2ce14bcb2cb95c093717907bef734549ed681b8ad474bad19574",
+      "docs/billing.md": "6b84270edffb223b043b8cb0864432c1b4da20f9a1dd17ec0aca3569cc7aad30",
+      "settings.json": "c0eefc6dc47a60b5c013c2ed5408a1bbb3ab4c09522715685c7c625bc802e8a5"
+    }
+  },
+  "retrieval": {
+    "routes": ["exact", "lexical", "graph", "hierarchy", "vector_nonsemantic", "hybrid"],
+    "identical_scope_and_fixture": true,
+    "cold_index_build_ns": 17162900,
+    "questions": 3,
+    "route_metrics": {
+      "exact": {
+        "accepted": 1,
+        "samples": 3,
+        "precision_at_8": [1.0, 0.0, 0.0],
+        "recall_at_8": [1.0, 0.0, 0.0],
+        "citation_accuracy": [1.0, null, 1.0],
+        "warm_query_p50_ns": 423400
+      },
+      "lexical": {
+        "accepted": 2,
+        "samples": 3,
+        "precision_at_8": [0.25, 0.14285714285714285, 0.0],
+        "recall_at_8": [1.0, 1.0, 0.0],
+        "citation_accuracy": [1.0, 1.0, 1.0],
+        "warm_query_p50_ns": 545100
+      },
+      "graph": {
+        "accepted": 1,
+        "samples": 3,
+        "precision_at_8": [0.0, 0.0, 0.3333333333333333],
+        "recall_at_8": [0.0, 0.0, 1.0],
+        "citation_accuracy": [1.0, 1.0, 1.0],
+        "warm_query_p50_ns": 388800
+      },
+      "hierarchy": {
+        "accepted": 2,
+        "samples": 3,
+        "precision_at_8": [0.25, 0.14285714285714285, 0.0],
+        "recall_at_8": [1.0, 1.0, 0.0],
+        "citation_accuracy": [1.0, 1.0, 1.0],
+        "warm_query_p50_ns": 533600
+      },
+      "vector_nonsemantic": {
+        "accepted": 3,
+        "samples": 3,
+        "precision_at_8": [0.14285714285714285, 0.14285714285714285, 0.14285714285714285],
+        "recall_at_8": [1.0, 1.0, 1.0],
+        "citation_accuracy": [1.0, 1.0, 1.0],
+        "warm_query_p50_ns": 834100,
+        "model_id": "raven-hashed-tfidf-1",
+        "semantic_claim": false
+      },
+      "hybrid": {
+        "accepted": 3,
+        "samples": 3,
+        "precision_at_8": [0.125, 0.125, 0.125],
+        "recall_at_8": [1.0, 1.0, 1.0],
+        "citation_accuracy": [1.0, 1.0, 1.0],
+        "warm_query_p50_ns": 1694100
+      }
+    },
+    "negative_cases": {
+      "unanswerable": "UNKNOWN with no supported hits",
+      "unauthorized_project": "UNKNOWN with no hits",
+      "stale_revision": "UNKNOWN with no hits"
+    },
+    "boundary_cases": {
+      "empty_query": "REJECTED",
+      "head_limit_exceeded": "REJECTED",
+      "current_head_vs_history": "PASS",
+      "evaluation_head_update_and_replay": "PASS"
+    },
+    "citation_policy": "Every supported result has a direct source span or source-bearing descendant citation.",
+    "semantic_embedding_route": "BLOCKED_NO_APPROVED_EMBEDDING_PROVIDER",
+    "model_calls_during_retrieval": 0,
+    "provider_cost_for_retrieval": "NOT_APPLICABLE",
+    "quality_status": "PASS_FOR_THIS_SYNTHETIC_FIXTURE_ONLY"
+  },
+  "budget_and_notifications": {
+    "durable_ledger_tests": {"passed": 5, "failed": 0},
+    "notification_tests": {"passed": 2, "failed": 0},
+    "ledger": "G5 reducer events appended as G2 CAS-protected EVENT record versions",
+    "tested_cases": [
+      "missing grant denies dispatch",
+      "explicit test grant and hold",
+      "budget exhaustion is durable",
+      "duplicate dispatch ID cannot re-dispatch",
+      "unknown usage keeps its hold",
+      "concurrent holds cannot exceed cap",
+      "reopen preserves ledger state",
+      "completion/failure/intervention notification records replay idempotently"
+    ],
+    "test_cap_is_synthetic": true,
+    "host_dispatch_enforcement": "NOT_INTEGRATED",
+    "owner_approved_root_cap_for_live_AI": "UNKNOWN_NOT_PROVIDED",
+    "coordinator_delivery": "OUTBOX_RECORD_ONLY_NO_HOST_DELIVERY_ADAPTER"
+  },
+  "curated_main_memory": {
+    "scope": "raven-main-memory/shared-procedures/main-memory-v1",
+    "database": "raven_shared/main_memory",
+    "current_records": 5,
+    "quality_gate": "PASS",
+    "positive_cases": 6,
+    "negative_cases": 4,
+    "boundary_cases": 2,
+    "failure_lessons": 6,
+    "raw_usage_records_fed": 0,
+    "fixture_source_contents_fed": 0,
+    "evidence_hashes_and_curation_gate_required": true,
+    "external_process_access_activated": false
+  },
+  "usage": {
+    "source": "authorized local Copilot events.jsonl through raven_telemetry.lifecycle",
+    "windows": 7,
+    "provider": "copilot",
+    "model": "gpt-6-luna",
+    "effort": "UNKNOWN",
+    "agent_role": "UNKNOWN",
+    "per_call_task_attribution": "SESSION_ONLY",
+    "windowed_deduplicated_call_events": 111,
+    "windowed_tokens": {
+      "input": 44601051,
+      "output": 131451,
+      "cache_read": 44428445,
+      "cache_write": 172273,
+      "reasoning": 78669,
+      "input_basis": "inclusive of cache reads and writes"
+    },
+    "windowed_provider_units": {
+      "unit": "nano_aiu",
+      "value": 103029200000,
+      "basis": "raven_sum_of_persisted_events",
+      "billed_usd": "UNKNOWN"
+    },
+    "first_to_last_cumulative_snapshot_delta": {
+      "input": 79352119,
+      "output": 210093,
+      "cache_read": 79083456,
+      "cache_write": 268066,
+      "reasoning": 131401,
+      "provider_units": {"unit": "nano_aiu", "value": 180637477000}
+    },
+    "between_window_usage_not_attributed_to_call_events": {
+      "provider_units": {"unit": "nano_aiu", "value": 77608277000},
+      "status": "UNKNOWN_TASK_AND_CALL_ATTRIBUTION"
+    },
+    "checkpoint_reconciliation": "UNKNOWN_NO_NEW_CHECKPOINT_AT_EACH_FINISH",
+    "normalized_g0_records_persisted_to_isolated_g2_dev_store": 189,
+    "usage_replay_duplicates_added": 0,
+    "cpu_ram_gpu_per_route": "UNKNOWN",
+    "cost_per_accepted_model_answer": "UNKNOWN_NOT_APPLICABLE_NO_RETRIEVAL_MODEL_CALLS",
+    "latest_full_cursor_scan": {
+      "baseline_run": "g3-retrieval-1",
+      "source_prefix_verified": true,
+      "cursor_offset": 25508678,
+      "normalized_records": 328,
+      "persisted_call_events": 325,
+      "call_cost": {"unit": "nano_aiu", "value": 349982487000, "billed_usd": "UNKNOWN"},
+      "call_tokens": {
+        "input_inclusive_of_cache": 156373072,
+        "output": 389975,
+        "cache_read": 155855434,
+        "cache_write": 516627,
+        "reasoning": 257850
+      },
+      "compaction_events": 1,
+      "compaction_cost": {"unit": "nano_aiu", "value": 3216993000, "billed_usd": "UNKNOWN"},
+      "checkpoint_records": 2,
+      "duplicates": 0,
+      "other_session_records": 0,
+      "malformed_records": 0,
+      "task_agent_hardware_attribution": "UNKNOWN",
+      "full_scan_backfill_persisted_to_g2": false,
+      "reason_not_persisted": "Existing loopback server was stopped; its existing data-directory and connection configuration were unavailable. No replacement database was created."
+    }
+  },
+  "regression": {
+    "focused_live": {
+      "durable_budget": {"passed": 5, "failed": 0},
+      "notifications": {"passed": 4, "failed": 0},
+      "g3_retrieval": {"passed": 7, "failed": 0},
+      "real_repository": {"passed": 4, "failed": 0},
+      "curated_main_memory": {"passed": 6, "failed": 0}
+    },
+    "full_python311": {"run": 174, "passed": 104, "failed": 0, "skipped": 70},
+    "focused_usage_records_budget": {"run": 33, "passed": 25, "failed": 0, "skipped": 8},
+    "plain_source_baseline": {"run": 1, "passed": 1, "failed": 0, "source_paths_recalled_at_8": "4/4"},
+    "compileall": "PASS"
+  },
+  "current_local_acceptance": {
+    "status": "MOSTLY_COMPLETE",
+    "scope": "local/internal only; accepted without external check",
+    "source_base_revision": "e942a2ea520dffa7f817658648bf037e5ca3a0cb",
+    "real_repository_manifest_revision": "sha256:dae9ddc24359728403659a6a914da254befd97f0c25cdae48d0507b20ae6daec",
+    "real_repository_files": 8,
+    "real_repository_canonical_records": 22,
+    "real_repository_fixed_questions": 4,
+    "designated_route_questions_passed": "4/4",
+    "route_acceptance": {
+      "exact": "1/4",
+      "lexical": "3/4",
+      "graph": "1/4",
+      "hierarchy": "3/4",
+      "vector_nonsemantic": "3/4",
+      "hybrid": "4/4"
+    },
+    "plain_allowlisted_keyword_baseline_expected_paths_in_top_8": "4/4",
+    "not_full_g3_pass": true
+  },
+  "known_boundaries": [
+    "No authorized semantic embedding provider is available; hashed vectors are explicitly NON_SEMANTIC.",
+    "Synthetic fixture results are not transferable; the Raven-source slice is not an external-project evaluation.",
+    "The durable G5 gate is not connected to the Copilot host dispatcher and has no owner-approved live AI cap.",
+    "Coordinator notification delivery is not integrated; G2 notification EVENT/outbox records are durable only.",
+    "Per-route CPU/RAM/GPU and billed USD are unavailable.",
+    "The exact 325-call/one-compaction full-cursor G0 set is now durably imported and replayed in G2; per-event task/agent attribution remains unknown.",
+    "No external repository or host process was activated."
+  ],
+  "next_steps": [
+    "Approve the revised 231425450-byte CPU-only inference dependency set before isolated installation; reuse the cached MiniLM weights and run semantic quality, dimension, staleness and scope tests.",
+    "Provide the authenticated host dispatcher/notification adapter and owner-authorized budget capability before claiming host-level enforcement or delivery.",
+    "Keep G3 MOSTLY COMPLETE until semantic retrieval and authenticated host dispatch/delivery pass; external-project generalization remains separate."
+  ],
+  "internal_technical_acceptance_attempt": {
+    "starting_revision": "0a9da37513d9ee696ada7159de5aec42cf18fca3",
+    "branch": "noranbits-exp/telemetry-bootstrap",
+    "worktree_clean_at_start": true,
+    "result": "BLOCKED_G3_REMAINS_MOSTLY_COMPLETE",
+    "accepted_g2_changed": false,
+    "criteria": {
+      "semantic_retrieval": {
+        "status": "BLOCKED_RUNTIME_NOT_INSTALLED",
+        "model_id": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+        "snapshot": "e8f8c211226b894fcb81acc59f3b34ba3efd5f42",
+        "weight_bytes": 470641600,
+        "dimensions": 384,
+        "license": "Apache-2.0",
+        "available_packages": {
+          "python_3_11_18": {
+            "torch": false,
+            "transformers": false,
+            "sentence_transformers": false,
+            "tokenizers": false,
+            "onnxruntime": false
+          }
+        },
+        "hardware": {
+          "cpu": "AMD Ryzen 7 2700X Eight-Core Processor",
+          "gpu": "NVIDIA GeForce GTX 1660 Ti",
+          "ram": "UNKNOWN",
+          "inference_resource_measurement": "NOT_RUN"
+        },
+        "tests": "NOT_RUN_NO_INFERENCE_RUNTIME"
+      },
+      "authenticated_host_integration": {
+        "status": "BLOCKED_NO_SUPPORTED_AUTHENTICATED_ADAPTER",
+        "owner_approved_live_cap": "UNKNOWN_NOT_PROVIDED",
+        "dispatch_test": "NOT_RUN",
+        "notification_delivery_ack_replay_test": "NOT_RUN",
+        "local_durable_ledger_outbox": "REMAINS_G2_RECORD_ONLY"
+      },
+      "durable_usage_import": {
+        "status": "BLOCKED_G2_CONNECTION_AND_FULL_EVENT_IDENTITIES_UNAVAILABLE",
+        "target_scan_summary": {
+          "call_events": 325,
+          "call_nano_aiu": 349982487000,
+          "separate_compaction_events": 1,
+          "compaction_nano_aiu": 3216993000,
+          "event_ids_available_in_saved_repository_evidence": false
+        },
+        "audited_ignored_journal": {
+          "path": ".raven/runs/g3-retrieval-1/bootstrap.jsonl",
+          "hash_chain": "PASS",
+          "entries": 4,
+          "distinct_usage_records": 48,
+          "call_events": 48,
+          "compaction_events": 0,
+          "call_nano_aiu": 39266247000,
+          "checkpoint_reconciliation": "17 earlier MATCH_NO_COMPACTION_YET; final UNKNOWN_NO_NEW_CHECKPOINT",
+          "record_id_set_sha256": "e46a6556b1b1790202cb50d7a83f1afac4de5a00d912f81f7cba79a6fda898d3",
+          "constructed_packet_count": 48,
+          "packet_version_set_sha256": "e43a468a717e761c3b948379cc90046c1942d978d79148c13812bee15c05aacd",
+          "g2_persisted": false
+        },
+        "python_3_11_18_surrealdb_sdk_installed": false,
+        "g2_connection_environment_configured": false,
+        "surrealdb_process_running": false,
+        "write_replay_separate_process_reopen": "NOT_RUN"
+      }
+    },
+    "record_status": "INITIAL_ATTEMPT_BEFORE_OWNER_PROVIDED_G2_RECOVERY_REFERENCES",
+    "focused_test_command": "C:\\Users\\nono\\AppData\\Roaming\\uv\\python\\cpython-3.11.18-windows-x86_64-none\\python.exe -m unittest discover -s tests -p \"test_usage_*.py\" -v",
+    "focused_tests": {
+      "run": 14,
+      "passed": 12,
+      "failed": 0,
+      "skipped": 2,
+      "skip_reason": "loopback server and SDK unavailable"
+    },
+    "current_run_usage": "UNKNOWN",
+    "actions_not_taken": [
+      "no_engine_rebuild",
+      "no_semantic_package_installation",
+      "no_database_creation",
+      "no_external_repository_access",
+      "no_push",
+      "no_merge",
+      "no_production_activation"
+    ]
+  },
+  "g3_focused_continuation": {
+    "starting_revision": "df0bdcb79dc788370f9e67fe67a45dee7b3c32dd",
+    "requested_base_revision": "0a9da37513d9ee696ada7159de5aec42cf18fca3",
+    "branch": "noranbits-exp/telemetry-bootstrap",
+    "result": "G2_USAGE_IMPORT_PASS_G3_MOSTLY_COMPLETE",
+    "aggregation": {
+      "status": "PASS",
+      "backward_compatible_provider_model_totals": true,
+      "separate_event_series": ["persisted_call_usage", "compaction_usage"],
+      "accounting_window_scoping": true,
+      "duplicate_record_ids_count_once": true,
+      "cumulative_snapshots_excluded": true,
+      "unscoped_records_use_individual_unknown_windows": true,
+      "focused_tests": {"run": 17, "passed": 15, "failed": 0, "skipped": 2}
+    },
+    "g0_usage_import": {
+      "status": "PASS_DURABLE_READBACK_AND_SEPARATE_PROCESS_REPLAY",
+      "source_revision": "9c3be2201d699a6140a917662470d4e75afd0758",
+      "original_start_cursor": {"offset": 5823477, "prefix_verified": true},
+      "target_cursor": {
+        "offset": 25508678,
+        "prefix_sha256": "cc3577d2bbbb5066a37a0dcc2375ba2e978d9a35dfe6c03f499fdbc119906a4f"
+      },
+      "namespace": "raven_internal_dev",
+      "database": "builder_maintainer",
+      "storage_engine": "SurrealKV",
+      "data_path": ".raven/state/g2-dependency-probe/run-20261225-205112/data2",
+      "bind": "loopback:8011",
+      "engine": "NoranBits/surrealdb@1b73f91bc12f462ba6eb9cd792d3e8f3336fb619 (4.1.0-nightly)",
+      "sdk": "surrealdb==3.0.0",
+      "schema_version_before_write": 2,
+      "record_versions_before_write": 339,
+      "record_heads_before_write": 313,
+      "normalized_packet_count": 328,
+      "event_kind_counts": {
+        "persisted_call_usage": 325,
+        "compaction_usage": 1,
+        "session_checkpoint_nano_aiu": 1,
+        "session_checkpoint_premium_requests": 1
+      },
+      "checkpoint_reconciliation": {
+        "status": "MATCH_NO_COMPACTION_YET",
+        "checkpoint_nano_aiu": 639733093500,
+        "cumulative_call_usage_nano_aiu": 639733093500,
+        "compaction_nano_aiu": 0,
+        "added_to_incremental_totals": false
+      },
+      "call_cost_nano_aiu": 349982487000,
+      "call_tokens": {
+        "input_inclusive_of_cache": 156373072,
+        "output": 389975,
+        "cache_read": 155855434,
+        "cache_write": 516627,
+        "reasoning": 257850
+      },
+      "compaction_cost_nano_aiu": 3216993000,
+      "duplicate_foreign_malformed_counts": {"duplicates": 0, "other_session": 0, "malformed": 0},
+      "task_attribution": "SESSION_ONLY",
+      "agent_attribution": "UNKNOWN",
+      "billed_usd": "UNKNOWN",
+      "existing_records_preserved": 48,
+      "existing_version_difference": "observed_at_utc_only; stable event content matched",
+      "newly_committed_packets": 280,
+      "preexisting_non_target_g0_span_heads": 12,
+      "all_g0_lifecycle_heads_after": 340,
+      "target_heads_after_import": 328,
+      "post_write_assertion_correction": "Initial count included 12 pre-existing G0 span heads; read-only reconciliation isolated 328 target heads and verified totals without rewriting data",
+      "separate_process_replay_count": 328,
+      "record_version_count_unchanged_on_replay": true,
+      "evaluation_record": "PASS with 328 effective version IDs in evidence",
+      "record_id_set_sha256": "16ef7647aa81c1c9e007c824a27bf630a1d3de64c0d0fd1538821f8fff8ad92f",
+      "incoming_packet_version_set_sha256": "6a7e6a1ea787fc580e4827ed15a9cb1373b7fa87b06b700b2a529e76b905b237",
+      "effective_stored_version_set_sha256": "31d1fdcad2ac0d39b077bfc705f4b54b2d6b35c8dae46c6638f6e3d4fbca944b",
+      "credential_handling": {
+        "source": "existing local credential file",
+        "gitignored": true,
+        "printed_or_logged": false,
+        "command_line_argument": false
+      },
+      "service_stopped_after_tests": true,
+      "packet_staging_file_removed_after_verification": true,
+      "result_artifact": ".raven/runs/g3-retrieval-1/usage-import-result.json"
+    },
+    "semantic_runtime": {
+      "status": "INSTALLED_LAST_FOCUSED_RUN_FAILED",
+      "package": "sentence-transformers==5.6.1",
+      "package_wheel_bytes": 596677,
+      "package_count": 47,
+      "resolved_download_bytes": 231425450,
+      "previous_approval_limit_bytes": 172500000,
+      "exceeds_previous_limit_by_bytes": 58925450,
+      "cpu_only_torch": {
+        "version": "2.16.0+cpu",
+        "wheel_bytes": 132022918
+      },
+      "cuda_or_nvidia_packages": 0,
+      "cached_model_weights_bytes": 470641600,
+      "cached_model_license": "Apache-2.0",
+      "transitive_license_metadata": {
+        "expression_fields": 41,
+        "classifier_fallbacks": {
+          "tokenizers": "Apache Software License",
+          "safetensors": "Apache Software License",
+          "colorama": "BSD License",
+          "Jinja2": "BSD License",
+          "markdown-it-py": "MIT License",
+          "mdurl": "MIT License"
+        },
+        "source": "Official PyPI version metadata; review is not a distribution-license opinion"
+      },
+      "inference_tests": "Last saved six-test run: 5 passed, 1 failed; frozen real-source semantic query returned no hits at threshold 0.4",
+      "resource_plan": "CPU only on AMD Ryzen 7 2700X; no CUDA runtime; require a measured >=2 GiB free RAM preflight",
+      "system_ram_and_inference_rss": "UNKNOWN"
+    },
+    "authenticated_host_integration": {
+      "status": "BLOCKED_ADAPTER_UNAVAILABLE",
+      "dispatch_or_delivery_simulated": false
+    },
+    "current_run_provider_usage": "UNKNOWN",
+    "ignored_packet_staging_file": ".raven/runs/g3-retrieval-1/usage-import-packets.json"
+  },
+  "frozen_semantic_regression_follow_up_2026_12_26": {
+    "result": "BLOCKED_RETEST_NOT_RUN",
+    "last_saved_run": ".raven/runs/g3-retrieval-1/semantic-final-measurement.log",
+    "report": ".raven/runs/g3-retrieval-1/semantic-evaluation-real-source-final.json",
+    "last_saved_run_status": "FAIL",
+    "tests_run": 6,
+    "passed": 5,
+    "failed": 1,
+    "failed_test": "test_semantic_route_on_existing_raven_source_snapshot",
+    "failure_location": "tests/test_g3_semantic_live.py:188",
+    "failure": "semantic[accepted] was false; frozen expected raven_core/budget.py FILE version had no returned hit",
+    "frozen_query": "How does a worker's unused allowance flow back up after actual charges are settled?",
+    "threshold": 0.4,
+    "query_or_threshold_changed": false,
+    "records_indexed": 22,
+    "chunks_indexed": 38,
+    "precision_at_8": 0.0,
+    "recall_at_8": 0.0,
+    "semantic_route_query_ns": 2050837600,
+    "raw_target_similarity": "UNKNOWN_NOT_IN_SAVED_FAILURE",
+    "confirmed_defect": "NONE",
+    "narrow_fix": "NONE",
+    "retest": {
+      "status": "NOT_RUN",
+      "reason": "Owner authorized one service run, but it was not started because no existing interpreter contains both the semantic packages and compatible SurrealDB SDK. Installing packages was prohibited."
+    },
+    "runtime_preflight": {
+      "semantic_venv": ".raven/cache/g3-semantic-venv",
+      "sentence_transformers": "PRESENT",
+      "torch": "PRESENT",
+      "surrealdb_sdk": "ABSENT",
+      "semantic_python": "3.11.18",
+      "g2_venv": ".raven/cache/g2-dependency/venv",
+      "g2_python": "3.10.6",
+      "g2_venv_surrealdb_sdk": "PRESENT",
+      "g2_venv_sentence_transformers": "ABSENT",
+      "cross_venv_sdk_import": "FAILED: Python 3.11 cannot import Python 3.10 pydantic_core extension (ArgsKwargs ImportError)",
+      "model_snapshot": "e8f8c211226b894fcb81acc59f3b34ba3efd5f42",
+      "existing_g2_data2_directory": "PRESENT",
+      "existing_loopback_listener_127_0_0_1_8011": "ABSENT",
+      "server_start_attempted": false,
+      "existing_executable_sha256_verified": "B3B6AD7FBD58EF8D8E94AB0F7F50DD7005C53E111E7FBB57FA38D6C39B8CF7FF",
+      "owner_authorized_one_start_test_stop_attempt": true
+    },
+    "checkout": {
+      "branch": "noranbits-exp/telemetry-bootstrap",
+      "head": "2d764a293270e76a2a81f4b5c2694b455b0c700a",
+      "ahead_of_origin": 3,
+      "worktree": "DIRTY: six modified files (two evidence files added here, four pre-existing code/test changes) and two untracked semantic test files; preserved",
+      "new_code_fix": false
+    },
+    "saved_failed_run_provider_model_calls": 0,
+    "saved_failed_run_provider_cost": "NOT_APPLICABLE",
+    "current_continuation_provider_usage_or_credit_delta": "UNKNOWN_NOT_DIRECTLY_AVAILABLE"
+  }
+}

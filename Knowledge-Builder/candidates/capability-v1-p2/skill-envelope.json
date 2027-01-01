@@ -1,0 +1,64 @@
+{
+  "schema": "urn:raven:capability-artifact-extension:1",
+  "id": "raven:skill:evidence-hash-check",
+  "logical_id": "f4e66eb5d9073aa594617c8bc2fcaba8ecdd942bd69cd9918d43beee47e4a81c",
+  "kind": "skill",
+  "version": "1.0.0",
+  "digest": "cab18795ab1cd6fc1b805da613a406971cfdfac7f87ed9eeeae11f235ab1e2fe",
+  "scope": "company-candidate",
+  "status": "candidate",
+  "rights": "cleared",
+  "evidence_status": "verified",
+  "provenance": {
+    "source": "Knowledge-Builder/Record-Contract.md",
+    "revision": "working-tree-read-only",
+    "sha256": "d2194b7f81a6e967e449240da6bd3a9dd9790295bb30edb1e340d0a1dc4a24ad",
+    "rights_basis": "Company-owned contract; paraphrased generic lesson; internal candidate use"
+  },
+  "payload": {
+    "package_root": "evidence-hash-check",
+    "members": [
+      {
+        "path": "SKILL.md",
+        "sha256": "8f99fa948fe2062fd91b7773cf6d756fe214b2f8b5c441d9b61382fbbae532ef",
+        "rights": "cleared"
+      },
+      {
+        "path": "scripts/verify_manifest.py",
+        "sha256": "ec18748565bbcdcda6bee28a35c9accd5ba1eed25149e4e4d4f77ea36c2f4a79",
+        "rights": "cleared"
+      },
+      {
+        "path": "references/p0-integrity.md",
+        "sha256": "a87c93dd194d596ba9e0bb18382fefd001afec9fba35635beadca75e9f30a83d",
+        "rights": "cleared"
+      },
+      {
+        "path": "assets/fixtures/manifest.json",
+        "sha256": "fe8e1aa08d42c030c08bf5cce8a6289b62791525d1c9904d99af800bb8122089",
+        "rights": "cleared"
+      },
+      {
+        "path": "assets/fixtures/source.txt",
+        "sha256": "d27c895bd4c09b0ee4e2dfba17f30bac92351351b3e33b7564ad27e24af691d7",
+        "rights": "cleared"
+      },
+      {
+        "path": "assets/fixtures/copy.txt",
+        "sha256": "d27c895bd4c09b0ee4e2dfba17f30bac92351351b3e33b7564ad27e24af691d7",
+        "rights": "cleared"
+      }
+    ],
+    "trigger": "Check source and preserved evidence hashes before relying on or promoting a record.",
+    "non_goals": [
+      "Authenticity or semantic validation",
+      "Rights clearance or permission grant",
+      "Repair, overwrite, or registry activation"
+    ],
+    "proof_required": [
+      "Both paths exist inside the authorized scope.",
+      "Observed SHA-256 values match the manifest."
+    ],
+    "evaluation_ref": "references/evaluation-rubric.md"
+  }
+}

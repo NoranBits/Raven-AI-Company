@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:raven:capability-selection-receipt:2",
+  "title": "Deterministic Raven selection decision receipt",
+  "type": "object", "additionalProperties": false,
+  "required": ["schema", "task_id", "decision", "selected", "adaptation", "gap", "tools", "bundle_digest", "authorizes", "dispatches"],
+  "properties": {
+    "schema": {"const": "urn:raven:capability-selection-receipt:2"},
+    "task_id": {"type": "string", "minLength": 1},
+    "decision": {"enum": ["SELECTED", "REUSE", "ADAPT/PARTIAL", "NO_MATCH/GAP", "AMBIGUOUS", "BLOCKED_SCOPE", "BLOCKED_AUTHORITY", "BLOCKED_HOST", "STALE", "RIGHTS_UNKNOWN", "INVALID"]},
+    "selected": {"type": "array", "items": {"type": "object"}},
+    "adaptation": {"type": ["object", "null"]},
+    "gap": {"type": ["object", "null"]},
+    "tools": {"type": "array", "items": {"type": "object"}},
+    "bundle_digest": {"type": ["string", "null"]},
+    "authorizes": {"const": false},
+    "dispatches": {"const": 0},
+    "errors": {"type": "array", "items": {"type": "string"}}
+  }
+}

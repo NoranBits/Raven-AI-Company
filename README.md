@@ -6,6 +6,9 @@ Project-agnostic development alpha. No installed or running architecture yet.
 
 [![Raven AI Company – top-down architecture map](Architecture/Raven-Map.svg)](Architecture/README.md)
 
+**[Visual Guide](https://noranbits.github.io/Raven-AI-Company/)** — Choose the language inside the guide.
+For offline use, download `Documentation/Visual/guide/index.html` from GitHub with **Raw**, then open it in a browser. The guide runs offline; its versioned source links need network access. GitHub’s Markdown preview does not execute the interactive HTML.
+
 ### 🧭 Visual and AI views
 - **[Docusaurus · primary local visual documentation](Documentation/README.md)** · searchable local module sources; Markdown/JSON remains authoritative.
 - **[AI-readable architecture index (MD)](Architecture/README.md)** · generated module list and incoming/outgoing references, examples, question graph, risks and gaps.
@@ -63,9 +66,9 @@ Owner-approved read-only inventory → small source sample → pseudocode and hi
 
 
 ## Usage and adaptive budget
-[Automatic usage telemetry](Architecture/Usage-Telemetry-and-Adaptive-Budget.md) — local deterministic Codex/Copilot/Claude event adapters and summarizer, eight fixture tests. Live host connections and adaptive ledger remain open; no model calls for logging.
+[Automatic usage telemetry](Architecture/Usage-Telemetry-and-Adaptive-Budget.md) — local deterministic Codex/Copilot/Claude event adapters and summarizer, with a read-only Copilot event-log collection and baseline-delta reconciliation verified in one real G0 run. Live host subscription and adaptive ledger enforcement remain open; no model calls for logging.
 
-[Continue implementing the complete Raven system](CONTINUE.md) — model-neutral handoff and current gate evidence. [Canonical record contract](Knowledge-Builder/Record-Contract.md) — shared identity/fusion helpers and seven isolated tests; storage integration still open.
+[Continue implementing the complete Raven system](CONTINUE.md) — model-neutral handoff and current gate evidence. [Canonical record contract](Knowledge-Builder/Record-Contract.md) — shared identity/fusion helpers and seven isolated tests; storage integration still open. Local project ingest and traceable pseudocode now have an isolated PMB benchmark; they do not imply durable memory or full-system readiness.
 
 [**Raven Connection Atlas**](Documentation/Visual/README.md) — clickable, offline design snapshot with complete module and gate links, source library and static diagrams.
 
