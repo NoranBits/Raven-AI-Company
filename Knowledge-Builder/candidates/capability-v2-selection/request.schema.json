@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:raven:capability-selection-request:2",
+  "title": "Raven task-scoped capability selection request",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "task_id", "requester_actor", "goal", "scope", "project", "context_budget_bytes", "now", "validation", "role_ref", "nominations", "requested_tools"],
+  "properties": {
+    "schema": {"const": "urn:raven:capability-selection-request:2"},
+    "task_id": {"type": "string", "minLength": 1},
+    "requester_actor": {"type": "string", "minLength": 1},
+    "goal": {"type": "string", "minLength": 1},
+    "scope": {"type": "string", "minLength": 1},
+    "project": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "revision", "allowed_roots"],
+      "properties": {
+        "id": {"type": "string", "minLength": 1},
+        "revision": {"type": "string", "minLength": 1},
+        "allowed_roots": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string", "minLength": 1}}
+      }
+    },
+    "context_budget_bytes": {"type": "integer", "minimum": 1},
+    "now": {"type": "string", "format": "date-time"},
+    "validation": {
+      "type": "object", "additionalProperties": false,
+      "required": ["bundle_path", "lock_path", "lock_sha256"],
+      "properties": {
+        "bundle_path": {"type": "string", "minLength": 1},
+        "lock_path": {"type": "string", "minLength": 1},
+        "lock_sha256": {"$ref": "#/$defs/digest"}
+      }
+    },
+    "role_ref": {"$ref": "#/$defs/ref"},
+    "nominations": {
+      "type": "array", "maxItems": 32, "items": {"$ref": "#/$defs/nomination"}
+    },
+    "requested_tools": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}}
+  },
+  "$defs": {
+    "digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "ref": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "version", "digest", "scope", "kind"],
+      "properties": {
+        "id": {"type": "string", "minLength": 1}, "version": {"type": "string", "minLength": 1},
+        "digest": {"$ref": "#/$defs/digest"}, "scope": {"type": "string", "minLength": 1},
+        "kind": {"enum": ["knowledge", "skill", "role", "fragment", "brief-template"]}
+      }
+    },
+    "nomination": {
+      "type": "object", "additionalProperties": false,
+      "required": ["ref", "purpose", "fit", "rationale", "context_bytes", "status", "rights", "evidence", "self_approved", "discovery"],
+      "properties": {
+        "ref": {"$ref": "#/$defs/ref"},
+        "purpose": {"enum": ["primary-skill", "secondary-skill", "knowledge", "fragment", "brief-template"]},
+        "fit": {"enum": ["exact", "partial", "none"]},
+        "rationale": {"type": "string", "minLength": 1},
+        "context_bytes": {"type": "integer", "minimum": 0},
+        "status": {"enum": ["synthetic-admitted-fixture", "candidate", "retired", "revoked"]},
+        "rights": {"enum": ["cleared-fixture", "unknown", "denied"]},
+        "evidence": {"enum": ["verified-fixture", "missing", "stale"]},
+        "self_approved": {"type": "boolean"},
+        "discovery": {
+          "type": "object", "additionalProperties": false,
+          "required": ["root_id", "project_id", "revision", "path", "metadata_digest", "trust"],
+          "properties": {
+            "root_id": {"type": "string", "minLength": 1}, "project_id": {"type": "string", "minLength": 1},
+            "revision": {"type": "string", "minLength": 1}, "path": {"type": "string", "minLength": 1},
+            "metadata_digest": {"$ref": "#/$defs/digest"}, "trust": {"const": "explicit-metadata-only"}
+          }
+        }
+      }
+    }
+  }
+}

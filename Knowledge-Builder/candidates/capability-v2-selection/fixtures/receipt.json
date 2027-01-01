@@ -1,0 +1,83 @@
+{
+  "adaptation": null,
+  "authorizes": false,
+  "bundle_digest": "8f621335b019494759a1d4e256a7b7711e117fe73bc62829e599442d826476e7",
+  "decision": "REUSE",
+  "dispatches": 0,
+  "gap": null,
+  "schema": "urn:raven:capability-selection-receipt:2",
+  "selected": [
+    {
+      "purpose": "brief-template",
+      "ref": {
+        "digest": "4fc7c9c8a298adc78958c01dbe465e0892497cd3478bb18fc276064dd1046c04",
+        "id": "raven:brief-template:integrity-review",
+        "kind": "brief-template",
+        "scope": "company-candidate",
+        "version": "1.0.0"
+      }
+    },
+    {
+      "purpose": "fragment",
+      "ref": {
+        "digest": "a5f63011439aec906569ea8b6ff984d4015e8a475704d67d3ddc472d73901e41",
+        "id": "raven:fragment:evidence-boundary",
+        "kind": "fragment",
+        "scope": "company-candidate",
+        "version": "1.0.0"
+      }
+    },
+    {
+      "purpose": "knowledge",
+      "ref": {
+        "digest": "1560e4502c11f46550b5a3d4b98a29c227af58a41ca7d4ebf88ea812714823e1",
+        "id": "raven:knowledge:p0-hash-integrity",
+        "kind": "knowledge",
+        "scope": "company-candidate",
+        "version": "1.0.0"
+      }
+    },
+    {
+      "purpose": "primary-skill",
+      "ref": {
+        "digest": "bc428fb9caacba80d84d805bd987eeafd277c4b61c371231c36a61fc064800de",
+        "id": "raven:skill:evidence-hash-check",
+        "kind": "skill",
+        "scope": "company-candidate",
+        "version": "1.0.0"
+      }
+    },
+    {
+      "purpose": "role",
+      "ref": {
+        "digest": "5426003b8e7d4fcdbcc99b081730f6550ba119e419aded7b41a29ff6ede66fcd",
+        "id": "raven:role:verify-integrity",
+        "kind": "role",
+        "scope": "company-candidate",
+        "version": "1.0.0"
+      }
+    }
+  ],
+  "task_id": "FIX-SELECTION-01",
+  "tools": [
+    {
+      "evidence_ref": {
+        "digest": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "id": "fixture:tool-observation:read",
+        "kind": "knowledge",
+        "scope": "company-candidate",
+        "version": "1"
+      },
+      "expires_at": "2027-01-02T00:00:00Z",
+      "grant_ref": {
+        "digest": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+        "id": "fixture:grant:read",
+        "kind": "knowledge",
+        "scope": "company-candidate",
+        "version": "1"
+      },
+      "state": "mapped-observed-authorized-fixture",
+      "tool_id": "read"
+    }
+  ]
+}

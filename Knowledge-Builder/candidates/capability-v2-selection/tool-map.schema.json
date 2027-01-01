@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:raven:tool-map-observation:2",
+  "title": "Raven tool map observation, not an authority grant",
+  "type": "object", "additionalProperties": false,
+  "required": ["schema", "scope", "project_id", "revision", "observations"],
+  "properties": {
+    "schema": {"const": "urn:raven:tool-map-observation:2"},
+    "scope": {"type": "string", "minLength": 1},
+    "project_id": {"type": "string", "minLength": 1},
+    "revision": {"type": "string", "minLength": 1},
+    "observations": {"type": "array", "items": {"$ref": "#/$defs/observation"}}
+  },
+  "$defs": {
+    "observation": {
+      "type": "object", "additionalProperties": false,
+      "required": ["tool_id", "declared", "mapped", "observed", "authorized", "observed_at", "expires_at", "evidence_ref", "grant_ref"],
+      "properties": {
+        "tool_id": {"type": "string", "minLength": 1},
+        "declared": {"type": "boolean"}, "mapped": {"type": "boolean"},
+        "observed": {"type": "boolean"}, "authorized": {"type": "boolean"},
+        "observed_at": {"type": "string", "format": "date-time"}, "expires_at": {"type": "string", "format": "date-time"},
+        "evidence_ref": {"$ref": "#/$defs/ref"}, "grant_ref": {"$ref": "#/$defs/ref"}
+      }
+    },
+    "ref": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "version", "digest", "scope", "kind"],
+      "properties": {
+        "id": {"type": "string", "minLength": 1}, "version": {"type": "string", "minLength": 1},
+        "digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "scope": {"type": "string", "minLength": 1},
+        "kind": {"enum": ["knowledge", "skill", "role", "fragment", "brief-template"]}
+      }
+    }
+  }
+}

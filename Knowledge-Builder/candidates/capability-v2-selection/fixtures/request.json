@@ -1,0 +1,133 @@
+{
+  "context_budget_bytes": 1024,
+  "goal": "Check that an explicit synthetic evidence manifest and preserved copy match.",
+  "nominations": [
+    {
+      "context_bytes": 256,
+      "discovery": {
+        "metadata_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "path": "knowledge/capability-index.json",
+        "project_id": "raven-fixture-project",
+        "revision": "fixture-revision-1",
+        "root_id": "raven-company-fixture-index",
+        "trust": "explicit-metadata-only"
+      },
+      "evidence": "verified-fixture",
+      "fit": "exact",
+      "purpose": "primary-skill",
+      "rationale": "Directly matches the requested integrity check.",
+      "ref": {
+        "digest": "bc428fb9caacba80d84d805bd987eeafd277c4b61c371231c36a61fc064800de",
+        "id": "raven:skill:evidence-hash-check",
+        "kind": "skill",
+        "scope": "company-candidate",
+        "version": "1.0.0"
+      },
+      "rights": "cleared-fixture",
+      "self_approved": false,
+      "status": "synthetic-admitted-fixture"
+    },
+    {
+      "context_bytes": 128,
+      "discovery": {
+        "metadata_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "path": "knowledge/capability-index.json",
+        "project_id": "raven-fixture-project",
+        "revision": "fixture-revision-1",
+        "root_id": "raven-company-fixture-index",
+        "trust": "explicit-metadata-only"
+      },
+      "evidence": "verified-fixture",
+      "fit": "exact",
+      "purpose": "knowledge",
+      "rationale": "Provides the hash integrity lesson.",
+      "ref": {
+        "digest": "1560e4502c11f46550b5a3d4b98a29c227af58a41ca7d4ebf88ea812714823e1",
+        "id": "raven:knowledge:p0-hash-integrity",
+        "kind": "knowledge",
+        "scope": "company-candidate",
+        "version": "1.0.0"
+      },
+      "rights": "cleared-fixture",
+      "self_approved": false,
+      "status": "synthetic-admitted-fixture"
+    },
+    {
+      "context_bytes": 96,
+      "discovery": {
+        "metadata_digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "path": "knowledge/capability-index.json",
+        "project_id": "raven-fixture-project",
+        "revision": "fixture-revision-1",
+        "root_id": "raven-company-fixture-index",
+        "trust": "explicit-metadata-only"
+      },
+      "evidence": "verified-fixture",
+      "fit": "exact",
+      "purpose": "fragment",
+      "rationale": "Bounds cited evidence.",
+      "ref": {
+        "digest": "a5f63011439aec906569ea8b6ff984d4015e8a475704d67d3ddc472d73901e41",
+        "id": "raven:fragment:evidence-boundary",
+        "kind": "fragment",
+        "scope": "company-candidate",
+        "version": "1.0.0"
+      },
+      "rights": "cleared-fixture",
+      "self_approved": false,
+      "status": "synthetic-admitted-fixture"
+    },
+    {
+      "context_bytes": 80,
+      "discovery": {
+        "metadata_digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "path": "knowledge/capability-index.json",
+        "project_id": "raven-fixture-project",
+        "revision": "fixture-revision-1",
+        "root_id": "raven-company-fixture-index",
+        "trust": "explicit-metadata-only"
+      },
+      "evidence": "verified-fixture",
+      "fit": "exact",
+      "purpose": "brief-template",
+      "rationale": "Supplies a bounded evidence review brief.",
+      "ref": {
+        "digest": "4fc7c9c8a298adc78958c01dbe465e0892497cd3478bb18fc276064dd1046c04",
+        "id": "raven:brief-template:integrity-review",
+        "kind": "brief-template",
+        "scope": "company-candidate",
+        "version": "1.0.0"
+      },
+      "rights": "cleared-fixture",
+      "self_approved": false,
+      "status": "synthetic-admitted-fixture"
+    }
+  ],
+  "now": "2027-01-01T00:00:00Z",
+  "project": {
+    "allowed_roots": [
+      "raven-company-fixture-index"
+    ],
+    "id": "raven-fixture-project",
+    "revision": "fixture-revision-1"
+  },
+  "requested_tools": [
+    "read"
+  ],
+  "requester_actor": "peer-fixture",
+  "role_ref": {
+    "digest": "5426003b8e7d4fcdbcc99b081730f6550ba119e419aded7b41a29ff6ede66fcd",
+    "id": "raven:role:verify-integrity",
+    "kind": "role",
+    "scope": "company-candidate",
+    "version": "1.0.0"
+  },
+  "schema": "urn:raven:capability-selection-request:2",
+  "scope": "company-candidate",
+  "task_id": "FIX-SELECTION-01",
+  "validation": {
+    "bundle_path": "../capability-v2-link/fixtures/bundle.json",
+    "lock_path": "approval/lock.json",
+    "lock_sha256": "1c610edcdfe35f09715c8e26dd25959f7985ab6fc9c33584fe06c83c76c19648"
+  }
+}
