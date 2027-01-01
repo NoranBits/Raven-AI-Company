@@ -1,0 +1,64 @@
+{
+  "body": "Record source and evidence status explicitly.",
+  "ceiling": [
+    "read",
+    "search"
+  ],
+  "compatibility": {
+    "hosts": [],
+    "status": "unknown"
+  },
+  "depends_on": [
+    {
+      "digest": "6adec768953b62e1e5ac7d6e10e57d554e69b5c5fefbc19069fb8a36d80ddf5d",
+      "id": "raven:fragment:handoff",
+      "scope": "company:design",
+      "version": "1.0.0"
+    }
+  ],
+  "digest": "284f85acb57dd5d667fa5c69e7833e486567ef174127bff81cd5cced6ab35f99",
+  "evals": [
+    "AT-01"
+  ],
+  "evidence": [],
+  "evidence_status": "untested",
+  "fragments": [
+    "raven:fragment:handoff"
+  ],
+  "id": "raven:role:review",
+  "inputs": [
+    "claim",
+    "revision"
+  ],
+  "kind": "role",
+  "logical_id": "315392e90511d677782561b702bd6c2fe2a37ea4f52c80d019defac0ca26c2ff",
+  "memory": "project-read",
+  "non_goals": [
+    "edit",
+    "build",
+    "publish"
+  ],
+  "outputs": [
+    "finding",
+    "evidence"
+  ],
+  "owner": "raven-company",
+  "provenance": {
+    "revision": "4aac4e7d32fe1b5d703298294a6069fad4266009",
+    "rights": "Company BSL-1.1; review required",
+    "sha256": "2c1ae08efbacd18ca6819e042519f0b603799309f4c334930700ccf19213f5ae",
+    "source": "Knowledge-Builder/Skill-Builder.md"
+  },
+  "responsibility": "Trace claims to exact source and evidence.",
+  "rights": "unknown",
+  "schema": "urn:raven:capability-artifact:1",
+  "scope": "company:design",
+  "skills": [],
+  "status": "candidate",
+  "stop": [
+    "missing evidence"
+  ],
+  "summary": "Review one claim against cited source and evidence.",
+  "title": "Evidence reviewer",
+  "version": "1.0.0"
+}
