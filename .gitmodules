@@ -12,3 +12,6 @@
 [submodule "References/SurrealDB"]
 	path = References/SurrealDB
 	url = https://github.com/NoranBits/surrealdb.git
+[submodule "References/agentskills"]
+	path = References/agentskills
+	url = https://github.com/NoranBits/agentskills.git
