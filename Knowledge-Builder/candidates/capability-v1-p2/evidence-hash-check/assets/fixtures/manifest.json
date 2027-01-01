@@ -1,0 +1,9 @@
+{
+  "pairs": [
+    {
+      "source": "source.txt",
+      "copy": "copy.txt",
+      "sha256": "d27c895bd4c09b0ee4e2dfba17f30bac92351351b3e33b7564ad27e24af691d7"
+    }
+  ]
+}

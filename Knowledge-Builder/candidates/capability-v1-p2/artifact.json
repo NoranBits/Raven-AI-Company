@@ -1,0 +1,29 @@
+{
+  "schema": "urn:raven:capability-artifact-extension:1",
+  "id": "raven:knowledge:p0-hash-integrity",
+  "logical_id": "235b552b5d92f4dadf26cf61c7995648014897380d68421321d6b66f4434077c",
+  "kind": "knowledge",
+  "version": "1.0.0",
+  "digest": "6a469cf9d0f4ae3b0c8ddb0501043a238b69817579ee9e3bf76fad5c0ff00c41",
+  "scope": "company-candidate",
+  "status": "candidate",
+  "rights": "cleared",
+  "evidence_status": "verified",
+  "provenance": {
+    "source": "Knowledge-Builder/Record-Contract.md",
+    "revision": "working-tree-read-only",
+    "sha256": "d2194b7f81a6e967e449240da6bd3a9dd9790295bb30edb1e340d0a1dc4a24ad",
+    "rights_basis": "Company-owned contract; paraphrased generic lesson; internal candidate use"
+  },
+  "payload": {
+    "claim": "Verify exact source and preserved-copy bytes against recorded SHA-256 values before relying on evidence; unverified evidence is not promoted.",
+    "conditions": [
+      "A manifest identifies both files and expected digest.",
+      "Scope and rights are reviewed independently of byte equality."
+    ],
+    "counterexample": "Matching hashes alone do not prove authenticity, rights, meaning, or authorization.",
+    "evidence_ref": "evidence-hash-check/assets/fixtures/copy.txt",
+    "evidence_sha256": "d27c895bd4c09b0ee4e2dfba17f30bac92351351b3e33b7564ad27e24af691d7",
+    "producer": "deterministic P2 fixture validation"
+  }
+}
