@@ -1,0 +1,68 @@
+{
+  "compatibility": {
+    "hosts": [],
+    "status": "unknown"
+  },
+  "defaults": {
+    "evidence_level": "offline"
+  },
+  "depends_on": [
+    {
+      "digest": "5426003b8e7d4fcdbcc99b081730f6550ba119e419aded7b41a29ff6ede66fcd",
+      "id": "raven:role:verify-integrity",
+      "scope": "company-candidate",
+      "version": "1.0.0"
+    },
+    {
+      "digest": "a5f63011439aec906569ea8b6ff984d4015e8a475704d67d3ddc472d73901e41",
+      "id": "raven:fragment:evidence-boundary",
+      "scope": "company-candidate",
+      "version": "1.0.0"
+    }
+  ],
+  "digest": "4fc7c9c8a298adc78958c01dbe465e0892497cd3478bb18fc276064dd1046c04",
+  "evals": [
+    "FIX-EVAL-1"
+  ],
+  "evidence": [
+    "FIX-EVIDENCE-1"
+  ],
+  "evidence_status": "verified",
+  "fragments": [
+    {
+      "digest": "a5f63011439aec906569ea8b6ff984d4015e8a475704d67d3ddc472d73901e41",
+      "id": "raven:fragment:evidence-boundary",
+      "scope": "company-candidate",
+      "version": "1.0.0"
+    }
+  ],
+  "id": "raven:brief-template:integrity-review",
+  "kind": "brief-template",
+  "logical_id": "ea3cd7c20ae8ee17b4d0592d43fe52efed3f8d217e9bcc1093749752513f85a7",
+  "owner": "fixture-builder",
+  "provenance": {
+    "revision": "fixture-1",
+    "rights": "self-authored synthetic fixture",
+    "sha256": "6423b20525fbcbb720753a0e14d525169779ef107f7c3e71b05dba6227655b0c",
+    "source": "evidence/knowledge.txt"
+  },
+  "required_fields": [
+    "goal",
+    "scope",
+    "evidence",
+    "acceptance"
+  ],
+  "rights": "cleared",
+  "role": {
+    "digest": "5426003b8e7d4fcdbcc99b081730f6550ba119e419aded7b41a29ff6ede66fcd",
+    "id": "raven:role:verify-integrity",
+    "scope": "company-candidate",
+    "version": "1.0.0"
+  },
+  "schema": "urn:raven:capability-artifact:1",
+  "scope": "company-candidate",
+  "status": "candidate",
+  "summary": "A bounded task brief for evidence integrity review.",
+  "title": "Integrity review brief",
+  "version": "1.0.0"
+}

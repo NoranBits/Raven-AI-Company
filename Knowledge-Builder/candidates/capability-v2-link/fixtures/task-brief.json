@@ -1,0 +1,47 @@
+{
+  "acceptance": [
+    "matching bytes reported",
+    "no promotion"
+  ],
+  "allowed_paths": [
+    "fixture-only"
+  ],
+  "capabilities": [
+    "read",
+    "search"
+  ],
+  "evidence_level": "offline",
+  "exclusions": [
+    "network",
+    "host execution"
+  ],
+  "gates": [
+    "exact reference resolution"
+  ],
+  "goal": "Check that a synthetic evidence manifest and preserved copy have matching bytes.",
+  "inputs": [
+    "synthetic manifest"
+  ],
+  "lead": "fixture-builder",
+  "max_context_bytes": 4096,
+  "primary_skill": {
+    "digest": "bc428fb9caacba80d84d805bd987eeafd277c4b61c371231c36a61fc064800de",
+    "id": "raven:skill:evidence-hash-check",
+    "scope": "company-candidate",
+    "version": "1.0.0"
+  },
+  "revision": "fixture-revision-1",
+  "role": {
+    "digest": "5426003b8e7d4fcdbcc99b081730f6550ba119e419aded7b41a29ff6ede66fcd",
+    "id": "raven:role:verify-integrity",
+    "scope": "company-candidate",
+    "version": "1.0.0"
+  },
+  "rollback": "Discard isolated fixture output.",
+  "schema": "urn:raven:task-brief:1",
+  "secondary_skill": null,
+  "stop": [
+    "missing or stale proof"
+  ],
+  "task_id": "FIX-LINK-01"
+}

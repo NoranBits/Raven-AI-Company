@@ -1,0 +1,15 @@
+{
+  "artifact_ref": {
+    "digest": "1560e4502c11f46550b5a3d4b98a29c227af58a41ca7d4ebf88ea812714823e1",
+    "id": "raven:knowledge:p0-hash-integrity",
+    "kind": "knowledge",
+    "scope": "company-candidate",
+    "version": "1.0.0"
+  },
+  "basis": "Self-authored synthetic fixture only; no third-party content.",
+  "fixture_only": true,
+  "kind": "knowledge",
+  "schema": "urn:raven:capability-assurance:2",
+  "scope": "company-candidate",
+  "status": "cleared"
+}

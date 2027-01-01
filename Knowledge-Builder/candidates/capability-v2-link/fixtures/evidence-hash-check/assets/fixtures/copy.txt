@@ -1,0 +1,1 @@
+Synthetic fixture: verify matching bytes before relying on a record.

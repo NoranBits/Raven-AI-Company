@@ -1,0 +1,64 @@
+{
+  "digest": "bc428fb9caacba80d84d805bd987eeafd277c4b61c371231c36a61fc064800de",
+  "evidence_status": "verified",
+  "id": "raven:skill:evidence-hash-check",
+  "kind": "skill",
+  "logical_id": "f4e66eb5d9073aa594617c8bc2fcaba8ecdd942bd69cd9918d43beee47e4a81c",
+  "payload": {
+    "evaluation_ref": "evaluation-rubric.md",
+    "members": [
+      {
+        "path": "SKILL.md",
+        "rights": "cleared",
+        "sha256": "8f99fa948fe2062fd91b7773cf6d756fe214b2f8b5c441d9b61382fbbae532ef"
+      },
+      {
+        "path": "scripts/verify_manifest.py",
+        "rights": "cleared",
+        "sha256": "ec18748565bbcdcda6bee28a35c9accd5ba1eed25149e4e4d4f77ea36c2f4a79"
+      },
+      {
+        "path": "references/p0-integrity.md",
+        "rights": "cleared",
+        "sha256": "a87c93dd194d596ba9e0bb18382fefd001afec9fba35635beadca75e9f30a83d"
+      },
+      {
+        "path": "assets/fixtures/manifest.json",
+        "rights": "cleared",
+        "sha256": "fe8e1aa08d42c030c08bf5cce8a6289b62791525d1c9904d99af800bb8122089"
+      },
+      {
+        "path": "assets/fixtures/source.txt",
+        "rights": "cleared",
+        "sha256": "d27c895bd4c09b0ee4e2dfba17f30bac92351351b3e33b7564ad27e24af691d7"
+      },
+      {
+        "path": "assets/fixtures/copy.txt",
+        "rights": "cleared",
+        "sha256": "d27c895bd4c09b0ee4e2dfba17f30bac92351351b3e33b7564ad27e24af691d7"
+      }
+    ],
+    "non_goals": [
+      "Authenticity or semantic validation",
+      "Rights clearance or permission grant",
+      "Repair, overwrite, or registry activation"
+    ],
+    "package_root": "evidence-hash-check",
+    "proof_required": [
+      "Both paths exist inside the authorized scope.",
+      "Observed SHA-256 values match the manifest."
+    ],
+    "trigger": "Check source and preserved evidence hashes before relying on or promoting a record."
+  },
+  "provenance": {
+    "revision": "working-tree-read-only",
+    "rights_basis": "Company-owned contract; paraphrased generic lesson; internal candidate use",
+    "sha256": "d2194b7f81a6e967e449240da6bd3a9dd9790295bb30edb1e340d0a1dc4a24ad",
+    "source": "Knowledge-Builder/Record-Contract.md"
+  },
+  "rights": "cleared",
+  "schema": "urn:raven:capability-artifact-extension:1",
+  "scope": "company-candidate",
+  "status": "candidate",
+  "version": "1.0.0"
+}

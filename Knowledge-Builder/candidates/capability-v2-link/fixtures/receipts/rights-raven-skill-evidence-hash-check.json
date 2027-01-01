@@ -1,0 +1,15 @@
+{
+  "artifact_ref": {
+    "digest": "bc428fb9caacba80d84d805bd987eeafd277c4b61c371231c36a61fc064800de",
+    "id": "raven:skill:evidence-hash-check",
+    "kind": "skill",
+    "scope": "company-candidate",
+    "version": "1.0.0"
+  },
+  "basis": "Self-authored synthetic fixture only; no third-party content.",
+  "fixture_only": true,
+  "kind": "skill",
+  "schema": "urn:raven:capability-assurance:2",
+  "scope": "company-candidate",
+  "status": "cleared"
+}

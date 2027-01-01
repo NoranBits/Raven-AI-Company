@@ -1,0 +1,21 @@
+{
+  "artifact_ref": {
+    "digest": "1560e4502c11f46550b5a3d4b98a29c227af58a41ca7d4ebf88ea812714823e1",
+    "id": "raven:knowledge:p0-hash-integrity",
+    "kind": "knowledge",
+    "scope": "company-candidate",
+    "version": "1.0.0"
+  },
+  "attachments": [
+    {
+      "path": "evidence/knowledge.txt",
+      "sha256": "6423b20525fbcbb720753a0e14d525169779ef107f7c3e71b05dba6227655b0c"
+    }
+  ],
+  "fixture_only": true,
+  "kind": "knowledge",
+  "method": "Synthetic offline integrity fixture; not host or quality proof.",
+  "schema": "urn:raven:capability-assurance:2",
+  "scope": "company-candidate",
+  "status": "verified"
+}

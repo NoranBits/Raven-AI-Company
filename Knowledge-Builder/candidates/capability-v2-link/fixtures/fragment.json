@@ -1,0 +1,37 @@
+{
+  "compatibility": {
+    "hosts": [],
+    "status": "unknown"
+  },
+  "depends_on": [],
+  "digest": "a5f63011439aec906569ea8b6ff984d4015e8a475704d67d3ddc472d73901e41",
+  "evals": [
+    "FIX-EVAL-1"
+  ],
+  "evidence": [
+    "FIX-EVIDENCE-1"
+  ],
+  "evidence_status": "verified",
+  "id": "raven:fragment:evidence-boundary",
+  "kind": "fragment",
+  "logical_id": "968a0c19653d17279365d495a56d066414286ae183f941684eaa56c9aeed9c26",
+  "owner": "fixture-builder",
+  "provenance": {
+    "revision": "fixture-1",
+    "rights": "self-authored synthetic fixture",
+    "sha256": "6423b20525fbcbb720753a0e14d525169779ef107f7c3e71b05dba6227655b0c",
+    "source": "evidence/knowledge.txt"
+  },
+  "rights": "cleared",
+  "schema": "urn:raven:capability-artifact:1",
+  "scope": "company-candidate",
+  "slot": "evidence",
+  "status": "candidate",
+  "summary": "Keep evidence integrity separate from authority and rights.",
+  "text": "Report the bound artifact, observed digest, proof status, and authority boundary.",
+  "title": "Evidence boundary",
+  "variables": [
+    "artifact_ref"
+  ],
+  "version": "1.0.0"
+}
