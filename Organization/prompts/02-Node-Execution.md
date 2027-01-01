@@ -18,3 +18,5 @@ STOP=[ ] ROLLBACK=[ ]
 
 Normal handoff (aim for ≤75 words unless evidence requires more):
 ID | actor/device | revision | owned/changed paths | checks/result | measured usage or UNKNOWN | evidence | next step | blocker | rollback.
+
+**Delivery and recovery:** Key one structured handoff to the task ID; retain the exact local evidence and verify Dot accepted it. If native Codex has definite non-delivery because Dot is unavailable, retry the same handoff once after 5 minutes where supported; if delivery is uncertain, check for the receipt first and do not duplicate it. If no supported timer or receipt check exists, retain the evidence and report the blocker. During active assigned work only, Dot checks missing reports every 10 minutes, sends one nudge per missing handoff and recovers actual evidence; this is a narrow handoff protocol, not general polling or automatic dispatch. No retry or recovery grants authority or spend. Native timer implementation is not established.
