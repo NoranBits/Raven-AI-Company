@@ -18,6 +18,7 @@ INCREMENTAL_KINDS = frozenset({"persisted_call_usage", "compaction_usage", "turn
 def usage_packets(records: list[dict[str, Any]], *, project: str, run_id: str, revision: str) -> list[dict[str, Any]]:
     """One EVENT packet per distinct record; the record_id is the stable identity."""
     seen, out = {}, []
+    seen, out = {}, []
     for rec in records:
         rid = rec["record_id"]
         stable = dict(rec)
@@ -28,6 +29,7 @@ def usage_packets(records: list[dict[str, Any]], *, project: str, run_id: str, r
             stable["observed_at_utc"] = event_time
         else:
             stable.pop("observed_at_utc", None)
+        canonical = build_record(
         canonical = build_record(
             project=project, workspace=run_id, kind="EVENT", anchor=rid, revision=revision,
             adapter="g0-lifecycle", extractor_version="1", payload=stable, status="OBSERVED").to_json()
